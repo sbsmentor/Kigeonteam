@@ -1312,6 +1312,7 @@ $('menuBtn').onclick=()=>$('nav').classList.toggle('open');
 $('menu').addEventListener('click',e=>{if(e.target.closest('a'))$('nav').classList.remove('open')});
 $('modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classList.contains('hidden'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&curPage==='consult'&&csOpen&&$('modal').classList.contains('hidden')&&!($('cfm')&&!$('cfm').classList.contains('hidden'))){csOpen=null;csDraft=null;route()}});   // 매출 리스트 열린 줄은 Esc로 닫기
 window.addEventListener('hashchange',()=>{if(me)route()});
 let _rz=0,_rw=window.innerWidth>760;window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{const w=window.innerWidth>760;if(w!==_rw){_rw=w;if(me&&curPage==='calendar')rerender()}},200)});
 watchConn();
