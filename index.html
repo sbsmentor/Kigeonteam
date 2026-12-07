@@ -140,7 +140,8 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .rstat{font-size:12px;font-weight:700;color:var(--sub);margin-left:6px}.rstat.ok{color:var(--green)}.rstat.no{color:var(--red)}
 .inbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
 .ibs+.ibs{border-top:1px solid #f2f4f6;margin-top:10px;padding-top:10px}.ibh{display:flex;align-items:center;gap:6px}.ibh .btn{margin-left:auto}
-.ibt{white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.6;background:#f7f8fa;border-radius:10px;padding:10px 12px;margin:8px 0 0;max-height:420px;overflow:auto}
+.ibx.none{background:#fafbfc}.ibx .ibh b{font-size:15px}
+.ibt{white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.6;background:#f7f8fa;border-radius:10px;padding:10px 12px;margin:8px 0 0;max-height:none;overflow:visible}
 .repgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.repgrid>div>.card+.card{margin-top:16px}
 @media (max-width:980px){.repgrid{grid-template-columns:1fr}}
 .repgrid .card h3{display:flex;align-items:center;gap:8px}
@@ -1064,15 +1065,18 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
     L.push(`■ 내일 예정 (${md(nx)})`);nev.length?nev.forEach(([,e])=>L.push(expLine(e))):L.push('없음');L.push(`총 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
   }
   return L.join('\n')}
-// 받은 보고 (팀장): 그날 팀원 보고를 한 화면에
+// 받은 보고 (팀장): 출근보고 / 퇴근보고 중 하나만 골라 팀원 보고를 나란히
+let inboxKind=null;
 function renderInbox(v,tabH,d){
-  const dy=(S.daily||{})[d]||{},ms=sortedMembers(),tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
-  const cnt=k=>ms.filter(([id])=>((dy[id]||{}).rep||{})[k]).length;
+  if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
+  const dy=(S.daily||{})[d]||{},ms=sortedMembers(),k=inboxKind,tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const done=ms.filter(([id])=>((dy[id]||{}).rep||{})[k]).length;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
-      <span class="pill">출근보고 ${cnt('am')}/${ms.length}</span><span class="pill">퇴근보고 ${cnt('pm')}/${ms.length}</span></div></div>
-    <div class="inbox">${ms.map(([id,m])=>{const r=(dy[id]||{}).rep||{};return `<div class="card ibx"><h3>${esc(m.name)} <span class="muted">${esc(m.role||'')}</span></h3>
-      ${['am','pm'].map(k=>{const x=r[k],lbl=k==='am'?'출근보고':'퇴근보고';return `<div class="ibs"><div class="ibh"><b>${lbl}</b>${x?`<span class="rstat ok">${tm(x.at)} 저장</span>`:'<span class="rstat no">미작성</span>'}</div>${x?`<pre class="ibt">${esc(x.text)}</pre>`:''}</div>`}).join('')}</div>`}).join('')}</div>`;
+      <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button></div>
+      <span class="pill${done===ms.length?' g':''}">${done}/${ms.length} 작성</span></div></div>
+    <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?`<pre class="ibt">${esc(x.text.replace(/^\[[^\]]*\][^\n]*\n+/,''))}</pre>`:''}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
+  v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
 }
