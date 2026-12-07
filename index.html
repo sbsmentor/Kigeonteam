@@ -148,6 +148,13 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .dnum{cursor:pointer}.dnum:hover{background:#f2f4f6}.cd.today .dnum:hover{background:#1b64da}
 .tl .cardx .mm{font-size:13px;color:#333d4b;margin-top:6px;line-height:1.5;white-space:pre-wrap}
 .ev.can{cursor:pointer}.ev.can:hover{background:#eef2f7}
+.ev.done{opacity:.45;text-decoration:line-through}.tl .cardx.done{opacity:.5}.tl .cardx.done .n{text-decoration:line-through}
+.mbadge{display:inline-block;margin-left:auto;background:#e5484d;color:#fff;font-size:11px;font-weight:800;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 6px;vertical-align:2px}
+header h2 .mbadge{margin-left:8px}
+.ckb{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:999px;border:2px solid #d1d6db;background:#fff;color:#d1d6db;font-weight:900;font-size:14px}
+.ckb:hover{border-color:var(--green);color:var(--green)}.ckb.on{background:var(--green);border-color:var(--green);color:#fff}
+.tl .cardx{padding-right:50px}
+.btn.done{background:var(--green)}.btn.done:hover{background:#178a48}
 .calm .mday{background:#fff;border:1px solid #eef0f3;border-radius:14px;padding:12px;margin-bottom:8px}
 .calm .mday.today{border-color:#bcd5fb;background:#fafcff}
 .mdh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
@@ -340,7 +347,8 @@ function logout(){store.del('team5_me');me=null;location.hash='';location.reload
 
 // ── 메뉴·라우팅 ──
 function buildMenu(){
-  $('menu').innerHTML=PAGES.filter(p=>!p.admin||amAdmin()).map(p=>(p.admin?'<div class="sep"></div>':'')+`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}</a>`).join('');
+  $('menu').innerHTML=PAGES.filter(p=>!p.admin||amAdmin()).map(p=>(p.admin?'<div class="sep"></div>':'')+`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge hidden" id="calBadge"></span>':''}</a>`).join('');
+  updateBadges();
   if(curPage)document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage));
 }
 function route(){
@@ -356,6 +364,7 @@ function route(){
   if(RENDER[page.id])RENDER[page.id](v);
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
   window.scrollTo(0,y);
+  updateBadges();
 }
 
 // ── 모달 ──
@@ -518,7 +527,13 @@ const md=s=>(+s.slice(5,7))+'/'+(+s.slice(8,10));
 const short=n=>{n=String(n||'');return n.length>=3?n.slice(-2):n};
 const periodOf=d=>{const h=sortedPeriods().find(([,p])=>p.start<=d&&d<=p.end);return h?h[0]:null};
 function ensureCal(pid){if(!pid||calSubs[pid]||!db)return;calSubs[pid]=1;S.cal[pid]=S.cal[pid]||null;
-  R('cal/'+pid).on('value',s=>{S.cal[pid]=s.val()||{};rerender();if(drawerOpen)renderDrawer()})}
+  R('cal/'+pid).on('value',s=>{S.cal[pid]=s.val()||{};rerender();if(drawerOpen)renderDrawer();updateBadges()})}
+// 완료 안 한 내 일정 (오늘·지난 날짜, 이번·지난 영업월)
+function pendingList(){if(!me)return [];const t=todayStr(),ps=sortedPeriods().filter(([,p])=>p.start<=t).slice(-2),out=[];
+  ps.forEach(([pid])=>{ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(e.owner===me&&e.date<=t&&!e.done)out.push([id,e,pid])})});return out}
+function updateBadges(){if(typeof S==='undefined'||!me)return;const n=pendingList().length,mb=$('calBadge');
+  if(mb){mb.textContent=n;mb.classList.toggle('hidden',!n)}
+  const pt=$('pageTitle');if(pt){let hb=$('hdBadge');if(curPage==='calendar'&&n){if(!hb){hb=document.createElement('span');hb.id='hdBadge';hb.className='mbadge';pt.appendChild(hb)}hb.textContent=n;hb.title='완료 안 한 일정 '+n+'건'}else if(hb)hb.remove()}}
 const evColor=e=>calView==='team'?memCol(e.owner):(ETYPES[e.type]||ETYPES['교육']);
 const canEdit=e=>e.owner===me||amAdmin();
 function evList(view,from,to){
@@ -529,7 +544,7 @@ function evList(view,from,to){
 }
 function evChip(id,e,pid){
   const c=evColor(e),who=S.members[e.owner],tip=[e.time||'시간 미정',e.name,e.type,e.memo].filter(Boolean).join(' · ');
-  return `<div class="ev${canEdit(e)?' can':''}" ${canEdit(e)?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc(tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}</div>`;
+  return `<div class="ev${canEdit(e)?' can':''}${e.done?' done':''}" ${canEdit(e)?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc((e.done?'[완료] ':'')+tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}</div>`;
 }
 function stepPeriod(dir){const ps=sortedPeriods().map(x=>x[0]);const i=ps.indexOf(selPeriod);const j=Math.min(ps.length-1,Math.max(0,i+dir));if(j!==i){selPeriod=ps[j];route()}}
 RENDER.calendar=function(v){
@@ -597,7 +612,7 @@ function renderDrawer(){
   dw.innerHTML=`<div class="drw-h"><div class="top"><h3>${d===t?'오늘 일정':md(d)+' ('+DOWK[dowOf(d)]+') 일정'}<small>${md(d)} (${DOWK[dowOf(d)]}) · ${calView==='me'?'내 일정':'팀 전체'} ${list.length}건</small></h3><button class="xbtn" id="drwX" aria-label="닫기">✕</button></div>
     <div class="seg"><button class="${calView==='me'?'on':''}" data-dv="me">내 일정</button><button class="${calView==='team'?'on':''}" data-dv="team">팀 전체</button></div></div>
     <div class="drw-b">${du?`<div class="du" style="font-size:12px;margin-bottom:12px">당직 · ${esc(du)}</div>`:''}
-    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${canEdit(e)?' can':''}" ${canEdit(e)?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}"><div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
+    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${canEdit(e)?' can':''}${e.done?' done':''}" ${canEdit(e)?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${canEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
       :`<div class="empty">${d===t?'오늘':'이날'} ${calView==='me'?'내':'팀'} 일정이 없습니다.</div>`}
     ${calView==='me'?`<button class="abtn" id="drwAdd" style="width:100%;margin-top:6px">＋ 이 날짜에 일정 추가</button>`:''}
     </div>`;
@@ -605,9 +620,11 @@ function renderDrawer(){
   $('drwX').onclick=closeDrawer;
   dw.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{calView=b.dataset.dv;route()});
   dw.querySelectorAll('[data-dev]').forEach(el=>el.onclick=()=>openEvent(el.dataset.dev,null,el.dataset.pid));
+  dw.querySelectorAll('[data-done]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();toggleDone(b.dataset.done,b.dataset.pid)});
   if($('drwAdd'))$('drwAdd').onclick=()=>openEvent(null,d);
 }
 function closeDrawer(){drawerOpen=false;renderDrawer()}
+async function toggleDone(id,pid){const e=(S.cal[pid]||{})[id];if(!e||!canEdit(e))return;await R(`cal/${pid}/${id}`).update(e.done?{done:null,doneAt:null}:{done:true,doneAt:Date.now()});toast(e.done?'완료를 취소했습니다.':'완료했습니다.')}
 function normTime(v){v=String(v||'').trim();if(!v)return '';const m=v.match(/^(\d{1,2})[:시.]?\s*(\d{2})?\s*분?$/)||v.match(/^(\d{2})(\d{2})$/);if(!m)return null;const h=+m[1],mi=+(m[2]||0);if(h>23||mi>59)return null;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}
 function openEvent(id,date,pid){
   const e=id?(S.cal[pid]||{})[id]:{date,time:'',type:'',name:'',memo:'',owner:me};
@@ -621,9 +638,11 @@ function openEvent(id,date,pid){
     <label>이름</label><input class="inp" id="eNm" value="${esc(e.name||'')}">
     <label>내용 (필수)</label><input class="inp" id="eMemo" value="${esc(e.memo||'')}">
     <div class="err" id="evErr"></div>
-    ${id?'<button class="btn danger sm" id="evDel">일정 삭제</button>':''}
+    ${id?`<button class="btn ${e.done?'ghost':'done'} full" id="evDone" style="margin-top:6px">${e.done?'완료 취소':'✓ 완료'}</button>`:''}
+    ${id?'<button class="btn danger sm" id="evDel" style="margin-top:10px">일정 삭제</button>':''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   $('mCancel').onclick=closeModal;
+  if($('evDone'))$('evDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}};
   if($('evDel'))$('evDel').onclick=async()=>{const b=$('evDel');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 삭제';return}
     try{await R(`cal/${pid}/${id}`).remove();closeModal();toast('삭제했습니다.')}catch(er){$('evErr').textContent='삭제하지 못했습니다: '+er.message}};
   $('mSave').onclick=async()=>{
@@ -634,6 +653,7 @@ function openEvent(id,date,pid){
     if(!nm){$('evErr').textContent='이름을 넣어 주세요.';return}
     if(!memo){$('evErr').textContent='내용을 넣어 주세요.';return}
     const data={date:d,time:tm,type:$('eType').value.trim(),name:nm,memo,owner:e.owner,updatedAt:Date.now()};
+    if(e.done){data.done=true;data.doneAt=e.doneAt||Date.now()}
     try{
       if(id){const u={};u[`cal/${np}/${id}`]=data;if(np!==pid)u[`cal/${pid}/${id}`]=null;await db.ref(ROOT).update(u)}
       else await R('cal/'+np).push(data);
