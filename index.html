@@ -131,6 +131,16 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .dc{background:#fff;border:1px solid #eef0f3;border-radius:12px;padding:6px 7px;min-width:0;display:flex;flex-direction:column;gap:4px}
 .dc.out{background:transparent;border-color:transparent}.dc.today{border-color:var(--blue)}
 .dd2{font-size:12px;font-weight:700;color:var(--sub2)}.dc.sat .dd2,.drow.sat>span{color:#3182f6}.dc.sun .dd2,.drow.sun>span{color:var(--red)}
+.dview{min-height:30px;display:flex;align-items:center;background:#f7f8fa;border-radius:8px;padding:5px;cursor:pointer;min-width:0}.dc[data-dedit],.drow[data-dedit]{cursor:pointer}.dc[data-dedit]:hover{border-color:var(--blue)}
+.drow .dview{flex:1}.dempty{color:#b0b8c1;font-size:12px}
+.dmh{display:flex;align-items:center;gap:8px;margin-bottom:14px}.dnav{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;font-size:18px;color:var(--sub2);cursor:pointer}
+.dst{margin-left:auto;font-size:12px;color:var(--sub)}.dst.ok{color:var(--green)}.dst.bad{color:var(--red)}
+.dcur{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;padding:10px;background:#f7f8fa;border-radius:12px}
+.dchip2{display:inline-flex;align-items:center;background:#e5e8eb;border-radius:8px;padding:3px 3px 3px 10px;font-size:14px}.dchip2.me{background:#e8f3ff;color:var(--blue)}
+.dchip2 button{border:0;background:transparent;color:var(--sub2);font-size:12px;padding:3px 6px;border-radius:6px;cursor:pointer}.dchip2 button:hover{background:rgba(0,0,0,.07)}
+.dadd{display:flex;gap:8px;margin-top:10px}.dadd .inp{flex:1;margin:0}
+.dpool{display:flex;flex-wrap:wrap;gap:6px}.dpick{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;font-size:13.5px;font-weight:600;color:var(--sub2);cursor:pointer}
+.dpick.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .dtag{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;gap:3px;min-height:34px;width:100%;background:#f7f8fa;border:1px solid transparent;border-radius:8px;padding:4px;cursor:text;transition:background .3s,border-color .3s}
 .dtag:focus-within{border-color:var(--blue);background:#fff}.dtag.saved{background:#e7f6ec}.dtag.bad{border-color:var(--red)}
 .dtag::-webkit-scrollbar{display:none}
@@ -835,14 +845,40 @@ function openEvent(id,date,pid){
     }catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
 }
+// 당직 창: 이름 버튼을 눌러 넣고 빼기, × 지우기, ( ) 바뀐 당직자 표시. 바뀔 때마다 바로 저장
+function dutyPool(){
+  const cnt={};Object.values(S.duty||{}).forEach(v=>String(v).split(/\s+/).forEach(w=>{w=w.replace(/[()]/g,'');if(w&&!w.includes(':')&&w!=='지원')cnt[w]=(cnt[w]||0)+1}));
+  sortedMembers().forEach(([,m])=>{cnt[m.name]=(cnt[m.name]||0)+1000});
+  return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ko'));
+}
 function openDuty(d){
   if(!amAdmin())return;
-  openModal(`<h1 style="font-size:17px">당직</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]})</p>
-    <label>당직자 (비우면 삭제)</label><input class="inp" id="dVal" value="${esc((S.duty||{})[d]||'')}" placeholder="이기건/김기은">
-    <div class="err" id="dErr"></div>
-    <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  let list=String((S.duty||{})[d]||'').split(/\s+/).filter(Boolean);
+  const pool=dutyPool(),bare=w=>w.replace(/[()]/g,'');
+  const save=async()=>{const val=list.join(' ');S.duty=Object.assign({},S.duty,{[d]:val||undefined});try{await R('duty/'+d).set(val||null);const st=$('dSt');if(st){st.textContent='저장됨';st.className='dst ok'}}catch(er){const st=$('dSt');if(st){st.textContent='저장하지 못했습니다: '+er.message;st.className='dst bad'}}};
+  const draw=()=>{
+    const team=new Set(sortedMembers().map(([,m])=>m.name));
+    $('dCur').innerHTML=list.length?list.map((w,k)=>`<span class="dchip2${team.has(bare(w))?' me':''}"><b>${esc(w)}</b><button data-par="${k}" title="바뀐 당직자면 괄호로 표시">${/^\(.*\)$/.test(w)?'괄호 빼기':'바뀜'}</button><button data-del="${k}" title="지우기">×</button></span>`).join(''):'<span class="muted">아직 없습니다. 아래 이름을 누르거나 직접 써 주세요.</span>';
+    const on=new Set(list.map(bare));
+    $('dPool').innerHTML=['지원',...pool].map(n=>`<button class="dpick${on.has(n)?' on':''}" data-pick="${esc(n)}">${esc(n)}</button>`).join('');
+    $('dCur').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.del,1);draw();save()});
+    $('dCur').querySelectorAll('[data-par]').forEach(b=>b.onclick=()=>{const k=+b.dataset.par,w=list[k];list[k]=/^\(.*\)$/.test(w)?bare(w):'('+bare(w)+')';draw();save()});
+    $('dPool').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const n=b.dataset.pick,k=list.findIndex(w=>bare(w)===n);if(k>=0)list.splice(k,1);else list.push(n);draw();save()});
+  };
+  const w=dowOf(d);
+  openModal(`<div class="dmh"><button class="dnav" id="dPv" aria-label="전날">‹</button><h1 style="font-size:18px;margin:0">${md(d)} (${DOWK[w]}) 당직</h1><button class="dnav" id="dNx" aria-label="다음날">›</button><span class="dst" id="dSt"></span></div>
+    <div class="dcur" id="dCur"></div>
+    <div class="dadd"><input class="inp" id="dIn" placeholder="이름 직접 입력 후 Enter (예: 추당:박연우)"><button class="btn ghost" id="dAdd">추가</button></div>
+    <div class="muted" style="font-size:12px;margin:12px 0 6px">이름을 누르면 넣고, 한 번 더 누르면 뺍니다. 바뀐 당직자는 위에서 "바뀜"을 누르면 괄호로 표시됩니다.</div>
+    <div class="dpool" id="dPool"></div>
+    <div class="row-actions"><button class="btn ghost" id="dClr">비우기</button><button class="btn" id="mCancel">닫기</button></div>`,'wide');
+  const addTyped=()=>{const v=$('dIn').value.split(/[\s,]+/).filter(Boolean);if(!v.length)return;list.push(...v);$('dIn').value='';draw();save()};
+  $('dAdd').onclick=addTyped;
+  $('dIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();addTyped()}});
+  $('dClr').onclick=()=>{list=[];draw();save()};
   $('mCancel').onclick=closeModal;
-  $('mSave').onclick=async()=>{const val=$('dVal').value.trim();try{await R('duty/'+d).set(val||null);closeModal();toast('저장했습니다.')}catch(er){$('dErr').textContent='저장하지 못했습니다: '+er.message}};
+  $('dPv').onclick=()=>openDuty(addD(d,-1));$('dNx').onclick=()=>openDuty(addD(d,1));
+  draw();if(window.innerWidth<=760)$('dIn').blur();
 }
 
 // ══════════ 상담리스트 ══════════
@@ -1049,35 +1085,16 @@ function renderDutyAdmin(v,tabs){
   const p=S.periods[dutyPid],i=ps.findIndex(x=>x[0]===dutyPid),duty=S.duty||{},t=todayStr();
   const cell=d=>{const w=dowOf(d),cls=w===6?' sat':w===0?' sun':'';
     if(d<p.start||d>p.end)return `<div class="dc out${cls}"></div>`;
-    return `<div class="dc${cls}${d===t?' today':''}"><div class="dd2">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</div>${tagBox(d,duty[d])}</div>`};
+    return `<div class="dc${cls}${d===t?' today':''}"><div class="dd2">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</div><div class="dview">${dutyHtml(duty[d])||'<span class="dempty">＋ 입력</span>'}</div></div>`.replace('<div class="dc','<div data-dedit="'+d+'" class="dc')};
   let grid='';
   if(window.innerWidth>760){const s0=addD(p.start,-dowOf(p.start)),e0=addD(p.end,6-dowOf(p.end));
     grid='<div class="dcal">'+DOWK.map((k,x)=>`<div class="ch${x===6?' sat':x===0?' sun':''}">${k}</div>`).join('');for(let d=s0;d<=e0;d=addD(d,1))grid+=cell(d);grid+='</div>'}
-  else{grid='<div class="dlist">';for(let d=p.start;d<=p.end;d=addD(d,1)){const w=dowOf(d);grid+=`<label class="drow${w===6?' sat':w===0?' sun':''}"><span>${md(d)} (${DOWK[w]})</span>${tagBox(d,duty[d])}</label>`}grid+='</div>'}
+  else{grid='<div class="dlist">';for(let d=p.start;d<=p.end;d=addD(d,1)){const w=dowOf(d);grid+=`<div data-dedit="${d}" class="drow${w===6?' sat':w===0?' sun':''}"><span>${md(d)} (${DOWK[w]})</span><div class="dview">${dutyHtml(duty[d])||'<span class="dempty">＋ 입력</span>'}</div></div>`}grid+='</div>'}
   v.innerHTML=tabs+`<div class="card"><div class="calbar" style="margin-bottom:10px"><div class="l"><div class="pnav"><button id="dPrev"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name)} 당직<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="dNext"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div></div></div>
-    <p class="muted" style="margin:0 0 10px">이름을 쓰고 스페이스(또는 쉼표)를 누르면 칸이 되고 바로 저장됩니다. Enter는 다음 날짜, 빈 곳에서 백스페이스는 마지막 이름 지우기, 이름 칸을 누르면 고치기. 바뀐 당직자는 괄호로: (제갈배준)</p>${grid}</div>`;
+    <p class="muted" style="margin:0 0 10px">날짜를 누르면 당직 창이 열립니다.</p>${grid}</div>`;
   $('dPrev').onclick=()=>{dutyPid=ps[i-1][0];route()};$('dNext').onclick=()=>{dutyPid=ps[i+1][0];route()};
-  const boxes=[...v.querySelectorAll('.dtag')];
-  boxes.forEach((box,x)=>{
-    const d=box.dataset.dd,inp=box.querySelector('.dti');
-    const names=()=>[...box.querySelectorAll('.dchip')].map(c=>c.dataset.v);
-    const save=async()=>{const val=names().join(' '),cur=(S.duty||{})[d]||'';if(val===cur)return;
-      try{await R('duty/'+d).set(val||null);S.duty=Object.assign({},S.duty,{[d]:val||undefined});box.classList.remove('bad');box.classList.add('saved');setTimeout(()=>box.classList.remove('saved'),700)}
-      catch(er){toast('저장하지 못했습니다: '+er.message);box.classList.add('bad')}};
-    const add=w=>{w=w.trim();if(!w)return;const c=document.createElement('span');c.className='dchip';c.dataset.v=w;c.textContent=w;box.insertBefore(c,inp)};
-    const commit=()=>{const parts=inp.value.split(/[\s,]+/);const last=parts.pop();let ch=false;parts.forEach(w=>{if(w.trim()){add(w);ch=true}});inp.value=last;return ch};
-    inp.addEventListener('input',()=>{if(/[\s,]/.test(inp.value)&&commit())save()});
-    inp.addEventListener('keydown',e=>{
-      if(e.isComposing||e.keyCode===229)return;
-      if(e.key==='Enter'){e.preventDefault();inp.value+=' ';commit();inp.value='';save();const nx=boxes[x+1];if(nx)nx.querySelector('.dti').focus()}
-      else if(e.key==='Backspace'&&!inp.value){const c=box.querySelectorAll('.dchip');if(c.length){c[c.length-1].remove();save()}}
-    });
-    inp.addEventListener('blur',()=>{if(inp.value.trim()){inp.value+=' ';commit();inp.value='';save()}});
-    inp.addEventListener('focus',()=>{box.scrollLeft=box.scrollWidth});
-    box.addEventListener('click',e=>{const c=e.target.closest('.dchip');
-      if(c){if(inp.value.trim()){inp.value+=' ';commit()}inp.value=c.dataset.v;c.remove();save()}
-      inp.focus()});
-  });
+  v.querySelectorAll('[data-dedit]').forEach(el=>el.onclick=()=>openDuty(el.dataset.dedit));
+  fitDuty(v);
 }
 
 function openMember(id){
