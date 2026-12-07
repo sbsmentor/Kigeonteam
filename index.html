@@ -165,9 +165,10 @@ header h2 .mbadge{margin-left:8px}
 .ctb{border:1px solid #cfe0fb;background:#fff;color:var(--blue);border-radius:7px;font-size:11.5px;font-weight:800;padding:2px 8px;margin-left:4px}
 .ctb.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .qprev{margin-top:8px}.qr{display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 10px;background:#f7f8fa;border-radius:8px;margin-bottom:4px}.qr b{color:var(--blue);min-width:44px}.qr .qt{font-size:11.5px;font-weight:800;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:1px 7px}.qr.bad{background:#fdecec;color:#c03a2b}
-.qline{margin-bottom:6px}
+.qline{margin-bottom:6px}.qphone{margin:-2px 0 8px 24px;width:calc(100% - 24px);height:36px;background:#f7f9fd}
+.tel{color:var(--text);text-decoration:none}.tel:hover{color:var(--blue);text-decoration:underline}
 .inp.ta{height:auto;padding:10px 12px;line-height:1.55;resize:vertical;font-family:inherit}
-.csr{display:grid;grid-template-columns:70px 64px minmax(0,1fr) 64px 270px 110px 86px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px}
+.csr{display:grid;grid-template-columns:70px 64px minmax(0,1fr) 124px 64px 270px 110px 86px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px}
 .csr.h{background:#f9fafb;color:var(--sub);font-size:12px;font-weight:700;padding:10px 16px}
 .csr.can{cursor:pointer}.csr.can:hover{background:#fafbfd}.csr.open{background:#f5f9ff}
 .csr .r{text-align:right}.csr .c{text-align:center}.csr .nm b{font-weight:800}
@@ -664,6 +665,10 @@ function parseQuick(line){const t=line.trim().split(/\s+/).filter(Boolean);if(!t
   if(/^\d{1,2}([:시.]\d{0,2}분?)?$|^\d{3,4}$/.test(t[0])){const n=normTime(t[0]);if(n===null)return {err:'시간 "'+t[0]+'"을 알아볼 수 없습니다 (24시간 · 14:00처럼)'};time=n;t.shift()}
   if(!t.length)return {err:'이름이 없습니다'};
   return {time,name:t[0],type:t[1]||'',memo:t.slice(2).join(' ')}}
+const fmtPhone=v=>{const d=String(v||'').replace(/\D/g,'');if(!d)return '';
+  if(d.startsWith('02'))return d.length<=9?d.replace(/^(02)(\d{3})(\d{0,4})$/,'$1-$2-$3'):d.replace(/^(02)(\d{4})(\d{0,4})$/,'$1-$2-$3');
+  return d.length<=10?d.replace(/^(\d{3})(\d{3})(\d{0,4})$/,'$1-$2-$3'):d.replace(/^(\d{3})(\d{4})(\d{0,4}).*$/,'$1-$2-$3')};
+function phoneInput(el){el.addEventListener('input',()=>{const p=el.selectionStart===el.value.length;el.value=fmtPhone(el.value).replace(/-$/,'');if(p)el.selectionStart=el.selectionEnd=el.value.length})}
 function openQuick(date){
   openModal(`<h1 style="font-size:17px">일정 추가</h1><p class="sub">${esc(S.members[me].name)}</p>
     <label>날짜</label><input class="inp" id="qDate" type="date" value="${esc(date)}">
@@ -673,23 +678,28 @@ function openQuick(date){
     <div class="err" id="evErr"></div>
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   const box=$('qLines');
-  const lines=()=>[...box.querySelectorAll('input')];
-  const parse=()=>lines().map((el,i)=>[i+1,el.value]).filter(([,l])=>l.trim()).map(([n,l])=>[n,parseQuick(l)]);
-  const prev=()=>{const P=parse();$('qPrev').innerHTML=P.length?P.map(([n,q])=>q.err?`<div class="qr bad">${n}번째 줄: ${esc(q.err)}</div>`:`<div class="qr"><b>${q.time||'미정'}</b><span>${esc(q.name)}</span>${q.type?`<span class="qt">${esc(q.type)}</span>`:''}${q.memo?`<span class="muted">${esc(q.memo)}</span>`:''}</div>`).join(''):'';$('evErr').textContent=''};
+  const rows=()=>[...box.querySelectorAll('.qrow')];
+  const parse=()=>rows().map((r,i)=>[i+1,r.querySelector('.qline').value,r.querySelector('.qphone')]).filter(([,l])=>l.trim()).map(([n,l,ph])=>{const q=parseQuick(l);if(!q.err&&CS_TYPES[q.type])q.phone=fmtPhone(ph.value);return [n,q]});
+  const prev=()=>{const P=parse();$('qPrev').innerHTML=P.length?P.map(([n,q])=>q.err?`<div class="qr bad">${n}번째 줄: ${esc(q.err)}</div>`:`<div class="qr"><b>${q.time||'미정'}</b><span>${esc(q.name)}</span>${q.type?`<span class="qt">${esc(q.type)}</span>`:''}${q.phone?`<span>${esc(q.phone)}</span>`:''}${q.memo?`<span class="muted">${esc(q.memo)}</span>`:''}</div>`).join(''):'';$('evErr').textContent=''};
   let lastAdv=0;
-  const addLine=(after)=>{const el=document.createElement('input');el.className='inp qline';el.autocomplete='off';
-    if(after)after.after(el);else box.appendChild(el);
-    el.oninput=prev;
-    const adv=()=>{
-      if(!el.value.trim())return;const nx=el.nextElementSibling;if(nx&&!nx.value.trim()){nx.focus();return}addLine(el).focus()};
-    el.onkeydown=ev=>{
+  const addLine=(after)=>{
+    const row=document.createElement('div');row.className='qrow';
+    row.innerHTML='<input class="inp qline" autocomplete="off"><input class="inp qphone hidden" placeholder="전화번호" inputmode="tel" autocomplete="off">';
+    if(after)after.after(row);else box.appendChild(row);
+    const el=row.querySelector('.qline'),ph=row.querySelector('.qphone');phoneInput(ph);
+    const showPh=()=>{const q=parseQuick(el.value);ph.classList.toggle('hidden',!(q&&!q.err&&CS_TYPES[q.type]))};
+    el.oninput=()=>{showPh();prev()};ph.addEventListener('input',prev);
+    const next=()=>{const nx=row.nextElementSibling;if(nx&&!nx.querySelector('.qline').value.trim()){nx.querySelector('.qline').focus();return}addLine(row).focus()};
+    const adv=()=>{if(!el.value.trim())return;showPh();if(!ph.classList.contains('hidden')){ph.focus();return}next()};
+    const keys=(ev,isPh)=>{
       // 한글 입력 중 엔터: 글자 확정이 끝난 뒤 다음 칸으로 (윈도우·맥 모두 한 번만 넘어가게)
-      if(ev.key==='Enter'&&(ev.isComposing||ev.keyCode===229)){lastAdv=Date.now();if(!(ev.ctrlKey||ev.metaKey))setTimeout(adv,0);return}
+      if(ev.key==='Enter'&&(ev.isComposing||ev.keyCode===229)){lastAdv=Date.now();if(!(ev.ctrlKey||ev.metaKey))setTimeout(isPh?next:adv,0);return}
       if(ev.isComposing)return;
-      if(ev.key==='Enter'){ev.preventDefault();if(ev.ctrlKey||ev.metaKey){$('mSave').click();return}if(Date.now()-lastAdv<100)return;adv()}   // 맥에서 한글 확정 직후 따라오는 엔터 한 번은 무시
-      else if(ev.key==='Backspace'&&!el.value&&lines().length>1){ev.preventDefault();const pv=el.previousElementSibling||el.nextElementSibling;el.remove();pv.focus();prev()}
-      else if(ev.key==='ArrowDown'&&el.nextElementSibling){ev.preventDefault();el.nextElementSibling.focus()}
-      else if(ev.key==='ArrowUp'&&el.previousElementSibling){ev.preventDefault();el.previousElementSibling.focus()}};
+      if(ev.key==='Enter'){ev.preventDefault();if(ev.ctrlKey||ev.metaKey){$('mSave').click();return}if(Date.now()-lastAdv<100)return;isPh?next():adv()}   // 맥에서 한글 확정 직후 따라오는 엔터 한 번은 무시
+      else if(ev.key==='Backspace'&&!isPh&&!el.value&&rows().length>1){ev.preventDefault();const pv=row.previousElementSibling||row.nextElementSibling;row.remove();pv.querySelector('.qline').focus();prev()}
+      else if(ev.key==='ArrowDown'&&row.nextElementSibling){ev.preventDefault();row.nextElementSibling.querySelector('.qline').focus()}
+      else if(ev.key==='ArrowUp'&&row.previousElementSibling){ev.preventDefault();row.previousElementSibling.querySelector('.qline').focus()}};
+    el.onkeydown=ev=>keys(ev,false);ph.onkeydown=ev=>keys(ev,true);
     return el};
   addLine().focus();
   $('mCancel').onclick=closeModal;
@@ -699,7 +709,7 @@ function openQuick(date){
     const np=periodOf(d);if(!np){$('evErr').textContent='이 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.';return}
     if(!P.length){$('evErr').textContent='일정을 한 줄 이상 써 주세요.';return}
     const bad=P.find(([,q])=>q.err);if(bad){$('evErr').textContent=bad[0]+'번째 줄: '+bad[1].err;return}
-    const u={},now=Date.now();P.forEach(([,q],i)=>{u[`cal/${np}/${R('cal/'+np).push().key}`]={date:d,time:q.time,type:q.type,name:q.name,memo:q.memo,owner:me,updatedAt:now+i}});
+    const u={},now=Date.now();P.forEach(([,q],i)=>{const o={date:d,time:q.time,type:q.type,name:q.name,memo:q.memo,owner:me,updatedAt:now+i};if(q.phone)o.phone=q.phone;u[`cal/${np}/${R('cal/'+np).push().key}`]=o});
     try{await db.ref(ROOT).update(u);ensureCal(np);closeModal();toast(P.length+'건 저장했습니다.')}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
 }
@@ -713,12 +723,14 @@ function openEvent(id,date,pid){
     <label>날짜</label><input class="inp" id="eDate" type="date" value="${esc(e.date)}">
     <label>시간 (24시간 · 14:00처럼 입력, 비우면 시간 미정)</label><input class="inp" id="eTime" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(e.time||'')}">
     <label>종류</label><input class="inp" id="eType" autocomplete="off" value="${esc(e.type||'')}">
+    <div id="ePhWrap" class="${CS_TYPES[e.type]?'':'hidden'}"><label>전화번호</label><input class="inp" id="ePhone" inputmode="tel" value="${esc(e.phone||'')}"></div>
     <label>이름</label><input class="inp" id="eNm" value="${esc(e.name||'')}">
     <label>내용</label><input class="inp" id="eMemo" value="${esc(e.memo||'')}">
     <div class="err" id="evErr"></div>
     ${id?`<button class="btn ${e.done?'ghost':'done'} full" id="evDone" style="margin-top:6px">${e.done?'완료 취소':'✓ 완료'}</button>`:''}
     ${id?'<button class="btn danger sm" id="evDel" style="margin-top:10px">일정 삭제</button>':''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  phoneInput($('ePhone'));$('eType').addEventListener('input',()=>$('ePhWrap').classList.toggle('hidden',!CS_TYPES[$('eType').value.trim()]));
   $('mCancel').onclick=closeModal;
   if($('evDone'))$('evDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}};
   if($('evDel'))$('evDel').onclick=async()=>{const b=$('evDel');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 삭제';return}
@@ -732,6 +744,7 @@ function openEvent(id,date,pid){
     const data={date:d,time:tm,type:$('eType').value.trim(),name:nm,memo,owner:e.owner,updatedAt:Date.now()};
     if(e.done){data.done=true;data.doneAt=e.doneAt||Date.now()}
     if(e.cs)data.cs=e.cs;if(e.link)data.link=e.link;if(e.contact)data.contact=e.contact;
+    const ph=fmtPhone($('ePhone').value);if(ph&&CS_TYPES[data.type])data.phone=ph;
     try{
       if(id){const u={};u[`cal/${np}/${id}`]=data;if(np!==pid)u[`cal/${pid}/${id}`]=null;await db.ref(ROOT).update(u)}
       else await R('cal/'+np).push(data);
@@ -789,12 +802,13 @@ RENDER.consult=function(v){
     <div class="kpi"><div class="k">평균 수강료</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">완납·COD ${K.amtN}건 기준</div></div>
   </div>
   <div class="card" style="padding:0;overflow:hidden">
-    <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>방문</span><span>결과</span><span class="r">수강료</span><span class="c">팀장 확인</span></div>
+    <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>전화번호</span><span>방문</span><span>결과</span><span class="r">수강료</span><span class="c">팀장 확인</span></div>
     ${loading?'<div class="empty">불러오는 중…</div>':rows.length?rows.map(([id,e,pid],ri)=>{const c=e.cs||{},m=S.members[e.owner]||{};const dh=ri===0||rows[ri-1][1].date!==e.date;const dn=rows.filter(x=>x[1].date===e.date).length;return `${dh?`<div class="csd${e.date===todayStr()?' today':''}">${md(e.date)} (${DOWK[dowOf(e.date)]})${e.date===todayStr()?' · 오늘':''}<span>${dn}건</span></div>`:''}
       <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}" data-cs="${id}">
         <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
         <span>${esc(m.name||'')}</span>
         <span class="nm"><b>${esc(e.name||'')}</b> <span class="muted">${esc(e.type)}</span> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}</button><div class="muted ell">${esc(e.memo||'')}</div></span>
+        <span class="num">${e.phone?`<a class="tel" href="tel:${esc(e.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()">${esc(e.phone)}</a>`:'<span class="muted">—</span>'}</span>
         <span>${visitPill(c)}</span><span>${resultPill(c)}</span>
         <span class="r num">${c.amount?won(c.amount):'—'}</span>
         <span class="c">${amAdmin()?`<button class="okb${c.ok?' on':''}" data-ok="${id}">${c.ok?'✓ 확인':'확인'}</button>`:(c.ok?'<span class="cpill g">✓ 확인</span>':'<span class="muted">대기</span>')}</span>
