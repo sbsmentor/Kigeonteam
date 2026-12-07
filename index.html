@@ -472,6 +472,11 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const isAdmin=id=>!!(S.members[id]&&(S.members[id].admin||id==='m1'));
 const amAdmin=()=>isAdmin(me);
 const sortedMembers=(all)=>Object.entries(S.members).filter(([,m])=>all||m.active!==false).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+// 그날 팀원: 입사일 ~ 해촉일 사이 (해촉일 없이 삭제된 예전 팀원은 제외)
+const onDuty=(m,d)=>(!m.joined||m.joined<=d)&&(m.left?d<=m.left:m.active!==false);
+const membersOn=d=>sortedMembers(true).filter(([,m])=>onDuty(m,d));
+const leftOk=(m,start)=>m.left?m.left>=start:m.active!==false;   // 영업월 시작 전에 해촉했으면 그 영업월엔 안 나옴
+const membersIn=pid=>{const p=S.periods[pid]||{};return sortedMembers(true).filter(([,m])=>(!m.joined||m.joined<=(p.end||'9999'))&&leftOk(m,p.start||''))};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const sortedPeriods=()=>Object.entries(S.periods).sort((a,b)=>a[1].start<b[1].start?-1:1);
 function defaultPeriod(){
@@ -617,7 +622,7 @@ function periodRows(pid){
   const sales=S.sales[pid]||{},tg=(S.targets[pid]||{}).members||{};
   const ps0=(S.periods[pid]||{}).start||'9999';
   const au=autoSales(pid);
-  return sortedMembers(true).filter(([id,m])=>sales[id]||tg[id]||au[id]||(m.active!==false&&!(m.joined&&m.joined>ps0))).map(([id,m])=>{const d=sales[id]||{},a=au[id]||{nw:0,ad:0,rf:0};
+  return sortedMembers(true).filter(([id,m])=>sales[id]||tg[id]||au[id]||(leftOk(m,ps0)&&!(m.joined&&m.joined>ps0))).map(([id,m])=>{const d=sales[id]||{},a=au[id]||{nw:0,ad:0,rf:0};
     return {id,m,c:calc({new:toNum(d.new)+a.nw,add:toNum(d.add)+a.ad,refund:toNum(d.refund)+a.rf}),auto:a,target:toNum(tg[id]),d}});
 }
 
@@ -857,7 +862,7 @@ function openTargets(pid){
   if(!amAdmin())return;
   const tg=S.targets[pid]||{},mt=tg.members||{};
   const ps0=(S.periods[pid]||{}).start||'9999';
-  const ms=sortedMembers(true).filter(([id,m])=>mt[id]||(m.active!==false&&!(m.joined&&m.joined>ps0)));
+  const ms=sortedMembers(true).filter(([id,m])=>mt[id]||(leftOk(m,ps0)&&!(m.joined&&m.joined>ps0)));
   openModal(`<h1 style="font-size:17px">목표매출 설정</h1><p class="sub">${esc(S.periods[pid].name)} · 단위: 원</p>
     ${ms.map(([id,m])=>`<div class="mrow"><label>${esc(m.name)} <span class="muted">${esc(m.role||'')}</span></label><input class="inp r money" data-mid="${id}" inputmode="numeric" value="${mt[id]?won(mt[id]):''}"></div>`).join('')}
     <div class="calc"><div><span>팀 목표 (개인 목표 합계)</span><b class="num" id="tSum"></b></div></div>
@@ -937,7 +942,7 @@ RENDER.calendar=function(v){
   const duty=S.duty||{};
   const todayL=evList(calView,t,t),todayN=todayL.length,todayLeft=todayL.filter(x=>!x[1].done).length;
   const legend=calView==='team'
-    ?sortedMembers(true).filter(([id,m])=>m.active!==false).map(([id,m])=>`<span class="lg"><i style="background:${memCol(id)[1]}"></i>${esc(m.name)}</span>`).join('')
+    ?membersIn(pid).map(([id,m])=>`<span class="lg"><i style="background:${memCol(id)[1]}"></i>${esc(m.name)}</span>`).join('')
     :Object.entries(ETYPES).map(([k,c])=>`<span class="lg"><i style="background:${c[1]}"></i>${k}</span>`).join('')+'<span class="lg"><i style="background:#6b7684"></i>그 밖의 종류 (내 캘린더에만)</span>';
   const offH=d=>{const o=(S.off||{})[d]||{};return Object.entries(o).filter(([id])=>calView==='team'||id===me).filter(([id])=>S.members[id]).map(([id,x])=>`<div class="offc" style="--oc:${memCol(id)[1]}">${calView==='team'?esc(S.members[id].name)+' ':''}${esc(x.kind)}</div>`).join('')};
   const dayCell=(d)=>{
@@ -1248,7 +1253,7 @@ function ensureDaily(d){if(dailySubs[d]||!db)return;dailySubs[d]=1;S.daily=S.dai
 const CK_ITEMS=[['db','DB컨택 준비',null,null,570],['log','영업일지 작성',null,null,575],['am','출근보고','am',null,575],['blog','블로그 작성',null,null,630],['viral','바이럴보고',null,'viral',null]];
 const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 function afterDuty(d,mid){const nm=(S.members[mid]||{}).name;return !!nm&&String((S.duty||{})[addD(d,-1)]||'').split(/\s+/).some(t=>dsplit(t)[1].replace(/[()]/g,'')===nm)}   // 당직 다음 날은 11시 출근 → 마감 없음
-function ckNeeded(d,mid){const m=S.members[mid]||{};if(!m.name||m.role==='팀장'||m.active===false||holOf(d)||offOf(d,mid))return false;
+function ckNeeded(d,mid){const m=S.members[mid]||{};if(!m.name||m.role==='팀장'||!onDuty(m,d)||holOf(d)||offOf(d,mid))return false;
   const w=dowOf(d);if(w!==0&&w!==6)return true;
   return String((S.duty||{})[d]||'').split(/\s+/).some(t=>dsplit(t)[1].replace(/[()]/g,'')===m.name)}   // 주말은 당직 서는 날만
 function ckState(d,mid){const x=((S.daily||{})[d]||{})[mid]||{},c=x.chk||{},r=x.rep||{};
@@ -1306,7 +1311,7 @@ function periodStat(d,who){const pid=periodOf(d);if(!pid)return null;const p=S.p
   const tg=rows.reduce((a,r)=>a+r.target,0),net=rows.reduce((a,r)=>a+r.c.net,0);
   const left=Math.round((new Date(p.end)-new Date(d))/864e5);return {pid,p,tg,net,left}}
 function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='all',nm=team?'5팀':((S.members[who]||{}).name||'');
-  const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=callMembers(team?sortedMembers().map(x=>x[0]):[who]);
+  const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=callMembers(team?membersOn(d).map(x=>x[0]):[who]);
   const ev=repEvents(d,who),[tot,fix]=expSum(ev);
   if(kind==='am'){
     L.push(`[${nm} 출근보고] ${md(d)}(${w})`,'');
@@ -1347,19 +1352,19 @@ function virText(m,x){const L=[`${m.name} ${m.role||''}`.trim()];x=x||{};const b
   L.push('블로그 - '+(b.length?b.length+'건':'X'));b.forEach(o=>{const t=[o.kw,o.chars?'글자수 : '+Number(o.chars).toLocaleString('ko-KR'):''].filter(Boolean).join(' / ');L.push(o.url+(t?` (${t})`:''))});
   L.push('SNS - '+(sn.length?sn.length+'건':'X'));sn.forEach(u=>L.push(u));
   L.push('지식인 - '+(k.length?k.length+'건':'X'));k.forEach(u=>L.push(u));return L.join('\n')}
-function teamViralText(d){return ['게임강남 5팀','',''].concat(...sortedMembers().map(([id,m],i)=>[virText(m,virOf(d,id))].concat(i<sortedMembers().length-1?['','']:[]))).join('\n')}
+function teamViralText(d){const M=membersOn(d);return ['게임강남 5팀','',''].concat(...M.map(([id,m],i)=>[virText(m,virOf(d,id))].concat(i<M.length-1?['','']:[]))).join('\n')}
 // 바이럴 보고: 한 화면에 팀 전체. [불러오기] → 블로그·유튜브·지식인 자동, 틀린 것만 고치고, 인스타 등은 [수기 작성]
 let virManual=null,virLoadedOnce={};
 async function virSave(d,id,x){const m=S.members[id]||{};S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:x});
   await R(`daily/${d}/${id}`).update({vir:x,'rep/viral':{text:virText(m,x),at:Date.now()}})}
 let virLoading=null;
-async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=sortedMembers().filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.K});
+async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.K});
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
   try{for(const [k,[id,m]] of list.entries()){show(`${m.name} 불러오는 중… (${k+1}/${list.length})`);const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
       await virSave(d,id,virMerge(virOf(d,id),got))}
     toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
 function renderViral(v,tabH,d){
-  const ms=sortedMembers(),can=id=>id===me||amAdmin();
+  const ms=membersOn(d),can=id=>(id===me||amAdmin())&&(S.members[id]||{}).active!==false;
   const tag=id=>`<span class="vname" style="--oc:${memCol(id)[1]}">${esc((S.members[id]||{}).name||'')}</span>`;
   const del=(id,f,i)=>can(id)?`<button class="vx" data-vdel="${id}|${f}|${i}" title="빼기">✕</button>`:'';
   const sec=(f,title)=>{const rows=[];ms.forEach(([id])=>((virOf(d,id)||{})[f]||[]).forEach((o,i)=>rows.push([id,o,i])));const man=virManual===d+'|'+f,mine=ms.filter(([id])=>can(id));
@@ -1470,7 +1475,7 @@ function teamAmText(d){const ev=repEvents(d,'all').sort((a,b)=>(a[1].time||'99')
   return ['[5팀 출근 보고 ]','','■금일 예정',...(ev.length?ev.map(([,e])=>expLine(e)):['없음']),'',`총 가망 : ${fmtMan(tot)} / 확정 : ${fmtMan(fix)}`].join('\n')}
 function renderInbox(v,tabH,d){
   if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
-  const dy=(S.daily||{})[d]||{},ms=sortedMembers().filter(([,m])=>m.role!=='팀장'),k=inboxKind,tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const dy=(S.daily||{})[d]||{},ms=membersOn(d).filter(([,m])=>m.role!=='팀장'),k=inboxKind,tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
   const has=id=>((dy[id]||{}).rep||{})[k]||(k==='viral'&&virOf(d,id)),done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
@@ -1479,7 +1484,7 @@ function renderInbox(v,tabH,d){
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
   if($('virAll'))$('virAll').onclick=async()=>{const b=$('virAll');b.disabled=true;b.textContent='불러오는 중…';let n=0;
-    try{for(const [id,m] of sortedMembers()){const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.K))continue;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
+    try{for(const [id,m] of membersOn(d)){const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.K))continue;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
         const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}
       toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
   if($('tamCopy'))$('tamCopy').onclick=()=>{const t=k==='viral'?teamViralText(d):teamAmText(d);
@@ -1498,7 +1503,7 @@ RENDER.daily=function(v){
   if(repTab==='inbox'){renderInbox(v,tabH,d);return}
   const who=repWho,team=who==='all',mids=callMembers(team?sortedMembers().map(x=>x[0]):[who]),dy=(S.daily||{})[d]||{};
   const ev=repEvents(d,who),am=repTab==='am',key=am?'goal':'done';
-  const whoBtns=amAdmin()?sortedMembers().map(([id,m])=>[id,m.name]):[[me,(S.members[me]||{}).name||'']];
+  const whoBtns=amAdmin()?membersOn(d).map(([id,m])=>[id,m.name]):[[me,(S.members[me]||{}).name||'']];
   const canMe=m=>m===me||amAdmin();
   v.innerHTML=tabH+`<div class="calbar"><div class="l">
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
@@ -1542,7 +1547,7 @@ RENDER.consult=function(v){
   rows.forEach(([,e])=>{const c=e.cs||{};if(c.visit==='방문')K.vis++;if(c.visit==='취소')K.can++;if(c.result==='완납')K.full++;if(c.result==='COD')K.cod++;if(c.result==='미등록')K.no++;
     if((c.result==='완납'||c.result==='COD')&&c.amount){K.amt+=+c.amount;K.amtN++}if(c.ok)K.ok++});
   const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—';
-  const who=[['all','팀 전체'],...sortedMembers(true).filter(([,m])=>m.active!==false).map(([id,m])=>[id,m.name])];
+  const who=[['all','팀 전체'],...membersIn(selPeriod).map(([id,m])=>[id,m.name])];
   const reasons=rows.filter(([,e])=>(e.cs||{}).result==='미등록'||(e.cs||{}).visit==='취소');
   v.innerHTML=`
   <div class="calbar">
@@ -1840,12 +1845,13 @@ function openMember(id){
     <label>직책</label><input class="inp" id="eRole" value="${esc(m.role||'')}" placeholder="팀장 / 경력멘토 / 멘토">
     <label>순서</label><input class="inp" id="eOrd" inputmode="numeric" value="${m.order||''}">
     <label>입사일 (영업월 시작일 이후 입사면 다음 영업월부터 대시보드에 표시)</label><input class="inp" id="eJoin" type="date" value="${esc(m.joined||'')}">
+    <label>해촉일 (비워 두면 근무 중 · [팀원 삭제]를 누르면 오늘 날짜로 들어갑니다)</label><input class="inp" id="eLeft" type="date" value="${esc(m.left||'')}">
     <div class="err" id="eErr"></div>
     ${id&&id!==me?`<div style="display:flex;gap:8px;margin-top:4px"><button class="btn danger sm" id="ePw">비밀번호 1234로 초기화</button><button class="btn danger sm" id="eDel">팀원 삭제</button></div>`:''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   $('mCancel').onclick=closeModal;
-  if($('eDel'))$('eDel').onclick=async()=>{if(!await askConfirm(m.name+' 팀원을 삭제하시겠습니까?','로그인 목록과 팀원 목록에서 빠지고, 지난 매출 기록은 남습니다.'))return;
-    const u={[`members/${id}/active`]:false,[`roster/${id}/active`]:false};if(m.uid)u['uids/'+m.uid]=null;
+  if($('eDel'))$('eDel').onclick=async()=>{const lv=$('eLeft').value||todayStr();if(!await askConfirm(m.name+' 팀원을 삭제하시겠습니까?',`해촉일 ${md(lv)}로 기록됩니다. 로그인 목록과 팀원 목록에서 빠지고, 그날까지의 보고·매출 기록은 그 날짜에 그대로 보입니다.`))return;
+    const u={[`members/${id}/active`]:false,[`roster/${id}/active`]:false,[`members/${id}/left`]:lv};if(m.uid)u['uids/'+m.uid]=null;
     try{await db.ref(ROOT).update(u);closeModal();toast(m.name+' 팀원을 삭제했습니다.')}catch(e){$('eErr').textContent='삭제하지 못했습니다: '+e.message}};
   if($('ePw'))$('ePw').onclick=async()=>{const b=$('ePw');b.disabled=true;
     try{const a=await makeAccount(id,'1234');const u={['uids/'+a.uid]:id,[`members/${id}/uid`]:a.uid,[`roster/${id}/email`]:a.email};if(m.uid)u['uids/'+m.uid]=null;
@@ -1853,7 +1859,7 @@ function openMember(id){
     catch(e){$('eErr').textContent='초기화하지 못했습니다: '+e.message}b.disabled=false};
   $('mSave').onclick=async()=>{
     const name=$('eName').value.trim();if(!name){$('eErr').textContent='이름을 입력해 주세요.';return}
-    const data={name,role:$('eRole').value.trim(),order:toNum($('eOrd').value),joined:$('eJoin').value||null};
+    const data={name,role:$('eRole').value.trim(),order:toNum($('eOrd').value),joined:$('eJoin').value||null,left:$('eLeft').value||null};
     const sv=$('mSave');sv.disabled=true;
     try{
       const u={};
