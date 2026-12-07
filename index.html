@@ -495,7 +495,7 @@ const PAGES=[
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
   {id:'consult',icon:'📋',title:'매출 리스트'},
   {id:'work',icon:'💼',title:'업무'},
-  {id:'fee',icon:'🧾',title:'견적서'},
+  {id:'fee',icon:'💼',title:'업무 · 견적서',sub:true},
   {id:'daily',icon:'📝',title:'보고'},
   {id:'mentor',icon:'👥',title:'멘토'},
   {id:'admin',icon:'⚙️',title:'관리',admin:true}
@@ -603,18 +603,27 @@ async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash
 
 // ── 메뉴·라우팅 ──
 const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
-let admOpen=false;
+let admOpen=false,wkOpen=false,workTab='pgCal';
+const WORK_TABS=[['pgCal','일정'],['pgCall','수강생관리'],['pgTt','시간표'],['pgOpen','개강안내'],['pgAs','배정'],['pgMv','DB넘기기'],['pgGen','DB생성'],['pgCt','컨택'],['pgSl','매출현황'],['pgPl','매출계획'],['pgSp','수강계획'],['pgPay','월급'],['fee','견적서']];
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
-  let h=vis.filter(p=>!p.admin).map(link).join('');
+  let h='';
+  vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
+    if(p.id!=='work'){h+=link(p);return}
+    // 업무: 드롭다운 (예전 업무일지 탭 + 견적서)
+    const op=wkOpen||curPage==='work'||curPage==='fee';
+    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">💼 업무<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')}</div>`});
   if(amAdmin()){const op=admOpen||curPage==='admin';
     h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">⚙️ 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
   $('menu').innerHTML=h;
+  const mw=$('mWork');if(mw)mw.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mw.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mw.querySelector('.car').textContent=show?'▴':'▾';wkOpen=show};
+  $('menu').querySelectorAll('[data-wtab]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.wtab;wkOpen=true;$('nav').classList.remove('open');
+    if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
   const ma=$('mAdm');if(ma)ma.onclick=e=>{e.preventDefault();e.stopPropagation();admOpen=!(admOpen||curPage==='admin');if(!admOpen&&curPage==='admin')admOpen=false;
     const sub=ma.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);ma.querySelector('.car').textContent=show?'▴':'▾';admOpen=show};
   $('menu').querySelectorAll('[data-atab]').forEach(a=>a.onclick=e=>{e.preventDefault();adminTab=a.dataset.atab;admOpen=true;if(location.hash!=='#admin')location.hash='admin';else route();$('nav').classList.remove('open')});
   updateBadges();
-  if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'));
+  if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'));
 }
 function route(){
   const id=(location.hash||'#'+homePage()).slice(1);
@@ -625,7 +634,7 @@ function route(){
   curPage=page.id;
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
   buildMenu();
-  $('pageTitle').textContent=page.icon+' '+page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):'');
+  $('pageTitle').textContent=page.icon+' '+page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):page.id==='work'?' · '+((WORK_TABS.find(t=>t[0]===workTab)||[])[1]||''):'');
   document.title=page.title+' | 5팀 영업관리';
   $('estWrap').classList.toggle('hidden',page.id!=='fee');$('workWrap').classList.toggle('hidden',page.id!=='work');$('view').classList.toggle('hidden',page.id==='fee'||page.id==='work');
   const v=$('view'),y=window.scrollY;v.innerHTML='';
@@ -1610,7 +1619,9 @@ RENDER.daily=function(v){
 // 견적서: 업무일지의 '수강료 견적서·비교표' 그대로 (견적서 작성 · 비교표 · 동의서). 다른 화면 갔다 와도 작성 중인 내용 유지
 const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};
 // ── 업무 (예전 업무일지): 인트라넷 자료는 회사 PC에 열어 둔 인트라넷 창을 거쳐서 가져옴 ──
-RENDER.work=function(){window.KGW.imp();const f=$('workF');if(f.dataset.on)return;f.dataset.on='1';f.src='work.html?v='+Date.now()};
+RENDER.work=function(){window.KGW.imp();const f=$('workF');
+  const go=()=>{try{const b=f.contentDocument.querySelector('.tb[data-tab="'+workTab+'"]');if(b&&!b.classList.contains('on'))b.click()}catch(e){}};
+  if(f.dataset.on){go();return}f.dataset.on='1';f.onload=go;f.src='work.html?v='+Date.now()};
 const KG_ORIGIN='https://kegone.koreagroupware.com';
 const KGW_BM=`javascript:(()=>{const O='${location.origin}';if(!/kegone\\.koreagroupware\\.com$/.test(location.hostname)){alert('인트라넷(kegone) 화면에서 눌러 주세요.');return}const st=()=>{const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^kn_/.test(k))s[k]=localStorage.getItem(k)}return s};const hi=()=>({t:'kgw-ready',user:localStorage.getItem('user'),store:st()});if(!window.__kgwOn){window.__kgwOn=1;window.name='kgw';addEventListener('message',async e=>{if(e.origin!==O)return;const d=e.data||{};if(d.t==='kgw-hello'){e.source.postMessage(hi(),O);return}if(d.t!=='kgw-req'||!/^\\/api\\//.test(d.url))return;const o=d.opt||{},h=Object.assign({},o.headers||{},{Authorization:'Bearer '+(localStorage.getItem('accessToken')||'')});let b=o.body;if(o.fd){b=new FormData();o.fd.forEach(x=>x[2]?b.append(x[0],x[1],x[2]):b.append(x[0],x[1]))}try{const r=await fetch(d.url,{method:o.method||'GET',headers:h,body:b});e.source.postMessage({t:'kgw-res',id:d.id,status:r.status,body:await r.text()},O)}catch(x){e.source.postMessage({t:'kgw-res',id:d.id,status:0,err:String(x)},O)}})}const m=document.createElement('div');m.textContent='✓ 5팀 영업관리 업무와 연결됐습니다. 이 인트라넷 창은 닫지 말고 두세요.';m.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#191f28;color:#ffd84d;padding:12px 20px;border-radius:999px;z-index:2147483647;font:700 14px sans-serif';document.body.appendChild(m);setTimeout(()=>m.remove(),4000);if(window.opener&&!window.opener.closed){try{window.opener.postMessage(hi(),O)}catch(e){}}else window.open(O+'${location.pathname}#work','kgsite')})()`;
 window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
