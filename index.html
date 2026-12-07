@@ -167,7 +167,7 @@ header h2 .mbadge{margin-left:8px}
 .qprev{margin-top:8px}.qr{display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 10px;background:#f7f8fa;border-radius:8px;margin-bottom:4px}.qr b{color:var(--blue);min-width:44px}.qr .qt{font-size:11.5px;font-weight:800;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:1px 7px}.qr.bad{background:#fdecec;color:#c03a2b}
 .qline{margin-bottom:6px}
 .inp.ta{height:auto;padding:10px 12px;line-height:1.55;resize:vertical;font-family:inherit}
-.csr{display:grid;grid-template-columns:70px 64px minmax(0,1fr) 64px 70px 110px 86px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px}
+.csr{display:grid;grid-template-columns:70px 64px minmax(0,1fr) 64px 190px 110px 86px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px}
 .csr.h{background:#f9fafb;color:var(--sub);font-size:12px;font-weight:700;padding:10px 16px}
 .csr.can{cursor:pointer}.csr.can:hover{background:#fafbfd}.csr.open{background:#f5f9ff}
 .csr .r{text-align:right}.csr .c{text-align:center}.csr .nm b{font-weight:800}
@@ -753,7 +753,7 @@ function csRows(pid){
 }
 const csPill=(t,cls)=>`<span class="cpill ${cls}">${t}</span>`;
 function visitPill(cs){return cs.visit==='방문'?csPill('방문','g'):cs.visit==='취소'?csPill('취소','r'):csPill('예정','n')}
-function resultPill(cs){return cs.result==='완납'?csPill('완납','g'):cs.result==='COD'?csPill('COD','b'):cs.result==='미등록'?csPill('미등록','r'):'<span class="muted">—</span>'}
+function resultPill(cs){return cs.result==='완납'?csPill('완납','g')+(cs.detail?`<div class="muted" style="margin-top:3px">${esc(cs.detail)}</div>`:''):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/${won(cs.amount)})`:'COD','b')+(cs.amount?`<div class="muted" style="margin-top:3px">잔액 ${won(Math.max(0,cs.amount-(cs.paid||0)))}</div>`:''):cs.result==='미등록'?csPill('미등록','r'):'<span class="muted">—</span>'}
 RENDER.consult=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
@@ -776,10 +776,10 @@ RENDER.consult=function(v){
     <div class="kpi"><div class="k">상담</div><div class="v num">${K.n}건</div><div class="s">팀장 확인 ${K.ok} / ${K.n}</div></div>
     <div class="kpi"><div class="k">내방률</div><div class="v num">${pc(K.vis,K.vis+K.can)}</div><div class="s">방문 ${K.vis} · 취소 ${K.can}</div></div>
     <div class="kpi best"><div class="k">등록률</div><div class="v num">${pc(K.full+K.cod,K.vis)}</div><div class="s">완납 ${K.full} · COD ${K.cod} · 미등록 ${K.no}</div></div>
-    <div class="kpi"><div class="k">평균 등록금액</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">완납·COD ${K.amtN}건 기준</div></div>
+    <div class="kpi"><div class="k">평균 수강료</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">완납·COD ${K.amtN}건 기준</div></div>
   </div>
   <div class="card" style="padding:0;overflow:hidden">
-    <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>방문</span><span>결과</span><span class="r">금액</span><span class="c">팀장 확인</span></div>
+    <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>방문</span><span>결과</span><span class="r">수강료</span><span class="c">팀장 확인</span></div>
     ${loading?'<div class="empty">불러오는 중…</div>':rows.length?rows.map(([id,e,pid],ri)=>{const c=e.cs||{},m=S.members[e.owner]||{};const dh=ri===0||rows[ri-1][1].date!==e.date;const dn=rows.filter(x=>x[1].date===e.date).length;return `${dh?`<div class="csd${e.date===todayStr()?' today':''}">${md(e.date)} (${DOWK[dowOf(e.date)]})${e.date===todayStr()?' · 오늘':''}<span>${dn}건</span></div>`:''}
       <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}" data-cs="${id}">
         <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
@@ -810,17 +810,21 @@ function drawCsForm(pid,id){
   box.innerHTML=`
     <div class="frow"><span class="fl">방문</span>${chip('visit','방문')}${chip('visit','취소')}</div>
     ${d.visit==='방문'?`<div class="frow"><span class="fl">결과</span>${chip('result','완납')}${chip('result','COD')}${chip('result','미등록')}</div>`:''}
-    ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">금액</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):''}"${own?'':' disabled'}><span class="muted">원</span></div>`:''}
+    ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):''}"${own?'':' disabled'}><span class="muted">원</span></div>`:''}
+    ${d.visit==='방문'&&d.result==='완납'?`<div class="frow"><span class="fl">등록 내용</span><input class="inp" id="csDetail" style="max-width:320px" value="${esc(d.detail||'')}"${own?'':' disabled'}><span class="muted">예: 4+2 교상 20</span></div>`:''}
+    ${d.visit==='방문'&&d.result==='COD'?`<div class="frow"><span class="fl">입금액</span><input class="inp r money" id="csPaid" inputmode="numeric" style="max-width:200px" value="${d.paid?won(d.paid):''}"${own?'':' disabled'}><span class="muted">원 · 잔액 <b id="csBal">${won(Math.max(0,(d.amount||0)-(d.paid||0)))}</b>원</span></div>`:''}
     ${d.visit==='취소'||d.result==='미등록'?`<div class="frow"><span class="fl">사유</span><input class="inp" id="csReason" value="${esc(d.reason||'')}"${own?'':' disabled'}></div>`:''}
     ${needCol?`<div class="frow"><span class="fl">회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">저장하면 담당자 캘린더에 "회수" 일정이 생깁니다</span></div>`:''}
-    <div class="frow"><span class="fl">재컨택</span><input class="inp" id="csRecD" type="date" style="max-width:170px" value="${esc(d.recDate||'')}"${adm?'':' disabled'}><input class="inp" id="csRecT" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.recTime||'')}"${adm?'':' disabled'}><span class="muted">${adm?'팀장 입력 · 담당자 캘린더에 "재상담" 일정이 생깁니다':'팀장이 정해 줍니다'}</span></div>
+    ${d.visit==='방문'&&(d.result==='완납'||d.result==='COD')?'':`<div class="frow"><span class="fl">재컨택</span><input class="inp" id="csRecD" type="date" style="max-width:170px" value="${esc(d.recDate||'')}"${adm?'':' disabled'}><input class="inp" id="csRecT" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.recTime||'')}"${adm?'':' disabled'}><span class="muted">${adm?'팀장 입력 · 담당자 캘린더에 "재상담" 일정이 생깁니다':'팀장이 정해 줍니다'}</span></div>`}
     <div class="err" id="csErr"></div>
     ${own||adm?`<div class="frow" style="justify-content:flex-end"><button class="btn ghost sm" id="csCancel">닫기</button><button class="btn sm" id="csSave">저장</button></div>`:''}`;
   box.onclick=ev=>ev.stopPropagation();
-  const keep=()=>{const g=i=>$(i)?$(i).value:undefined;if(g('csAmt')!==undefined)d.amount=toNum(g('csAmt'));if(g('csReason')!==undefined)d.reason=g('csReason');
-    if(g('csColD')!==undefined){d.colDate=g('csColD');d.colTime=g('csColT')}d.recDate=g('csRecD');d.recTime=g('csRecT')};
+  const keep=()=>{const g=i=>$(i)?$(i).value:undefined;if(g('csAmt')!==undefined)d.amount=toNum(g('csAmt'));if(g('csDetail')!==undefined)d.detail=g('csDetail');if(g('csPaid')!==undefined)d.paid=toNum(g('csPaid'));if(g('csReason')!==undefined)d.reason=g('csReason');
+    if(g('csColD')!==undefined){d.colDate=g('csColD');d.colTime=g('csColT')}if(g('csRecD')!==undefined){d.recDate=g('csRecD');d.recTime=g('csRecT')}};
   box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.k,val=b.dataset.v;d[k]=d[k]===val?null:val;if(k==='visit'&&d.visit!=='방문'){d.result=null}drawCsForm(pid,id)});
   moneyInputs(box);
+  const bal=()=>{if($('csBal'))$('csBal').textContent=won(Math.max(0,toNum(($('csAmt')||{}).value)-toNum(($('csPaid')||{}).value)))};
+  box.querySelectorAll('input.money').forEach(i=>i.addEventListener('calc',bal));
   if($('csCancel'))$('csCancel').onclick=()=>{csOpen=null;csDraft=null;route()};
   if($('csSave'))$('csSave').onclick=async()=>{keep();try{await saveCs(pid,id,e,d);csOpen=null;csDraft=null;route();toast('저장했습니다.')}catch(er){$('csErr').textContent=er.message}};
 }
@@ -831,8 +835,11 @@ async function saveCs(pid,id,e,d){
   const cs={visit:d.visit||null,result:d.visit==='방문'?(d.result||null):null,amount:d.visit==='방문'&&d.result&&d.amount?d.amount:null,
     reason:(d.visit==='취소'||d.result==='미등록')&&d.reason?d.reason.trim():null,
     colDate:needCol&&d.colDate?d.colDate:null,colTime:needCol&&d.colDate?ct:null,
-    recDate:d.recDate||null,recTime:d.recDate?rt:null,ok:(e.cs||{}).ok||null,okAt:(e.cs||{}).okAt||null};
+    recDate:d.recDate||null,recTime:d.recDate?rt:null,ok:(e.cs||{}).ok||null,okAt:(e.cs||{}).okAt||null,
+    detail:d.visit==='방문'&&d.result==='완납'&&d.detail?d.detail.trim():null,paid:d.visit==='방문'&&d.result==='COD'&&d.paid?d.paid:null};
   if(!amAdmin()){cs.recDate=(e.cs||{}).recDate||null;cs.recTime=(e.cs||{}).recTime||null}
+  if(cs.result==='완납'||cs.result==='COD'){cs.recDate=null;cs.recTime=null}   // 완납·COD는 재컨택 없음
+  if(cs.result==='COD'&&cs.paid&&cs.amount&&cs.paid>cs.amount)throw new Error('입금액이 수강료보다 큽니다.');
   const u={},old=e.cs||{};
   // 연결 일정: 회수(id_col) · 재상담(id_rec). 날짜·시간이 같으면 회수 하나만
   const want=[];
