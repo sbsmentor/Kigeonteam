@@ -290,7 +290,7 @@ header h2 .mbadge{margin-left:8px}
 .mcg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:8px}.mcg>div{min-width:0}.mcg span{display:block;font-size:11.5px;color:var(--sub)}.mcg b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.mcg b.neg{color:var(--red)}.mcg small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc .upd{font-size:11px;color:var(--sub);margin-top:6px}
 @media (max-width:760px){
-  .card .tbl-wrap:has(table.t thead th:nth-child(10)){display:none}.mcards{display:block}
+  .card .tbl-wrap.dashtbl{display:none}.mcards{display:block}
   .mdh{gap:6px}.mdh>b{flex:none;white-space:nowrap}.mdh .dbtn,.mdh .cnt{flex:none;white-space:nowrap}.mdh .dty{flex:1 1 auto}
   .legend{font-size:12px;gap:4px 10px}
   .csr{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"nm nm nm nm" "tm ph ph ow" "vs rs am ok";gap:6px 10px;padding:12px 14px}
@@ -610,8 +610,8 @@ RENDER.dashboard=function(v){
   </div>
   <div class="card">
     <h3>개인별 매출 <span class="muted">매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원</span></h3>
-    <div class="tbl-wrap"><table class="t">
-      <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th><th></th></tr></thead>
+    <div class="tbl-wrap dashtbl"><table class="t">
+      <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th></tr></thead>
       <tbody>
       ${rows.map(r=>`<tr>
         <td class="who"><b>${esc(r.m.name)}</b><span>${esc(r.m.role||'')}</span>${r.d.updatedAt?`<div class="upd">${esc(r.d.updatedBy||'')} ${new Date(r.d.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 수정</div>`:''}</td>
@@ -623,13 +623,12 @@ RENDER.dashboard=function(v){
         <td class="num">${pct(r.c.rf,r.c.total)}</td>
         <td class="num"><b>${won(r.c.net)}</b></td>
         <td>${r.target?`<span class="pill${r.c.net>=r.target?' g':''}">${pct(r.c.net,r.target)}</span>`:'—'}</td>
-        <td>${(r.id===me||amAdmin())?`<button class="btn ghost sm" data-edit="${r.id}">입력</button>`:''}</td>
       </tr>`).join('')}
-      <tr class="total"><td>팀 합계</td><td class="num">${teamTarget?won(teamTarget):'—'}</td><td class="num">${won(T.total)}</td><td class="num">${won(T.nw)}</td><td class="num">${won(T.ad)}</td><td class="num${T.rf?' neg':''}">${won(T.rf)}</td><td class="num">${pct(T.rf,T.total)}</td><td class="num">${won(T.net)}</td><td>${teamTarget?`<span class="pill${T.net>=teamTarget?' g':''}">${pct(T.net,teamTarget)}</span>`:'—'}</td><td></td></tr>
+      <tr class="total"><td>팀 합계</td><td class="num">${teamTarget?won(teamTarget):'—'}</td><td class="num">${won(T.total)}</td><td class="num">${won(T.nw)}</td><td class="num">${won(T.ad)}</td><td class="num${T.rf?' neg':''}">${won(T.rf)}</td><td class="num">${pct(T.rf,T.total)}</td><td class="num">${won(T.net)}</td><td>${teamTarget?`<span class="pill${T.net>=teamTarget?' g':''}">${pct(T.net,teamTarget)}</span>`:'—'}</td></tr>
       </tbody>
     </table></div>
     <div class="mcards">${rows.map(r=>`<div class="mc">
-      <div class="mch"><b>${esc(r.m.name)}</b><span>${esc(r.m.role||'')}</span>${r.target?`<span class="pill${r.c.net>=r.target?' g':''}">${pct(r.c.net,r.target)}</span>`:''}${(r.id===me||amAdmin())?`<button class="btn ghost sm" data-edit="${r.id}">입력</button>`:''}</div>
+      <div class="mch"><b>${esc(r.m.name)}</b><span>${esc(r.m.role||'')}</span>${r.target?`<span class="pill${r.c.net>=r.target?' g':''}">${pct(r.c.net,r.target)}</span>`:''}</div>
       ${r.target?`<div class="bar"><i style="width:${Math.min(100,r.c.net/r.target*100)}%"></i></div>`:''}
       <div class="mcg"><div><span>순매출</span><b>${won(r.c.net)}</b></div><div><span>목표</span><b>${r.target?won(r.target):'—'}</b></div>
       <div><span>총매출</span><b>${won(r.c.total)}</b><small>신규 ${won(r.c.nw)} · 추가 ${won(r.c.ad)}</small></div><div><span>환불</span><b class="${r.c.rf?'neg':''}">${won(r.c.rf)}</b><small>환불율 ${pct(r.c.rf,r.c.total)}</small></div></div>
@@ -639,7 +638,6 @@ RENDER.dashboard=function(v){
     </div>
   </div>`;
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
-  v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openSales(pid,b.dataset.edit));
 };
 
 function openSales(pid,mid){
