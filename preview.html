@@ -1577,7 +1577,7 @@ const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'
 RENDER.fee=function(){const f=$('estF');if(f.dataset.on)return;f.dataset.on='1';
   f.onload=()=>{try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
     if(mi){mi.value=m.name||'';mi.dispatchEvent(new Event('input'))}if(ph){ph.value=m.phone||PHONES[m.name]||ph.value;ph.dispatchEvent(new Event('input'))}}catch(e){}};
-  f.src='estimate.html'};
+  f.src='estimate.html?v='+Date.now()};   // 매번 새로 받아서 옛날 견적서 화면이 남지 않게
 RENDER.consult=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
