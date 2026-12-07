@@ -137,6 +137,12 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .drow .dgrid{grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px}
 .dcd[data-dedit]{cursor:pointer}.cd.dcd[data-dedit]:hover{border-color:var(--blue)}
 #drw .dty{cursor:default}
+.repgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.repgrid>div>.card+.card{margin-top:16px}
+@media (max-width:980px){.repgrid{grid-template-columns:1fr}}
+.repgrid .card h3{display:flex;align-items:center;gap:8px}
+.exrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f2f4f6;font-size:13.5px}.exrow>.num{width:44px;flex:none;color:var(--sub2)}
+.exin{margin-left:auto;display:flex;align-items:center;gap:4px}.exin .inp{width:80px;margin:0;padding:6px 8px}
+.callrow{display:flex;align-items:center;gap:10px;padding:6px 0;flex-wrap:wrap}.callrow>b{width:56px}.callrow label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub2);margin:0}.callrow .inp{width:64px;margin:0;padding:6px 8px}
 .hname{font-size:11px;font-weight:700;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:-2px 0 4px}
 .mdh .hname{margin:0;flex:none}.mday.hol .mdh b{color:var(--red)}
 .fbtns{gap:6px}.csr.open{cursor:default}
@@ -432,7 +438,7 @@ function subscribe(){
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
   });
 }
-function rerender(){if(me&&curPage&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty'))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
+function rerender(){if(me&&curPage&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
 // ── 로그인 ──
 function fillLogin(){
@@ -993,13 +999,104 @@ function colInfo(e){const o=colOrigin(e);if(!o)return null;const oc=o[2].cs||{},
   const due=(e.cs||{}).left!=null?(e.cs.left+got):oc.amount?Math.max(0,oc.amount-(oc.paid||0)+got):null;
   return {oid:o[0],opid:o[1],o:o[2],oc,due,got}}
 // ══════════ 보고 (오전 · 오후 · 바이럴) ══════════
-let repTab='am';
+// daily/{날짜}/{팀원}: {goal:{gen,old,made}, done:{gen,old,made}} · 일정 가망: cal/../exp={amt(만원),pct}
+let repTab='am',repDate=null,repWho=null;
+const dailySubs={};
+function ensureDaily(d){if(dailySubs[d]||!db)return;dailySubs[d]=1;S.daily=S.daily||{};R('daily/'+d).on('value',s=>{S.daily[d]=s.val()||{};if(curPage==='daily'&&!repTyping())rerender()})}
+const repTyping=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#view')&&a.tagName==='INPUT'};
+const man=n=>Math.round((Number(n)||0)/10000);   // 원 → 만원
+const fmtMan=n=>(Number(n)||0).toLocaleString('ko-KR');
+const REP_TYPES={'추가':1,'상담':1,'재상담':1,'회수':1};
+function repEvents(d,who){const out=[];for(const k in S.cal)for(const id in (S.cal[k]||{})){const e=S.cal[k][id];if(e.date===d&&REP_TYPES[e.type]&&(who==='all'||e.owner===who))out.push([id,e,k])}
+  return out.sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1)}
+const hhmm=t=>t?(t.endsWith(':00')?(+t.slice(0,2))+'시':(+t.slice(0,2))+'시'+t.slice(3)):'시간미정';
+function expLine(e){const x=e.exp||{},m=S.members[e.owner]||{};return [hhmm(e.time),e.name||'',x.amt?fmtMan(x.amt):'',m.name||'',e.type,x.pct!=null&&x.pct!==''?x.pct+'%':''].filter(Boolean).join(' ')}
+function expSum(list){let tot=0,fix=0;list.forEach(([,e])=>{const x=e.exp||{};tot+=+x.amt||0;if(+x.pct>=100)fix+=+x.amt||0});return [tot,fix]}
+// 그날 들어온 돈 (대시보드 자동 합산과 같은 기준)
+function dayMoney(d,who){const r={nw:0,ad:0,col:0,rf:0};
+  const all=[];for(const k in S.cal)for(const id in (S.cal[k]||{}))all.push([id,S.cal[k][id]]);
+  const colGot={};all.forEach(([,e])=>{if(isCol(e)&&e.cs&&e.cs.got){const o=colOrigin(e);if(o)colGot[o[0]]=(colGot[o[0]]||0)+e.cs.got}});
+  all.forEach(([id,e])=>{if(e.date!==d||(who!=='all'&&e.owner!==who))return;const c=e.cs||{};
+    if(e.type==='환불'){r.rf+=c.refund||0;return}
+    if(isCol(e)){r.col+=c.got||0;return}
+    if(e.type!=='상담'&&e.type!=='재상담'&&e.type!=='추가')return;
+    const paid=c.result==='완납'?(c.paid||c.amount||0):(c.result==='COD'||c.result==='환불')?(c.paid||0):0;
+    r[e.type==='추가'?'ad':'nw']+=Math.max(0,paid-(colGot[id]||0))});
+  return r}
+function periodStat(d,who){const pid=periodOf(d);if(!pid)return null;const p=S.periods[pid];
+  const rows=periodRows(pid).filter(r=>who==='all'||r.id===who);
+  const tg=rows.reduce((a,r)=>a+r.target,0),net=rows.reduce((a,r)=>a+r.c.net,0);
+  const left=Math.round((new Date(p.end)-new Date(d))/864e5);return {pid,p,tg,net,left}}
+function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='all',nm=team?'5팀':((S.members[who]||{}).name||'');
+  const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=team?sortedMembers().map(x=>x[0]):[who];
+  const ev=repEvents(d,who),[tot,fix]=expSum(ev);
+  if(kind==='am'){
+    L.push(`[${nm} 출근보고] ${md(d)}(${w})`,'');
+    if(ps){const rem=Math.max(0,ps.tg-ps.net),days=ps.left+1;L.push('■ 영업월 현황',`목표 ${fmtMan(man(ps.tg))} / 순매출 ${fmtMan(man(ps.net))} (${ps.tg?(ps.net/ps.tg*100).toFixed(1):'0'}%)`,`마감 D-${ps.left} · 남은 ${fmtMan(man(rem))} → 하루 필요 ${fmtMan(man(rem/days))}`,'')}
+    L.push('■ 금일 예정 (추가·상담·회수)');ev.length?ev.forEach(([,e])=>L.push(expLine(e))):L.push('없음');
+    L.push(`총 가망 ${fmtMan(tot)} / 확정 ${fmtMan(fix)}`,'');
+    L.push('■ 콜 목표');mids.forEach(m=>{const g=(dy[m]||{}).goal||{};L.push(`${team?(S.members[m]||{}).name+' ':''}생성DB ${g.gen||0} · 구DB ${g.old||0} → 메이드 목표 ${g.made||0}`)});
+  }else{
+    L.push(`[${nm} 퇴근보고] ${md(d)}(${w})`,'');
+    const cnt=t=>{const l=ev.filter(([,e])=>t.includes(e.type));return [l.filter(([,e])=>e.done||(e.cs&&(e.cs.visit||e.cs.collect))).length,l.length,l]};
+    const [sd,sn,sl]=cnt(['상담','재상담']),[ad,an]=cnt(['추가']),[cd,cn]=cnt(['회수']);
+    const vis=sl.filter(([,e])=>(e.cs||{}).visit==='방문').length,can=sl.filter(([,e])=>(e.cs||{}).visit==='취소').length;
+    const reg=ev.filter(([,e])=>['완납','COD'].includes((e.cs||{}).result)),full=reg.filter(([,e])=>e.cs.result==='완납').length;
+    const no=ev.filter(([,e])=>(e.cs||{}).result==='미등록').length;
+    L.push('■ 예정 대비 결과',`상담 ${sd}/${sn} (내방 ${vis} · 취소 ${can}) · 추가 ${ad}/${an} · 회수 ${cd}/${cn}`,`등록 ${reg.length} (완납 ${full} · COD ${reg.length-full}) · 미등록 ${no}`,'');
+    const mo=dayMoney(d,who),net=mo.nw+mo.ad+mo.col-mo.rf;
+    L.push('■ 금일 매출',`신규 ${fmtMan(man(mo.nw))} · 추가 ${fmtMan(man(mo.ad))} · 회수 ${fmtMan(man(mo.col))} · 환불 ${fmtMan(man(mo.rf))} → 순 ${fmtMan(man(net))}`);
+    if(tot)L.push(`아침 가망 ${fmtMan(tot)} 대비 ${Math.round(man(net)/tot*100)}%`);L.push('');
+    L.push('■ 콜·메이드');let ct=0,mt=0;mids.forEach(m=>{const x=(dy[m]||{}).done||{},c=(+x.gen||0)+(+x.old||0);ct+=c;mt+=+x.made||0;L.push(`${team?(S.members[m]||{}).name+' ':''}콜 ${c} (생성 ${x.gen||0} · 구 ${x.old||0}) → 메이드 ${x.made||0}${c?` (전환 ${((+x.made||0)/c*100).toFixed(1)}%)`:''}`)});
+    if(team&&mids.length>1)L.push(`팀 합계 콜 ${ct} → 메이드 ${mt}${ct?` (전환 ${(mt/ct*100).toFixed(1)}%)`:''}`);L.push('');
+    const rs=ev.filter(([,e])=>(e.cs||{}).result==='미등록'||(e.cs||{}).visit==='취소');
+    L.push('■ 미등록·취소 사유');rs.length?rs.forEach(([,e])=>L.push(`${e.name} ${(e.cs.result==='미등록'?'미등록':'취소')} - ${e.cs.reason||'사유 미입력'}`)):L.push('없음');L.push('');
+    if(ps){const before=ps.net-net,rem0=Math.max(0,ps.tg-before),rem1=Math.max(0,ps.tg-ps.net);
+      L.push('■ 누적',`순매출 ${fmtMan(man(before))} → ${fmtMan(man(ps.net))} (달성 ${ps.tg?(ps.net/ps.tg*100).toFixed(1):'0'}%)`,`하루 필요 ${fmtMan(man(rem0/(ps.left+1)))} → ${fmtMan(man(ps.left?rem1/ps.left:rem1))}`,'')}
+    const nx=addD(d,1),nev=repEvents(nx,who),[nt,nf]=expSum(nev);
+    L.push(`■ 내일 예정 (${md(nx)})`);nev.length?nev.forEach(([,e])=>L.push(expLine(e))):L.push('없음');L.push(`총 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
+  }
+  return L.join('\n')}
 RENDER.daily=function(v){
+  if(!repDate)repDate=todayStr();if(!repWho)repWho=me;
   const tabs=[['am','오전 보고'],['pm','오후 보고'],['viral','바이럴 보고']];
-  const t=tabs.find(x=>x[0]===repTab)||tabs[0];
-  v.innerHTML=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${repTab===k?'on':''}" data-rtab="${k}">${n}</button>`).join('')}</div>
-    <div class="card placeholder"><b>${t[1]}</b>양식을 정하면 세팅합니다.</div>`;
+  const tabH=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${repTab===k?'on':''}" data-rtab="${k}">${n}</button>`).join('')}</div>`;
+  if(repTab==='viral'){v.innerHTML=tabH+'<div class="card placeholder"><b>바이럴 보고</b>양식을 정하면 세팅합니다.</div>';v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});return}
+  const d=repDate;sortedPeriods().forEach(([k])=>ensureCal(k));ensureDaily(d);ensureDaily(addD(d,1));
+  const who=repWho,team=who==='all',mids=team?sortedMembers().map(x=>x[0]):[who],dy=(S.daily||{})[d]||{};
+  const ev=repEvents(d,who),am=repTab==='am',key=am?'goal':'done';
+  const whoBtns=[[me,'나'],...(amAdmin()?[['all','팀 전체'],...sortedMembers().filter(([id])=>id!==me).map(([id,m])=>[id,m.name])]:[])];
+  const canMe=m=>m===me||amAdmin();
+  v.innerHTML=tabH+`<div class="calbar"><div class="l">
+      <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
+      ${whoBtns.length>1?`<div class="seg">${whoBtns.map(([k,n])=>`<button class="${who===k?'on':''}" data-rwho="${k}">${esc(n)}</button>`).join('')}</div>`:''}
+    </div></div>
+    <div class="repgrid"><div>
+      ${am?`<div class="card"><h3>금일 예정 · 가망 <span class="muted">금액은 만원, 확률 100%면 확정</span></h3>
+        ${ev.length?ev.map(([id,e,pid])=>{const x=e.exp||{},ok=canEdit(e);return `<div class="exrow"><span class="num">${e.time?esc(e.time):'미정'}</span><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span><b>${esc(e.name||'')}</b>${team?`<span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>`:''}
+          <span class="exin"><input class="inp r" data-exa="${id}" data-pid="${pid}" inputmode="numeric" placeholder="가망" value="${x.amt||''}"${ok?'':' disabled'}><span class="muted">만원</span><input class="inp r" data-exp="${id}" data-pid="${pid}" inputmode="numeric" placeholder="%" value="${x.pct!=null?x.pct:''}"${ok?'':' disabled'} style="width:56px"><span class="muted">%</span></span></div>`}).join(''):'<div class="muted">오늘 추가·상담·회수 일정이 없습니다. 영업 캘린더에 쓰면 여기 나옵니다.</div>'}</div>`:''}
+      <div class="card"><h3>${am?'콜 목표':'콜·메이드 실적'}</h3>
+        ${mids.map(m=>{const x=(dy[m]||{})[key]||{},ok=canMe(m);return `<div class="callrow">${team?`<b>${esc((S.members[m]||{}).name||'')}</b>`:''}
+          <label>생성DB<input class="inp r" data-cl="${m}" data-f="gen" inputmode="numeric" value="${x.gen||''}"${ok?'':' disabled'}></label>
+          <label>구DB<input class="inp r" data-cl="${m}" data-f="old" inputmode="numeric" value="${x.old||''}"${ok?'':' disabled'}></label>
+          <label>${am?'메이드 목표':'메이드'}<input class="inp r" data-cl="${m}" data-f="made" inputmode="numeric" value="${x.made||''}"${ok?'':' disabled'}></label></div>`}).join('')}
+        <p class="muted" style="margin:6px 0 0;font-size:12px">입력하면 바로 저장됩니다. 메이드 = 내방 상담 약속을 잡은 건수</p></div>
+    </div>
+    <div class="card"><h3>${am?'출근보고':'퇴근보고'} <span class="muted">자동 작성</span><button class="btn sm" id="repCopy2" style="margin-left:auto">복사</button></h3>
+      <textarea class="inp ta" id="repTxt" rows="24" style="font-size:13px;line-height:1.6">${esc(repDraft(repTab))}</textarea>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">카톡에 붙여 넣기 전에 여기서 고쳐도 됩니다 (고친 글은 저장되지 않음).</p></div>
+    </div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
+  v.querySelectorAll('[data-rwho]').forEach(b=>b.onclick=()=>{repWho=b.dataset.rwho;route()});
+  $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
+  if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
+  const refresh=()=>{$('repTxt').value=repDraft(repTab)};
+  v.querySelectorAll('[data-exa],[data-exp]').forEach(i=>i.addEventListener('change',async()=>{const id=i.dataset.exa||i.dataset.exp,pid=i.dataset.pid,e=(S.cal[pid]||{})[id];if(!e)return;
+    const a=v.querySelector(`[data-exa="${id}"]`).value,pc=v.querySelector(`[data-exp="${id}"]`).value;const amt=toNum(a),pct=pc.trim()===''?null:Math.min(100,toNum(pc));
+    try{await R(`cal/${pid}/${id}/exp`).set(amt||pct!=null?{amt:amt||null,pct}:null);e.exp=amt||pct!=null?{amt,pct}:null;refresh()}catch(er){toast('저장하지 못했습니다: '+er.message)}}));
+  v.querySelectorAll('[data-cl]').forEach(i=>i.addEventListener('change',async()=>{const m=i.dataset.cl,f=i.dataset.f,n=toNum(i.value);
+    try{await R(`daily/${d}/${m}/${key}/${f}`).set(n||null);S.daily[d]=S.daily[d]||{};S.daily[d][m]=S.daily[d][m]||{};S.daily[d][m][key]=Object.assign({},S.daily[d][m][key],{[f]:n||undefined});refresh()}catch(er){toast('저장하지 못했습니다: '+er.message)}}));
+  $('repCopy2').onclick=async()=>{const t=$('repTxt').value;try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch(er){$('repTxt').select();try{document.execCommand('copy');toast('복사했습니다.')}catch(_){toast('복사하지 못했습니다.')}}};
 };
 RENDER.consult=function(v){
   const ps=sortedPeriods();
