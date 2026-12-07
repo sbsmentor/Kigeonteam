@@ -1348,11 +1348,11 @@ function renderViral(v,tabH,d){
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       ${whoBtns.length>1?`<div class="seg">${whoBtns.map(([k,n])=>`<button class="${who===k?'on':''}" data-rwho="${k}">${esc(n)}</button>`).join('')}</div>`:''}
       <span class="rstat${r?' ok':''}">${r?'저장함 '+new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 저장 안 함'}</span>
-      ${ok?'<button class="btn sm" id="virSave">저장</button>':''}
+      ${ok&&blogApi?`<button class="btn ghost sm" id="virReload" title="${md(d)}에 올린 블로그·유튜브·지식인을 불러옵니다">📥 ${md(d)} 불러오기</button>`:''}${ok?'<button class="btn sm" id="virSave">저장</button>':''}
     </div></div>
     <div class="repgrid"><div>
       <div class="card"><h3>블로그 ${(()=>{const st=virAuto[key]||'',mm=S.members[who]||{},has=String(mm.blogs||'').trim()||mm.yt||mm.kin;if(!has||!blogApi)return '<span class="muted">링크를 붙여 넣으면 키워드·글자수가 채워집니다</span>';
-        return `<span class="muted">${st==='loading'?'블로그·유튜브·지식인에서 불러오는 중…':st.startsWith('done:')?`${md(d)} 올린 것 ${st.slice(5)}개 자동으로 불러옴`:st==='fail'?'불러오지 못했습니다':''}</span>${ok?'<button class="btn ghost sm" id="virReload" style="margin-left:auto">🔄 다시 불러오기</button>':''}`})()}</h3>
+        return `<span class="muted">${st==='loading'?'블로그·유튜브·지식인에서 불러오는 중…':st.startsWith('done:')?`${md(d)} 올린 것 ${st.slice(5)}개 자동으로 불러옴`:st==='fail'?'불러오지 못했습니다':''}</span>`})()}</h3>
         <div id="virBlog">${dr.blog.map((o,i)=>`<div class="vrow" data-i="${i}"><input class="inp vurl" placeholder="https://blog.naver.com/..." value="${esc(o.url||'')}"${dis}><input class="inp vkw" placeholder="키워드" value="${esc(o.kw||'')}"${dis}><input class="inp r vch${o.chars&&o.chars<2000?' low':''}" placeholder="글자수" inputmode="numeric" title="2,000자 이상이어야 합니다" value="${o.chars?Number(o.chars).toLocaleString('ko-KR'):''}"${dis}>${ok?'<button class="vx" title="이 줄 지우기">✕</button>':''}</div>`).join('')}</div>
         ${ok?'<button class="btn ghost sm" id="virAdd">＋ 블로그 줄 추가</button>':''}</div>
       <div class="card"><h3>SNS <span class="muted">인스타·유튜브 등 링크, 한 줄에 하나</span></h3><textarea class="inp ta" id="virSns" rows="4"${dis}>${esc(dr.sns)}</textarea></div>
@@ -1379,7 +1379,7 @@ function renderViral(v,tabH,d){
   $('virAdd').onclick=()=>{dr.blog.push({url:'',kw:'',chars:''});route();const L=v.querySelectorAll('.vurl');L[L.length-1].focus()};
   $('virSns').addEventListener('input',e=>{dr.sns=e.target.value;prev()});$('virKin').addEventListener('input',e=>{dr.kin=e.target.value;prev()});
   $('virSave').onclick=async()=>{const x=cur();
-    const ks={};x.kin.forEach(u=>{const m=u.match(/docId=(\d+)/);if(m)ks[`members/${who}/kinSeen/${m[1]}`]=true});
+    const ks={},seen0=(S.members[who]||{}).kinSeen||{};x.kin.forEach(u=>{const m=u.match(/docId=(\d+)/);if(m&&!seen0[m[1]])ks[`members/${who}/kinSeen/${m[1]}`]=d});
     try{await R(`daily/${d}/${who}`).update({vir:x,'rep/viral':{text:virText(S.members[who]||{},x),at:Date.now()}});if(Object.keys(ks).length)await R('').update(ks);virDrafts[key]={blog:x.blog.map(o=>Object.assign({},o)),sns:x.sns.join('\n'),kin:x.kin.join('\n')};S.daily[d]=S.daily[d]||{};S.daily[d][who]=Object.assign({},S.daily[d][who],{vir:x});toast('저장했습니다. 팀장 화면에 바로 보입니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
 }
 // 블로그 글 키워드·글자수 자동 불러오기 (config/blogApi 주소가 있을 때만)
@@ -1391,13 +1391,23 @@ function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';con
 async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})})}return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
 async function ytDay(chs,d){const out=[];for(const c of chs){const r=await fetch(blogApi+'?yt='+encodeURIComponent(c)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
-async function virAutoLoad(key,d,who,force){const m=S.members[who]||{},L=String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y=String(m.yt||'').split(/[,\s]+/).filter(Boolean);
-  if(!blogApi||!(L.length||Y.length||m.kin)||(virAuto[key]&&!force))return;
+// 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈 (목록 날짜는 질문 날짜라서)
+const virSrc=m=>({L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),K:m.kin||''});
+async function virCollect(d,who){const m=S.members[who]||{},{L,Y,K}=virSrc(m),out={blog:[],sns:[],kin:[]};
+  if(L.length)out.blog=await blogDay(L,d);
+  if(Y.length)out.sns=await ytDay(Y,d);
+  if(K){const list=await kinList(K),seen=Object.assign({},m.kinSeen||{}),upd={};
+    list.forEach(k=>{if(!seen[k.docId]&&d===todayStr()){seen[k.docId]=d;upd[`members/${who}/kinSeen/${k.docId}`]=d}if(seen[k.docId]===d)out.kin.push(k.url)});
+    if(Object.keys(upd).length){await R('').update(upd);m.kinSeen=seen}}
+  return out}
+function virMerge(x,y){x=x||{};const blog=(x.blog||[]).map(o=>Object.assign({},o));(y.blog||[]).forEach(p=>{const o=blog.find(b=>b.url===p.url);if(o){if(!o.kw)o.kw=p.kw||null;if(!o.chars)o.chars=p.chars||null}else blog.push({url:p.url,kw:p.kw||null,chars:p.chars||null})});
+  const uniq=a=>[...new Set(a)];return {blog,sns:uniq([...(x.sns||[]),...(y.sns||[])]),kin:uniq([...(x.kin||[]),...(y.kin||[])])}}
+async function virAutoLoad(key,d,who,force){const m=S.members[who]||{},{L,Y,K}=virSrc(m);
+  if(!blogApi||!(L.length||Y.length||K)||(virAuto[key]&&!force))return;
   virAuto[key]='loading';if(curPage==='daily'&&repTab==='viral'&&!repTyping())route();
-  try{const P=L.length?await blogDay(L,d):[],dr=virDrafts[key];if(dr){dr.blog=dr.blog.filter(o=>o.url.trim());P.forEach(p=>{const o=dr.blog.find(b=>b.url.trim()===p.url);if(o){if(!o.kw)o.kw=p.kw;if(!o.chars)o.chars=p.chars}else dr.blog.push(p)})}
-    let n=P.length;
-    if(dr&&Y.length){const V=await ytDay(Y,d),have=virLines(dr.sns);V.filter(u=>!have.includes(u)).forEach(u=>{dr.sns=(dr.sns.trim()?dr.sns.trim()+'\n':'')+u;n++})}
-    if(dr&&m.kin&&d===todayStr()){const K=await kinList(m.kin),seen=m.kinSeen||{},have=virLines(dr.kin);K.filter(k=>!seen[k.docId]&&!have.includes(k.url)).forEach(k=>{dr.kin=(dr.kin.trim()?dr.kin.trim()+'\n':'')+k.url;n++})}   // 지식인은 '처음 보는 답변' = 오늘 새로 단 답변
+  try{const got=await virCollect(d,who),dr=virDrafts[key];let n=got.blog.length+got.sns.length+got.kin.length;
+    if(dr){dr.blog=dr.blog.filter(o=>o.url.trim());got.blog.forEach(p=>{const o=dr.blog.find(b=>b.url.trim()===p.url);if(o){if(!o.kw)o.kw=p.kw;if(!o.chars)o.chars=p.chars}else dr.blog.push(p)});
+      const add=(f,L)=>{const have=virLines(dr[f]);L.filter(u=>!have.includes(u)).forEach(u=>{dr[f]=(dr[f].trim()?dr[f].trim()+'\n':'')+u})};add('sns',got.sns);add('kin',got.kin)}
     virAuto[key]='done:'+n}catch(e){virAuto[key]='fail'}
   if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()}
 async function blogFetch(key,url){if(!blogApi)return;const dr=virDrafts[key];if(!dr)return;
@@ -1445,13 +1455,17 @@ function teamAmText(d){const ev=repEvents(d,'all').sort((a,b)=>(a[1].time||'99')
 function renderInbox(v,tabH,d){
   if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
   const dy=(S.daily||{})[d]||{},ms=sortedMembers().filter(([,m])=>m.role!=='팀장'),k=inboxKind,tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
-  const done=ms.filter(([id])=>((dy[id]||{}).rep||{})[k]).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
+  const has=id=>((dy[id]||{}).rep||{})[k]||(k==='viral'&&virOf(d,id)),done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
-      <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k!=='pm'?`<button class="btn sm" id="tamCopy">📋 팀장방 보고</button>`:''}</div></div>
-    <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:offOf(d,id)?`<span class="rstat" style="margin-left:auto">${esc(offOf(d,id))}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?(k==='viral'?`<pre class="tamt vtx">${linkify(x.text)}</pre>`:repView(x.text,k,m.name)):offOf(d,id)?`<div class="rnone">오늘 ${esc(offOf(d,id))}입니다.</div>`:`<div class="rnone">아직 ${k==='am'?'출근보고':k==='pm'?'퇴근보고':'바이럴 보고'}를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
+      <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k==='viral'&&blogApi?`<button class="btn ghost sm" id="virAll">📥 ${md(d)} 불러오기</button>`:''}${k!=='pm'?`<button class="btn sm" id="tamCopy">📋 팀장방 보고</button>`:''}</div></div>
+    <div class="inbox">${ms.map(([id,m])=>{let x=((dy[id]||{}).rep||{})[k];if(!x&&k==='viral'&&virOf(d,id))x={text:virText(m,virOf(d,id)),at:0,auto:1};return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${x.auto?'불러옴':tm(x.at)}</span>`:offOf(d,id)?`<span class="rstat" style="margin-left:auto">${esc(offOf(d,id))}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?(k==='viral'?`<pre class="tamt vtx">${linkify(x.text)}</pre>`:repView(x.text,k,m.name)):offOf(d,id)?`<div class="rnone">오늘 ${esc(offOf(d,id))}입니다.</div>`:`<div class="rnone">아직 ${k==='am'?'출근보고':k==='pm'?'퇴근보고':'바이럴 보고'}를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
+  if($('virAll'))$('virAll').onclick=async()=>{const b=$('virAll');b.disabled=true;b.textContent='불러오는 중…';let n=0;
+    try{for(const [id,m] of sortedMembers()){const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.K))continue;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
+        const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}
+      toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
   if($('tamCopy'))$('tamCopy').onclick=()=>{const t=k==='viral'?teamViralText(d):teamAmText(d);
     openModal(`<h1 style="font-size:17px">팀장방 보고 · ${k==='viral'?'바이럴':'출근'}</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · ${k==='viral'?'각자 저장한 바이럴 보고를 모아 자동 작성':'팀원 캘린더의 상담·회수·추가 일정으로 자동 작성'}</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">📋 복사</button></div>`);
     $('mCancel').onclick=closeModal;
