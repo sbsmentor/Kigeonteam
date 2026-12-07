@@ -796,7 +796,7 @@ RENDER.calendar=function(v){
     const i=dowOf(d),hl=holOf(d),cls=(i===6?' sat':i===0||hl?' sun':'')+(hl?' hol':'');
     if(!(d>=p.start&&d<=p.end))return `<div class="cd out${cls}"><div class="dn"><b>${+d.slice(8)}</b></div></div>`;
     const n=(byDay[d]||[]).length;
-    return `<div class="cd${cls}${d===t?' today':''}${calView==='me'?' add':''}" data-day="${d}"><div class="dn"><b class="dnum" data-open="${d}" title="그날 일정 보기">${+d.slice(8)}</b>${dutyHtml(duty[d]).replace('<span class="dty"',`<span class="dty" data-dpop="${d}"`)}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}</div>${hl?`<div class="hname">${esc(hl.join(' · '))}</div>`:''}<div class="evs">${offH(d)}${(byDay[d]||[]).map(x=>evChip(...x)).join('')}</div>${calView==='me'?'<span class="plus">＋</span>':''}</div>`;
+    return `<div class="cd${cls}${d===t?' today':''}${calView==='me'||amAdmin()?' add':''}" data-day="${d}"><div class="dn"><b class="dnum" data-open="${d}" title="그날 일정 보기">${+d.slice(8)}</b>${dutyHtml(duty[d]).replace('<span class="dty"',`<span class="dty" data-dpop="${d}"`)}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}</div>${hl?`<div class="hname">${esc(hl.join(' · '))}</div>`:''}<div class="evs">${offH(d)}${(byDay[d]||[]).map(x=>evChip(...x)).join('')}</div>${calView==='me'?'<span class="plus">＋</span>':''}</div>`;
   };
   let body='';
   if(window.innerWidth>760){
@@ -810,7 +810,7 @@ RENDER.calendar=function(v){
       if(!((byDay[d]||[]).length||duty[d]||d===t||holOf(d)||offH(d)))continue;
       const n=(byDay[d]||[]).length;
       const hl=holOf(d);
-      body+=`<div class="mday${d===t?' today':''}${hl?' hol':''}"><div class="mdh"><b data-open="${d}">${md(d)} (${DOWK[dowOf(d)]})</b>${hl?`<span class="hname">${esc(hl.join(' · '))}</span>`:''}${dutyHtml(duty[d]).replace('<span class="dty"',`<span class="dty" data-dpop="${d}"`)}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${calView==='me'?`<button class="dbtn" data-addday="${d}">＋ 추가</button>`:''}</div>${offH(d)}${(byDay[d]||[]).map(x=>evChip(...x)).join('')||(offH(d)?'':'<div class="muted">일정 없음</div>')}</div>`;
+      body+=`<div class="mday${d===t?' today':''}${hl?' hol':''}"><div class="mdh"><b data-open="${d}">${md(d)} (${DOWK[dowOf(d)]})</b>${hl?`<span class="hname">${esc(hl.join(' · '))}</span>`:''}${dutyHtml(duty[d]).replace('<span class="dty"',`<span class="dty" data-dpop="${d}"`)}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${calView==='me'?`<button class="dbtn" data-addday="${d}">＋ 추가</button>`:amAdmin()?`<button class="dbtn" data-offday="${d}">휴무</button>`:''}</div>${offH(d)}${(byDay[d]||[]).map(x=>evChip(...x)).join('')||(offH(d)?'':'<div class="muted">일정 없음</div>')}</div>`;
     }
     body+='</div>';
   }
@@ -834,7 +834,8 @@ RENDER.calendar=function(v){
   if($('evAdd'))$('evAdd').onclick=()=>openEvent(null,(t>=p.start&&t<=p.end)?t:p.start);
   v.querySelectorAll('[data-ev]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();openEvent(el.dataset.ev,null,el.dataset.pid)});
   v.querySelectorAll('[data-open]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();openDay(el.dataset.open)});
-  v.querySelectorAll('.cd.add').forEach(el=>el.onclick=()=>openEvent(null,el.dataset.day));
+  v.querySelectorAll('[data-offday]').forEach(b=>b.onclick=e=>{e.stopPropagation();openOff(b.dataset.offday)});
+  v.querySelectorAll('.cd.add').forEach(el=>el.onclick=()=>calView==='team'?openOff(el.dataset.day):openEvent(null,el.dataset.day));
   v.querySelectorAll('[data-addday]').forEach(b=>b.onclick=()=>openEvent(null,b.dataset.addday));
   v.querySelectorAll('[data-duty]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openDuty(b.dataset.duty)});
   fitDuty(v);
@@ -896,6 +897,20 @@ const fmtPhone=v=>{const d=String(v||'').replace(/\D/g,'');if(!d)return '';
   if(d.startsWith('02'))return d.length<=9?d.replace(/^(02)(\d{3})(\d{0,4})$/,'$1-$2-$3'):d.replace(/^(02)(\d{4})(\d{0,4})$/,'$1-$2-$3');
   return d.length<=10?d.replace(/^(\d{3})(\d{3})(\d{0,4})$/,'$1-$2-$3'):d.replace(/^(\d{3})(\d{4})(\d{0,4}).*$/,'$1-$2-$3')};
 function phoneInput(el){el.addEventListener('input',()=>{const p=el.selectionStart===el.value.length;el.value=fmtPhone(el.value).replace(/-$/,'');if(p)el.selectionStart=el.selectionEnd=el.value.length})}
+// 휴무 버튼 (팀장은 사람 선택 가능)
+function mountOff(dateEl,box,who){let offWho=who;
+  const draw=()=>{const d=dateEl.value,cur=d&&offOf(d,offWho);
+    box.innerHTML=`<span class="ol">휴무</span>${amAdmin()?`<select class="inp" id="qOffWho">${sortedMembers().map(([id,m])=>`<option value="${id}"${id===offWho?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''}${OFF_KINDS.map(k=>`<button type="button" class="offb${cur===k?' on':''}" data-off="${k}">${k}</button>`).join('')}${cur?'<button type="button" class="offb x" data-off="">휴무 취소</button>':''}`;
+    if($('qOffWho'))$('qOffWho').onchange=e=>{offWho=e.target.value;draw()};
+    box.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{const d=dateEl.value;if(!d)return;const k=b.dataset.off;
+      try{await R(`off/${d}/${offWho}`).set(k?{kind:k,by:me,at:Date.now()}:null);toast(k?`${md(d)} ${S.members[offWho].name} ${k}로 표시했습니다.`:'휴무를 취소했습니다.');closeModal()}catch(er){toast('저장하지 못했습니다: '+er.message)}})};
+  draw();dateEl.addEventListener('change',draw)}
+function openOff(date){const o=(S.off||{})[date]||{},first=sortedMembers().map(x=>x[0]).find(id=>(S.members[id]||{}).role!=='팀장')||me;
+  openModal(`<h1 style="font-size:17px">휴무 넣기</h1><p class="sub">팀 캘린더 · 사람을 고르고 종류를 누르면 저장됩니다</p>
+    <label>날짜</label><input class="inp" id="oDate" type="date" value="${esc(date)}">
+    <div class="offrow" id="oOff"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button></div>`);
+  mountOff($('oDate'),$('oOff'),Object.keys(o)[0]||first);$('mCancel').onclick=closeModal}
 function openQuick(date){
   openModal(`<h1 style="font-size:17px">일정 추가</h1><p class="sub">${esc(S.members[me].name)}</p>
     <label>날짜</label><input class="inp" id="qDate" type="date" value="${esc(date)}">
@@ -906,13 +921,7 @@ function openQuick(date){
     <div class="err" id="evErr"></div>
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   const box=$('qLines');
-  let offWho=me;
-  const drawOff=()=>{const d=$('qDate').value,cur=d&&offOf(d,offWho);
-    $('qOff').innerHTML=`<span class="ol">휴무</span>${amAdmin()?`<select class="inp" id="qOffWho">${sortedMembers().map(([id,m])=>`<option value="${id}"${id===offWho?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''}${OFF_KINDS.map(k=>`<button type="button" class="offb${cur===k?' on':''}" data-off="${k}">${k}</button>`).join('')}${cur?'<button type="button" class="offb x" data-off="">휴무 취소</button>':''}`;
-    if($('qOffWho'))$('qOffWho').onchange=e=>{offWho=e.target.value;drawOff()};
-    $('qOff').querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{const d=$('qDate').value;if(!d)return;const k=b.dataset.off;
-      try{await R(`off/${d}/${offWho}`).set(k?{kind:k,by:me,at:Date.now()}:null);toast(k?`${md(d)} ${S.members[offWho].name} ${k}로 표시했습니다.`:'휴무를 취소했습니다.');closeModal()}catch(er){toast('저장하지 못했습니다: '+er.message)}})};
-  drawOff();$('qDate').addEventListener('change',drawOff);
+  mountOff($('qDate'),$('qOff'),me);
   const rows=()=>[...box.querySelectorAll('.qrow')];
   const parse=()=>rows().map((r,i)=>[i+1,r.querySelector('.qline').value,r.querySelector('.qphone'),r]).filter(([,l])=>l.trim()).map(([n,l,ph,r])=>{const q=parseQuick(l);if(!q.err&&CS_TYPES[q.type])q.phone=fmtPhone(ph.value);
     if(!q.err&&q.type==='환불'){const a=toNum(r.querySelector('.qamt').value),dd=toNum(r.querySelector('.qded').value);q.ref={paidAmt:a||null,deduct:dd||null,refund:Math.max(0,a-dd)||null,reason:r.querySelector('.qwhy').value.trim()||null}}return [n,q]});
