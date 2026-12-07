@@ -301,8 +301,8 @@ function calc(d){
 }
 function periodRows(pid){
   const sales=S.sales[pid]||{},tg=(S.targets[pid]||{}).members||{};
-  const pe=(S.periods[pid]||{}).end||'9999';
-  return sortedMembers(true).filter(([id,m])=>sales[id]||tg[id]||(m.active!==false&&!(m.joined&&m.joined>pe))).map(([id,m])=>({id,m,c:calc(sales[id]),target:toNum(tg[id]),d:sales[id]||{}}));
+  const ps0=(S.periods[pid]||{}).start||'9999';
+  return sortedMembers(true).filter(([id,m])=>sales[id]||tg[id]||(m.active!==false&&!(m.joined&&m.joined>ps0))).map(([id,m])=>({id,m,c:calc(sales[id]),target:toNum(tg[id]),d:sales[id]||{}}));
 }
 
 // ══════════ 대시보드 ══════════
@@ -312,7 +312,7 @@ RENDER.dashboard=function(v){
   const pid=selPeriod,p=S.periods[pid]||{};
   const rows=periodRows(pid);
   const T=rows.reduce((a,r)=>{a.nw+=r.c.nw;a.ad+=r.c.ad;a.rf+=r.c.rf;a.total+=r.c.total;a.net+=r.c.net;a.tg+=r.target;return a},{nw:0,ad:0,rf:0,total:0,net:0,tg:0});
-  const teamTarget=toNum((S.targets[pid]||{}).team);
+  const teamTarget=T.tg;   // 팀 목표 = 개인 목표 합계
   const rate=teamTarget>0?T.net/teamTarget*100:0;
   const t=todayStr();const left=(p.start<=t&&t<=p.end)?Math.round((new Date(p.end)-new Date(t))/864e5):null;
   v.innerHTML=`
@@ -324,7 +324,7 @@ RENDER.dashboard=function(v){
     <div class="left">${amAdmin()?'<button class="btn ghost sm" id="tgBtn">🎯 목표 설정</button>':''}</div>
   </div>
   <div class="kpis">
-    <div class="kpi"><div class="k">팀 목표매출</div><div class="v num">${teamTarget?won(teamTarget):'—'}</div><div class="s">개인 목표 합계 ${won(T.tg)}</div></div>
+    <div class="kpi"><div class="k">팀 목표매출</div><div class="v num">${teamTarget?won(teamTarget):'—'}</div><div class="s">개인 목표 합계</div></div>
     <div class="kpi best"><div class="k">팀 순매출 · 달성률</div><div class="v num">${won(T.net)}</div><div class="s">${teamTarget?'달성 '+rate.toFixed(1)+'%':'팀 목표 미설정'}</div><div class="prog"><i class="${rate>=100?'done':''}" style="width:${Math.min(rate,100)}%"></i></div></div>
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
@@ -380,11 +380,11 @@ function openSales(pid,mid){
 function openTargets(pid){
   if(!amAdmin())return;
   const tg=S.targets[pid]||{},mt=tg.members||{};
-  const ms=sortedMembers(true).filter(([id,m])=>m.active!==false||mt[id]);
+  const ps0=(S.periods[pid]||{}).start||'9999';
+  const ms=sortedMembers(true).filter(([id,m])=>mt[id]||(m.active!==false&&!(m.joined&&m.joined>ps0)));
   openModal(`<h1 style="font-size:17px">목표매출 설정</h1><p class="sub">${esc(S.periods[pid].name)} · 단위: 원</p>
-    <div class="mrow"><label>팀 목표</label><input class="inp r money" id="tTeam" inputmode="numeric" value="${tg.team?won(tg.team):''}"></div>
     ${ms.map(([id,m])=>`<div class="mrow"><label>${esc(m.name)} <span class="muted">${esc(m.role||'')}</span></label><input class="inp r money" data-mid="${id}" inputmode="numeric" value="${mt[id]?won(mt[id]):''}"></div>`).join('')}
-    <div class="calc"><div><span>개인 목표 합계</span><b class="num" id="tSum"></b></div></div>
+    <div class="calc"><div><span>팀 목표 (개인 목표 합계)</span><b class="num" id="tSum"></b></div></div>
     <div class="err" id="tErr"></div>
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   const box=$('modalBox');moneyInputs(box);
@@ -393,7 +393,7 @@ function openTargets(pid){
   $('mCancel').onclick=closeModal;
   $('mSave').onclick=async()=>{
     const members={};box.querySelectorAll('[data-mid]').forEach(i=>{const n=toNum(i.value);if(n)members[i.dataset.mid]=n});
-    try{await R('targets/'+pid).set({team:toNum($('tTeam').value),members});closeModal();toast('목표를 저장했습니다.')}
+    try{await R('targets/'+pid).set({members});closeModal();toast('목표를 저장했습니다.')}
     catch(e){$('tErr').textContent='저장하지 못했습니다: '+e.message}
   };
 }
@@ -428,7 +428,7 @@ function openMember(id){
     <label>이름</label><input class="inp" id="eName" value="${esc(m.name)}">
     <label>직책</label><input class="inp" id="eRole" value="${esc(m.role||'')}" placeholder="팀장 / 멘토">
     <label>순서</label><input class="inp" id="eOrd" inputmode="numeric" value="${m.order||''}">
-    <label>입사일 (이 날짜가 든 영업월부터 대시보드에 표시)</label><input class="inp" id="eJoin" type="date" value="${esc(m.joined||'')}">
+    <label>입사일 (영업월 시작일 이후 입사면 다음 영업월부터 대시보드에 표시)</label><input class="inp" id="eJoin" type="date" value="${esc(m.joined||'')}">
     <div class="err" id="eErr"></div>
     ${id&&id!==me?`<div style="display:flex;gap:8px;margin-top:4px"><button class="btn danger sm" id="ePw">비밀번호 1234로 초기화</button><button class="btn danger sm" id="eDel">팀원 삭제</button></div>`:''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
