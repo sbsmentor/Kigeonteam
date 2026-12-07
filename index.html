@@ -235,6 +235,22 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .tl .cardx .mm{font-size:13px;color:#333d4b;margin-top:6px;line-height:1.5;white-space:pre-wrap}
 .ev.can{cursor:pointer}.ev.can:hover{background:#eef2f7}
 .ev.done{opacity:.45;text-decoration:line-through}.tl .cardx.done{opacity:.5}.tl .cardx.done .n{text-decoration:line-through}
+.mbadge.ck{background:#fff1e6;color:#d9480f;margin-right:4px}.mbadge.ck+.mbadge{margin-left:0}
+.ckbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4ec;border:1px solid #ffd8bf}
+.ckbar>b{font-size:14px;color:#d9480f;white-space:nowrap;margin-right:4px}.ckbar.late{background:#fff0f0;border-color:#ffc9c9}.ckbar.late>b{color:#e03131}
+.ckbar.ok{background:#ebfbee;border-color:#b2f2bb;padding:7px 14px}.ckbar.ok>b{color:#2b8a3e}
+.cki{display:inline-flex;align-items:center;gap:6px;border:1px solid #e5e8eb;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;white-space:nowrap}
+.cki i{width:16px;height:16px;border-radius:50%;border:2px solid #c9cdd2;display:inline-block;flex:none}
+.cki.on{background:#ebfbee;border-color:#b2f2bb;color:#2b8a3e;text-decoration:line-through}.cki.on i{border-color:#2f9e44;background:#2f9e44 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/12px no-repeat}
+.cki.late{border-color:#e03131;background:#fff0f0;color:#e03131}.cki.late i{border-color:#e03131}.cki.late small{color:#e03131;font-weight:700}
+#ckAlarm .cka-flash{position:fixed;inset:0;z-index:9998;pointer-events:none;box-shadow:inset 0 0 0 10px #e03131;animation:ckf .7s steps(1) infinite}
+@keyframes ckf{0%{background:rgba(224,49,49,.28)}50%{background:rgba(224,49,49,0);box-shadow:inset 0 0 0 10px rgba(224,49,49,.35)}}
+#ckAlarm .cka-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);z-index:9999;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:16px;background:#e03131;color:#fff;font-size:15px;box-shadow:0 8px 28px rgba(224,49,49,.5)}
+#ckAlarm .cka-bar b{font-size:16px;margin-right:4px;white-space:nowrap}
+#ckAlarm .cka-bar button{border:0;border-radius:999px;background:#fff;color:#e03131;font-weight:800;font-size:13.5px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+#ckAlarm .cka-bar small{font-weight:600;opacity:.75}
+.cki small{font-size:11px;color:var(--sub);font-weight:500}
+.ckp{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff1e6;color:#d9480f;margin-left:6px}.ckp.late{background:#e03131;color:#fff}.ckp.ok{background:#ebfbee;color:#2b8a3e}
 .mbadge{display:inline-block;margin-left:auto;background:#e5484d;color:#fff;font-size:11px;font-weight:800;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 6px;vertical-align:2px}
 header h2 .mbadge{margin-left:8px}
 .ckb{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:999px;border:2px solid #d1d6db;background:#fff;color:#d1d6db;font-weight:900;font-size:14px}
@@ -500,7 +516,7 @@ async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash
 
 // ── 메뉴·라우팅 ──
 function buildMenu(){
-  $('menu').innerHTML=PAGES.filter(p=>!p.admin||amAdmin()).map(p=>(p.admin?'<div class="sep"></div>':'')+`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge hidden" id="calBadge"></span>':''}</a>`).join('');
+  $('menu').innerHTML=PAGES.filter(p=>!p.admin||amAdmin()).map(p=>(p.admin?'<div class="sep"></div>':'')+`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`).join('');
   updateBadges();
   if(curPage)document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage));
 }
@@ -736,6 +752,7 @@ function pendingList(){if(!me)return [];const t=todayStr(),ps=sortedPeriods().fi
   ps.forEach(([pid])=>{ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(e.owner===me&&e.date<=t&&!e.done)out.push([id,e,pid])})});return out}
 function updateBadges(){if(typeof S==='undefined'||!me)return;const n=pendingList().length,mb=$('calBadge');
   if(mb){mb.textContent=n;mb.classList.toggle('hidden',!n)}
+  const t=todayStr();ensureDaily(t);ckAlarm();const cd=$('ckDot');if(cd){const need=ckNeeded(t,me)&&(S.daily||{})[t]!==undefined,left=need?ckState(t,me).filter(x=>!x.done).length:0;cd.textContent='체크 '+left;cd.classList.toggle('hidden',!left)}
   const pt=$('pageTitle');if(pt){let hb=$('hdBadge');if(curPage==='calendar'&&n){if(!hb){hb=document.createElement('span');hb.id='hdBadge';hb.className='mbadge';pt.appendChild(hb)}hb.textContent=n;hb.title='완료 안 한 일정 '+n+'건'}else if(hb)hb.remove()}}
 const evColor=e=>calView==='team'?memCol(e.owner):(ETYPES[e.type]||ETYPES['교육']);
 const canEdit=e=>e.owner===me||amAdmin();
@@ -751,6 +768,11 @@ function evChip(id,e,pid){
   return `<div class="ev${calEdit(e)?' can':''}${e.done?' done':''}" ${calEdit(e)?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc((e.done?'[완료] ':'')+tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}</div>`;
 }
 function stepPeriod(dir){const ps=sortedPeriods().map(x=>x[0]);const i=ps.indexOf(selPeriod);const j=Math.min(ps.length-1,Math.max(0,i+dir));if(j!==i){selPeriod=ps[j];route()}}
+function ckBar(){const t=todayStr();ensureDaily(t);if(!ckNeeded(t,me)||(S.daily||{})[t]===undefined)return '';
+  const L=ckState(t,me),left=L.filter(x=>!x.done).length;
+  if(!left)return '<div class="ckbar ok"><b>✓ 오늘 체크 완료</b></div>';
+  const late=L.some(x=>x.late);
+  return `<div class="ckbar${late?' late':''}"><b>오늘 체크 ${L.length-left}/${L.length}</b>${L.map(x=>`<button class="cki${x.done?' on':''}${x.late?' late':''}" data-ck="${x.k}" title="${x.auto?(x.done?'보고 탭에 저장됨':'누르면 보고 탭으로 이동, 저장하면 자동 체크'):'눌러서 체크'}"><i></i>${x.n}${x.dl&&!x.done?`<small>~${hm(x.dl)}</small>`:''}${x.auto&&!x.done?'<small>보고 탭</small>':''}</button>`).join('')}${afterDuty(t,me)?'<span class="muted" style="font-size:12px">당직 다음 날 · 마감 없음</span>':''}</div>`}
 RENDER.calendar=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
@@ -794,8 +816,10 @@ RENDER.calendar=function(v){
     </div>
     <div class="r"><button class="tbtn" id="todayBtn" title="오늘 일정 ${todayN}건 중 남은 ${todayLeft}건">오늘 일정 <i class="${todayN&&!todayLeft?'all':''}">${todayN&&!todayLeft?'모두 완료':todayLeft+(todayN?`<small>/${todayN}</small>`:'')}</i></button>${calView==='me'?'<button class="abtn" id="evAdd">＋ 일정 추가</button>':''}</div>
   </div>
+  ${ckBar()}
   <div class="legend">${legend}${loading?'<span class="lg">불러오는 중…</span>':''}</div>
   ${body}`;
+  v.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckClick(b.dataset.ck));
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
   v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{calView=b.dataset.view;route()});
   v.querySelectorAll('[data-dpop]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();dutyPop(el.dataset.dpop,el)});
@@ -1036,7 +1060,33 @@ function colInfo(e){const o=colOrigin(e);if(!o)return null;const oc=o[2].cs||{},
 // daily/{날짜}/{팀원}: {goal:{gen,old,made}, done:{gen,old,made}} · 일정 가망: cal/../exp={amt(만원),pct}
 let repTab='am',repDate=null,repWho=null;
 const dailySubs={};
-function ensureDaily(d){if(dailySubs[d]||!db)return;dailySubs[d]=1;S.daily=S.daily||{};R('daily/'+d).on('value',s=>{S.daily[d]=s.val()||{};if(curPage==='daily'&&!repTyping())rerender()})}
+function ensureDaily(d){if(dailySubs[d]||!db)return;dailySubs[d]=1;S.daily=S.daily||{};R('daily/'+d).on('value',s=>{S.daily[d]=s.val()||{};if(curPage==='daily'||curPage==='calendar')rerender();updateBadges()})}
+// ── 아침 체크리스트 (팀원만, 팀장 제외) ──
+// [키, 이름, 보고 탭(저장하면 자동 체크), 이 보고가 있으면 체크된 것으로, 마감(분)]
+const CK_ITEMS=[['db','DB컨택 준비',null,null,570],['log','영업일지 작성',null,null,575],['am','출근보고','am',null,575],['blog','블로그 작성',null,null,630],['viral','바이럴보고',null,'viral',null]];
+const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+function afterDuty(d,mid){const nm=(S.members[mid]||{}).name;return !!nm&&String((S.duty||{})[addD(d,-1)]||'').split(/\s+/).some(t=>dsplit(t)[1].replace(/[()]/g,'')===nm)}   // 당직 다음 날은 11시 출근 → 마감 없음
+function ckNeeded(d,mid){const m=S.members[mid]||{};if(!m.name||m.role==='팀장'||m.active===false||holOf(d))return false;
+  const w=dowOf(d);if(w!==0&&w!==6)return true;
+  return String((S.duty||{})[d]||'').split(/\s+/).some(t=>dsplit(t)[1].replace(/[()]/g,'')===m.name)}   // 주말은 당직 서는 날만
+function ckState(d,mid){const x=((S.daily||{})[d]||{})[mid]||{},c=x.chk||{},r=x.rep||{};
+  const t=todayStr(),nowM=new Date().getHours()*60+new Date().getMinutes(),free=afterDuty(d,mid);
+  return CK_ITEMS.map(([k,n,auto,rk,dl])=>{const done=!!(c[k]||(auto&&r[auto])||(rk&&r[rk]));
+    return {k,n,auto,done,dl:free?null:dl,late:!done&&!free&&!!dl&&(d<t||(d===t&&nowM>=dl))}})}   // 바이럴보고는 양식 나오기 전까지 직접 체크
+async function ckClick(k){const t=todayStr(),it=ckState(t,me).find(x=>x.k===k);if(!it)return;
+  if(it.auto&&!it.done){repTab=it.auto;repWho=me;repDate=t;location.hash='daily';return}
+  if(it.auto)return;try{await R(`daily/${t}/${me}/chk/${k}`).set(it.done?null:Date.now())}catch(er){toast('저장하지 못했습니다: '+er.message)}}
+// 마감 넘긴 항목이 있으면 화면 전체가 빨갛게 깜빡임 (소리 대신)
+const baseTitle=document.title;let ckBlink=null;
+function ckAlarm(){const t=todayStr();let box=$('ckAlarm');
+  const late=me&&ckNeeded(t,me)&&(S.daily||{})[t]!==undefined?ckState(t,me).filter(x=>x.late):[];
+  if(!late.length){if(box)box.remove();if(ckBlink){clearInterval(ckBlink);ckBlink=null;document.title=baseTitle}return}
+  if(!box){box=document.createElement('div');box.id='ckAlarm';document.body.appendChild(box)}
+  const key=late.map(x=>x.k).join();if(box.dataset.key!==key){box.dataset.key=key;
+    box.innerHTML=`<div class="cka-flash"></div><div class="cka-bar"><b>⚠ 마감 지남</b>${late.map(x=>`<button data-cka="${x.k}">${x.n} <small>${hm(x.dl)}</small>${x.auto?' → 보고':' ✓ 체크'}</button>`).join('')}</div>`;
+    box.querySelectorAll('[data-cka]').forEach(b=>b.onclick=()=>ckClick(b.dataset.cka))}
+  if(!ckBlink){let on=0;ckBlink=setInterval(()=>{on^=1;document.title=on?'🚨 체크 미완료 🚨':baseTitle},700)}}
+setInterval(()=>{if(me){ckAlarm();if(curPage==='calendar')rerender()}},20000);
 const repTyping=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#view')&&a.tagName==='INPUT'};
 const man=n=>Math.round((Number(n)||0)/10000);   // 원 → 만원
 const fmtMan=n=>(Number(n)||0).toLocaleString('ko-KR');
@@ -1140,7 +1190,7 @@ function renderInbox(v,tabH,d){
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button></div>
       <span class="pill${done===ms.length?' g':''}">${done}/${ms.length} 작성</span></div></div>
-    <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?repView(x.text,k,m.name):`<div class="rnone">아직 ${k==='am'?'출근':'퇴근'}보고를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
+    <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?repView(x.text,k,m.name):`<div class="rnone">아직 ${k==='am'?'출근':'퇴근'}보고를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
