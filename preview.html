@@ -260,29 +260,28 @@ header h2 .mbadge{margin-left:8px}
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
-// ── Firebase (sbs-academy-game, 팀 전용 경로: team5/) ──
+// ── Firebase (kigeonteam 전용 프로젝트, 팀 경로: team5/) ──
+// 데이터는 Firebase 인증으로 로그인한 팀원(team5/uids에 등록된 계정)만 읽고 쓸 수 있음. 로그인 화면용 이름 목록(team5/roster)만 공개.
 const firebaseConfig={
-  apiKey:"AIzaSyCyCtQu20qgyCT1uRvmH3bmT1Q1bsT_pUw",
-  authDomain:"sbs-academy-game.firebaseapp.com",
-  databaseURL:"https://sbs-academy-game-default-rtdb.firebaseio.com",
-  projectId:"sbs-academy-game",
-  storageBucket:"sbs-academy-game.firebasestorage.app",
-  messagingSenderId:"120735998268",
-  appId:"1:120735998268:web:9d0d5c778451f69d63fe39"
+  apiKey:"AIzaSyDKuoRIY2YhgYRBVzz7r9QOHTCtVHOYQPE",
+  authDomain:"kigeonteam.firebaseapp.com",
+  databaseURL:"https://kigeonteam-default-rtdb.firebaseio.com",
+  projectId:"kigeonteam",
+  storageBucket:"kigeonteam.firebasestorage.app",
+  messagingSenderId:"389009985122",
+  appId:"1:389009985122:web:b66f38cb8864f242248b3b"
 };
 const ROOT='team5';
-let db=null;
-try{firebase.initializeApp(firebaseConfig);db=firebase.database();}catch(e){console.error(e)}
+const EMAIL_DOMAIN='kigeonteam.app';
+const authPw=pw=>'k5:'+pw;   // Firebase 인증은 6자 이상이 필요해서 앞에 붙임 (팀원은 원래 비밀번호 그대로 입력)
+let db=null,auth=null;
+try{firebase.initializeApp(firebaseConfig);db=firebase.database();auth=firebase.auth();}catch(e){console.error(e)}
 const R=p=>db.ref(ROOT+'/'+p);
 
 // ── 기본값 (해당 경로가 비어 있을 때 한 번만 저장) ──
-const DEFAULT_MEMBERS={
-  m1:{name:'이기건',role:'팀장',order:1,pw:'1234',admin:true},
-  m2:{name:'김기은',role:'멘토',order:2,pw:'1234'},
-  m3:{name:'김동혁',role:'멘토',order:3,pw:'1234'}
-};
 const DEFAULT_PERIODS={
   '2026-06':{name:'26년 6월',start:'2026-06-12',end:'2026-07-14'},
   '2026-07':{name:'26년 7월',start:'2026-07-15',end:'2026-08-12'},
@@ -307,7 +306,7 @@ const PAGES=[
 const RENDER={};
 
 // ── 상태 ──
-const S={members:{},periods:{},targets:{},sales:{},cal:{},duty:{}};
+const S={roster:{},members:{},periods:{},targets:{},sales:{},cal:{},duty:{}};
 let me=null,curPage=null,selPeriod=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -338,17 +337,15 @@ function setConn(ok){$('connDot').className='dot '+(ok?'ok':'bad');$('connTxt').
 // ── 데이터 구독 ──
 function subscribe(){
   return new Promise(res=>{
-    if(!db){$('loginErr').textContent='Firebase에 연결하지 못했습니다.';return res()}
     const t=setTimeout(()=>{$('loginErr').textContent='서버 응답이 늦습니다. 새로고침해 주세요.'},8000);
     let first=true;
-    R('members').on('value',async s=>{
+    R('members').on('value',s=>{
       clearTimeout(t);
-      if(!s.exists()){await R('members').set(DEFAULT_MEMBERS);return}
-      S.members=s.val();fillLogin();
-      if(me&&!S.members[me]){logout();return}
-      if(me){$('meName').textContent=S.members[me].name+' '+(S.members[me].role||'');buildMenu();rerender()}
+      S.members=s.val()||{};
+      if(me&&(!S.members[me]||S.members[me].active===false)){logout();return}
+      if(me&&!first){$('meName').textContent=S.members[me].name+' '+(S.members[me].role||'');buildMenu();rerender()}
       if(first){first=false;res()}
-    },e=>{clearTimeout(t);$('loginErr').textContent='데이터를 불러오지 못했습니다: '+e.message;res()});
+    },e=>{clearTimeout(t);$('loginErr').textContent='데이터를 불러오지 못했습니다: '+e.message;logout()});
     R('periods').on('value',async s=>{
       if(!s.exists()){await R('periods').set(DEFAULT_PERIODS);return}
       S.periods=s.val();if(!selPeriod||!S.periods[selPeriod])selPeriod=defaultPeriod();rerender();
@@ -363,21 +360,34 @@ function rerender(){if(me&&curPage&&$('modal').classList.contains('hidden')&&!(c
 // ── 로그인 ──
 function fillLogin(){
   const sel=$('loginName'),cur=sel.value;
-  sel.innerHTML=sortedMembers().map(([id,m])=>`<option value="${id}">${esc(m.name)} ${esc(m.role||'')}</option>`).join('');
-  if(cur&&S.members[cur])sel.value=cur;
+  sel.innerHTML=Object.entries(S.roster).filter(([,m])=>m.active!==false&&m.email).sort((a,b)=>(a[1].order||0)-(b[1].order||0)).map(([id,m])=>`<option value="${id}">${esc(m.name)} ${esc(m.role||'')}</option>`).join('');
+  if(cur&&S.roster[cur])sel.value=cur;
 }
-function doLogin(){
-  const id=$('loginName').value,pw=$('loginPw').value;
-  if(!S.members[id]){$('loginErr').textContent='이름을 선택해 주세요.';return}
-  if(String(S.members[id].pw)!==pw){$('loginErr').textContent='비밀번호가 맞지 않습니다.';return}
-  me=id;store.set('team5_me',id);enterApp();
+const AUTH_ERR={'auth/invalid-credential':'비밀번호가 맞지 않습니다.','auth/wrong-password':'비밀번호가 맞지 않습니다.','auth/invalid-login-credentials':'비밀번호가 맞지 않습니다.','auth/user-not-found':'등록되지 않은 계정입니다. 팀장에게 문의해 주세요.','auth/too-many-requests':'여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 시도해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
+async function doLogin(){
+  const id=$('loginName').value,pw=$('loginPw').value,r=S.roster[id];
+  if(!r||!r.email){$('loginErr').textContent='이름을 선택해 주세요.';return}
+  if(!pw){$('loginErr').textContent='비밀번호를 입력해 주세요.';return}
+  const b=$('loginBtn');b.disabled=true;b.textContent='로그인 중…';$('loginErr').textContent='';
+  try{await auth.signInWithEmailAndPassword(r.email,authPw(pw))}
+  catch(e){$('loginErr').textContent=AUTH_ERR[e.code]||('로그인하지 못했습니다: '+e.message);b.disabled=false;b.textContent='로그인'}
+}
+async function onAuth(u){
+  if(!u){me=null;$('loginBtn').disabled=false;$('loginBtn').textContent='로그인';return}
+  try{
+    const mid=(await R('uids/'+u.uid).once('value')).val();
+    if(!mid)throw new Error('팀원으로 등록되지 않은 계정입니다.');
+    me=mid;await subscribe();
+    if(!S.members[me]||S.members[me].active===false)throw new Error('사용할 수 없는 계정입니다.');
+    enterApp();
+  }catch(e){me=null;$('loginErr').textContent=e.message;try{await auth.signOut()}catch(_){}$('loginBtn').disabled=false;$('loginBtn').textContent='로그인'}
 }
 function enterApp(){
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('meName').textContent=S.members[me].name+' '+(S.members[me].role||'');
   buildMenu();route();
 }
-function logout(){store.del('team5_me');me=null;location.hash='';location.reload()}
+async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash='';location.reload()}
 
 // ── 메뉴·라우팅 ──
 function buildMenu(){
@@ -965,17 +975,33 @@ function openMember(id){
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   $('mCancel').onclick=closeModal;
   if($('eDel'))$('eDel').onclick=async()=>{const b=$('eDel');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 삭제';return}
-    try{await R('members/'+id+'/active').set(false);closeModal();toast(m.name+' 팀원을 삭제했습니다.')}catch(e){$('eErr').textContent='삭제하지 못했습니다: '+e.message}};
-  if($('ePw'))$('ePw').onclick=async()=>{try{await R(`members/${id}/pw`).set('1234');toast(m.name+' 비밀번호를 1234로 초기화했습니다.')}catch(e){$('eErr').textContent='초기화하지 못했습니다: '+e.message}};
+    const u={[`members/${id}/active`]:false,[`roster/${id}/active`]:false};if(m.uid)u['uids/'+m.uid]=null;
+    try{await db.ref(ROOT).update(u);closeModal();toast(m.name+' 팀원을 삭제했습니다.')}catch(e){$('eErr').textContent='삭제하지 못했습니다: '+e.message}};
+  if($('ePw'))$('ePw').onclick=async()=>{const b=$('ePw');b.disabled=true;
+    try{const a=await makeAccount(id,'1234');const u={['uids/'+a.uid]:id,[`members/${id}/uid`]:a.uid,[`roster/${id}/email`]:a.email};if(m.uid)u['uids/'+m.uid]=null;
+      await db.ref(ROOT).update(u);toast(m.name+' 비밀번호를 1234로 초기화했습니다.')}
+    catch(e){$('eErr').textContent='초기화하지 못했습니다: '+e.message}b.disabled=false};
   $('mSave').onclick=async()=>{
     const name=$('eName').value.trim();if(!name){$('eErr').textContent='이름을 입력해 주세요.';return}
     const data={name,role:$('eRole').value.trim(),order:toNum($('eOrd').value),joined:$('eJoin').value||null};
+    const sv=$('mSave');sv.disabled=true;
     try{
-      if(id){await R('members/'+id).update(data)}
-      else{data.pw='1234';data.active=true;await R('members').push(data)}
-      closeModal();toast('저장했습니다.');
-    }catch(e){$('eErr').textContent='저장하지 못했습니다: '+e.message}
+      const u={};
+      if(id){for(const k in data)u[`members/${id}/${k}`]=data[k];['name','role','order'].forEach(k=>u[`roster/${id}/${k}`]=data[k])}
+      else{const nid=R('members').push().key,a=await makeAccount(nid,'1234');
+        u['members/'+nid]={...data,active:true,uid:a.uid};u['roster/'+nid]={name:data.name,role:data.role,order:data.order,active:true,email:a.email};u['uids/'+a.uid]=nid}
+      await db.ref(ROOT).update(u);closeModal();toast('저장했습니다.');
+    }catch(e){$('eErr').textContent='저장하지 못했습니다: '+e.message;sv.disabled=false}
   };
+}
+
+// 팀원 로그인 계정 만들기 (보조 앱으로 만들어서 관리자 로그인은 그대로 유지)
+async function makeAccount(mid,pw){
+  const sec=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(firebaseConfig,'sec');
+  const sa=sec.auth();try{await sa.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
+  const email=`${mid}.${Date.now().toString(36)}@${EMAIL_DOMAIN}`;
+  const c=await sa.createUserWithEmailAndPassword(email,authPw(pw));
+  const uid=c.user.uid;await sa.signOut();return {uid,email};
 }
 
 function openPeriod(id){
@@ -1010,10 +1036,12 @@ function openPw(){
   $('mCancel').onclick=closeModal;
   $('mSave').onclick=async()=>{
     const o=$('pwOld').value,n=$('pwNew').value,n2=$('pwNew2').value;
-    if(String(S.members[me].pw)!==o){$('pwErr').textContent='현재 비밀번호가 맞지 않습니다.';return}
     if(n.length<4){$('pwErr').textContent='4자 이상 입력해 주세요.';return}
     if(n!==n2){$('pwErr').textContent='새 비밀번호가 서로 다릅니다.';return}
-    try{await R('members/'+me+'/pw').set(n);closeModal();toast('비밀번호를 바꿨습니다.')}
+    const u=auth.currentUser;
+    try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,authPw(o)))}
+    catch(e){$('pwErr').textContent=AUTH_ERR[e.code]==='비밀번호가 맞지 않습니다.'?'현재 비밀번호가 맞지 않습니다.':(AUTH_ERR[e.code]||e.message);return}
+    try{await u.updatePassword(authPw(n));closeModal();toast('비밀번호를 바꿨습니다.')}
     catch(e){$('pwErr').textContent='저장하지 못했습니다: '+e.message}
   };
 }
@@ -1030,10 +1058,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classLi
 window.addEventListener('hashchange',()=>{if(me)route()});
 let _rz=0,_rw=window.innerWidth>760;window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{const w=window.innerWidth>760;if(w!==_rw){_rw=w;if(me&&curPage==='calendar')rerender()}},200)});
 watchConn();
-subscribe().then(()=>{
-  const saved=store.get('team5_me');
-  if(saved&&S.members[saved]&&S.members[saved].active!==false){me=saved;enterApp()}
-});
+if(!db||!auth){$('loginErr').textContent='Firebase에 연결하지 못했습니다.'}
+else{
+  $('loginBtn').disabled=true;$('loginBtn').textContent='확인 중…';
+  R('roster').on('value',s=>{S.roster=s.val()||{};fillLogin()},e=>{$('loginErr').textContent='팀원 목록을 불러오지 못했습니다: '+e.message});
+  auth.onAuthStateChanged(onAuth);
+}
 </script>
 </body>
 </html>
