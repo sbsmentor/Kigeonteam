@@ -513,12 +513,12 @@ const short=n=>{n=String(n||'');return n.length>=3?n.slice(-2):n};
 const evColor=e=>calView==='team'?memCol(e.owner):(ETYPES[e.type]||ETYPES['교육']);
 const canEdit=e=>e.owner===me||amAdmin();
 function evList(view,from,to){
-  return Object.entries(S.events||{}).filter(([,e])=>e.date>=from&&e.date<=to&&(view==='team'||e.owner===me))
+  return Object.entries(S.events||{}).filter(([,e])=>e.date>=from&&e.date<=to&&(view==='team'?ETYPES[e.type]:e.owner===me))
     .sort((a,b)=>(a[1].date+(a[1].time||'00:00'))<(b[1].date+(b[1].time||'00:00'))?-1:1);
 }
 function evChip(id,e){
   const c=evColor(e),who=S.members[e.owner];
-  return `<div class="ev${canEdit(e)?' can':''}" ${canEdit(e)?`data-ev="${id}"`:''} style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')} <span class="et">${esc(e.type)}</span>${e.memo?`<div class="em">${esc(e.memo)}</div>`:''}</div>`;
+  return `<div class="ev${canEdit(e)?' can':''}" ${canEdit(e)?`data-ev="${id}"`:''} style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')} ${e.type?`<span class="et">${esc(e.type)}</span>`:''}${e.memo?`<div class="em">${esc(e.memo)}</div>`:''}</div>`;
 }
 function stepPeriod(dir){const ps=sortedPeriods().map(x=>x[0]);const i=ps.indexOf(selPeriod);const j=Math.min(ps.length-1,Math.max(0,i+dir));if(j!==i){selPeriod=ps[j];route()}}
 RENDER.calendar=function(v){
@@ -582,7 +582,7 @@ function renderDrawer(){
   dw.innerHTML=`<div class="drw-h"><div class="top"><h3>오늘 일정<small>${md(t)} (${DOWK[dowOf(t)]}) · ${calView==='me'?'내 일정':'팀 전체'} ${list.length}건</small></h3><button class="xbtn" id="drwX" aria-label="닫기">✕</button></div>
     <div class="seg"><button class="${calView==='me'?'on':''}" data-dv="me">내 일정</button><button class="${calView==='team'?'on':''}" data-dv="team">팀 전체</button></div></div>
     <div class="drw-b">${du?`<div class="du" style="font-size:12px;margin-bottom:12px">오늘 당직 · ${esc(du)}</div>`:''}
-    ${list.length?list.map(([id,e])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${canEdit(e)?' can':''}" ${canEdit(e)?`data-dev="${id}"`:''} style="--c:${c[1]};--cb:${c[0]}"><div class="n">${esc(e.name||'')}</div><div class="s"><span class="tag">${esc(e.type)}</span>${calView==='team'&&who?esc(who.name):''}${e.memo?' · '+esc(e.memo):''}</div></div></div>`}).join('')
+    ${list.length?list.map(([id,e])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${canEdit(e)?' can':''}" ${canEdit(e)?`data-dev="${id}"`:''} style="--c:${c[1]};--cb:${c[0]}"><div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}${e.memo?' · '+esc(e.memo):''}</div></div></div>`}).join('')
       :`<div class="empty">오늘 ${calView==='me'?'내':'팀'} 일정이 없습니다.${calView==='me'?'<br><button class="abtn" id="drwAdd" style="margin-top:12px">＋ 일정 추가</button>':''}</div>`}
     </div>`;
   bg.classList.add('open');requestAnimationFrame(()=>dw.classList.add('open'));
@@ -592,16 +592,18 @@ function renderDrawer(){
   if($('drwAdd'))$('drwAdd').onclick=()=>openEvent(null,t);
 }
 function closeDrawer(){drawerOpen=false;renderDrawer()}
+function normTime(v){v=String(v||'').trim();if(!v)return '';const m=v.match(/^(\d{1,2})[:시.]?\s*(\d{2})?\s*분?$/)||v.match(/^(\d{2})(\d{2})$/);if(!m)return null;const h=+m[1],mi=+(m[2]||0);if(h>23||mi>59)return null;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}
 function openEvent(id,date){
-  const e=id?S.events[id]:{date,time:'',type:'상담',name:'',memo:'',owner:me};
+  const e=id?S.events[id]:{date,time:'',type:'',name:'',memo:'',owner:me};
   if(id&&e.owner!==me&&!amAdmin())return;
   const ownerName=(S.members[e.owner]||{}).name||'';
   openModal(`<h1 style="font-size:17px">${id?'일정 수정':'일정 추가'}</h1><p class="sub">${esc(ownerName)}${id&&e.owner!==me?' (관리자 수정)':''}</p>
     <label>날짜</label><input class="inp" id="eDate" type="date" value="${esc(e.date)}">
-    <label>시간 (비우면 시간 미정)</label><input class="inp" id="eTime" type="time" value="${esc(e.time||'')}">
-    <label>종류</label><select class="inp" id="eType">${Object.keys(ETYPES).map(k=>`<option${k===e.type?' selected':''}>${k}</option>`).join('')}</select>
-    <label>이름</label><input class="inp" id="eNm" value="${esc(e.name||'')}" placeholder="학생·지원자 이름">
-    <label>메모 (선택)</label><input class="inp" id="eMemo" value="${esc(e.memo||'')}">
+    <label>시간 (24시간 · 14:00처럼 입력, 비우면 시간 미정)</label><input class="inp" id="eTime" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(e.time||'')}">
+    <label>종류</label><input class="inp" id="eType" list="eTypes" autocomplete="off" value="${esc(e.type||'')}"><datalist id="eTypes">${Object.keys(ETYPES).map(k=>`<option value="${k}">`).join('')}</datalist>
+    <div class="muted" style="margin-top:5px">상담·재상담·추가·회수·면담·면접·교육은 팀 캘린더에도 나오고, 그 밖의 종류는 내 캘린더에만 보입니다.</div>
+    <label>이름</label><input class="inp" id="eNm" value="${esc(e.name||'')}">
+    <label>내용 (필수)</label><input class="inp" id="eMemo" value="${esc(e.memo||'')}">
     <div class="err" id="evErr"></div>
     ${id?'<button class="btn danger sm" id="evDel">일정 삭제</button>':''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
@@ -609,10 +611,12 @@ function openEvent(id,date){
   if($('evDel'))$('evDel').onclick=async()=>{const b=$('evDel');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 삭제';return}
     try{await R('events/'+id).remove();closeModal();toast('삭제했습니다.')}catch(er){$('evErr').textContent='삭제하지 못했습니다: '+er.message}};
   $('mSave').onclick=async()=>{
-    const d=$('eDate').value,nm=$('eNm').value.trim();
+    const d=$('eDate').value,nm=$('eNm').value.trim(),memo=$('eMemo').value.trim(),tm=normTime($('eTime').value);
     if(!d){$('evErr').textContent='날짜를 넣어 주세요.';return}
+    if(tm===null){$('evErr').textContent='시간은 24시간 기준 14:00, 11:30처럼 넣어 주세요.';return}
     if(!nm){$('evErr').textContent='이름을 넣어 주세요.';return}
-    const data={date:d,time:$('eTime').value||'',type:$('eType').value,name:nm,memo:$('eMemo').value.trim(),owner:e.owner,updatedAt:Date.now()};
+    if(!memo){$('evErr').textContent='내용을 넣어 주세요.';return}
+    const data={date:d,time:tm,type:$('eType').value.trim(),name:nm,memo,owner:e.owner,updatedAt:Date.now()};
     try{if(id)await R('events/'+id).set(data);else await R('events').push(data);closeModal();toast('저장했습니다.')}
     catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
