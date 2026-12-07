@@ -127,6 +127,14 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .abtn{height:38px;padding:0 14px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:700;font-size:13px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:12px;color:var(--sub2)}
 .lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:8px;height:8px;border-radius:50%}
+.dcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dc{background:#fff;border:1px solid #eef0f3;border-radius:12px;padding:6px 7px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dc.out{background:transparent;border-color:transparent}.dc.today{border-color:var(--blue)}
+.dd2{font-size:12px;font-weight:700;color:var(--sub2)}.dc.sat .dd2,.drow.sat span{color:#3182f6}.dc.sun .dd2,.drow.sun span{color:var(--red)}
+.dinp{width:100%;border:1px solid transparent;background:#f7f8fa;border-radius:8px;padding:6px 7px;font:inherit;font-size:12.5px;line-height:1.4;resize:none;color:var(--text);text-align:center;transition:background .3s,border-color .3s}
+.dinp:focus{outline:0;border-color:var(--blue);background:#fff}.dinp.saved{background:#e7f6ec}.dinp.bad{border-color:var(--red)}
+.dlist{display:flex;flex-direction:column;gap:6px}.drow{display:flex;align-items:center;gap:10px}.drow span{width:78px;flex:none;font-size:13px;font-weight:700;color:var(--sub2)}.drow .dinp{text-align:left}
+.ttag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:2px;vertical-align:1px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .ch{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0 4px}.ch.sat{color:#3182f6}.ch.sun{color:var(--red)}
 .cd{height:150px;padding:8px;background:#fff;border-radius:14px;border:1px solid #eef0f3;transition:border-color .15s,box-shadow .15s;position:relative;display:flex;flex-direction:column;min-width:0}
@@ -302,7 +310,7 @@ const DEFAULT_PERIODS={
 const PAGES=[
   {id:'dashboard',icon:'📊',title:'대시보드'},
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
-  {id:'consult',icon:'📋',title:'상담리스트'},
+  {id:'consult',icon:'📋',title:'매출 리스트'},
   {id:'daily',icon:'🎈',title:'일일업무·퇴근보고'},
   {id:'viral',icon:'📢',title:'바이럴 관리'},
   {id:'fee',icon:'💳',title:'수강료'},
@@ -362,7 +370,7 @@ function subscribe(){
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
   });
 }
-function rerender(){if(me&&curPage&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
+function rerender(){if(me&&curPage&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty'))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
 // ── 로그인 ──
 function fillLogin(){
@@ -782,10 +790,10 @@ function openDuty(d){
 }
 
 // ══════════ 상담리스트 ══════════
-// 캘린더의 상담·재상담 일정이 그대로 줄이 됨. 결과는 일정 안 cs 에 저장
+// 캘린더의 추가·면담·회수·상담 일정이 그대로 줄이 됨. 결과는 일정 안 cs 에 저장
 //  cs={visit,result,amount,reason,colDate,colTime,colPid,recDate,recTime,recPid,ok,okAt}
 let csWho='all',csOpen=null,csDraft=null;
-const CS_TYPES={'상담':1,'재상담':1};
+const CS_TYPES={'추가':1,'면담':1,'회수':1,'상담':1};
 function csRows(pid){
   ensureCal(pid);
   return Object.entries(S.cal[pid]||{}).filter(([,e])=>CS_TYPES[e.type]&&(csWho==='all'||e.owner===csWho))
@@ -815,7 +823,7 @@ RENDER.consult=function(v){
     </div>
   </div>
   <div class="kpis">
-    <div class="kpi"><div class="k">상담</div><div class="v num">${K.n}건</div><div class="s">팀장 확인 ${K.ok} / ${K.n}</div></div>
+    <div class="kpi"><div class="k">전체</div><div class="v num">${K.n}건</div><div class="s">팀장 확인 ${K.ok} / ${K.n}</div></div>
     <div class="kpi"><div class="k">내방률</div><div class="v num">${pc(K.vis,K.vis+K.can)}</div><div class="s">방문 ${K.vis} · 취소 ${K.can}</div></div>
     <div class="kpi best"><div class="k">등록률</div><div class="v num">${pc(K.full+K.cod,K.vis)}</div><div class="s">완납 ${K.full} · COD ${K.cod} · 미등록 ${K.no}</div></div>
     <div class="kpi"><div class="k">평균 수강료</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">완납·COD ${K.amtN}건 기준</div></div>
@@ -826,12 +834,12 @@ RENDER.consult=function(v){
       <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}" data-cs="${id}">
         <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
         <span>${esc(m.name||'')}</span>
-        <span class="nm"><b>${esc(e.name||'')}</b> <span class="muted">${esc(e.type)}</span> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}</button><div class="muted ell">${esc(e.memo||'')}</div></span>
+        <span class="nm"><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}</button><div class="muted ell">${esc(e.memo||'')}</div></span>
         <span class="num">${e.phone?`<a class="tel" href="tel:${esc(e.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()">${esc(e.phone)}</a>`:'<span class="muted">—</span>'}</span>
         <span>${visitPill(c)}</span><span>${resultPill(c)}</span>
         <span class="r num">${c.amount?won(c.amount):'—'}</span>
         <span class="c">${amAdmin()?`<button class="okb${c.ok?' on':''}" data-ok="${id}">${c.ok?'✓ 확인':'확인'}</button>`:(c.ok?'<span class="cpill g">✓ 확인</span>':'<span class="muted">대기</span>')}</span>
-      </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):'<div class="empty">이 영업월에 상담·재상담 일정이 없습니다.<br>영업 캘린더에 종류를 "상담" 또는 "재상담"으로 넣으면 여기에 나옵니다.</div>'}
+      </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):'<div class="empty">이 영업월에 추가·면담·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
   </div>
   <div class="card"><h3>미등록·취소 사유 <span class="muted">${reasons.length}건</span></h3>
     ${reasons.length?reasons.map(([id,e])=>{const c=e.cs||{};return `<div class="rsn"><span class="num muted">${md(e.date)}</span><b>${esc(e.name||'')}</b><span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>${c.result==='미등록'?csPill('미등록','r'):csPill('취소','r')}<span>${c.reason?esc(c.reason):'<span class="muted">사유 미입력</span>'}</span></div>`}).join(''):'<div class="muted">아직 없습니다.</div>'}
@@ -949,28 +957,57 @@ function openContact(pid,id){
 }
 
 // ══════════ 관리 (이기건 전용) ══════════
+let adminTab='member',dutyPid=null;
 RENDER.admin=function(v){
   if(!amAdmin()){v.innerHTML='';return}
+  const tabs=`<div class="seg" style="margin-bottom:14px">${[['member','팀원'],['duty','당직'],['period','영업월']].map(([k,t])=>`<button class="${adminTab===k?'on':''}" data-atab="${k}">${t}</button>`).join('')}</div>`;
+  const bindTabs=()=>v.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.atab;route()});
+  if(adminTab==='duty'){renderDutyAdmin(v,tabs);bindTabs();return}
   const ms=sortedMembers(),ps=sortedPeriods().reverse();
-  v.innerHTML=`
-  <div class="card"><h3>팀원 관리 <button class="btn sm" id="addM">+ 팀원 추가</button></h3>
+  v.innerHTML=tabs+`
+${adminTab==='member'?`  <div class="card"><h3>팀원 관리 <button class="btn sm" id="addM">+ 팀원 추가</button></h3>
     <div class="tbl-wrap"><table class="t" style="min-width:640px">
       <thead><tr><th>순서</th><th style="text-align:left">이름</th><th style="text-align:left">직책</th><th style="text-align:left">입사일</th><th></th></tr></thead>
       <tbody>${ms.map(([id,m])=>`<tr><td class="num">${m.order||''}</td><td style="text-align:left"><b>${esc(m.name)}</b>${isAdmin(id)?' <span class="pill">관리자</span>':''}</td><td style="text-align:left">${esc(m.role||'')}</td><td style="text-align:left" class="num">${esc(m.joined||'—')}</td><td><button class="btn ghost sm" data-em="${id}">수정</button></td></tr>`).join('')}</tbody>
     </table></div>
     <p class="muted" style="margin-top:10px">팀원을 삭제하면 로그인 목록과 이 목록에서 빠지고, 지난 영업월 매출 기록은 대시보드에 그대로 남습니다.</p>
   </div>
-  <div class="card"><h3>영업월 관리 <button class="btn sm" id="addP">+ 영업월 추가</button></h3>
+`:`  <div class="card"><h3>영업월 관리 <button class="btn sm" id="addP">+ 영업월 추가</button></h3>
     <div class="tbl-wrap"><table class="t" style="min-width:520px">
       <thead><tr><th style="text-align:left">영업월</th><th style="text-align:left">시작일</th><th style="text-align:left">종료일</th><th></th></tr></thead>
       <tbody>${ps.map(([id,p])=>`<tr><td><b>${esc(p.name)}</b></td><td style="text-align:left" class="num">${esc(p.start)}</td><td style="text-align:left" class="num">${esc(p.end)}</td><td><button class="btn ghost sm" data-ep="${id}">수정</button></td></tr>`).join('')}</tbody>
     </table></div>
-  </div>`;
-  $('addM').onclick=()=>openMember(null);
-  $('addP').onclick=()=>openPeriod(null);
+  </div>`}`;;
+  bindTabs();
+  if($('addM'))$('addM').onclick=()=>openMember(null);
+  if($('addP'))$('addP').onclick=()=>openPeriod(null);
   v.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>openMember(b.dataset.em));
   v.querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>openPeriod(b.dataset.ep));
 };
+
+// 당직 입력: 영업월 달력 칸마다 바로 입력, 칸을 벗어나면 저장
+function renderDutyAdmin(v,tabs){
+  const ps=sortedPeriods();if(!ps.length){v.innerHTML=tabs+'<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
+  if(!dutyPid||!S.periods[dutyPid])dutyPid=selPeriod&&S.periods[selPeriod]?selPeriod:defaultPeriod();
+  const p=S.periods[dutyPid],i=ps.findIndex(x=>x[0]===dutyPid),duty=S.duty||{},t=todayStr();
+  const cell=d=>{const w=dowOf(d),cls=w===6?' sat':w===0?' sun':'';
+    if(d<p.start||d>p.end)return `<div class="dc out${cls}"></div>`;
+    return `<div class="dc${cls}${d===t?' today':''}"><div class="dd2">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</div><textarea class="dinp" data-dd="${d}" rows="2" spellcheck="false">${esc(duty[d]||'')}</textarea></div>`};
+  let grid='';
+  if(window.innerWidth>760){const s0=addD(p.start,-dowOf(p.start)),e0=addD(p.end,6-dowOf(p.end));
+    grid='<div class="dcal">'+DOWK.map((k,x)=>`<div class="ch${x===6?' sat':x===0?' sun':''}">${k}</div>`).join('');for(let d=s0;d<=e0;d=addD(d,1))grid+=cell(d);grid+='</div>'}
+  else{grid='<div class="dlist">';for(let d=p.start;d<=p.end;d=addD(d,1)){const w=dowOf(d);grid+=`<label class="drow${w===6?' sat':w===0?' sun':''}"><span>${md(d)} (${DOWK[w]})</span><textarea class="dinp" data-dd="${d}" rows="1" spellcheck="false">${esc(duty[d]||'')}</textarea></label>`}grid+='</div>'}
+  v.innerHTML=tabs+`<div class="card"><div class="calbar" style="margin-bottom:10px"><div class="l"><div class="pnav"><button id="dPrev"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name)} 당직<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="dNext"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div></div></div>
+    <p class="muted" style="margin:0 0 10px">칸에 이름을 띄어 쓰면 되고, 칸을 벗어나면 바로 저장됩니다. 바뀐 당직자는 괄호로 적어 주세요. 예: 이기건 (제갈배준) 김동혁</p>${grid}</div>`;
+  $('dPrev').onclick=()=>{dutyPid=ps[i-1][0];route()};$('dNext').onclick=()=>{dutyPid=ps[i+1][0];route()};
+  const all=[...v.querySelectorAll('.dinp')];
+  all.forEach((el,x)=>{
+    el.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();(all[x+1]||el).focus()}};
+    el.onblur=async()=>{const d=el.dataset.dd,val=el.value.replace(/\s+/g,' ').trim(),cur=(S.duty||{})[d]||'';el.value=val;if(val===cur)return;
+      try{await R('duty/'+d).set(val||null);S.duty=Object.assign({},S.duty,{[d]:val||undefined});el.classList.add('saved');setTimeout(()=>el.classList.remove('saved'),900)}
+      catch(er){toast('저장하지 못했습니다: '+er.message);el.classList.add('bad')}};
+  });
+}
 
 function openMember(id){
   const m=id?S.members[id]:{name:'',role:'멘토',order:sortedMembers(true).length+1};
