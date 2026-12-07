@@ -14,6 +14,9 @@ input,select{font-family:inherit;font-size:14px}
 .hidden{display:none!important}
 .num{font-variant-numeric:tabular-nums}
 
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:100}
+#boot .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:bspin .8s linear infinite}
+@keyframes bspin{to{transform:rotate(360deg)}}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .box{background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 26px rgba(25,31,40,.08);padding:28px 26px;width:100%;max-width:360px}
 .box h1{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
@@ -228,7 +231,8 @@ header h2 .mbadge{margin-left:8px}
 </head>
 <body>
 
-<section id="login">
+<div id="boot"><div class="spin"></div></div>
+<section id="login" class="hidden">
   <div class="box">
     <h1>5팀 영업관리</h1>
     <p class="sub">SBS아카데미게임학원 강남점</p>
@@ -376,16 +380,18 @@ async function doLogin(){
   catch(e){$('loginErr').textContent=AUTH_ERR[e.code]||('로그인하지 못했습니다: '+e.message);b.disabled=false;b.textContent='로그인'}
 }
 async function onAuth(u){
-  if(!u){me=null;$('loginBtn').disabled=false;$('loginBtn').textContent='로그인';return}
+  if(!u){me=null;showLogin();return}
   try{
     const mid=(await R('uids/'+u.uid).once('value')).val();
     if(!mid)throw new Error('팀원으로 등록되지 않은 계정입니다.');
     me=mid;await subscribe();
     if(!S.members[me]||S.members[me].active===false)throw new Error('사용할 수 없는 계정입니다.');
     enterApp();
-  }catch(e){me=null;$('loginErr').textContent=e.message;try{await auth.signOut()}catch(_){}$('loginBtn').disabled=false;$('loginBtn').textContent='로그인'}
+  }catch(e){me=null;$('loginErr').textContent=e.message;try{await auth.signOut()}catch(_){}showLogin()}
 }
+function showLogin(){$('boot').classList.add('hidden');$('app').classList.add('hidden');$('login').classList.remove('hidden');$('loginBtn').disabled=false;$('loginBtn').textContent='로그인'}
 function enterApp(){
+  $('boot').classList.add('hidden');
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('meName').textContent=S.members[me].name+' '+(S.members[me].role||'');
   buildMenu();route();
@@ -1065,7 +1071,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classLi
 window.addEventListener('hashchange',()=>{if(me)route()});
 let _rz=0,_rw=window.innerWidth>760;window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{const w=window.innerWidth>760;if(w!==_rw){_rw=w;if(me&&curPage==='calendar')rerender()}},200)});
 watchConn();
-if(!db||!auth){$('loginErr').textContent='Firebase에 연결하지 못했습니다.'}
+if(!db||!auth){$('loginErr').textContent='Firebase에 연결하지 못했습니다.';showLogin()}
 else{
   $('loginBtn').disabled=true;$('loginBtn').textContent='확인 중…';
   R('roster').on('value',s=>{S.roster=s.val()||{};fillLogin()},e=>{$('loginErr').textContent='팀원 목록을 불러오지 못했습니다: '+e.message});
