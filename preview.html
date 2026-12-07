@@ -274,6 +274,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .vrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.vrow .inp{margin:0}.vrow .vurl{flex:1 1 auto;min-width:0}.vrow .vkw{width:170px;flex:none}.vrow .vch{width:90px;flex:none}
 .vch.low{border-color:#e03131;color:#e03131;background:#fff5f5}
 .vx{border:0;background:none;color:var(--sub);font-size:15px;cursor:pointer;padding:4px 6px}.vx:hover{color:var(--red)}
+.cpdone{text-align:center;padding:10px 0 4px}.cpdone .cpi{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#2f9e44;color:#fff;font-size:30px;font-weight:900;line-height:56px}.cpdone h1{font-size:19px;margin:0 0 8px}.cpdone p{margin:0;color:var(--sub2);line-height:1.6}
 .tamc{margin-bottom:14px}.vtx{font-size:13px;word-break:break-all}.vtx a{color:#3182f6;text-decoration:none}.tamh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.tamh b{font-size:15px}.tamh .btn{margin-left:auto}
 .tamt{margin:0;padding:14px 16px;background:#f7f8fa;border-radius:10px;font-family:inherit;font-size:14px;line-height:1.7;white-space:pre-wrap;color:var(--text)}
 .ckp.late{background:#e03131;color:#fff}.ckp.ok{background:#ebfbee;color:#2b8a3e}
@@ -1369,19 +1370,18 @@ function renderViral(v,tabH,d){
         <div class="row-actions" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" id="vmAdd" data-vf="${f}">추가</button></div></div>`:''}</div>`};
   v.innerHTML=tabH+`<div class="calbar"><div class="l">
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
-      ${blogApi?`<button class="btn sm" id="virLoad"${virLoading?' disabled':''}>${virLoading?'⏳ 불러오는 중…':`📥 ${md(d)} 불러오기`}</button>`:''}${amAdmin()?`<button class="btn ghost sm" id="virCopy">📋 바이럴방 보고</button>`:''}
+      ${blogApi?`<button class="btn sm" id="virLoad"${virLoading?' disabled':''}>${virLoading?'⏳ 불러오는 중…':`📥 ${md(d)} 불러오기`}</button>`:''}
     </div></div>
     <p class="muted" style="margin:-4px 0 12px;font-size:12px">불러오기를 누르면 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [✏️ 수기 작성]으로 넣어 주세요.</p>
     ${virLoading&&virLoading.d===d?`<div class="vload"><i></i>${esc(virLoading.t)}<small>블로그·유튜브·지식인을 읽어 오는 데 사람당 몇 초씩 걸립니다</small></div>`:''}
     <div class="repgrid vwrap${virLoading&&virLoading.d===d?' busy':''}"><div>${sec('blog','블로그')}${sec('sns','SNS')}${sec('kin','지식인')}</div>
-      <div class="card"><h3>바이럴방 보고 <span class="muted">미리보기</span></h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
+      <div class="card"><h3>미리보기${amAdmin()?'<button class="btn sm" id="virCopy" style="margin-left:auto">📋 바이럴방 보고</button>':''}</h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);virManual=null;route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);virManual=null;route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
   if($('virLoad'))$('virLoad').onclick=()=>virLoadAll(d,$('virLoad'));
-  if($('virCopy'))$('virCopy').onclick=()=>{const t=teamViralText(d);
-    openModal(`<h1 style="font-size:17px">바이럴방 보고</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]})</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">📋 복사</button></div>`);
-    $('mCancel').onclick=closeModal;$('mSave').onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}closeModal();toast('복사했습니다. 바이럴방에 붙여 넣으세요.')}};
+  if($('virCopy'))$('virCopy').onclick=async()=>{const t=teamViralText(d);try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+    openModal(`<div class="cpdone"><div class="cpi">✓</div><h1>복사 완료</h1><p>${md(d)} 바이럴방 보고가 복사됐습니다.<br>바이럴방에 붙여 넣으세요.</p></div><div class="row-actions"><button class="btn" id="mCancel">확인</button></div>`);$('mCancel').onclick=closeModal;$('mCancel').focus()};
   v.querySelectorAll('[data-vman]').forEach(b=>b.onclick=()=>{const k=d+'|'+b.dataset.vman;virManual=virManual===k?null:k;route();const t=$('vmTxt');if(t)t.focus()});
   v.querySelectorAll('[data-ved]').forEach(i=>{const [id,ix,f]=i.dataset.ved.split('|');
     if(f==='chars')i.addEventListener('input',()=>i.classList.toggle('low',toNum(i.value)>0&&toNum(i.value)<2000));
