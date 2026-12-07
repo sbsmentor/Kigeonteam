@@ -44,6 +44,11 @@ nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;wid
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
+.mgrp{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:rgba(255,255,255,.5);font-size:12px;font-weight:700;padding:6px 12px 6px;cursor:pointer;font-family:inherit}
+.mgrp i{font-style:normal;font-weight:600;font-size:11.5px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}.mgrp:hover i{background:rgba(255,255,255,.16);color:#fff}
+.menu a.mdd{justify-content:flex-start}.menu a.mdd .car{margin-left:auto;font-size:11px;opacity:.7}
+.msub{margin:2px 0 4px 14px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}.msub a{padding:8px 12px;font-size:13.5px}
+.msub a.on{background:rgba(49,130,246,.25);color:#fff;font-weight:700;box-shadow:none}
 .menu .sep{height:1px;background:rgba(255,255,255,.12);margin:8px 6px}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 html{overflow-y:scroll;scrollbar-gutter:stable}
@@ -563,10 +568,21 @@ function enterApp(){
 async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash='';location.reload()}
 
 // ── 메뉴·라우팅 ──
+const SALES_PG=['dashboard','calendar','consult'],ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
+let salesHide=false,admOpen=false;try{salesHide=localStorage.getItem('kg_salesHide')==='1'}catch(e){}
 function buildMenu(){
-  $('menu').innerHTML=PAGES.filter(p=>!p.admin||amAdmin()).map(p=>(p.admin?'<div class="sep"></div>':'')+`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`).join('');
+  const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
+  let h=`<button class="mgrp" id="mgSales" type="button"><span>영업</span><i>${salesHide?'보이기 ▸':'숨기기 ▾'}</i></button><div class="mg${salesHide?' hidden':''}">${vis.filter(p=>SALES_PG.includes(p.id)).map(link).join('')}</div><div class="sep"></div>`;
+  h+=vis.filter(p=>!SALES_PG.includes(p.id)&&!p.admin).map(link).join('');
+  if(amAdmin()){const op=admOpen||curPage==='admin';
+    h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">⚙️ 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
+  $('menu').innerHTML=h;
+  $('mgSales').onclick=e=>{e.stopPropagation();salesHide=!salesHide;try{localStorage.setItem('kg_salesHide',salesHide?'1':'0')}catch(_){}buildMenu()};
+  const ma=$('mAdm');if(ma)ma.onclick=e=>{e.preventDefault();e.stopPropagation();admOpen=!(admOpen||curPage==='admin');if(!admOpen&&curPage==='admin')admOpen=false;
+    const sub=ma.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);ma.querySelector('.car').textContent=show?'▴':'▾';admOpen=show};
+  $('menu').querySelectorAll('[data-atab]').forEach(a=>a.onclick=e=>{e.preventDefault();adminTab=a.dataset.atab;admOpen=true;if(location.hash!=='#admin')location.hash='admin';else route();$('nav').classList.remove('open')});
   updateBadges();
-  if(curPage)document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage));
+  if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'));
 }
 function route(){
   const id=(location.hash||'#'+homePage()).slice(1);
@@ -576,8 +592,8 @@ function route(){
   if((page.id==='calendar'||page.id==='consult')&&curPage!==page.id&&S.periods&&Object.keys(S.periods).length)selPeriod=defaultPeriod();   // 캘린더·매출 리스트도 들어올 때마다 오늘 기준 영업월   // 대시보드로 들어올 때마다 오늘 기준 영업월
   curPage=page.id;
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
-  document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===page.id));
-  $('pageTitle').textContent=page.icon+' '+page.title;
+  buildMenu();
+  $('pageTitle').textContent=page.icon+' '+page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):'');
   document.title=page.title+' | 5팀 영업관리';
   $('estWrap').classList.toggle('hidden',page.id!=='fee');$('view').classList.toggle('hidden',page.id==='fee');
   const v=$('view'),y=window.scrollY;v.innerHTML='';
@@ -1782,7 +1798,7 @@ function openContact(pid,id){
 let adminTab='member',dutyPid=null;
 RENDER.admin=function(v){
   if(!amAdmin()){v.innerHTML='';return}
-  const tabs=`<div class="seg" style="margin-bottom:14px">${[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']].map(([k,t])=>`<button class="${adminTab===k?'on':''}" data-atab="${k}">${t}</button>`).join('')}</div>`;
+  const tabs='';   // 관리 탭은 왼쪽 메뉴 드롭다운에서 고름
   const bindTabs=()=>v.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.atab;route()});
   if(adminTab==='duty'){renderDutyAdmin(v,tabs);bindTabs();return}
   if(adminTab==='viral'){   // 팀원별 네이버 블로그 아이디 → 바이럴 보고에 그날 글 자동으로

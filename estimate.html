@@ -223,7 +223,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 #csheet.pr:not(.prl) .promo .pl0{flex:1}#csheet.pr:not(.prl) .promo{flex-wrap:nowrap}
 </style></head><body class="tab-q">
 <div class="tabs"><button data-tab="q" class="on">① 견적서 작성</button><button data-tab="c">② 비교표</button><button data-tab="a">③ 동의서</button>
-  <span class="tbtns"><button class="tb" id="tImg">이미지 복사</button><button class="tb" id="tPrint">인쇄</button><button class="tb" id="tPdf">PDF 저장</button></span></div>
+  <span class="tbtns"><button class="tb" id="tImg">이미지 복사</button><button class="tb" id="tPrint">인쇄 · PDF 저장</button></span></div>
 <div id="vQ"><div class="wrap">
 <div class="panel">
   <h2>수강료 견적서 만들기</h2>
@@ -751,6 +751,5 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{document.title=PDF_T0
 // 상단 오른쪽: 이미지 복사 · 인쇄 · PDF 저장 (지금 보고 있는 탭 기준)
 document.getElementById('tImg').onclick=()=>{const t=document.body.className.match(/tab-(\w)/);const b=document.getElementById(t&&t[1]==='c'?'cImg':'qImg');if(b)b.click();};
 document.getElementById('tPrint').onclick=()=>{pdfTitle();window.print();};
-document.getElementById('tPdf').onclick=()=>{pdfTitle();window.print();};
 </script>
 </body></html>
