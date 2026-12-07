@@ -48,7 +48,7 @@ nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;wid
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 html{overflow-y:scroll;scrollbar-gutter:stable}
 .hline{flex:0 1 auto;position:relative;overflow:hidden;box-sizing:border-box;min-width:0;max-width:100%;margin:0 auto;height:48px;padding:0 30px;background:#191f28;border-radius:999px;box-shadow:0 2px 8px rgba(25,31,40,.18)}
-.hline .ht{position:absolute;left:30px;right:30px;top:0;line-height:48px;text-align:center;font-size:17px;font-weight:700;letter-spacing:-.2px;color:#ffd43b;white-space:nowrap;overflow:hidden;text-overflow:clip;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.hline .ht{position:absolute;left:30px;right:30px;top:0;line-height:48px;text-align:center;font-size:17px;font-weight:700;letter-spacing:-.2px;color:#ffd43b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .hline:not(.on){visibility:hidden}
 @media (max-width:1100px){.hline{display:none}}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
 header{position:sticky;top:0;z-index:30;height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
@@ -740,18 +740,18 @@ const HEAD_LINES=[
  '팀 캘린더가 꽉 차면 팀 매출도 꽉 찬다.',
  '퇴근할 때 "오늘 잘했다" 한마디 할 수 있게.'];
 let HL_ALL=null;   // 새로 쓴 문장 + '오늘의 한마디' 중 출처 확인된 짧은 명언 (섞어서 고정 순서)
-function hlAll(){if(HL_ALL)return HL_ALL;const L=HEAD_LINES.slice();QUOTES.filter(q=>q[1]&&q[0].length<=40).forEach(q=>L.push(q[0]+'  — '+q[1].replace(/\s*[(『].*$/,'')));
+function hlAll(){if(HL_ALL)return HL_ALL;const L=HEAD_LINES.slice();QUOTES.filter(q=>q[1]&&q[0].length<=26).forEach(q=>L.push(q[0]+'  — '+q[1].replace(/\s*[(『].*$/,'').replace(/\s*현대그룹.*$/,'')));
   let x=12345;const r=()=>(x=(x*1103515245+12345)%2147483648)/2147483648;for(let k=L.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[L[k],L[j]]=[L[j],L[k]]}return HL_ALL=L}
 let hlCv=null;function hlW(t){hlCv=hlCv||document.createElement('canvas').getContext('2d');hlCv.font='700 17px '+getComputedStyle(document.body).fontFamily;return Math.ceil(hlCv.measureText(t).width-0.2*t.length)+64}   // 화면에 안 보일 때도 폭을 정확히
 function drawHeadLine(){const el=$('hLine');if(!el)return;const A=hlAll(),i=Math.floor(Date.now()/3e4)%A.length;if(el.dataset.i===String(i))return;   // 30초마다
   el.dataset.i=i;const txt=A[i];el.title=txt;
   const old=el.querySelector('.ht'),nw=document.createElement('span');nw.className='ht';nw.textContent=txt;
-  if(!old){el.appendChild(nw);el.style.width=hlW(txt)+'px';el.classList.add('on');return}
+  if(!el.style.width)el.style.width=Math.max(...hlAll().map(hlW))+'px';   // 타원 폭 = 가장 긴 문구 폭으로 고정 (바뀔 때 들썩이지 않게)
+  if(!old){el.appendChild(nw);el.classList.add('on');return}
   // 전광판처럼: 새 문구가 아래에서 올라오고 예전 문구는 위로 빠짐
-  nw.style.transition='none';nw.style.transform='translateY(100%)';el.appendChild(nw);const w=hlW(txt),ow=parseFloat(el.style.width)||w;void nw.offsetWidth;nw.style.transition='';
-  el.style.width=Math.max(w,ow)+'px';   // 바뀌는 동안은 두 문구 다 잘리지 않게 넓은 쪽 폭
+  nw.style.transition='none';nw.style.transform='translateY(100%)';el.appendChild(nw);void nw.offsetWidth;nw.style.transition='';
   old.style.transform='translateY(-100%)';nw.style.transform='translateY(0)';
-  setTimeout(()=>{old.remove();el.style.width=w+'px'},650)}
+  setTimeout(()=>old.remove(),650)}
 setInterval(drawHeadLine,2000);document.addEventListener('DOMContentLoaded',drawHeadLine);setTimeout(drawHeadLine,0);
 function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 RENDER.dashboard=function(v){
