@@ -46,12 +46,14 @@ body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
-.mtg{display:flex;gap:28px;flex-wrap:wrap}.mtcol h4{margin:0 0 10px;font-size:13px;color:var(--sub2);font-weight:700}.mtcol h4 small{font-weight:600;color:#3182f6;margin-left:4px}
-.mtcol.lead{padding-right:28px;border-right:1px solid var(--line)}.mtl{display:flex;gap:12px;flex-wrap:wrap}
-.mtc{width:170px;border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}.mtc.me{border-color:#3182f6;box-shadow:0 0 0 2px rgba(49,130,246,.12)}
-.mtr{display:inline-block;font-size:11.5px;font-weight:700;color:#3182f6;background:#e8f3ff;border-radius:6px;padding:2px 8px}.mtn{font-size:20px;font-weight:800;margin:8px 0 6px;white-space:nowrap}
-.mtd{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--sub2)}
-@media (max-width:820px){.mtcol.lead{border-right:0;padding-right:0}}
+.mtab{padding:0}.mtab .tblwrap{overflow-x:auto}.mit{border-collapse:collapse;width:100%;min-width:560px}
+.mit th,.mit td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:center;font-size:13.5px;white-space:nowrap}
+.mit tr>th:first-child{width:96px;text-align:left;color:var(--sub2);font-weight:700;background:#f8f9fb}
+.mit tr.nm th small{display:block;font-size:11.5px;color:#3182f6;font-weight:700;margin-bottom:3px}.mit td{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.mit tr.nm th{font-size:17px;font-weight:800;padding-top:4px}.mit tr.nm th.me{color:#3182f6}
+.mit td a{color:#3182f6;text-decoration:none}.mit td a:hover{text-decoration:underline}
+.mied{border:0;background:none;color:var(--sub2);cursor:pointer;font-size:14px;margin-left:4px;padding:2px 4px;border-radius:6px}.mied:hover{background:#f2f4f6}
+.mied-g{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;margin:12px 0}.mied-g label{font-size:13px;color:var(--sub2);font-weight:700}
 .menu a.mdd{justify-content:flex-start}.menu a.mdd .car{margin-left:auto;font-size:11px;opacity:.7}
 .msub{margin:2px 0 4px 14px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}.msub a{padding:8px 12px;font-size:13.5px}
 .msub a.on{background:rgba(49,130,246,.25);color:#fff;font-weight:700;box-shadow:none}
@@ -467,9 +469,9 @@ const PAGES=[
   {id:'dashboard',icon:'📊',title:'대시보드'},
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
   {id:'consult',icon:'📋',title:'매출 리스트'},
-  {id:'daily',icon:'📝',title:'보고'},
-  {id:'fee',icon:'🧾',title:'견적서'},
   {id:'db',icon:'🗂️',title:'DB목록'},
+  {id:'fee',icon:'🧾',title:'견적서'},
+  {id:'daily',icon:'📝',title:'보고'},
   {id:'mentor',icon:'👥',title:'멘토'},
   {id:'admin',icon:'⚙️',title:'관리',admin:true}
 ];
@@ -1799,17 +1801,33 @@ function openContact(pid,id){
 }
 
 // ══════════ 관리 (이기건 전용) ══════════
-// ── 멘토: 지금 팀에 있는 사람만, 순서대로 (팀장 | 멘토) ──
+// ── 멘토: 지금 팀에 있는 사람만, 순서대로 (팀장 → 멘토) · 팀 시트 Mentor 탭 정보 ──
+const MI_F=[['ext','내선번호'],['phone','개인번호'],['blog','블로그'],['insta','인스타'],['kinName','지식인'],['game','게임URL'],['webtoon','웹툰URL'],['ipsi','입시URL'],['cpc','CPC URL'],['mbti','MBTI'],['birth','생일']];
+const MI_LINK=['blog','insta','game','webtoon','ipsi','cpc'];
+// 처음 값 = 2-3팀 영업리스트 Mentor 탭 (화면에서 고치면 그 값이 우선)
+const MI_DEF={'이기건':{ext:'02-6205-1338',phone:'010-7110-6282',blog:'https://blog.naver.com/noorunge_',insta:'https://www.instagram.com/geon_sbsacademy/',kinName:'입시취업전문멘토',game:'sbsgameoffice.co.kr',webtoon:'sbswebtoonstudy.com',ipsi:'https://koreagamewebtoon.com?mentor_branch=6&mentor_id=2402168',cpc:'sbsgameacademygn.net',mbti:'ENTJ',birth:'08.24'},
+  '김기은':{ext:'02-525-5269',phone:'010-2241-3613',blog:'https://blog.naver.com/rlarldms7578',insta:'https://www.instagram.com/kieun_sbsacademy',game:'http://sbsgamespot.co.kr/',webtoon:'http://sbsgameperpect-webtoon.com/',ipsi:'https://koreagamewebtoon.com?mentor_branch=6&mentor_id=2502274',cpc:'http://sbsgameperpectedu.com/',mbti:'INTJ',birth:'06.02'},
+  '김동혁':{ext:'02-539-3174',phone:'010-7578-7445',blog:'https://blog.naver.com/babe0704',insta:'https://www.instagram.com/hyeok_sbsacademy/',kinName:'상담멘토',game:'sinchon-sbsgameschool.net',webtoon:'sbs-webtoonedu.com',cpc:'sbsgamegnart.com',mbti:'ESFJ',birth:'7.04'}};
+const miOf=m=>({...(MI_DEF[m.name]||{}),...(m.info||{})});
+const miHref=u=>/^https?:\/\//i.test(u)?u:'https://'+u;
+const kinHref=k=>{if(!k)return '';const u=(String(k).match(/[?&]u=([^&#]+)/)||[])[1];return u?'https://kin.naver.com/userinfo/answerList.naver?u='+u:(/^https?:/.test(k)?k:'https://kin.naver.com/userinfo/answerList.naver?u='+encodeURIComponent(k))};
+const miShow=u=>String(u).replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,'');
 RENDER.mentor=function(v){
-  const list=membersOn(todayStr()),isLead=m=>/팀장/.test(m.role||'');
-  const fd=d=>d?d.replace(/-/g,'.'):'';
-  const card=([id,m])=>`<div class="mtc${id===me?' me':''}"><div class="mtr">${esc(m.role||'멘토')}</div><div class="mtn">${esc(m.name)}</div>
-    <div class="mtd">${m.joined?`<span>입사 ${fd(m.joined)}</span>`:''}${m.career&&!isLead(m)?`<span>경력전환 ${fd(m.career)}</span>`:''}</div></div>`;
-  const L=list.filter(([,m])=>isLead(m)),M=list.filter(([,m])=>!isLead(m));
-  v.innerHTML=`<div class="card"><div class="mtg">
-    <div class="mtcol lead"><h4>팀장</h4><div class="mtl">${L.map(card).join('')||'<div class="muted">없음</div>'}</div></div>
-    <div class="mtcol"><h4>멘토 <small>${M.length}명</small></h4><div class="mtl">${M.map(card).join('')||'<div class="muted">없음</div>'}</div></div>
-  </div></div>`;
+  const isLead=m=>/팀장/.test(m.role||''),all=membersOn(todayStr()),list=[...all.filter(([,m])=>isLead(m)),...all.filter(([,m])=>!isLead(m))];
+  const cell=(f,m)=>{const x=miOf(m),val=x[f]||'';
+    if(f==='kinName'){const h=kinHref(m.kin);const t=val||(h?'지식인':'');return t?(h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)):''}
+    if(!val)return '';if(MI_LINK.includes(f))return `<a href="${esc(miHref(val))}" target="_blank" rel="noopener">${esc(miShow(val))}</a>`;return esc(val)};
+  const can=id=>amAdmin()||id===me;
+  v.innerHTML=`<div class="card mtab"><div class="tblwrap"><table class="mit">
+    <tr class="nm"><th>담당자</th>${list.map(([id,m])=>`<th class="${id===me?'me':''}"><small>${esc(isLead(m)?'팀장':'멘토')}</small>${esc(m.name)}${can(id)?`<button class="mied" data-mied="${id}" title="수정">✎</button>`:''}</th>`).join('')}</tr>
+    ${MI_F.map(([f,t])=>`<tr><th>${t}</th>${list.map(([,m])=>`<td>${cell(f,m)}</td>`).join('')}</tr>`).join('')}
+  </table></div></div>`;
+  v.querySelectorAll('[data-mied]').forEach(b=>b.onclick=()=>{const id=b.dataset.mied,m=S.members[id],x=miOf(m);
+    openModal(`<h3>${esc(m.name)} 정보 수정</h3><div class="mied-g">${MI_F.map(([f,t])=>`<label>${t}${f==='kinName'?' (표시 이름)':''}</label><input class="inp" data-mf="${f}" value="${esc(x[f]||'')}">`).join('')}</div>
+      <div class="err" id="miErr"></div><div class="row-actions"><button class="btn" id="miSave">저장</button><button class="btn ghost" id="miNo">닫기</button></div>`,'mid');
+    $('miNo').onclick=closeModal;
+    $('miSave').onclick=async()=>{const o={};$('modalBox').querySelectorAll('[data-mf]').forEach(i=>o[i.dataset.mf]=i.value.trim());
+      try{await R('members/'+id+'/info').set(o);closeModal();toast('저장했습니다.')}catch(er){$('miErr').textContent='저장하지 못했습니다: '+er.message}}});
 };
 let adminTab='member',dutyPid=null;
 RENDER.admin=function(v){
@@ -1820,7 +1838,7 @@ RENDER.admin=function(v){
   if(adminTab==='viral'){   // 팀원별 네이버 블로그 아이디 → 바이럴 보고에 그날 글 자동으로
     const ms=sortedMembers();
     v.innerHTML=tabs+`<div class="card"><h3>바이럴 · 블로그 등록 <span class="muted">등록한 블로그에 그날 올라간 글이 바이럴 보고에 키워드·글자수와 함께 자동으로 들어갑니다</span></h3>
-      ${ms.map(([id,m])=>`<div class="vbbox"><div class="vbh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span><button class="btn ghost sm" data-vbt="${id}">오늘 것 확인</button><span class="muted vbres" id="vbr_${id}"></span></div>
+      ${ms.map(([id,m])=>`<div class="vbbox"><div class="vbh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span></div>
         <div class="vbrow"><span class="vbl">블로그</span><input class="inp" data-vf="blogs" data-vb="${id}" placeholder="네이버 블로그 아이디 또는 주소 (여러 개는 쉼표로)" value="${esc(m.blogs||'')}"></div>
         <div class="vbrow"><span class="vbl">유튜브</span><input class="inp" data-vf="yt" data-vb="${id}" placeholder="유튜브 채널 주소 (예: youtube.com/@아이디)" value="${esc(m.yt||'')}"></div>
         <div class="vbrow"><span class="vbl">지식인</span><input class="inp" data-vf="kin" data-vb="${id}" placeholder="지식인 프로필 주소 (kin.naver.com/profile/...?u=...)" value="${esc(m.kin||'')}"></div></div>`).join('')}
