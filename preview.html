@@ -274,6 +274,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .vrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.vrow .inp{margin:0}.vrow .vurl{flex:1 1 auto;min-width:0}.vrow .vkw{width:170px;flex:none}.vrow .vch{width:90px;flex:none}
 .vch.low{border-color:#e03131;color:#e03131;background:#fff5f5}
 .vx{border:0;background:none;color:var(--sub);font-size:15px;cursor:pointer;padding:4px 6px}.vx:hover{color:var(--red)}
+.btn .ico{vertical-align:-2px;margin-right:4px}
 .cpdone{text-align:center;padding:10px 0 4px}.cpdone .cpi{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#2f9e44;color:#fff;font-size:30px;font-weight:900;line-height:56px}.cpdone h1{font-size:19px;margin:0 0 8px}.cpdone p{margin:0;color:var(--sub2);line-height:1.6}
 .tamc{margin-bottom:14px}.vtx{font-size:13px;word-break:break-all}.vtx a{color:#3182f6;text-decoration:none}.tamh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.tamh b{font-size:15px}.tamh .btn{margin-left:auto}
 .tamt{margin:0;padding:14px 16px;background:#f7f8fa;border-radius:10px;font-family:inherit;font-size:14px;line-height:1.7;white-space:pre-wrap;color:var(--text)}
@@ -1362,7 +1363,7 @@ function renderViral(v,tabH,d){
   const tag=id=>`<span class="vname" style="--oc:${memCol(id)[1]}">${esc((S.members[id]||{}).name||'')}</span>`;
   const del=(id,f,i)=>can(id)?`<button class="vx" data-vdel="${id}|${f}|${i}" title="빼기">✕</button>`:'';
   const sec=(f,title)=>{const rows=[];ms.forEach(([id])=>((virOf(d,id)||{})[f]||[]).forEach((o,i)=>rows.push([id,o,i])));const man=virManual===d+'|'+f,mine=ms.filter(([id])=>can(id));
-    return `<div class="card vcard"><div class="vch"><b>${title}</b><span class="pill${rows.length?' g':''}">${rows.length?rows.length+'건':'없음'}</span>${mine.length?`<button class="btn ghost sm" data-vman="${f}" style="margin-left:auto">${man?'닫기':'✏️ 수기 작성'}</button>`:''}</div>
+    return `<div class="card vcard"><div class="vch"><b>${title}</b><span class="pill${rows.length?' g':''}">${rows.length?rows.length+'건':'없음'}</span>${mine.length?`<button class="btn ghost sm" data-vman="${f}" style="margin-left:auto">${man?'닫기':'<svg class="ico" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L5 14H2v-3z"/></svg>작성'}</button>`:''}</div>
       ${rows.length?rows.map(([id,o,i])=>f==='blog'?`<div class="vrow2">${tag(id)}<a href="${esc(o.url)}" target="_blank" rel="noopener" class="vlink">${esc(o.url.replace(/^https?:\/\/(www\.)?/,''))}</a><input class="inp vkw" data-ved="${id}|${i}|kw" placeholder="키워드" value="${esc(o.kw||'')}"${can(id)?'':' disabled'}><input class="inp r vch2${o.chars&&o.chars<2000?' low':''}" data-ved="${id}|${i}|chars" placeholder="글자수" inputmode="numeric" value="${o.chars?Number(o.chars).toLocaleString('ko-KR'):''}"${can(id)?'':' disabled'}>${del(id,f,i)}</div>`
         :`<div class="vrow2">${tag(id)}<a href="${esc(o)}" target="_blank" rel="noopener" class="vlink">${esc(o.replace(/^https?:\/\/(www\.)?/,''))}</a>${del(id,f,i)}</div>`).join(''):'<p class="muted" style="margin:4px 0">없음</p>'}
       ${man?`<div class="vman">${mine.length>1?`<select class="inp" id="vmWho">${mine.map(([id,m])=>`<option value="${id}"${id===me?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`:`<input type="hidden" id="vmWho" value="${mine[0][0]}">`}
@@ -1372,7 +1373,7 @@ function renderViral(v,tabH,d){
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       ${blogApi?`<button class="btn sm" id="virLoad"${virLoading?' disabled':''}>${virLoading?'⏳ 불러오는 중…':`📥 ${md(d)} 불러오기`}</button>`:''}
     </div></div>
-    <p class="muted" style="margin:-4px 0 12px;font-size:12px">불러오기를 누르면 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [✏️ 수기 작성]으로 넣어 주세요.</p>
+    <p class="muted" style="margin:-4px 0 12px;font-size:12px">불러오기를 누르면 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [작성]으로 넣어 주세요.</p>
     ${virLoading&&virLoading.d===d?`<div class="vload"><i></i>${esc(virLoading.t)}<small>블로그·유튜브·지식인을 읽어 오는 데 사람당 몇 초씩 걸립니다</small></div>`:''}
     <div class="repgrid vwrap${virLoading&&virLoading.d===d?' busy':''}"><div>${sec('blog','블로그')}${sec('sns','SNS')}${sec('kin','지식인')}</div>
       <div class="card"><h3>미리보기${amAdmin()?'<button class="btn sm" id="virCopy" style="margin-left:auto">📋 바이럴방 보고</button>':''}</h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
