@@ -1850,13 +1850,18 @@ function openMember(id){
     <div class="d3"><div><label>입사일</label><input class="inp" id="eJoin" type="date" value="${esc(m.joined||'')}"></div><div><label>경력전환일</label><input class="inp" id="eCareer" type="date" value="${esc(m.career||'')}"></div><div><label>해촉일</label><input class="inp" id="eLeft" type="date" value="${esc(m.left||'')}"></div></div>
     <p class="muted" style="margin:2px 0 0;font-size:12px">해촉일을 비우면 근무 중입니다. 영업월 시작일 뒤에 입사하면 다음 영업월부터 대시보드에 나옵니다. [팀원 삭제]를 누를 때 해촉일이 비어 있으면 오늘 날짜로 들어갑니다.</p>
     <div class="err" id="eErr"></div>
-    ${id&&m.active===false?'<p class="muted" style="margin:6px 0 0;font-size:12px">해촉한 팀원입니다. 로그인 아이디는 삭제되어 들어올 수 없습니다.</p>':''}
+    ${id&&m.active===false?'<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="muted" style="font-size:12px">해촉한 팀원입니다. 로그인 아이디가 삭제되어 들어올 수 없습니다.</span><button class="btn sm" id="eRestore" style="margin-left:auto">되살리기</button></div>':''}
     ${id&&id!==me&&m.active!==false?`<div style="display:flex;gap:8px;margin-top:4px"><button class="btn danger sm" id="ePw">비밀번호 1234로 초기화</button><button class="btn danger sm" id="eDel">팀원 삭제</button></div>`:''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`,'mid');
   $('mCancel').onclick=closeModal;
   if($('eDel'))$('eDel').onclick=async()=>{const lv=$('eLeft').value||todayStr();if(!await askConfirm(m.name+' 팀원을 삭제하시겠습니까?',`해촉일 ${md(lv)}로 기록되고 로그인 아이디가 삭제됩니다. 그날까지의 보고·매출 기록은 그 날짜에 그대로 보입니다.`))return;
     const u={[`members/${id}/active`]:false,[`roster/${id}/active`]:false,[`roster/${id}/email`]:null,[`members/${id}/uid`]:null,[`members/${id}/left`]:lv};if(m.uid)u['uids/'+m.uid]=null;   // 로그인 아이디 연결까지 끊음
     try{await db.ref(ROOT).update(u);closeModal();toast(m.name+' 팀원을 삭제했습니다.')}catch(e){$('eErr').textContent='삭제하지 못했습니다: '+e.message}};
+  if($('eRestore'))$('eRestore').onclick=async()=>{if(!await askConfirm(m.name+' 팀원을 되살리시겠습니까?','해촉일이 지워지고 근무 중으로 돌아갑니다. 로그인 아이디를 새로 만들고 비밀번호는 1234로 시작합니다.','되살리기'))return;
+    const b=$('eRestore');b.disabled=true;b.textContent='되살리는 중…';
+    try{const a=await makeAccount(id,'1234');
+      await db.ref(ROOT).update({[`members/${id}/active`]:true,[`members/${id}/left`]:null,[`members/${id}/uid`]:a.uid,[`roster/${id}/active`]:true,[`roster/${id}/email`]:a.email,['uids/'+a.uid]:id,[`roster/${id}/name`]:m.name,[`roster/${id}/role`]:m.role||'',[`roster/${id}/order`]:m.order||0});
+      closeModal();toast(m.name+' 팀원을 되살렸습니다. 비밀번호는 1234입니다.')}catch(e){$('eErr').textContent='되살리지 못했습니다: '+e.message;b.disabled=false;b.textContent='되살리기'}};
   if($('ePw'))$('ePw').onclick=async()=>{const b=$('ePw');b.disabled=true;
     try{const a=await makeAccount(id,'1234');const u={['uids/'+a.uid]:id,[`members/${id}/uid`]:a.uid,[`roster/${id}/email`]:a.email};if(m.uid)u['uids/'+m.uid]=null;
       await db.ref(ROOT).update(u);toast(m.name+' 비밀번호를 1234로 초기화했습니다.')}
