@@ -130,10 +130,17 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .dcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dc{background:#fff;border:1px solid #eef0f3;border-radius:12px;padding:6px 7px;min-width:0;display:flex;flex-direction:column;gap:4px}
 .dc.out{background:transparent;border-color:transparent}.dc.today{border-color:var(--blue)}
-.dd2{font-size:12px;font-weight:700;color:var(--sub2)}.dc.sat .dd2,.drow.sat span{color:#3182f6}.dc.sun .dd2,.drow.sun span{color:var(--red)}
+.dd2{font-size:12px;font-weight:700;color:var(--sub2)}.dc.sat .dd2,.drow.sat>span{color:#3182f6}.dc.sun .dd2,.drow.sun>span{color:var(--red)}
+.dtag{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;gap:3px;min-height:34px;width:100%;background:#f7f8fa;border:1px solid transparent;border-radius:8px;padding:4px;cursor:text;transition:background .3s,border-color .3s}
+.dtag:focus-within{border-color:var(--blue);background:#fff}.dtag.saved{background:#e7f6ec}.dtag.bad{border-color:var(--red)}
+.dtag::-webkit-scrollbar{display:none}
+.dchip{flex:none;background:#e5e8eb;color:var(--text);border-radius:5px;padding:2px 5px;font-size:11.5px;font-weight:700;line-height:1.35;white-space:nowrap;cursor:pointer}
+.dchip:hover{background:#d5d9de}
+.dti{flex:1 0 36px;min-width:36px;border:0;background:transparent;outline:0;font:inherit;font-size:12.5px;padding:2px;color:var(--text)}
+.drow .dtag{flex:1}
 .dinp{width:100%;border:1px solid transparent;background:#f7f8fa;border-radius:8px;padding:6px 7px;font:inherit;font-size:12.5px;line-height:1.4;resize:none;color:var(--text);text-align:center;transition:background .3s,border-color .3s}
 .dinp:focus{outline:0;border-color:var(--blue);background:#fff}.dinp.saved{background:#e7f6ec}.dinp.bad{border-color:var(--red)}
-.dlist{display:flex;flex-direction:column;gap:6px}.drow{display:flex;align-items:center;gap:10px}.drow span{width:78px;flex:none;font-size:13px;font-weight:700;color:var(--sub2)}.drow .dinp{text-align:left}
+.dlist{display:flex;flex-direction:column;gap:6px}.drow{display:flex;align-items:center;gap:10px}.drow>span{width:78px;flex:none;font-size:13px;font-weight:700;color:var(--sub2)}.drow .dinp{text-align:left}
 .ttag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:2px;vertical-align:1px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .ch{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0 4px}.ch.sat{color:#3182f6}.ch.sun{color:var(--red)}
@@ -213,7 +220,7 @@ header h2 .mbadge{margin-left:8px}
 .chip.on{background:#191f28;border-color:#191f28;color:#fff}.chip:disabled{opacity:.6;cursor:default}
 .csf .inp{height:36px;flex:1;min-width:120px}
 .rsn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f2f4f6;font-size:13px}
-@media (max-width:820px){.csr{grid-template-columns:1fr 1fr;row-gap:4px}.csr.h{display:none}.csr .nm{grid-column:1/-1;order:-1}.csr .r,.csr .c{text-align:left}}
+@media (max-width:820px){.csr.h{display:none}}
 .drw-bg{position:fixed;inset:0;background:rgba(15,20,35,.35);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s}
 .drw{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:100%;background:#f2f4f6;z-index:46;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(25,31,40,.12)}
 .drw.open{transform:none}.drw-bg.open{opacity:1;pointer-events:auto}
@@ -233,6 +240,22 @@ header h2 .mbadge{margin-left:8px}
 .tl .cardx.can{cursor:pointer}
 .empty{background:#fff;border-radius:14px;padding:30px 20px;text-align:center;color:var(--sub);font-size:14px;line-height:1.7}
 @media (max-width:820px){.drw{top:auto;height:86vh;width:100%;border-radius:20px 20px 0 0;transform:translateY(100%)}.drw.open{transform:none}.ptitle{font-size:19px}}
+.mcards{display:none}
+.mc{border:1px solid #eef0f3;border-radius:14px;padding:12px 14px;margin-top:10px}
+.mc.tot{background:var(--navy);border-color:var(--navy);color:#fff}.mc.tot .mcg span,.mc.tot small{color:#aeb6c2}
+.mch{display:flex;align-items:center;gap:6px;white-space:nowrap}.mch b{font-size:15px}.mch>span:not(.pill){font-size:12px;color:var(--sub)}.mch .pill{margin-left:auto}.mch .btn{margin-left:6px}.mch .pill+.btn{margin-left:6px}.mch b+span+.btn,.mch b+.btn{margin-left:auto}
+.mc .bar{height:6px;background:#eef0f3;border-radius:99px;margin:9px 0 2px;overflow:hidden}.mc .bar i{display:block;height:100%;background:var(--grad);border-radius:99px}
+.mcg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:8px}.mcg>div{min-width:0}.mcg span{display:block;font-size:11.5px;color:var(--sub)}.mcg b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.mcg b.neg{color:var(--red)}.mcg small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .upd{font-size:11px;color:var(--sub);margin-top:6px}
+@media (max-width:760px){
+  .card .tbl-wrap:has(table.t thead th:nth-child(10)){display:none}.mcards{display:block}
+  .mdh{gap:6px}.mdh>b{flex:none;white-space:nowrap}.mdh .dbtn,.mdh .cnt{flex:none;white-space:nowrap}.mdh .dty{flex:1 1 auto}
+  .legend{font-size:12px;gap:4px 10px}
+  .csr{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"nm nm nm nm" "tm ph ph ow" "vs rs am ok";gap:6px 10px;padding:12px 14px}
+  .csr>:nth-child(1){grid-area:tm;font-weight:700}.csr>:nth-child(2){grid-area:ow;text-align:right;color:var(--sub2)}.csr>:nth-child(3){grid-area:nm}.csr>:nth-child(4){grid-area:ph}
+  .csr>:nth-child(5){grid-area:vs}.csr>:nth-child(6){grid-area:rs;min-width:0}.csr>:nth-child(7){grid-area:am;text-align:right}.csr>:nth-child(8){grid-area:ok;text-align:right}
+  .csr .nm .ell{margin-top:2px}
+}
 @media (max-width:820px){
   nav{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:.2s}
   nav.open{transform:none}
@@ -531,6 +554,15 @@ RENDER.dashboard=function(v){
       <tr class="total"><td>팀 합계</td><td class="num">${teamTarget?won(teamTarget):'—'}</td><td class="num">${won(T.total)}</td><td class="num">${won(T.nw)}</td><td class="num">${won(T.ad)}</td><td class="num${T.rf?' neg':''}">${won(T.rf)}</td><td class="num">${pct(T.rf,T.total)}</td><td class="num">${won(T.net)}</td><td>${teamTarget?`<span class="pill${T.net>=teamTarget?' g':''}">${pct(T.net,teamTarget)}</span>`:'—'}</td><td></td></tr>
       </tbody>
     </table></div>
+    <div class="mcards">${rows.map(r=>`<div class="mc">
+      <div class="mch"><b>${esc(r.m.name)}</b><span>${esc(r.m.role||'')}</span>${r.target?`<span class="pill${r.c.net>=r.target?' g':''}">${pct(r.c.net,r.target)}</span>`:''}${(r.id===me||amAdmin())?`<button class="btn ghost sm" data-edit="${r.id}">입력</button>`:''}</div>
+      ${r.target?`<div class="bar"><i style="width:${Math.min(100,r.c.net/r.target*100)}%"></i></div>`:''}
+      <div class="mcg"><div><span>순매출</span><b>${won(r.c.net)}</b></div><div><span>목표</span><b>${r.target?won(r.target):'—'}</b></div>
+      <div><span>총매출</span><b>${won(r.c.total)}</b><small>신규 ${won(r.c.nw)} · 추가 ${won(r.c.ad)}</small></div><div><span>환불</span><b class="${r.c.rf?'neg':''}">${won(r.c.rf)}</b><small>환불율 ${pct(r.c.rf,r.c.total)}</small></div></div>
+      ${r.d.updatedAt?`<div class="upd">${esc(r.d.updatedBy||'')} ${new Date(r.d.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 수정</div>`:''}</div>`).join('')}
+      <div class="mc tot"><div class="mch"><b>팀 합계</b>${teamTarget?`<span class="pill${T.net>=teamTarget?' g':''}">${pct(T.net,teamTarget)}</span>`:''}</div>
+      <div class="mcg"><div><span>순매출</span><b>${won(T.net)}</b></div><div><span>목표</span><b>${teamTarget?won(teamTarget):'—'}</b></div><div><span>총매출</span><b>${won(T.total)}</b><small>신규 ${won(T.nw)} · 추가 ${won(T.ad)}</small></div><div><span>환불</span><b>${won(T.rf)}</b><small>환불율 ${pct(T.rf,T.total)}</small></div></div></div>
+    </div>
   </div>`;
   $('pSel').onchange=e=>{selPeriod=e.target.value;route()};
   if($('tgBtn'))$('tgBtn').onclick=()=>openTargets(pid);
@@ -1009,26 +1041,41 @@ ${adminTab==='member'?`  <div class="card"><h3>팀원 관리 <button class="btn 
 };
 
 // 당직 입력: 영업월 달력 칸마다 바로 입력, 칸을 벗어나면 저장
+function tagBox(d,str){return `<div class="dtag" data-dd="${d}">${String(str||'').split(/\s+/).filter(Boolean).map(w=>`<span class="dchip" data-v="${esc(w)}">${esc(w)}</span>`).join('')}<input class="dti" spellcheck="false" autocomplete="off" enterkeyhint="next"></div>`}
 function renderDutyAdmin(v,tabs){
   const ps=sortedPeriods();if(!ps.length){v.innerHTML=tabs+'<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
   if(!dutyPid||!S.periods[dutyPid])dutyPid=selPeriod&&S.periods[selPeriod]?selPeriod:defaultPeriod();
   const p=S.periods[dutyPid],i=ps.findIndex(x=>x[0]===dutyPid),duty=S.duty||{},t=todayStr();
   const cell=d=>{const w=dowOf(d),cls=w===6?' sat':w===0?' sun':'';
     if(d<p.start||d>p.end)return `<div class="dc out${cls}"></div>`;
-    return `<div class="dc${cls}${d===t?' today':''}"><div class="dd2">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</div><textarea class="dinp" data-dd="${d}" rows="2" spellcheck="false">${esc(duty[d]||'')}</textarea></div>`};
+    return `<div class="dc${cls}${d===t?' today':''}"><div class="dd2">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</div>${tagBox(d,duty[d])}</div>`};
   let grid='';
   if(window.innerWidth>760){const s0=addD(p.start,-dowOf(p.start)),e0=addD(p.end,6-dowOf(p.end));
     grid='<div class="dcal">'+DOWK.map((k,x)=>`<div class="ch${x===6?' sat':x===0?' sun':''}">${k}</div>`).join('');for(let d=s0;d<=e0;d=addD(d,1))grid+=cell(d);grid+='</div>'}
-  else{grid='<div class="dlist">';for(let d=p.start;d<=p.end;d=addD(d,1)){const w=dowOf(d);grid+=`<label class="drow${w===6?' sat':w===0?' sun':''}"><span>${md(d)} (${DOWK[w]})</span><textarea class="dinp" data-dd="${d}" rows="1" spellcheck="false">${esc(duty[d]||'')}</textarea></label>`}grid+='</div>'}
+  else{grid='<div class="dlist">';for(let d=p.start;d<=p.end;d=addD(d,1)){const w=dowOf(d);grid+=`<label class="drow${w===6?' sat':w===0?' sun':''}"><span>${md(d)} (${DOWK[w]})</span>${tagBox(d,duty[d])}</label>`}grid+='</div>'}
   v.innerHTML=tabs+`<div class="card"><div class="calbar" style="margin-bottom:10px"><div class="l"><div class="pnav"><button id="dPrev"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name)} 당직<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="dNext"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div></div></div>
-    <p class="muted" style="margin:0 0 10px">칸에 이름을 띄어 쓰면 되고, 칸을 벗어나면 바로 저장됩니다. 바뀐 당직자는 괄호로 적어 주세요. 예: 이기건 (제갈배준) 김동혁</p>${grid}</div>`;
+    <p class="muted" style="margin:0 0 10px">이름을 쓰고 스페이스(또는 쉼표)를 누르면 칸이 되고 바로 저장됩니다. Enter는 다음 날짜, 빈 곳에서 백스페이스는 마지막 이름 지우기, 이름 칸을 누르면 고치기. 바뀐 당직자는 괄호로: (제갈배준)</p>${grid}</div>`;
   $('dPrev').onclick=()=>{dutyPid=ps[i-1][0];route()};$('dNext').onclick=()=>{dutyPid=ps[i+1][0];route()};
-  const all=[...v.querySelectorAll('.dinp')];
-  all.forEach((el,x)=>{
-    el.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();(all[x+1]||el).focus()}};
-    el.onblur=async()=>{const d=el.dataset.dd,val=el.value.replace(/\s+/g,' ').trim(),cur=(S.duty||{})[d]||'';el.value=val;if(val===cur)return;
-      try{await R('duty/'+d).set(val||null);S.duty=Object.assign({},S.duty,{[d]:val||undefined});el.classList.add('saved');setTimeout(()=>el.classList.remove('saved'),900)}
-      catch(er){toast('저장하지 못했습니다: '+er.message);el.classList.add('bad')}};
+  const boxes=[...v.querySelectorAll('.dtag')];
+  boxes.forEach((box,x)=>{
+    const d=box.dataset.dd,inp=box.querySelector('.dti');
+    const names=()=>[...box.querySelectorAll('.dchip')].map(c=>c.dataset.v);
+    const save=async()=>{const val=names().join(' '),cur=(S.duty||{})[d]||'';if(val===cur)return;
+      try{await R('duty/'+d).set(val||null);S.duty=Object.assign({},S.duty,{[d]:val||undefined});box.classList.remove('bad');box.classList.add('saved');setTimeout(()=>box.classList.remove('saved'),700)}
+      catch(er){toast('저장하지 못했습니다: '+er.message);box.classList.add('bad')}};
+    const add=w=>{w=w.trim();if(!w)return;const c=document.createElement('span');c.className='dchip';c.dataset.v=w;c.textContent=w;box.insertBefore(c,inp)};
+    const commit=()=>{const parts=inp.value.split(/[\s,]+/);const last=parts.pop();let ch=false;parts.forEach(w=>{if(w.trim()){add(w);ch=true}});inp.value=last;return ch};
+    inp.addEventListener('input',()=>{if(/[\s,]/.test(inp.value)&&commit())save()});
+    inp.addEventListener('keydown',e=>{
+      if(e.isComposing||e.keyCode===229)return;
+      if(e.key==='Enter'){e.preventDefault();inp.value+=' ';commit();inp.value='';save();const nx=boxes[x+1];if(nx)nx.querySelector('.dti').focus()}
+      else if(e.key==='Backspace'&&!inp.value){const c=box.querySelectorAll('.dchip');if(c.length){c[c.length-1].remove();save()}}
+    });
+    inp.addEventListener('blur',()=>{if(inp.value.trim()){inp.value+=' ';commit();inp.value='';save()}});
+    inp.addEventListener('focus',()=>{box.scrollLeft=box.scrollWidth});
+    box.addEventListener('click',e=>{const c=e.target.closest('.dchip');
+      if(c){if(inp.value.trim()){inp.value+=' ';commit()}inp.value=c.dataset.v;c.remove();save()}
+      inp.focus()});
   });
 }
 
