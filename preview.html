@@ -382,7 +382,7 @@ const RENDER={};
 
 // ── 상태 ──
 const S={roster:{},members:{},periods:{},targets:{},sales:{},cal:{},duty:{}};
-let me=null,curPage=null,selPeriod=null;
+let me=null,curPage=null,selPeriod=null,dashPid=null;   // dashPid: 대시보드 전용 (다른 화면 영업월과 따로)
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(Math.round(Number(n)||0)).toLocaleString('ko-KR');
@@ -476,6 +476,7 @@ function route(){
   const id=(location.hash||'#dashboard').slice(1);
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
+  if(page.id==='dashboard'&&curPage!=='dashboard')dashPid=null;   // 대시보드로 들어올 때마다 오늘 기준 영업월
   curPage=page.id;
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
   document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===page.id));
@@ -571,7 +572,8 @@ function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
-  const pid=selPeriod,p=S.periods[pid]||{};
+  if(!dashPid||!S.periods[dashPid])dashPid=defaultPeriod();
+  const pid=dashPid,p=S.periods[pid]||{};
   ps.forEach(([k])=>ensureCal(k));   // 매출 리스트 금액을 합산하려면 영업월 일정이 모두 필요
   const rows=periodRows(pid);
   const T=rows.reduce((a,r)=>{a.nw+=r.c.nw;a.ad+=r.c.ad;a.rf+=r.c.rf;a.total+=r.c.total;a.net+=r.c.net;a.tg+=r.target;return a},{nw:0,ad:0,rf:0,total:0,net:0,tg:0});
@@ -624,7 +626,7 @@ RENDER.dashboard=function(v){
       <div class="mcg"><div><span>순매출</span><b>${won(T.net)}</b></div><div><span>목표</span><b>${teamTarget?won(teamTarget):'—'}</b></div><div><span>총매출</span><b>${won(T.total)}</b><small>신규 ${won(T.nw)} · 추가 ${won(T.ad)}</small></div><div><span>환불</span><b>${won(T.rf)}</b><small>환불율 ${pct(T.rf,T.total)}</small></div></div></div>
     </div>
   </div>`;
-  $('pSel').onchange=e=>{selPeriod=e.target.value;route()};
+  $('pSel').onchange=e=>{dashPid=e.target.value;route()};
   if($('tgBtn'))$('tgBtn').onclick=()=>openTargets(pid);
   v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openSales(pid,b.dataset.edit));
 };
