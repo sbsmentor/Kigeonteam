@@ -91,7 +91,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .dd button:hover{background:var(--bg)}
 .dd button.out{color:var(--red)}
 #view{padding:22px;flex:1}
-#estWrap{flex:1;display:flex}#estWrap.hidden{display:none}#estF{border:0;width:100%;height:calc(100vh - var(--hd));display:block;background:#f3f6fa}
+#estWrap,#workWrap{flex:1;display:flex}#estWrap.hidden,#workWrap.hidden{display:none}#workF{border:0;width:100%;height:calc(100vh - var(--hd));display:block;background:#f2f4f6}#estF{border:0;width:100%;height:calc(100vh - var(--hd));display:block;background:#f3f6fa}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
 .card h3{font-size:17px;font-weight:800;padding-left:12px;border-left:4px solid var(--blue);line-height:1.3;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
 .card h3 .muted{font-weight:400}
@@ -450,6 +450,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
     </header>
     <div id="view"></div>
     <div id="estWrap" class="hidden"><iframe id="estF" title="견적서"></iframe></div>
+    <div id="workWrap" class="hidden"><iframe id="workF" title="업무" allow="clipboard-write; clipboard-read"></iframe></div>
   </main>
 </div>
 
@@ -493,7 +494,7 @@ const PAGES=[
   {id:'dashboard',icon:'📊',title:'대시보드'},
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
   {id:'consult',icon:'📋',title:'매출 리스트'},
-  {id:'db',icon:'🗂️',title:'DB목록'},
+  {id:'work',icon:'💼',title:'업무'},
   {id:'fee',icon:'🧾',title:'견적서'},
   {id:'daily',icon:'📝',title:'보고'},
   {id:'mentor',icon:'👥',title:'멘토'},
@@ -626,7 +627,7 @@ function route(){
   buildMenu();
   $('pageTitle').textContent=page.icon+' '+page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):'');
   document.title=page.title+' | 5팀 영업관리';
-  $('estWrap').classList.toggle('hidden',page.id!=='fee');$('view').classList.toggle('hidden',page.id==='fee');
+  $('estWrap').classList.toggle('hidden',page.id!=='fee');$('workWrap').classList.toggle('hidden',page.id!=='work');$('view').classList.toggle('hidden',page.id==='fee'||page.id==='work');
   const v=$('view'),y=window.scrollY;v.innerHTML='';
   if(RENDER[page.id])RENDER[page.id](v);
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
@@ -1608,6 +1609,38 @@ RENDER.daily=function(v){
 };
 // 견적서: 업무일지의 '수강료 견적서·비교표' 그대로 (견적서 작성 · 비교표 · 동의서). 다른 화면 갔다 와도 작성 중인 내용 유지
 const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};
+// ── 업무 (예전 업무일지): 인트라넷 자료는 회사 PC에 열어 둔 인트라넷 창을 거쳐서 가져옴 ──
+RENDER.work=function(){window.KGW.imp();const f=$('workF');if(f.dataset.on)return;f.dataset.on='1';f.src='work.html?v='+Date.now()};
+const KG_ORIGIN='https://kegone.koreagroupware.com';
+const KGW_BM=`javascript:(()=>{const O='${location.origin}';if(!/kegone\\.koreagroupware\\.com$/.test(location.hostname)){alert('인트라넷(kegone) 화면에서 눌러 주세요.');return}const st=()=>{const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^kn_/.test(k))s[k]=localStorage.getItem(k)}return s};const hi=()=>({t:'kgw-ready',user:localStorage.getItem('user'),store:st()});if(!window.__kgwOn){window.__kgwOn=1;window.name='kgw';addEventListener('message',async e=>{if(e.origin!==O)return;const d=e.data||{};if(d.t==='kgw-hello'){e.source.postMessage(hi(),O);return}if(d.t!=='kgw-req'||!/^\\/api\\//.test(d.url))return;const o=d.opt||{},h=Object.assign({},o.headers||{},{Authorization:'Bearer '+(localStorage.getItem('accessToken')||'')});let b=o.body;if(o.fd){b=new FormData();o.fd.forEach(x=>x[2]?b.append(x[0],x[1],x[2]):b.append(x[0],x[1]))}try{const r=await fetch(d.url,{method:o.method||'GET',headers:h,body:b});e.source.postMessage({t:'kgw-res',id:d.id,status:r.status,body:await r.text()},O)}catch(x){e.source.postMessage({t:'kgw-res',id:d.id,status:0,err:String(x)},O)}})}const m=document.createElement('div');m.textContent='✓ 5팀 영업관리 업무와 연결됐습니다. 이 인트라넷 창은 닫지 말고 두세요.';m.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#191f28;color:#ffd84d;padding:12px 20px;border-radius:999px;z-index:2147483647;font:700 14px sans-serif';document.body.appendChild(m);setTimeout(()=>m.remove(),4000);if(window.opener&&!window.opener.closed){try{window.opener.postMessage(hi(),O)}catch(e){}}else window.open(O+'${location.pathname}#work','kgsite')})()`;
+window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
+  me:()=>me||'x',user(){return this._user||'{}'},
+  emit(){window.dispatchEvent(new Event('kgw'))},
+  imp(){if(!me||!this._store)return;try{Object.entries(this._store).forEach(([k,v])=>{const kk='kgw_'+me+'_'+k;if(localStorage.getItem(kk)===null)localStorage.setItem(kk,v)})}catch(x){}this._store=null},
+  open(){openModal(`<h3>인트라넷 연결</h3><p style="font-size:14px;line-height:1.7;color:var(--sub2);margin:10px 0">업무 메뉴는 회사 PC에서 <b>인트라넷 창</b>을 거쳐 자료를 가져옵니다.</p>
+    <ol style="font-size:14px;line-height:1.8;padding-left:20px;margin-bottom:14px"><li>처음 한 번만: 아래 <b>[업무 연결]</b> 버튼을 북마크바로 끌어다 놓으세요.</li><li><b>[인트라넷 열기]</b>를 누르고 로그인하세요.</li><li>열린 인트라넷 창에서 북마크바의 <b>[업무 연결]</b>을 누르세요.</li></ol>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><a class="btn ghost" id="kgwBm" href="#" style="text-decoration:none;cursor:grab">🔗 업무 연결</a><span class="muted" style="font-size:12.5px">← 북마크바로 끌어다 놓기</span></div>
+    <div class="row-actions"><button class="btn" id="kgwOpen">인트라넷 열기</button><button class="btn ghost" id="kgwNo">닫기</button></div>`,'kgw');
+    $('kgwBm').setAttribute('href',KGW_BM);$('kgwBm').onclick=e=>{e.preventDefault();toast('북마크바로 끌어다 놓아 주세요.')};
+    $('kgwNo').onclick=closeModal;$('kgwOpen').onclick=()=>{this.win=window.open(KG_ORIGIN+'/','kgw');closeModal()}},
+  hello(w){try{w&&w.postMessage({t:'kgw-hello'},KG_ORIGIN)}catch(e){}},
+  wait(){if(this.ready&&this.win&&!this.win.closed)return Promise.resolve();if(this.ready){this.ready=false;this.emit()}if(!this._asked){this._asked=1;this.open()}return new Promise(r=>this.q.push(r))},
+  async fetch(url,opt){opt=opt||{};await this.wait();const id=++this.seq,o={method:opt.method||'GET',headers:opt.headers||{}};
+    if(opt.body instanceof FormData){o.fd=[];opt.body.forEach((v,k)=>o.fd.push(v instanceof File?[k,v,v.name]:[k,v]))}else if(opt.body!=null)o.body=opt.body;
+    return new Promise((res,rej)=>{this.pend[id]={res,rej};try{this.win.postMessage({t:'kgw-req',id,url,opt:o},KG_ORIGIN)}catch(e){delete this.pend[id];rej(new Error('인트라넷 창에 연결할 수 없습니다'));return}
+      setTimeout(()=>{if(this.pend[id]){delete this.pend[id];rej(new Error('인트라넷 응답이 없습니다'))}},90000)})}};
+window.addEventListener('message',e=>{if(e.origin!==KG_ORIGIN)return;const d=e.data||{},K=window.KGW;
+  if(d.t==='kgw-ready'){K.win=e.source;K.ready=true;K._asked=0;K._user=d.user||'{}';
+    // 인트라넷 쪽에 저장돼 있던 업무일지 설정을 처음 한 번 가져옴 (사이트에 없는 것만)
+    K._store=d.store||{};K.imp();
+    const q=K.q;K.q=[];q.forEach(r=>r());K.emit();
+    // 연결 전에 열려 있던 업무 화면은 로그인 정보(이름 등)를 다시 읽도록 한 번 새로 불러옴
+    {const f=$('workF');if(f&&f.dataset.on&&!K._seen){try{f.contentWindow.location.reload()}catch(x){}}K._seen=1}if(curPage==='work')toast('인트라넷과 연결됐습니다.');return}
+  if(d.t==='kgw-res'){const p=K.pend[d.id];if(!p)return;delete K.pend[d.id];
+    if(d.err&&!d.status)return p.rej(new Error('인트라넷 조회 실패: '+d.err));
+    p.res({status:d.status,ok:d.status>=200&&d.status<300,text:async()=>d.body,json:async()=>JSON.parse(d.body)})}});
+setInterval(()=>{const K=window.KGW;if(K.ready&&(!K.win||K.win.closed)){K.ready=false;K.emit()}},4000);
+if(window.opener)window.KGW.hello(window.opener);   // 인트라넷의 [업무 연결]로 열린 창이면 바로 연결
 RENDER.fee=function(){const f=$('estF');if(f.dataset.on)return;f.dataset.on='1';
   f.onload=()=>{try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
     if(mi){mi.value=m.name||'';mi.dispatchEvent(new Event('input'))}if(ph){ph.value=m.phone||PHONES[m.name]||ph.value;ph.dispatchEvent(new Event('input'))}}catch(e){}};
