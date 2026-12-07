@@ -131,6 +131,11 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .dc{background:#fff;border:1px solid #eef0f3;border-radius:12px;padding:6px 7px;min-width:0;display:flex;flex-direction:column;gap:4px}
 .dc.out{background:transparent;border-color:transparent}.dc.today{border-color:var(--blue)}
 .dd2{font-size:12px;font-weight:700;color:var(--sub2)}.dc.sat .dd2,.drow.sat>span{color:#3182f6}.dc.sun .dd2,.drow.sun>span{color:var(--red)}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;font-size:11.5px;font-weight:700;line-height:20px}
+.dgrid span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calm .dgrid{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12.5px;line-height:24px}
+.dcd[data-dedit]{cursor:pointer}.cd.dcd[data-dedit]:hover{border-color:var(--blue)}
+#drw .dty{cursor:default}
 .dview{min-height:30px;display:flex;align-items:center;background:#f7f8fa;border-radius:8px;padding:5px;cursor:pointer;min-width:0}.dc[data-dedit],.drow[data-dedit]{cursor:pointer}.dc[data-dedit]:hover{border-color:var(--blue)}
 .drow .dview{flex:1}.dempty{color:#b0b8c1;font-size:12px}
 .dmh{display:flex;align-items:center;gap:8px;margin-bottom:14px}.dnav{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;font-size:18px;color:var(--sub2);cursor:pointer}
@@ -672,7 +677,7 @@ RENDER.calendar=function(v){
   const byDay={};evList(calView,p.start,p.end).forEach(x=>(byDay[x[1].date]=byDay[x[1].date]||[]).push(x));
   const duty=S.duty||{};
   const todayL=evList(calView,t,t),todayN=todayL.length,todayLeft=todayL.filter(x=>!x[1].done).length;
-  const legend=calView==='team'
+  const legend=calView!=='me'
     ?sortedMembers(true).filter(([id,m])=>m.active!==false).map(([id,m])=>`<span class="lg"><i style="background:${memCol(id)[1]}"></i>${esc(m.name)}</span>`).join('')
     :Object.entries(ETYPES).map(([k,c])=>`<span class="lg"><i style="background:${c[1]}"></i>${k}</span>`).join('')+'<span class="lg"><i style="background:#6b7684"></i>그 밖의 종류 (내 캘린더에만)</span>';
   const dayCell=(d)=>{
@@ -696,19 +701,36 @@ RENDER.calendar=function(v){
     }
     body+='</div>';
   }
+  if(calView==='duty'){   // 당직만 보기: 칸마다 당직자 전원을 두 줄씩 칸으로
+    const g=d=>duty[d]?dutyHtml(duty[d]).replace(/ title="[^"]*"/,'').replace('class="dty"','class="dgrid"'):'<span class="dempty">—</span>';
+    const ed=d=>amAdmin()?` data-dedit="${d}"`:'';
+    if(window.innerWidth>760){
+      const s0=addD(p.start,-dowOf(p.start)),e0=addD(p.end,6-dowOf(p.end));
+      body='<div class="cal">'+DOWK.map((k,x)=>`<div class="ch${x===6?' sat':x===0?' sun':''}">${k}</div>`).join('');
+      for(let d=s0;d<=e0;d=addD(d,1)){const w=dowOf(d),cls=w===6?' sat':w===0?' sun':'';
+        body+=(d<p.start||d>p.end)?`<div class="cd out${cls}"><div class="dn"><b>${+d.slice(8)}</b></div></div>`
+          :`<div class="cd dcd${cls}${d===t?' today':''}"${ed(d)}><div class="dn"><b>${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</b></div>${g(d)}</div>`}
+      body+='</div>';
+    }else{
+      body='<div class="calm">';
+      for(let d=p.start;d<=p.end;d=addD(d,1))body+=`<div class="mday dcd${d===t?' today':''}"${ed(d)}><div class="mdh"><b>${md(d)} (${DOWK[dowOf(d)]})</b></div>${g(d)}</div>`;
+      body+='</div>';
+    }
+  }
   const i=ps.findIndex(x=>x[0]===pid);
   v.innerHTML=`
   <div class="calbar">
     <div class="l">
       <div class="pnav"><button id="pPrev" aria-label="이전 영업월"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="pNext" aria-label="다음 영업월"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div>
-      <div class="seg"><button class="${calView==='me'?'on':''}" data-view="me">내 캘린더</button><button class="${calView==='team'?'on':''}" data-view="team">팀 캘린더</button></div>
+      <div class="seg"><button class="${calView==='me'?'on':''}" data-view="me">내 캘린더</button><button class="${calView==='team'?'on':''}" data-view="team">팀 캘린더</button><button class="${calView==='duty'?'on':''}" data-view="duty">당직</button></div>
     </div>
     <div class="r"><button class="tbtn" id="todayBtn" title="오늘 일정 ${todayN}건 중 남은 ${todayLeft}건">오늘 일정 <i class="${todayN&&!todayLeft?'all':''}">${todayN&&!todayLeft?'모두 완료':todayLeft+(todayN?`<small>/${todayN}</small>`:'')}</i></button>${calView==='me'?'<button class="abtn" id="evAdd">＋ 일정 추가</button>':''}</div>
   </div>
   <div class="legend">${legend}${loading?'<span class="lg">불러오는 중…</span>':''}</div>
   ${body}`;
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
-  v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{calView=b.dataset.view;route()});
+  v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{calView=b.dataset.view;if(calView==='duty')drawerOpen=false;route()});
+  v.querySelectorAll('[data-dedit]').forEach(el=>el.onclick=()=>openDuty(el.dataset.dedit));
   $('todayBtn').onclick=()=>openDay(t);
   if($('evAdd'))$('evAdd').onclick=()=>openEvent(null,(t>=p.start&&t<=p.end)?t:p.start);
   v.querySelectorAll('[data-ev]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();openEvent(el.dataset.ev,null,el.dataset.pid)});
@@ -737,7 +759,7 @@ function renderDrawer(){
   const t=todayStr(),d=drawerDate||t,list=evList(calView,d,d),du=(S.duty||{})[d];
   dw.innerHTML=`<div class="drw-h"><div class="top"><h3>${d===t?'오늘 일정':md(d)+' ('+DOWK[dowOf(d)]+') 일정'}<small>${md(d)} (${DOWK[dowOf(d)]}) · ${calView==='me'?'내 일정':'팀 전체'} ${list.length}건 · 남은 일정 ${list.filter(x=>!x[1].done).length}건</small></h3><button class="xbtn" id="drwX" aria-label="닫기">✕</button></div>
     <div class="seg"><button class="${calView==='me'?'on':''}" data-dv="me">내 일정</button><button class="${calView==='team'?'on':''}" data-dv="team">팀 전체</button></div></div>
-    <div class="drw-b">${du?`<div style="display:flex;margin-bottom:12px;font-size:12px">${dutyHtml(du)}</div>`:''}
+    <div class="drw-b">${du?`<div style="display:flex;margin-bottom:12px;font-size:12px">${dutyHtml(du).replace(/ title="[^"]*"/,'')}</div>`:''}
     ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${canEdit(e)?' can':''}${e.done?' done':''}" ${canEdit(e)?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${canEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
       :`<div class="empty">${d===t?'오늘':'이날'} ${calView==='me'?'내':'팀'} 일정이 없습니다.</div>`}
     ${calView==='me'?`<button class="abtn" id="drwAdd" style="width:100%;margin-top:6px">＋ 이 날짜에 일정 추가</button>`:''}
@@ -858,18 +880,17 @@ function openDuty(d){
   const save=async()=>{const val=list.join(' ');S.duty=Object.assign({},S.duty,{[d]:val||undefined});try{await R('duty/'+d).set(val||null);const st=$('dSt');if(st){st.textContent='저장됨';st.className='dst ok'}}catch(er){const st=$('dSt');if(st){st.textContent='저장하지 못했습니다: '+er.message;st.className='dst bad'}}};
   const draw=()=>{
     const team=new Set(sortedMembers().map(([,m])=>m.name));
-    $('dCur').innerHTML=list.length?list.map((w,k)=>`<span class="dchip2${team.has(bare(w))?' me':''}"><b>${esc(w)}</b><button data-par="${k}" title="바뀐 당직자면 괄호로 표시">${/^\(.*\)$/.test(w)?'괄호 빼기':'바뀜'}</button><button data-del="${k}" title="지우기">×</button></span>`).join(''):'<span class="muted">아직 없습니다. 아래 이름을 누르거나 직접 써 주세요.</span>';
+    $('dCur').innerHTML=list.length?list.map((w,k)=>`<span class="dchip2${team.has(bare(w))?' me':''}"><b>${esc(w)}</b><button data-del="${k}" title="지우기">×</button></span>`).join(''):'<span class="muted">아직 없습니다. 아래 이름을 누르거나 직접 써 주세요.</span>';
     const on=new Set(list.map(bare));
     $('dPool').innerHTML=['지원',...pool].map(n=>`<button class="dpick${on.has(n)?' on':''}" data-pick="${esc(n)}">${esc(n)}</button>`).join('');
     $('dCur').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.del,1);draw();save()});
-    $('dCur').querySelectorAll('[data-par]').forEach(b=>b.onclick=()=>{const k=+b.dataset.par,w=list[k];list[k]=/^\(.*\)$/.test(w)?bare(w):'('+bare(w)+')';draw();save()});
     $('dPool').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const n=b.dataset.pick,k=list.findIndex(w=>bare(w)===n);if(k>=0)list.splice(k,1);else list.push(n);draw();save()});
   };
   const w=dowOf(d);
   openModal(`<div class="dmh"><button class="dnav" id="dPv" aria-label="전날">‹</button><h1 style="font-size:18px;margin:0">${md(d)} (${DOWK[w]}) 당직</h1><button class="dnav" id="dNx" aria-label="다음날">›</button><span class="dst" id="dSt"></span></div>
     <div class="dcur" id="dCur"></div>
     <div class="dadd"><input class="inp" id="dIn" placeholder="이름 직접 입력 후 Enter (예: 추당:박연우)"><button class="btn ghost" id="dAdd">추가</button></div>
-    <div class="muted" style="font-size:12px;margin:12px 0 6px">이름을 누르면 넣고, 한 번 더 누르면 뺍니다. 바뀐 당직자는 위에서 "바뀜"을 누르면 괄호로 표시됩니다.</div>
+    <div class="muted" style="font-size:12px;margin:12px 0 6px">이름을 누르면 넣고, 한 번 더 누르면 뺍니다.</div>
     <div class="dpool" id="dPool"></div>
     <div class="row-actions"><button class="btn ghost" id="dClr">비우기</button><button class="btn" id="mCancel">닫기</button></div>`,'wide');
   const addTyped=()=>{const v=$('dIn').value.split(/[\s,]+/).filter(Boolean);if(!v.length)return;list.push(...v);$('dIn').value='';draw();save()};
