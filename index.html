@@ -903,8 +903,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e
   if(!$('modal').classList.contains('hidden')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;
   e.preventDefault();calView=calView==='team'?'me':'team';route();if(drawerOpen)renderDrawer()});
 // 휴무 버튼 (팀장은 사람 선택 가능)
-function mountOff(dateEl,box,who){let offWho=who;
+function mountOff(dateEl,box,who,fold){let offWho=who,open=!fold;
   const draw=()=>{const d=dateEl.value,cur=d&&offOf(d,offWho);
+    if(!open){box.innerHTML=`<button type="button" class="offb${cur?' on':''}" id="offOpen">${cur?'휴무 · '+esc(cur):'휴무'} ▾</button>`;$('offOpen').onclick=()=>{open=true;draw()};return}
     box.innerHTML=`<span class="ol">휴무</span>${amAdmin()?`<select class="inp" id="qOffWho">${sortedMembers().map(([id,m])=>`<option value="${id}"${id===offWho?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''}${OFF_KINDS.map(k=>`<button type="button" class="offb${cur===k?' on':''}" data-off="${k}">${k}</button>`).join('')}${cur?'<button type="button" class="offb x" data-off="">휴무 취소</button>':''}`;
     if($('qOffWho'))$('qOffWho').onchange=e=>{offWho=e.target.value;draw()};
     box.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{const d=dateEl.value;if(!d)return;const k=b.dataset.off;
@@ -926,7 +927,7 @@ function openQuick(date){
     <div class="err" id="evErr"></div>
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   const box=$('qLines');
-  mountOff($('qDate'),$('qOff'),me);
+  mountOff($('qDate'),$('qOff'),me,true);   // 일정 추가 창에서는 '휴무' 버튼 하나, 누르면 펼침
   const rows=()=>[...box.querySelectorAll('.qrow')];
   const parse=()=>rows().map((r,i)=>[i+1,r.querySelector('.qline').value,r.querySelector('.qphone'),r]).filter(([,l])=>l.trim()).map(([n,l,ph,r])=>{const q=parseQuick(l);if(!q.err&&CS_TYPES[q.type])q.phone=fmtPhone(ph.value);
     if(!q.err&&q.type==='환불'){const a=toNum(r.querySelector('.qamt').value),dd=toNum(r.querySelector('.qded').value);q.ref={paidAmt:a||null,deduct:dd||null,refund:Math.max(0,a-dd)||null,reason:r.querySelector('.qwhy').value.trim()||null}}return [n,q]});
