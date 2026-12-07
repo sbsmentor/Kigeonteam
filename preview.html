@@ -45,7 +45,7 @@ nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;wid
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
 .mgrp{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:rgba(255,255,255,.5);font-size:12px;font-weight:700;padding:6px 12px 6px;cursor:pointer;font-family:inherit}
-.mgrp i{font-style:normal;font-weight:600;font-size:11.5px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}.mgrp:hover i{background:rgba(255,255,255,.16);color:#fff}
+.mgrp i{font-style:normal;font-size:11px;color:rgba(255,255,255,.55);transition:transform .15s}.mgrp i.cl{transform:rotate(-90deg)}.mgrp:hover,.mgrp:hover i{color:#fff}
 .menu a.mdd{justify-content:flex-start}.menu a.mdd .car{margin-left:auto;font-size:11px;opacity:.7}
 .msub{margin:2px 0 4px 14px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}.msub a{padding:8px 12px;font-size:13.5px}
 .msub a.on{background:rgba(49,130,246,.25);color:#fff;font-weight:700;box-shadow:none}
@@ -572,7 +572,7 @@ const SALES_PG=['dashboard','calendar','consult'],ADM_TABS=[['member','팀원'],
 let salesHide=false,admOpen=false;try{salesHide=localStorage.getItem('kg_salesHide')==='1'}catch(e){}
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
-  let h=`<button class="mgrp" id="mgSales" type="button"><span>영업</span><i>${salesHide?'보이기 ▸':'숨기기 ▾'}</i></button><div class="mg${salesHide?' hidden':''}">${vis.filter(p=>SALES_PG.includes(p.id)).map(link).join('')}</div><div class="sep"></div>`;
+  let h=`<button class="mgrp" id="mgSales" type="button" title="접기/펼치기"><span>영업</span><i class="${salesHide?'cl':''}">▾</i></button><div class="mg${salesHide?' hidden':''}">${vis.filter(p=>SALES_PG.includes(p.id)).map(link).join('')}</div><div class="sep"></div>`;
   h+=vis.filter(p=>!SALES_PG.includes(p.id)&&!p.admin).map(link).join('');
   if(amAdmin()){const op=admOpen||curPage==='admin';
     h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">⚙️ 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
