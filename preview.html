@@ -140,7 +140,17 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .rstat{font-size:12px;font-weight:700;color:var(--sub);margin-left:6px}.rstat.ok{color:var(--green)}.rstat.no{color:var(--red)}
 .inbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
 .ibs+.ibs{border-top:1px solid #f2f4f6;margin-top:10px;padding-top:10px}.ibh{display:flex;align-items:center;gap:6px}.ibh .btn{margin-left:auto}
-.ibx.none{background:#fafbfc}.ibx .ibh b{font-size:15px}
+.ibx.none{background:#fafbfc}.ibx .ibh{margin-bottom:12px}.ibx .ibh b{font-size:16px}
+.rchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px;margin-bottom:12px}
+.rc{background:#f2f4f6;border-radius:10px;padding:8px 9px;min-width:0}.rc span{display:block;font-size:10.5px;color:var(--sub);white-space:nowrap}.rc b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc.hi{background:var(--grad);color:#fff}.rc.hi span{color:rgba(255,255,255,.8)}
+.rs{margin-top:10px}.rsh{font-size:12px;font-weight:800;color:var(--sub2);margin-bottom:4px}
+.rl{font-size:13px;line-height:1.5;padding:4px 0;display:flex;align-items:center;gap:6px;border-bottom:1px solid #f4f5f7}.rl:last-child{border-bottom:0}
+.rl .rt{width:46px;flex:none;font-variant-numeric:tabular-nums}.rl .rn{flex:1;min-width:0}
+.ra{font-size:12.5px;color:var(--sub2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp{font-size:11.5px;font-weight:800;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:1px 7px}.rp.full{color:#fff;background:var(--blue)}
+.rl.tot{font-weight:800;color:var(--text)}
+.rnone{font-size:13px;color:var(--sub);padding:14px 0 4px}
 .ibt{white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.6;background:#f7f8fa;border-radius:10px;padding:10px 12px;margin:8px 0 0;max-height:none;overflow:visible}
 .repgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.repgrid>div>.card+.card{margin-top:16px}
 @media (max-width:980px){.repgrid{grid-template-columns:1fr}}
@@ -1067,6 +1077,31 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
   return L.join('\n')}
 // 받은 보고 (팀장): 출근보고 / 퇴근보고 중 하나만 골라 팀원 보고를 나란히
 let inboxKind=null;
+// 저장된 보고 글을 읽기 쉽게: 핵심 숫자 칩 + 항목별 칸 + 일정 줄 정리 (글을 고쳤어도 읽을 수 있는 만큼만)
+function repView(text,kind,who){
+  const lines=String(text).replace(/^\[[^\]]*\][^\n]*\n+/,'').split('\n');
+  const g=(re,i=1)=>{const m=text.match(re);return m?m[i]:null};
+  const chips=[];
+  if(kind==='am'){const r=g(/순매출 [\d,]+ \(([\d.]+)%\)/),need=g(/하루 필요 ([\d,]+)/),ex=text.match(/총 가망 ([\d,]+) \/ 확정 ([\d,]+)/),mk=g(/상담확보 (\d+)/);
+    if(ex)chips.push(['가망 / 확정',ex[1]+' / '+ex[2],1]);if(r)chips.push(['달성률',r+'%']);if(need)chips.push(['하루 필요',need]);if(mk)chips.push(['상담확보 목표',mk]);}
+  else{const net=g(/→ 순 ([\d,]+)/),vs=g(/아침 가망 [\d,]+ 대비 (\d+)%/),reg=g(/등록 (\d+) \(/),mk=g(/→ 상담확보 (\d+)/),r=g(/\(달성 ([\d.]+)%\)/);
+    if(net)chips.push(['오늘 순매출',net,1]);if(vs)chips.push(['가망 대비',vs+'%']);if(reg)chips.push(['등록',reg+'건']);if(mk)chips.push(['상담확보',mk]);}
+  const TY=/(상담|재상담|추가|회수)/;
+  let html='',open=false;
+  lines.forEach(l=>{const t=l.trim();if(!t)return;
+    if(t.startsWith('■')){if(open)html+='</div>';html+=`<div class="rs"><div class="rsh">${esc(t.replace(/^■\s*/,''))}</div>`;open=true;return}
+    if(!open){html+='<div class="rs">';open=true}
+    const m=t.match(/^(\d{1,2}시(?:\d{2})?|시간미정)\s+(.+)$/);
+    if(m){let rest=m[2],pc='';const pm=rest.match(/\s(\d{1,3})%$/);if(pm){pc=pm[1];rest=rest.slice(0,-pm[0].length)}
+      const tm=rest.match(TY);const ty=tm?tm[1]:'';if(ty)rest=rest.replace(new RegExp('\\s'+ty+'$'),'').replace(' '+ty+' ',' ');
+      const c=ETYPES[ty]||ETYPES['교육'];
+      rest=rest.trim();let nm=rest,amt='',ow='';const q=rest.match(/^(.*?)\s+(\d[\d,]*)\s+(\S+)$/),q2=rest.match(/^(.*?)\s+(\S+)$/);
+      if(q){nm=q[1];amt=q[2];ow=q[3]}else if(q2&&sortedMembers(true).some(([,x])=>x.name===q2[2])){nm=q2[1];ow=q2[2]}
+      html+=`<div class="rl"><b class="rt">${esc(m[1])}</b>${ty?`<span class="ttag" style="background:${c[0]};color:${c[1]}">${ty}</span>`:''}<span class="rn"><b>${esc(nm)}</b>${ow&&ow!==who?` <span class="muted">${esc(ow)}</span>`:''}</span>${amt?`<span class="ra">${esc(amt)}만</span>`:''}${pc?`<span class="rp${+pc>=100?' full':''}">${pc}%</span>`:''}</div>`;return}
+    if(/^총 가망/.test(t)){html+=`<div class="rl tot">${esc(t)}</div>`;return}
+    html+=`<div class="rl">${esc(t)}</div>`});
+  if(open)html+='</div>';
+  return (chips.length?`<div class="rchips">${chips.map(([k,v,hi])=>`<div class="rc${hi?' hi':''}"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:'')+html}
 function renderInbox(v,tabH,d){
   if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
   const dy=(S.daily||{})[d]||{},ms=sortedMembers(),k=inboxKind,tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
@@ -1074,7 +1109,7 @@ function renderInbox(v,tabH,d){
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button></div>
       <span class="pill${done===ms.length?' g':''}">${done}/${ms.length} 작성</span></div></div>
-    <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?`<pre class="ibt">${esc(x.text.replace(/^\[[^\]]*\][^\n]*\n+/,''))}</pre>`:''}</div>`}).join('')}</div>`;
+    <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?repView(x.text,k,m.name):`<div class="rnone">아직 ${k==='am'?'출근':'퇴근'}보고를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
