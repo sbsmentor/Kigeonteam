@@ -6,36 +6,40 @@
 <title>5팀 영업관리 | SBS아카데미게임학원 강남점</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{--navy:#1f2a44;--navy2:#2c3a5c;--bg:#f4f6fa;--line:#e3e7ef;--text:#1d2433;--sub:#6b7487;--blue:#2f6bff;--red:#e5484d;--green:#1f9d55}
+:root{--navy:#1f2a44;--navy2:#2c3a5c;--bg:#f4f6fa;--line:#e3e7ef;--text:#1d2433;--sub:#6b7487;--blue:#2f6bff;--red:#e5484d;--green:#1f9d55;--amber:#d98a00}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit;font-size:14px}
 .hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums}
 
-/* 로그인 */
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.login-box{background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(31,42,68,.08);padding:32px 28px;width:100%;max-width:360px}
-.login-box h1{font-size:20px;margin-bottom:4px}
-.login-box p{color:var(--sub);font-size:13px;margin-bottom:22px}
-.login-box label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
-.login-box select,.login-box input{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff}
-.btn{height:42px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;padding:0 16px}
+.box{background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(31,42,68,.08);padding:28px 26px;width:100%;max-width:360px}
+.box h1{font-size:20px;margin-bottom:4px}
+.box p.sub{color:var(--sub);font-size:13px;margin-bottom:18px}
+.box label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+.inp{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff}
+.inp:focus{outline:2px solid #c9d6ff;border-color:var(--blue)}
+.inp.r{text-align:right}
+.btn{height:40px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;padding:0 16px;white-space:nowrap}
 .btn:hover{background:var(--navy2)}
-.btn.full{width:100%;margin-top:20px}
+.btn.full{width:100%;margin-top:18px}
 .btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{background:#f6f7fa}
+.btn.sm{height:32px;padding:0 11px;font-size:13px}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #f3c4c6}
 .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
 
-/* 레이아웃 */
 #app{display:flex;min-height:100vh}
 nav{width:220px;background:var(--navy);color:#fff;flex-shrink:0;display:flex;flex-direction:column}
 .brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
-.brand b{display:block;font-size:16px}
-.brand span{font-size:12px;opacity:.65}
+.brand b{display:block;font-size:16px}.brand span{font-size:12px;opacity:.65}
 .menu{flex:1;padding:10px 8px;overflow-y:auto}
-.menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.78);text-decoration:none;font-size:14px;margin-bottom:2px}
+.menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
 .menu a.on{background:#fff;color:var(--navy);font-weight:700}
+.menu .sep{height:1px;background:rgba(255,255,255,.12);margin:8px 6px}
 .navfoot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:12px}
 .navfoot .me{font-weight:700;font-size:14px;margin-bottom:8px}
 .navfoot button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:5px 9px;font-size:12px;margin-right:4px}
@@ -44,19 +48,53 @@ header{height:56px;background:#fff;border-bottom:1px solid var(--line);display:f
 header h2{font-size:17px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}
 .status{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:#bbb}
-.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
+.dot{width:8px;height:8px;border-radius:50%;background:#bbb}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
 #view{padding:22px;flex:1}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.card h3{font-size:15px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.card h3 .muted{font-weight:400}
+.t td:first-child,.t th:first-child{position:sticky;left:0;background:#fff;z-index:1}
+.t th:first-child{background:#fafbfd}.t tr.total td:first-child{background:#f7f9fd}
 .placeholder{text-align:center;color:var(--sub);padding:60px 20px}
 .placeholder b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.bar .left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.period-sel{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-weight:600}
+.muted{color:var(--sub);font-size:12px}
 
-/* 모달 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi .k{font-size:12px;color:var(--sub);margin-bottom:6px}
+.kpi .v{font-size:21px;font-weight:700}
+.kpi .s{font-size:12px;color:var(--sub);margin-top:6px}
+.prog{height:8px;background:#edf0f6;border-radius:6px;overflow:hidden;margin-top:9px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.prog i.done{background:var(--green)}
+
+.tbl-wrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;min-width:860px}
+.t th{font-size:12px;color:var(--sub);font-weight:600;text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fafbfd}
+.t th:first-child,.t td:first-child{text-align:left}
+.t td{padding:11px 10px;border-bottom:1px solid #eef1f6;text-align:right;white-space:nowrap}
+.t tr.total td{font-weight:700;background:#f7f9fd;border-top:2px solid var(--line)}
+.t .neg{color:var(--red)}
+.t .who b{font-size:14px}.t .who span{color:var(--sub);font-size:12px;margin-left:4px}
+.pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;background:#eef2ff;color:var(--blue);font-weight:600}
+.pill.g{background:#e7f6ee;color:var(--green)}.pill.gr{background:#f0f1f4;color:var(--sub)}
+.upd{font-size:11px;color:var(--sub)}
+
 .modal{position:fixed;inset:0;background:rgba(15,20,35,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
-.modal .login-box{max-width:340px}
+.modal .box{max-width:420px;max-height:90vh;overflow-y:auto}
+.calc{background:#f7f9fd;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:13px;line-height:1.8}
+.calc div{display:flex;justify-content:space-between}
+.mrow{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:10px;margin-top:10px}
+.mrow label{margin:0}
+.row-actions{display:flex;gap:8px;margin-top:14px}
+.row-actions .btn{flex:1}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
 
+@media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:820px){
   nav{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:.2s}
   nav.open{transform:none}
@@ -64,26 +102,25 @@ header h2{font-size:17px}
   #view{padding:14px}
   header{padding:0 14px}
   .status .txt{display:none}
+  .kpi .v{font-size:18px}
 }
 </style>
 </head>
 <body>
 
-<!-- 로그인 -->
 <section id="login">
-  <div class="login-box">
+  <div class="box">
     <h1>5팀 영업관리</h1>
-    <p>SBS아카데미게임학원 강남점</p>
+    <p class="sub">SBS아카데미게임학원 강남점</p>
     <label for="loginName">이름</label>
-    <select id="loginName"></select>
+    <select id="loginName" class="inp"></select>
     <label for="loginPw">비밀번호</label>
-    <input id="loginPw" type="password" autocomplete="current-password" placeholder="비밀번호">
+    <input id="loginPw" class="inp" type="password" autocomplete="current-password" placeholder="비밀번호">
     <button class="btn full" id="loginBtn">로그인</button>
     <div class="err" id="loginErr"></div>
   </div>
 </section>
 
-<!-- 본 화면 -->
 <div id="app" class="hidden">
   <nav id="nav">
     <div class="brand"><b>5팀 영업관리</b><span>SBS아카데미게임학원 강남점</span></div>
@@ -102,21 +139,7 @@ header h2{font-size:17px}
   </main>
 </div>
 
-<!-- 비밀번호 변경 -->
-<div class="modal hidden" id="pwModal">
-  <div class="login-box">
-    <h1 style="font-size:17px">비밀번호 변경</h1>
-    <p id="pwFor"></p>
-    <label for="pwOld">현재 비밀번호</label><input id="pwOld" type="password">
-    <label for="pwNew">새 비밀번호</label><input id="pwNew" type="password">
-    <label for="pwNew2">새 비밀번호 확인</label><input id="pwNew2" type="password">
-    <div class="err" id="pwErr"></div>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="btn ghost" style="flex:1" id="pwCancel">취소</button>
-      <button class="btn" style="flex:1" id="pwSave">저장</button>
-    </div>
-  </div>
-</div>
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -137,14 +160,22 @@ let db=null;
 try{firebase.initializeApp(firebaseConfig);db=firebase.database();}catch(e){console.error(e)}
 const R=p=>db.ref(ROOT+'/'+p);
 
-// ── 기본 팀원 (처음 한 번만 Firebase에 저장, 이후 Firebase 값 사용) ──
+// ── 기본값 (해당 경로가 비어 있을 때 한 번만 저장) ──
 const DEFAULT_MEMBERS={
-  m1:{name:'이기건',role:'팀장',initial:'kg',order:1,pw:'1234'},
+  m1:{name:'이기건',role:'팀장',initial:'kg',order:1,pw:'1234',admin:true},
   m2:{name:'김기은',role:'멘토',initial:'ke',order:2,pw:'1234'},
   m3:{name:'김동혁',role:'멘토',initial:'dh',order:3,pw:'1234'}
 };
+const DEFAULT_PERIODS={
+  '2026-06':{name:'26년 6월',start:'2026-06-12',end:'2026-07-14'},
+  '2026-07':{name:'26년 7월',start:'2026-07-15',end:'2026-08-12'},
+  '2026-08':{name:'26년 8월',start:'2026-08-13',end:'2026-09-14'},
+  '2026-09':{name:'26년 9월',start:'2026-09-15',end:'2026-10-19'},
+  '2026-10':{name:'26년 10월',start:'2026-10-20',end:'2026-11-17'},
+  '2026-11':{name:'26년 11월',start:'2026-11-18',end:'2026-12-15'}
+};
 
-// ── 메뉴: 탭을 하나씩 세팅하면서 render를 채움 ──
+// ── 메뉴 ──
 const PAGES=[
   {id:'dashboard',icon:'📊',title:'대시보드'},
   {id:'sales',icon:'💰',title:'매출목표현황'},
@@ -154,14 +185,32 @@ const PAGES=[
   {id:'viral',icon:'📢',title:'바이럴 관리'},
   {id:'fee',icon:'💳',title:'수강료'},
   {id:'db',icon:'🗂️',title:'DB목록'},
-  {id:'mentor',icon:'👥',title:'멘토'}
+  {id:'mentor',icon:'👥',title:'멘토'},
+  {id:'admin',icon:'⚙️',title:'관리',admin:true}
 ];
-const RENDER={}; // RENDER[pageId]=function(viewEl){...}
+const RENDER={};
 
-let members={};let me=null;
+// ── 상태 ──
+const S={members:{},periods:{},targets:{},sales:{}};
+let me=null,curPage=null,selPeriod=null;
 const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(Math.round(Number(n)||0)).toLocaleString('ko-KR');
+const pct=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'—';
+const toNum=v=>Number(String(v==null?'':v).replace(/[^\d.-]/g,''))||0;
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2000)};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const isAdmin=id=>!!(S.members[id]&&(S.members[id].admin||id==='m1'));
+const amAdmin=()=>isAdmin(me);
+const sortedMembers=(all)=>Object.entries(S.members).filter(([,m])=>all||m.active!==false).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const sortedPeriods=()=>Object.entries(S.periods).sort((a,b)=>a[1].start<b[1].start?-1:1);
+function defaultPeriod(){
+  const t=todayStr(),ps=sortedPeriods();
+  const hit=ps.find(([,p])=>p.start<=t&&t<=p.end);if(hit)return hit[0];
+  const past=ps.filter(([,p])=>p.start<=t);return (past.length?past[past.length-1]:ps[ps.length-1]||[null])[0];
+}
+const fmtDate=s=>s?s.slice(5).replace('-','/'):'';
 
 // ── 연결 상태 ──
 function watchConn(){
@@ -170,79 +219,280 @@ function watchConn(){
 }
 function setConn(ok){$('connDot').className='dot '+(ok?'ok':'bad');$('connTxt').textContent=ok?'실시간 연결됨':'연결 끊김 (재연결 중)'}
 
-// ── 팀원 불러오기 ──
-function loadMembers(){
+// ── 데이터 구독 ──
+function subscribe(){
   return new Promise(res=>{
     if(!db){$('loginErr').textContent='Firebase에 연결하지 못했습니다.';return res()}
     const t=setTimeout(()=>{$('loginErr').textContent='서버 응답이 늦습니다. 새로고침해 주세요.'},8000);
+    let first=true;
     R('members').on('value',async s=>{
       clearTimeout(t);
       if(!s.exists()){await R('members').set(DEFAULT_MEMBERS);return}
-      members=s.val();fillLogin();
-      if(me&&members[me])$('meName').textContent=members[me].name+' '+members[me].role;
-      res();
+      S.members=s.val();fillLogin();
+      if(me&&!S.members[me]){logout();return}
+      if(me){$('meName').textContent=S.members[me].name+' '+(S.members[me].role||'');buildMenu();rerender()}
+      if(first){first=false;res()}
     },e=>{clearTimeout(t);$('loginErr').textContent='데이터를 불러오지 못했습니다: '+e.message;res()});
+    R('periods').on('value',async s=>{
+      if(!s.exists()){await R('periods').set(DEFAULT_PERIODS);return}
+      S.periods=s.val();if(!selPeriod||!S.periods[selPeriod])selPeriod=defaultPeriod();rerender();
+    });
+    R('targets').on('value',s=>{S.targets=s.val()||{};rerender()});
+    R('sales').on('value',s=>{S.sales=s.val()||{};rerender()});
   });
 }
-const sortedMembers=()=>Object.entries(members).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
-function fillLogin(){
-  const sel=$('loginName'),cur=sel.value;
-  sel.innerHTML=sortedMembers().map(([id,m])=>`<option value="${id}">${m.name} ${m.role||''}</option>`).join('');
-  if(cur)sel.value=cur;
-}
+function rerender(){if(me&&curPage&&$('modal').classList.contains('hidden'))route()}
 
 // ── 로그인 ──
+function fillLogin(){
+  const sel=$('loginName'),cur=sel.value;
+  sel.innerHTML=sortedMembers().map(([id,m])=>`<option value="${id}">${esc(m.name)} ${esc(m.role||'')}</option>`).join('');
+  if(cur&&S.members[cur])sel.value=cur;
+}
 function doLogin(){
   const id=$('loginName').value,pw=$('loginPw').value;
-  if(!members[id]){$('loginErr').textContent='이름을 선택해 주세요.';return}
-  if(String(members[id].pw)!==pw){$('loginErr').textContent='비밀번호가 맞지 않습니다.';return}
+  if(!S.members[id]){$('loginErr').textContent='이름을 선택해 주세요.';return}
+  if(String(S.members[id].pw)!==pw){$('loginErr').textContent='비밀번호가 맞지 않습니다.';return}
   me=id;store.set('team5_me',id);enterApp();
 }
 function enterApp(){
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
-  $('meName').textContent=members[me].name+' '+members[me].role;
+  $('meName').textContent=S.members[me].name+' '+(S.members[me].role||'');
   buildMenu();route();
 }
 function logout(){store.del('team5_me');me=null;location.hash='';location.reload()}
 
 // ── 메뉴·라우팅 ──
 function buildMenu(){
-  $('menu').innerHTML=PAGES.map(p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}</a>`).join('');
+  $('menu').innerHTML=PAGES.filter(p=>!p.admin||amAdmin()).map(p=>(p.admin?'<div class="sep"></div>':'')+`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}</a>`).join('');
+  if(curPage)document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage));
 }
 function route(){
   const id=(location.hash||'#dashboard').slice(1);
-  const page=PAGES.find(p=>p.id===id)||PAGES[0];
+  let page=PAGES.find(p=>p.id===id)||PAGES[0];
+  if(page.admin&&!amAdmin())page=PAGES[0];
+  curPage=page.id;
   document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===page.id));
   $('pageTitle').textContent=page.icon+' '+page.title;
   document.title=page.title+' | 5팀 영업관리';
-  $('nav').classList.remove('open');
-  const v=$('view');v.innerHTML='';
+  const v=$('view'),y=window.scrollY;v.innerHTML='';
   if(RENDER[page.id])RENDER[page.id](v);
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
+  window.scrollTo(0,y);
+}
+
+// ── 모달 ──
+function openModal(html){$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');const f=$('modalBox').querySelector('input');if(f)f.focus()}
+function closeModal(){$('modal').classList.add('hidden');route()}
+function moneyInputs(root){root.querySelectorAll('input.money').forEach(i=>{i.addEventListener('input',()=>{const n=toNum(i.value);i.value=i.value.trim()===''?'':won(n);i.dispatchEvent(new Event('calc'))})})}
+
+// ── 매출 계산 ──
+function calc(d){
+  const nw=toNum(d&&d.new),ad=toNum(d&&d.add),rf=toNum(d&&d.refund);
+  const total=nw+ad,net=total-rf;
+  return {nw,ad,rf,total,net};
+}
+function periodRows(pid){
+  const sales=S.sales[pid]||{},tg=(S.targets[pid]||{}).members||{};
+  return sortedMembers(true).filter(([id,m])=>m.active!==false||sales[id]||tg[id]).map(([id,m])=>({id,m,c:calc(sales[id]),target:toNum(tg[id]),d:sales[id]||{}}));
+}
+
+// ══════════ 대시보드 ══════════
+RENDER.dashboard=function(v){
+  const ps=sortedPeriods();
+  if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
+  const pid=selPeriod,p=S.periods[pid]||{};
+  const rows=periodRows(pid);
+  const T=rows.reduce((a,r)=>{a.nw+=r.c.nw;a.ad+=r.c.ad;a.rf+=r.c.rf;a.total+=r.c.total;a.net+=r.c.net;a.tg+=r.target;return a},{nw:0,ad:0,rf:0,total:0,net:0,tg:0});
+  const teamTarget=toNum((S.targets[pid]||{}).team);
+  const rate=teamTarget>0?T.net/teamTarget*100:0;
+  const t=todayStr();const left=(p.start<=t&&t<=p.end)?Math.round((new Date(p.end)-new Date(t))/864e5):null;
+  v.innerHTML=`
+  <div class="bar">
+    <div class="left">
+      <select class="period-sel" id="pSel">${ps.slice().reverse().map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select>
+      ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}
+    </div>
+    <div class="left">${amAdmin()?'<button class="btn ghost sm" id="tgBtn">🎯 목표 설정</button>':''}</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">팀 목표매출</div><div class="v num">${teamTarget?won(teamTarget):'—'}</div><div class="s">개인 목표 합계 ${won(T.tg)}</div></div>
+    <div class="kpi"><div class="k">팀 순매출 · 달성률</div><div class="v num">${won(T.net)}</div><div class="s">${teamTarget?'달성 '+rate.toFixed(1)+'%':'팀 목표 미설정'}</div><div class="prog"><i class="${rate>=100?'done':''}" style="width:${Math.min(rate,100)}%"></i></div></div>
+    <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
+    <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
+  </div>
+  <div class="card">
+    <h3>개인별 매출 <span class="muted">단위: 원 · 총매출 = 신규+추가 · 순매출 = 총매출−환불 · 환불율 = 환불÷총매출 · 달성률 = 순매출÷목표</span></h3>
+    <div class="tbl-wrap"><table class="t">
+      <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th><th></th></tr></thead>
+      <tbody>
+      ${rows.map(r=>`<tr>
+        <td class="who"><b>${esc(r.m.name)}</b><span>${esc(r.m.role||'')}</span>${r.m.active===false?' <span class="pill gr">퇴사</span>':''}${r.d.updatedAt?`<div class="upd">${esc(r.d.updatedBy||'')} ${new Date(r.d.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 수정</div>`:''}</td>
+        <td class="num">${r.target?won(r.target):'—'}</td>
+        <td class="num"><b>${won(r.c.total)}</b></td>
+        <td class="num">${won(r.c.nw)}</td>
+        <td class="num">${won(r.c.ad)}</td>
+        <td class="num${r.c.rf?' neg':''}">${won(r.c.rf)}</td>
+        <td class="num">${pct(r.c.rf,r.c.total)}</td>
+        <td class="num"><b>${won(r.c.net)}</b></td>
+        <td>${r.target?`<span class="pill${r.c.net>=r.target?' g':''}">${pct(r.c.net,r.target)}</span>`:'—'}</td>
+        <td>${(r.id===me||amAdmin())?`<button class="btn ghost sm" data-edit="${r.id}">입력</button>`:''}</td>
+      </tr>`).join('')}
+      <tr class="total"><td>팀 합계</td><td class="num">${teamTarget?won(teamTarget):'—'}</td><td class="num">${won(T.total)}</td><td class="num">${won(T.nw)}</td><td class="num">${won(T.ad)}</td><td class="num${T.rf?' neg':''}">${won(T.rf)}</td><td class="num">${pct(T.rf,T.total)}</td><td class="num">${won(T.net)}</td><td>${teamTarget?`<span class="pill${T.net>=teamTarget?' g':''}">${pct(T.net,teamTarget)}</span>`:'—'}</td><td></td></tr>
+      </tbody>
+    </table></div>
+  </div>`;
+  $('pSel').onchange=e=>{selPeriod=e.target.value;route()};
+  if($('tgBtn'))$('tgBtn').onclick=()=>openTargets(pid);
+  v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openSales(pid,b.dataset.edit));
+};
+
+function openSales(pid,mid){
+  if(mid!==me&&!amAdmin())return;
+  const d=(S.sales[pid]||{})[mid]||{},m=S.members[mid];
+  openModal(`<h1 style="font-size:17px">매출 입력</h1><p class="sub">${esc(m.name)} · ${esc(S.periods[pid].name)}</p>
+    <label>신규 매출 (원)</label><input class="inp r money" id="fNew" inputmode="numeric" value="${d.new?won(d.new):''}">
+    <label>추가 매출 (원)</label><input class="inp r money" id="fAdd" inputmode="numeric" value="${d.add?won(d.add):''}">
+    <label>환불 (원)</label><input class="inp r money" id="fRef" inputmode="numeric" value="${d.refund?won(d.refund):''}">
+    <div class="calc" id="fCalc"></div>
+    <div class="err" id="fErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  const box=$('modalBox');moneyInputs(box);
+  const upd=()=>{const c=calc({new:$('fNew').value,add:$('fAdd').value,refund:$('fRef').value});
+    $('fCalc').innerHTML=`<div><span>총매출</span><b class="num">${won(c.total)}</b></div><div><span>순매출</span><b class="num">${won(c.net)}</b></div><div><span>환불율</span><b>${pct(c.rf,c.total)}</b></div>`};
+  box.querySelectorAll('input.money').forEach(i=>{i.addEventListener('calc',upd);i.addEventListener('keydown',e=>{if(e.key==='Enter')$('mSave').click()})});upd();
+  $('mCancel').onclick=closeModal;
+  $('mSave').onclick=async()=>{
+    const c=calc({new:$('fNew').value,add:$('fAdd').value,refund:$('fRef').value});
+    try{await R(`sales/${pid}/${mid}`).set({new:c.nw,add:c.ad,refund:c.rf,updatedBy:S.members[me].name,updatedAt:Date.now()});closeModal();toast('저장했습니다.')}
+    catch(e){$('fErr').textContent='저장하지 못했습니다: '+e.message}
+  };
+}
+
+function openTargets(pid){
+  if(!amAdmin())return;
+  const tg=S.targets[pid]||{},mt=tg.members||{};
+  const ms=sortedMembers(true).filter(([id,m])=>m.active!==false||mt[id]);
+  openModal(`<h1 style="font-size:17px">목표매출 설정</h1><p class="sub">${esc(S.periods[pid].name)} · 단위: 원</p>
+    <div class="mrow"><label>팀 목표</label><input class="inp r money" id="tTeam" inputmode="numeric" value="${tg.team?won(tg.team):''}"></div>
+    ${ms.map(([id,m])=>`<div class="mrow"><label>${esc(m.name)} <span class="muted">${esc(m.role||'')}</span></label><input class="inp r money" data-mid="${id}" inputmode="numeric" value="${mt[id]?won(mt[id]):''}"></div>`).join('')}
+    <div class="calc"><div><span>개인 목표 합계</span><b class="num" id="tSum"></b></div></div>
+    <div class="err" id="tErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  const box=$('modalBox');moneyInputs(box);
+  const sum=()=>{$('tSum').textContent=won([...box.querySelectorAll('[data-mid]')].reduce((a,i)=>a+toNum(i.value),0))};
+  box.querySelectorAll('[data-mid]').forEach(i=>i.addEventListener('calc',sum));sum();
+  $('mCancel').onclick=closeModal;
+  $('mSave').onclick=async()=>{
+    const members={};box.querySelectorAll('[data-mid]').forEach(i=>{const n=toNum(i.value);if(n)members[i.dataset.mid]=n});
+    try{await R('targets/'+pid).set({team:toNum($('tTeam').value),members});closeModal();toast('목표를 저장했습니다.')}
+    catch(e){$('tErr').textContent='저장하지 못했습니다: '+e.message}
+  };
+}
+
+// ══════════ 관리 (이기건 전용) ══════════
+RENDER.admin=function(v){
+  if(!amAdmin()){v.innerHTML='';return}
+  const ms=sortedMembers(true),ps=sortedPeriods().reverse();
+  v.innerHTML=`
+  <div class="card"><h3>팀원 관리 <button class="btn sm" id="addM">+ 팀원 추가</button></h3>
+    <div class="tbl-wrap"><table class="t" style="min-width:640px">
+      <thead><tr><th>순서</th><th style="text-align:left">이름</th><th style="text-align:left">직책</th><th style="text-align:left">이니셜</th><th style="text-align:left">상태</th><th></th></tr></thead>
+      <tbody>${ms.map(([id,m])=>`<tr><td class="num">${m.order||''}</td><td style="text-align:left"><b>${esc(m.name)}</b>${isAdmin(id)?' <span class="pill">관리자</span>':''}</td><td style="text-align:left">${esc(m.role||'')}</td><td style="text-align:left">${esc(m.initial||'')}</td><td style="text-align:left">${m.active===false?'<span class="pill gr">퇴사</span>':'<span class="pill g">재직</span>'}</td><td><button class="btn ghost sm" data-em="${id}">수정</button></td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="muted" style="margin-top:10px">퇴사 처리하면 로그인 목록에서 빠지고, 지난 영업월 매출 기록은 그대로 남습니다.</p>
+  </div>
+  <div class="card"><h3>영업월 관리 <button class="btn sm" id="addP">+ 영업월 추가</button></h3>
+    <div class="tbl-wrap"><table class="t" style="min-width:520px">
+      <thead><tr><th style="text-align:left">영업월</th><th style="text-align:left">시작일</th><th style="text-align:left">종료일</th><th></th></tr></thead>
+      <tbody>${ps.map(([id,p])=>`<tr><td><b>${esc(p.name)}</b></td><td style="text-align:left" class="num">${esc(p.start)}</td><td style="text-align:left" class="num">${esc(p.end)}</td><td><button class="btn ghost sm" data-ep="${id}">수정</button></td></tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+  $('addM').onclick=()=>openMember(null);
+  $('addP').onclick=()=>openPeriod(null);
+  v.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>openMember(b.dataset.em));
+  v.querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>openPeriod(b.dataset.ep));
+};
+
+function openMember(id){
+  const m=id?S.members[id]:{name:'',role:'멘토',initial:'',order:sortedMembers(true).length+1};
+  openModal(`<h1 style="font-size:17px">${id?'팀원 수정':'팀원 추가'}</h1><p class="sub">${id?esc(m.name):'새 팀원의 처음 비밀번호는 1234입니다.'}</p>
+    <label>이름</label><input class="inp" id="eName" value="${esc(m.name)}">
+    <label>직책</label><input class="inp" id="eRole" value="${esc(m.role||'')}" placeholder="팀장 / 멘토">
+    <label>이니셜 (캘린더 표시용)</label><input class="inp" id="eIni" value="${esc(m.initial||'')}" placeholder="예: kg">
+    <label>순서</label><input class="inp" id="eOrd" inputmode="numeric" value="${m.order||''}">
+    ${id?`<label>상태</label><select class="inp" id="eAct"><option value="1"${m.active!==false?' selected':''}>재직</option><option value="0"${m.active===false?' selected':''}>퇴사</option></select>`:''}
+    <div class="err" id="eErr"></div>
+    ${id&&id!==me?`<button class="btn danger sm" id="ePw" style="margin-top:4px">비밀번호 1234로 초기화</button>`:''}
+    <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  $('mCancel').onclick=closeModal;
+  if($('ePw'))$('ePw').onclick=async()=>{try{await R(`members/${id}/pw`).set('1234');toast(m.name+' 비밀번호를 1234로 초기화했습니다.')}catch(e){$('eErr').textContent='초기화하지 못했습니다: '+e.message}};
+  $('mSave').onclick=async()=>{
+    const name=$('eName').value.trim();if(!name){$('eErr').textContent='이름을 입력해 주세요.';return}
+    const data={name,role:$('eRole').value.trim(),initial:$('eIni').value.trim(),order:toNum($('eOrd').value)};
+    if(id&&id===me&&$('eAct').value==='0'){$('eErr').textContent='본인 계정은 퇴사 처리할 수 없습니다.';return}
+    try{
+      if(id){data.active=$('eAct').value==='1';await R('members/'+id).update(data)}
+      else{data.pw='1234';data.active=true;await R('members').push(data)}
+      closeModal();toast('저장했습니다.');
+    }catch(e){$('eErr').textContent='저장하지 못했습니다: '+e.message}
+  };
+}
+
+function openPeriod(id){
+  const p=id?S.periods[id]:{name:'',start:'',end:''};
+  openModal(`<h1 style="font-size:17px">${id?'영업월 수정':'영업월 추가'}</h1><p class="sub">매출은 영업월 단위로 저장됩니다.</p>
+    <label>이름</label><input class="inp" id="pName" value="${esc(p.name)}" placeholder="예: 26년 12월">
+    <label>시작일</label><input class="inp" id="pStart" type="date" value="${esc(p.start)}">
+    <label>종료일</label><input class="inp" id="pEnd" type="date" value="${esc(p.end)}">
+    <div class="err" id="pErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  $('mCancel').onclick=closeModal;
+  $('mSave').onclick=async()=>{
+    const name=$('pName').value.trim(),start=$('pStart').value,end=$('pEnd').value;
+    if(!name||!start||!end){$('pErr').textContent='이름·시작일·종료일을 모두 입력해 주세요.';return}
+    if(start>end){$('pErr').textContent='종료일이 시작일보다 빠릅니다.';return}
+    const clash=sortedPeriods().find(([k,x])=>k!==id&&!(end<x.start||start>x.end));
+    if(clash){$('pErr').textContent=clash[1].name+' 기간과 겹칩니다.';return}
+    const key=id||start.slice(0,7)+(S.periods[start.slice(0,7)]?'-'+start.slice(8):'');
+    try{await R('periods/'+key).set({name,start,end});closeModal();toast('저장했습니다.')}
+    catch(e){$('pErr').textContent='저장하지 못했습니다: '+e.message}
+  };
 }
 
 // ── 비밀번호 변경 ──
-function openPw(){['pwOld','pwNew','pwNew2'].forEach(i=>$(i).value='');$('pwErr').textContent='';$('pwFor').textContent=members[me].name;$('pwModal').classList.remove('hidden')}
-async function savePw(){
-  const o=$('pwOld').value,n=$('pwNew').value,n2=$('pwNew2').value;
-  if(String(members[me].pw)!==o){$('pwErr').textContent='현재 비밀번호가 맞지 않습니다.';return}
-  if(n.length<4){$('pwErr').textContent='4자 이상 입력해 주세요.';return}
-  if(n!==n2){$('pwErr').textContent='새 비밀번호가 서로 다릅니다.';return}
-  try{await R('members/'+me+'/pw').set(n);$('pwModal').classList.add('hidden');toast('비밀번호를 바꿨습니다.')}
-  catch(e){$('pwErr').textContent='저장하지 못했습니다: '+e.message}
+function openPw(){
+  openModal(`<h1 style="font-size:17px">비밀번호 변경</h1><p class="sub">${esc(S.members[me].name)}</p>
+    <label>현재 비밀번호</label><input class="inp" id="pwOld" type="password">
+    <label>새 비밀번호</label><input class="inp" id="pwNew" type="password">
+    <label>새 비밀번호 확인</label><input class="inp" id="pwNew2" type="password">
+    <div class="err" id="pwErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  $('mCancel').onclick=closeModal;
+  $('mSave').onclick=async()=>{
+    const o=$('pwOld').value,n=$('pwNew').value,n2=$('pwNew2').value;
+    if(String(S.members[me].pw)!==o){$('pwErr').textContent='현재 비밀번호가 맞지 않습니다.';return}
+    if(n.length<4){$('pwErr').textContent='4자 이상 입력해 주세요.';return}
+    if(n!==n2){$('pwErr').textContent='새 비밀번호가 서로 다릅니다.';return}
+    try{await R('members/'+me+'/pw').set(n);closeModal();toast('비밀번호를 바꿨습니다.')}
+    catch(e){$('pwErr').textContent='저장하지 못했습니다: '+e.message}
+  };
 }
 
 // ── 시작 ──
 $('loginBtn').onclick=doLogin;
 $('loginPw').onkeydown=e=>{if(e.key==='Enter')doLogin()};
 $('logoutBtn').onclick=logout;
-$('pwBtn').onclick=openPw;$('pwCancel').onclick=()=>$('pwModal').classList.add('hidden');$('pwSave').onclick=savePw;
+$('pwBtn').onclick=()=>{$('nav').classList.remove('open');openPw()};
 $('menuBtn').onclick=()=>$('nav').classList.toggle('open');
+$('menu').addEventListener('click',e=>{if(e.target.closest('a'))$('nav').classList.remove('open')});
+$('modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classList.contains('hidden'))closeModal()});
 window.addEventListener('hashchange',()=>{if(me)route()});
 watchConn();
-loadMembers().then(()=>{
+subscribe().then(()=>{
   const saved=store.get('team5_me');
-  if(saved&&members[saved]){me=saved;enterApp()}
+  if(saved&&S.members[saved]&&S.members[saved].active!==false){me=saved;enterApp()}
 });
 </script>
 </body>
