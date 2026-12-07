@@ -38,14 +38,14 @@ input,select{font-family:inherit;font-size:14px}
 nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-direction:column}
 :root{--hd:76px}   /* 헤더 높이 = 왼쪽 로고 칸 높이 */
 .brand{height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;flex:none}
+.brand{position:relative}#navHide{position:absolute;top:50%;right:3px;transform:translateY(-50%);width:20px;height:26px;border:0;border-radius:7px;background:transparent;color:#8b95a1;font-size:17px;line-height:1;cursor:pointer;padding:0}#navHide:hover{background:#f2f4f6;color:#191f28}
+body.navoff nav{display:none}body.navoff #menuBtn{display:block}
 .brand .blogo{display:block;height:21px;width:auto;max-width:none;flex:none}   /* 비율 그대로 (늘이거나 누르지 않음) */
 .brand b{display:block;font-size:18px;font-weight:800;letter-spacing:-.2px;color:#3182f6;line-height:1.2}.brand span{font-size:12px;opacity:.65}
 .menu{flex:1;padding:10px 8px;overflow-y:auto}
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
-.mgrp{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:rgba(255,255,255,.5);font-size:12px;font-weight:700;padding:6px 12px 6px;cursor:pointer;font-family:inherit}
-.mgrp i{font-style:normal;font-size:11px;color:rgba(255,255,255,.55);transition:transform .15s}.mgrp i.cl{transform:rotate(-90deg)}.mgrp:hover,.mgrp:hover i{color:#fff}
 .menu a.mdd{justify-content:flex-start}.menu a.mdd .car{margin-left:auto;font-size:11px;opacity:.7}
 .msub{margin:2px 0 4px 14px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}.msub a{padding:8px 12px;font-size:13.5px}
 .msub a.on{background:rgba(49,130,246,.25);color:#fff;font-weight:700;box-shadow:none}
@@ -403,7 +403,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 
 <div id="app" class="hidden">
   <nav id="nav">
-    <div class="brand"><img class="blogo" src="logo.png" alt="SBS 아카데미게임학원"><b>5팀 영업관리</b></div>
+    <div class="brand"><img class="blogo" src="logo.png" alt="SBS 아카데미게임학원"><b>5팀 영업관리</b><button id="navHide" type="button" title="메뉴 숨기기" aria-label="메뉴 숨기기">«</button></div>
     <div class="menu" id="menu"></div>
 
   </nav>
@@ -568,16 +568,14 @@ function enterApp(){
 async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash='';location.reload()}
 
 // ── 메뉴·라우팅 ──
-const SALES_PG=['dashboard','calendar','consult'],ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
-let salesHide=false,admOpen=false;try{salesHide=localStorage.getItem('kg_salesHide')==='1'}catch(e){}
+const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
+let admOpen=false;
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
-  let h=`<button class="mgrp" id="mgSales" type="button" title="접기/펼치기"><span>영업</span><i class="${salesHide?'cl':''}">▾</i></button><div class="mg${salesHide?' hidden':''}">${vis.filter(p=>SALES_PG.includes(p.id)).map(link).join('')}</div><div class="sep"></div>`;
-  h+=vis.filter(p=>!SALES_PG.includes(p.id)&&!p.admin).map(link).join('');
+  let h=vis.filter(p=>!p.admin).map(link).join('');
   if(amAdmin()){const op=admOpen||curPage==='admin';
     h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">⚙️ 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
   $('menu').innerHTML=h;
-  $('mgSales').onclick=e=>{e.stopPropagation();salesHide=!salesHide;try{localStorage.setItem('kg_salesHide',salesHide?'1':'0')}catch(_){}buildMenu()};
   const ma=$('mAdm');if(ma)ma.onclick=e=>{e.preventDefault();e.stopPropagation();admOpen=!(admOpen||curPage==='admin');if(!admOpen&&curPage==='admin')admOpen=false;
     const sub=ma.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);ma.querySelector('.car').textContent=show?'▴':'▾';admOpen=show};
   $('menu').querySelectorAll('[data-atab]').forEach(a=>a.onclick=e=>{e.preventDefault();adminTab=a.dataset.atab;admOpen=true;if(location.hash!=='#admin')location.hash='admin';else route();$('nav').classList.remove('open')});
@@ -1971,7 +1969,10 @@ function closeMore(){$('moreMenu').classList.add('hidden');$('moreBtn').classLis
 $('moreBtn').onclick=e=>{e.stopPropagation();const h=$('moreMenu').classList.toggle('hidden');$('moreBtn').classList.toggle('on',!h)};
 document.addEventListener('click',e=>{if(!e.target.closest('.who'))closeMore()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
-$('menuBtn').onclick=()=>$('nav').classList.toggle('open');
+$('menuBtn').onclick=()=>{if(matchMedia('(max-width:820px)').matches)$('nav').classList.toggle('open');else setNavHide(false)};
+function setNavHide(v){document.body.classList.toggle('navoff',v);try{localStorage.setItem('kg_navHide',v?'1':'0')}catch(e){}}
+$('navHide').onclick=()=>{if(matchMedia('(max-width:820px)').matches)$('nav').classList.remove('open');else setNavHide(true)};
+try{if(localStorage.getItem('kg_navHide')==='1')document.body.classList.add('navoff')}catch(e){}
 $('menu').addEventListener('click',e=>{if(e.target.closest('a'))$('nav').classList.remove('open')});
 $('modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classList.contains('hidden'))closeModal()});
