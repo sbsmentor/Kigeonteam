@@ -502,12 +502,14 @@ function fillLogin(){
   if(cur&&S.roster[cur])sel.value=cur;
 }
 const AUTH_ERR={'auth/invalid-credential':'비밀번호가 맞지 않습니다.','auth/wrong-password':'비밀번호가 맞지 않습니다.','auth/invalid-login-credentials':'비밀번호가 맞지 않습니다.','auth/user-not-found':'등록되지 않은 계정입니다. 팀장에게 문의해 주세요.','auth/too-many-requests':'여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 시도해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
+let justLogin=false;
+const homePage=()=>amAdmin()?'dashboard':'calendar';   // 팀장은 대시보드, 팀원은 영업 캘린더부터
 async function doLogin(){
   const id=$('loginName').value,pw=$('loginPw').value,r=S.roster[id];
   if(!r||!r.email){$('loginErr').textContent='이름을 선택해 주세요.';return}
   if(!pw){$('loginErr').textContent='비밀번호를 입력해 주세요.';return}
   const b=$('loginBtn');b.disabled=true;b.textContent='로그인 중…';$('loginErr').textContent='';
-  try{await auth.signInWithEmailAndPassword(r.email,authPw(pw))}
+  justLogin=true;try{await auth.signInWithEmailAndPassword(r.email,authPw(pw))}
   catch(e){$('loginErr').textContent=AUTH_ERR[e.code]||('로그인하지 못했습니다: '+e.message);b.disabled=false;b.textContent='로그인'}
 }
 async function onAuth(u){
@@ -525,6 +527,7 @@ function enterApp(){
   $('boot').classList.add('hidden');
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('meName').textContent=S.members[me].name+' '+(S.members[me].role||'');
+  if(justLogin||!location.hash){justLogin=false;history.replaceState(null,'','#'+homePage())}
   buildMenu();route();
 }
 async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash='';location.reload()}
@@ -536,7 +539,7 @@ function buildMenu(){
   if(curPage)document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage));
 }
 function route(){
-  const id=(location.hash||'#dashboard').slice(1);
+  const id=(location.hash||'#'+homePage()).slice(1);
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
   if(page.id==='dashboard'&&curPage!=='dashboard')dashPid=null;
