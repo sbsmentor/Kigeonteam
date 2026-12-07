@@ -898,6 +898,10 @@ const fmtPhone=v=>{const d=String(v||'').replace(/\D/g,'');if(!d)return '';
   if(d.startsWith('02'))return d.length<=9?d.replace(/^(02)(\d{3})(\d{0,4})$/,'$1-$2-$3'):d.replace(/^(02)(\d{4})(\d{0,4})$/,'$1-$2-$3');
   return d.length<=10?d.replace(/^(\d{3})(\d{3})(\d{0,4})$/,'$1-$2-$3'):d.replace(/^(\d{3})(\d{4})(\d{0,4}).*$/,'$1-$2-$3')};
 function phoneInput(el){el.addEventListener('input',()=>{const p=el.selectionStart===el.value.length;el.value=fmtPhone(el.value).replace(/-$/,'');if(p)el.selectionStart=el.selectionEnd=el.value.length})}
+// 영업 캘린더에서 Tab 키 → 내 캘린더 ↔ 팀 캘린더
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!me||curPage!=='calendar')return;
+  if(!$('modal').classList.contains('hidden')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;
+  e.preventDefault();calView=calView==='team'?'me':'team';route();if(drawerOpen)renderDrawer()});
 // 휴무 버튼 (팀장은 사람 선택 가능)
 function mountOff(dateEl,box,who){let offWho=who;
   const draw=()=>{const d=dateEl.value,cur=d&&offOf(d,offWho);
