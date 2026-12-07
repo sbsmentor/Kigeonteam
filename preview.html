@@ -164,6 +164,7 @@ header h2 .mbadge{margin-left:8px}
 .csd.today{background:#eef5ff;color:var(--blue)}
 .ctb{border:1px solid #cfe0fb;background:#fff;color:var(--blue);border-radius:7px;font-size:11.5px;font-weight:800;padding:2px 8px;margin-left:4px}
 .ctb.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.qprev{margin-top:8px}.qr{display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 10px;background:#f7f8fa;border-radius:8px;margin-bottom:4px}.qr b{color:var(--blue);min-width:44px}.qr .qt{font-size:11.5px;font-weight:800;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:1px 7px}.qr.bad{background:#fdecec;color:#c03a2b}
 .inp.ta{height:auto;padding:10px 12px;line-height:1.55;resize:vertical;font-family:inherit}
 .csr{display:grid;grid-template-columns:70px 64px minmax(0,1fr) 64px 70px 110px 86px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px}
 .csr.h{background:#f9fafb;color:var(--sub);font-size:12px;font-weight:700;padding:10px 16px}
@@ -649,7 +650,37 @@ function renderDrawer(){
 function closeDrawer(){drawerOpen=false;renderDrawer()}
 async function toggleDone(id,pid){const e=(S.cal[pid]||{})[id];if(!e||!canEdit(e))return;await R(`cal/${pid}/${id}`).update(e.done?{done:null,doneAt:null}:{done:true,doneAt:Date.now()});toast(e.done?'완료를 취소했습니다.':'완료했습니다.')}
 function normTime(v){v=String(v||'').trim();if(!v)return '';const m=v.match(/^(\d{1,2})[:시.]?\s*(\d{2})?\s*분?$/)||v.match(/^(\d{2})(\d{2})$/);if(!m)return null;const h=+m[1],mi=+(m[2]||0);if(h>23||mi>59)return null;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}
+// 한 줄 입력: "시간 이름 종류 내용" (시간·종류·내용은 생략 가능)
+function parseQuick(line){const t=line.trim().split(/\s+/).filter(Boolean);if(!t.length)return null;let time='';
+  if(/^\d{1,2}([:시.]\d{0,2}분?)?$|^\d{3,4}$/.test(t[0])){const n=normTime(t[0]);if(n===null)return {err:'시간 "'+t[0]+'"을 알아볼 수 없습니다 (24시간 · 14:00처럼)'};time=n;t.shift()}
+  if(!t.length)return {err:'이름이 없습니다'};
+  return {time,name:t[0],type:t[1]||'',memo:t.slice(2).join(' ')}}
+function openQuick(date){
+  openModal(`<h1 style="font-size:17px">일정 추가</h1><p class="sub">${esc(S.members[me].name)}</p>
+    <label>날짜</label><input class="inp" id="qDate" type="date" value="${esc(date)}">
+    <label>한 줄에 일정 하나 · 시간 이름 종류 순서 (예: 14:00 홍길동 상담)</label>
+    <textarea class="inp ta" id="qText" rows="5" autocomplete="off"></textarea>
+    <div id="qPrev" class="qprev"></div>
+    <div class="err" id="evErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  const ta=$('qText');ta.focus();
+  const parse=()=>ta.value.split('\n').map((l,i)=>[i+1,l]).filter(([,l])=>l.trim()).map(([n,l])=>[n,parseQuick(l)]);
+  const prev=()=>{const P=parse();$('qPrev').innerHTML=P.length?P.map(([n,q])=>q.err?`<div class="qr bad">${n}번째 줄: ${esc(q.err)}</div>`:`<div class="qr"><b>${q.time||'미정'}</b><span>${esc(q.name)}</span>${q.type?`<span class="qt">${esc(q.type)}</span>`:''}${q.memo?`<span class="muted">${esc(q.memo)}</span>`:''}</div>`).join(''):'';$('evErr').textContent=''};
+  ta.oninput=prev;
+  ta.onkeydown=ev=>{if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();$('mSave').click()}};
+  $('mCancel').onclick=closeModal;
+  $('mSave').onclick=async()=>{
+    const d=$('qDate').value,P=parse();
+    if(!d){$('evErr').textContent='날짜를 넣어 주세요.';return}
+    const np=periodOf(d);if(!np){$('evErr').textContent='이 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.';return}
+    if(!P.length){$('evErr').textContent='일정을 한 줄 이상 써 주세요.';return}
+    const bad=P.find(([,q])=>q.err);if(bad){$('evErr').textContent=bad[0]+'번째 줄: '+bad[1].err;return}
+    const u={},now=Date.now();P.forEach(([,q],i)=>{u[`cal/${np}/${R('cal/'+np).push().key}`]={date:d,time:q.time,type:q.type,name:q.name,memo:q.memo,owner:me,updatedAt:now+i}});
+    try{await db.ref(ROOT).update(u);ensureCal(np);closeModal();toast(P.length+'건 저장했습니다.')}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
+  };
+}
 function openEvent(id,date,pid){
+  if(!id)return openQuick(date);
   const e=id?(S.cal[pid]||{})[id]:{date,time:'',type:'',name:'',memo:'',owner:me};
   if(!e)return;
   if(id&&e.owner!==me&&!amAdmin())return;
@@ -659,7 +690,7 @@ function openEvent(id,date,pid){
     <label>시간 (24시간 · 14:00처럼 입력, 비우면 시간 미정)</label><input class="inp" id="eTime" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(e.time||'')}">
     <label>종류</label><input class="inp" id="eType" autocomplete="off" value="${esc(e.type||'')}">
     <label>이름</label><input class="inp" id="eNm" value="${esc(e.name||'')}">
-    <label>내용 (필수)</label><input class="inp" id="eMemo" value="${esc(e.memo||'')}">
+    <label>내용</label><input class="inp" id="eMemo" value="${esc(e.memo||'')}">
     <div class="err" id="evErr"></div>
     ${id?`<button class="btn ${e.done?'ghost':'done'} full" id="evDone" style="margin-top:6px">${e.done?'완료 취소':'✓ 완료'}</button>`:''}
     ${id?'<button class="btn danger sm" id="evDel" style="margin-top:10px">일정 삭제</button>':''}
@@ -674,7 +705,6 @@ function openEvent(id,date,pid){
     const np=periodOf(d);if(!np){$('evErr').textContent='이 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.';return}
     if(tm===null){$('evErr').textContent='시간은 24시간 기준 14:00, 11:30처럼 넣어 주세요.';return}
     if(!nm){$('evErr').textContent='이름을 넣어 주세요.';return}
-    if(!memo){$('evErr').textContent='내용을 넣어 주세요.';return}
     const data={date:d,time:tm,type:$('eType').value.trim(),name:nm,memo,owner:e.owner,updatedAt:Date.now()};
     if(e.done){data.done=true;data.doneAt=e.doneAt||Date.now()}
     if(e.cs)data.cs=e.cs;if(e.link)data.link=e.link;if(e.contact)data.contact=e.contact;
