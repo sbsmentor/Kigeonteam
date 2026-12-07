@@ -588,7 +588,6 @@ RENDER.dashboard=function(v){
       <select class="period-sel" id="pSel">${ps.slice().reverse().map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select>
       ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}
     </div>
-    <div class="left">${amAdmin()?'<button class="btn ghost sm" id="tgBtn">🎯 목표 설정</button>':''}</div>
   </div>
   <div class="kpis">
     <div class="kpi"><div class="k">팀 목표매출</div><div class="v num">${teamTarget?won(teamTarget):'—'}</div><div class="s">개인 목표 합계</div></div>
@@ -627,7 +626,6 @@ RENDER.dashboard=function(v){
     </div>
   </div>`;
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
-  if($('tgBtn'))$('tgBtn').onclick=()=>openTargets(pid);
   v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openSales(pid,b.dataset.edit));
 };
 
@@ -1214,9 +1212,16 @@ function openContact(pid,id){
 let adminTab='member',dutyPid=null;
 RENDER.admin=function(v){
   if(!amAdmin()){v.innerHTML='';return}
-  const tabs=`<div class="seg" style="margin-bottom:14px">${[['member','팀원'],['duty','당직'],['period','영업월']].map(([k,t])=>`<button class="${adminTab===k?'on':''}" data-atab="${k}">${t}</button>`).join('')}</div>`;
+  const tabs=`<div class="seg" style="margin-bottom:14px">${[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월']].map(([k,t])=>`<button class="${adminTab===k?'on':''}" data-atab="${k}">${t}</button>`).join('')}</div>`;
   const bindTabs=()=>v.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.atab;route()});
   if(adminTab==='duty'){renderDutyAdmin(v,tabs);bindTabs();return}
+  if(adminTab==='target'){   // 영업월별 목표매출 (최근 영업월이 위)
+    const ms=sortedMembers(true),ps=sortedPeriods().reverse(),cur=defaultPeriod();
+    v.innerHTML=tabs+`<div class="card"><h3>목표매출 <span class="muted">단위: 원 · 팀 목표 = 개인 목표 합계</span></h3><div class="tbl-wrap"><table class="t" style="min-width:560px">
+      <thead><tr><th style="text-align:left">영업월</th>${ms.map(([,m])=>`<th>${esc(m.name)}</th>`).join('')}<th>팀 목표</th><th></th></tr></thead>
+      <tbody>${ps.map(([pid,p])=>{const mt=(S.targets[pid]||{}).members||{},sum=Object.values(mt).reduce((a,n)=>a+toNum(n),0);
+        return `<tr${pid===cur?' style="background:#f5f9ff"':''}><td style="text-align:left"><b>${esc(p.name)}</b>${pid===cur?' <span class="pill">이번 달</span>':''}</td>${ms.map(([id])=>`<td class="num">${mt[id]?won(mt[id]):'<span class="muted">—</span>'}</td>`).join('')}<td class="num"><b>${sum?won(sum):'—'}</b></td><td><button class="btn ghost sm" data-tg="${pid}">설정</button></td></tr>`}).join('')}</tbody></table></div></div>`;
+    bindTabs();v.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>openTargets(b.dataset.tg));return}
   const ms=sortedMembers(),ps=sortedPeriods().reverse();
   v.innerHTML=tabs+`
 ${adminTab==='member'?`  <div class="card"><h3>팀원 관리 <button class="btn sm" id="addM">+ 팀원 추가</button></h3>
