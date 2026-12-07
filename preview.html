@@ -1384,7 +1384,7 @@ function renderViral(v,tabH,d){
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       ${blogApi?`<button class="btn sm" id="virLoad"${virLoading?' disabled':''}>${virLoading?'⏳ 불러오는 중…':`📥 ${md(d)} 불러오기`}</button>`:''}
     </div></div>
-    <p class="muted" style="margin:-4px 0 12px;font-size:12px">불러오기를 누르면 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [작성]으로 넣어 주세요.</p>
+    <p class="muted" style="margin:-4px 0 12px;font-size:12px">[불러오기]를 누를 때만 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [작성]으로 넣어 주세요.</p>
     ${virLoading&&virLoading.d===d?`<div class="vload"><i></i>${esc(virLoading.t)}<small>블로그·유튜브·지식인을 읽어 오는 데 사람당 몇 초씩 걸립니다</small></div>`:''}
     <div class="repgrid vwrap${virLoading&&virLoading.d===d?' busy':''}"><div>${sec('blog','블로그')}${sec('sns','SNS')}${sec('kin','지식인')}</div>
       <div class="card"><h3>미리보기${amAdmin()?'<button class="btn sm" id="virCopy" style="margin-left:auto">📋 바이럴방 보고</button>':''}</h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
@@ -1407,7 +1407,6 @@ function renderViral(v,tabH,d){
     const add={blog:[],sns:[],kin:[]};
     if(f==='blog'){for(const u of L){let o={url:u,kw:'',chars:''};if(blogApi){try{const r=await fetch(blogApi+'?url='+encodeURIComponent(u)).then(x=>x.json());if(!r.error)o={url:r.url||u,kw:kwOf(r.title,r.keyword),chars:r.chars||''}}catch(e){}}add.blog.push(o)}}else add[f]=L;
     try{await virSave(d,id,virMerge(virOf(d,id),add));virManual=null;toast('추가했습니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
-  if(blogApi&&d===todayStr()&&!virLoadedOnce[d]&&!ms.some(([id])=>virOf(d,id))&&(S.daily||{})[d]!==undefined){virLoadedOnce[d]=1;virLoadAll(d,$('virLoad'))}   // 오늘 처음 열면 자동으로 한 번
 }
 // 블로그 글 키워드·글자수 자동 불러오기 (config/blogApi 주소가 있을 때만)
 let blogApi=null;const virAuto={};
