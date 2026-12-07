@@ -150,6 +150,11 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .cd.today{border-color:#bcd5fb;background:#fafcff}.cd.today .dn b{background:var(--blue);color:#fff}
 .sat .dn b{color:#3182f6}.sun .dn b{color:var(--red)}.cd.today.sat .dn b,.cd.today.sun .dn b{color:#fff}
 .du{display:inline-block;font-size:10.5px;font-weight:700;color:#d6402b;background:#fdecec;border-radius:6px;padding:2px 6px;margin-bottom:5px;line-height:1.3}
+.dty{display:flex;flex-wrap:wrap;gap:2px;min-width:0;flex:1 1 auto;white-space:nowrap;font-size:11px;font-weight:700;line-height:18px}
+.cnt{flex:none;white-space:nowrap}
+.dn{align-items:flex-start}.dn>b,.dn>.cnt{margin-top:0}
+.dty span{flex:none}.dn1{border-radius:5px;padding:0 4px}.dn0{color:var(--sub);padding:0 2px}
+.cd .dbtn{position:absolute;top:7px;right:7px;background:#fff}
 .dbtn{margin-left:auto;border:0;background:transparent;color:var(--sub);font-size:12px;border-radius:6px;padding:1px 5px;opacity:0}
 .cd:hover .dbtn,.mdh .dbtn{opacity:1}.dbtn:hover{background:#f2f4f6;color:var(--text)}
 .ev{position:relative;border-radius:6px;padding:2px 6px 2px 9px;margin-bottom:3px;font-size:11.5px;line-height:1.5;background:#f7f8fa;color:#333d4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -579,6 +584,11 @@ const ETYPES={'상담':['#e8f3ff','#3182f6'],'재상담':['#eef0ff','#5b5ff7'],'
 const MCOL=[['#e8f3ff','#3182f6'],['#e7f6ee','#1f9d55'],['#fdeee6','#f06a28'],['#f3ecff','#8b5cf6'],['#fdecec','#e5484d'],['#e3f6f5','#12a594']];
 let calView='me',drawerOpen=false,drawerDate=null;
 const calSubs={};
+// 당직 이름: 우리 팀원은 팀원 색, 나머지는 회색 (괄호는 바뀐 당직자 표시라 그대로 둠)
+function dutyHtml(str){if(!str)return '';
+  const byName={};sortedMembers(true).forEach(([id,m])=>byName[m.name]=id);
+  return '<span class="dty">'+String(str).split(/\s+/).filter(Boolean).map(w=>{const nm=w.replace(/[()]/g,''),id=byName[nm];
+    if(!id)return `<span class="dn0">${esc(w)}</span>`;const c=memCol(id);return `<span class="dn1" style="background:${c[0]};color:${c[1]}">${esc(w)}</span>`}).join('')+'</span>'}
 const memCol=id=>{const i=sortedMembers(true).findIndex(([k])=>k===id);return MCOL[(i<0?0:i)%MCOL.length]};
 const ymdOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymdOf(d)};
@@ -624,7 +634,7 @@ RENDER.calendar=function(v){
     const i=dowOf(d),cls=(i===6?' sat':i===0?' sun':'');
     if(!(d>=p.start&&d<=p.end))return `<div class="cd out${cls}"><div class="dn"><b>${+d.slice(8)}</b></div></div>`;
     const n=(byDay[d]||[]).length;
-    return `<div class="cd${cls}${d===t?' today':''}${calView==='me'?' add':''}" data-day="${d}"><div class="dn"><b class="dnum" data-open="${d}" title="그날 일정 보기">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</b>${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}" title="당직 입력">당직 ✎</button>`:''}</div>${duty[d]?`<div class="du">당직 ${esc(duty[d])}</div>`:''}<div class="evs">${(byDay[d]||[]).map(x=>evChip(...x)).join('')}</div>${calView==='me'?'<span class="plus">＋</span>':''}</div>`;
+    return `<div class="cd${cls}${d===t?' today':''}${calView==='me'?' add':''}" data-day="${d}"><div class="dn"><b class="dnum" data-open="${d}" title="그날 일정 보기">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</b>${dutyHtml(duty[d])}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}" title="당직 입력">당직 ✎</button>`:''}</div><div class="evs">${(byDay[d]||[]).map(x=>evChip(...x)).join('')}</div>${calView==='me'?'<span class="plus">＋</span>':''}</div>`;
   };
   let body='';
   if(window.innerWidth>760){
@@ -637,7 +647,7 @@ RENDER.calendar=function(v){
     for(let d=p.start;d<=p.end;d=addD(d,1)){
       if(!((byDay[d]||[]).length||duty[d]||d===t))continue;
       const n=(byDay[d]||[]).length;
-      body+=`<div class="mday${d===t?' today':''}"><div class="mdh"><b data-open="${d}">${md(d)} (${DOWK[dowOf(d)]})</b>${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}">당직 ✎</button>`:''}${calView==='me'?`<button class="dbtn" data-addday="${d}">＋ 추가</button>`:''}</div>${duty[d]?`<div class="du">당직 ${esc(duty[d])}</div>`:''}${(byDay[d]||[]).map(x=>evChip(...x)).join('')||'<div class="muted">일정 없음</div>'}</div>`;
+      body+=`<div class="mday${d===t?' today':''}"><div class="mdh"><b data-open="${d}">${md(d)} (${DOWK[dowOf(d)]})</b>${dutyHtml(duty[d])}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}">당직 ✎</button>`:''}${calView==='me'?`<button class="dbtn" data-addday="${d}">＋ 추가</button>`:''}</div>${(byDay[d]||[]).map(x=>evChip(...x)).join('')||'<div class="muted">일정 없음</div>'}</div>`;
     }
     body+='</div>';
   }
@@ -672,7 +682,7 @@ function renderDrawer(){
   const t=todayStr(),d=drawerDate||t,list=evList(calView,d,d),du=(S.duty||{})[d];
   dw.innerHTML=`<div class="drw-h"><div class="top"><h3>${d===t?'오늘 일정':md(d)+' ('+DOWK[dowOf(d)]+') 일정'}<small>${md(d)} (${DOWK[dowOf(d)]}) · ${calView==='me'?'내 일정':'팀 전체'} ${list.length}건 · 남은 일정 ${list.filter(x=>!x[1].done).length}건</small></h3><button class="xbtn" id="drwX" aria-label="닫기">✕</button></div>
     <div class="seg"><button class="${calView==='me'?'on':''}" data-dv="me">내 일정</button><button class="${calView==='team'?'on':''}" data-dv="team">팀 전체</button></div></div>
-    <div class="drw-b">${du?`<div class="du" style="font-size:12px;margin-bottom:12px">당직 · ${esc(du)}</div>`:''}
+    <div class="drw-b">${du?`<div style="display:flex;margin-bottom:12px;font-size:12px">${dutyHtml(du)}</div>`:''}
     ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${canEdit(e)?' can':''}${e.done?' done':''}" ${canEdit(e)?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${canEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
       :`<div class="empty">${d===t?'오늘':'이날'} ${calView==='me'?'내':'팀'} 일정이 없습니다.</div>`}
     ${calView==='me'?`<button class="abtn" id="drwAdd" style="width:100%;margin-top:6px">＋ 이 날짜에 일정 추가</button>`:''}
