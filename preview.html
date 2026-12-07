@@ -62,6 +62,10 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .period-sel{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-weight:700;color:var(--text)}
 .muted{color:var(--sub);font-size:12px}
 
+.quote{background:#191f28;color:#fff;border-radius:16px;padding:16px 20px;margin-bottom:16px;box-shadow:0 4px 14px rgba(25,31,40,.08)}
+.quote .qk{display:inline-block;font-size:11.5px;font-weight:800;color:#7cc4ff;margin-bottom:6px}
+.quote p{font-size:16.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px}
+.quote small{display:block;margin-top:6px;font-size:12.5px;color:#8b95a1}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
 .kpi.best{background:var(--grad);border:0;color:#fff;box-shadow:0 10px 26px rgba(49,130,246,.25)}
@@ -306,6 +310,39 @@ function periodRows(pid){
 }
 
 // ══════════ 대시보드 ══════════
+const QUOTES=[
+ ['상담 약속을 잡는 전화 한 통이 오늘 매출의 시작이다.',''],
+ ['던지지 않은 슛은 100% 들어가지 않는다.','웨인 그레츠키 (1983년 인터뷰)'],
+ ['학생은 과목보다 사람을 보고 등록한다. 오늘도 나를 믿게 만들자.',''],
+ ['거절은 "지금은 아니다"라는 뜻이다. 다음 연락 날짜를 꼭 잡자.',''],
+ ['다른 사람들이 원하는 것을 얻도록 충분히 도우면, 인생에서 원하는 모든 것을 가질 수 있다.','지그 지글러, 『정상에서 만납시다』'],
+ ['듣는 시간이 말하는 시간보다 길면 상담은 이미 반은 성공이다.',''],
+ ['오늘 만든 생성DB 하나가 다음 달 매출이 된다.',''],
+ ['이봐, 해봤어?','정주영 현대그룹 창업회장'],
+ ['노쇼는 전날 확인 연락 한 번으로 줄일 수 있다.',''],
+ ['학생의 목표를 먼저 묻고, 과정은 그다음에 말하자.',''],
+ ['남이 나에게 관심을 갖게 하려고 2년을 애쓰는 것보다, 내가 남에게 관심을 가지면 두 달 만에 더 많은 친구를 사귈 수 있다.','데일 카네기, 『인간관계론』'],
+ ['추가등록은 종강 3개월 전부터 준비하는 사람이 가져간다.',''],
+ ['망설이는 학생에게 필요한 건 할인보다 확신이다.',''],
+ ['마케팅의 목적은 고객을 충분히 알고 이해해서, 제품이나 서비스가 고객에게 꼭 맞아 저절로 팔리게 하는 것이다.','피터 드러커, 『매니지먼트』'],
+ ['어제의 매출은 어제 끝났다. 오늘은 0에서 다시 시작이다.',''],
+ ['전화를 안 받은 DB는 실패가 아니라 다시 걸 이유다.',''],
+ ['나는 선수 생활 동안 9,000번 넘게 슛을 놓쳤다. 살면서 실패하고 또 실패했다. 그래서 나는 성공했다.','마이클 조던 (1997년 나이키 광고)'],
+ ['내방한 학생은 이미 마음의 절반을 연 사람이다.',''],
+ ['등록 후 첫 연락이 환불을 막는다.',''],
+ ['시련이란 뛰어넘으라고 있는 것이지, 걸려 엎어지라고 있는 것이 아니다.','정주영 현대그룹 창업회장'],
+ ['오늘의 콜 수가 이번 달 매출이 된다.',''],
+ ['학부모는 성적표보다 아이의 변화를 듣고 싶어 한다.',''],
+ ['기세는 준비에서 나온다. 상담 전에 학생 정보를 한 번 더 보자.',''],
+ ['사람에게 자기 이름은 어떤 언어로 들어도 가장 달콤하고 중요한 소리다.','데일 카네기, 『인간관계론』'],
+ ['좋은 질문 하나가 긴 설명보다 강하다.',''],
+ ['팀의 목표는 한 사람의 1등보다 모두의 달성으로 이룬다.',''],
+ ['오늘 연락할 수강생부터 챙기자. 관리가 곧 다음 매출이다.',''],
+ ['상담이 끝나기 전에 다음 약속을 정하자.',''],
+ ['학생이 말한 꿈을 기억해 두면 다음 상담이 쉬워진다.',''],
+ ['마감까지 남은 날은 핑계가 아니라 기회의 수다.','']
+];
+function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
@@ -315,7 +352,9 @@ RENDER.dashboard=function(v){
   const teamTarget=T.tg;   // 팀 목표 = 개인 목표 합계
   const rate=teamTarget>0?T.net/teamTarget*100:0;
   const t=todayStr();const left=(p.start<=t&&t<=p.end)?Math.round((new Date(p.end)-new Date(t))/864e5):null;
+  const Q=todayQuote();
   v.innerHTML=`
+  <div class="quote"><span class="qk">오늘의 한마디</span><p>${esc(Q[0])}</p>${Q[1]?`<small>— ${esc(Q[1])}</small>`:''}</div>
   <div class="bar">
     <div class="left">
       <select class="period-sel" id="pSel">${ps.slice().reverse().map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select>
