@@ -114,7 +114,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .calc div{display:flex;justify-content:space-between}
 .mrow{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:10px;margin-top:10px}
 .mrow label{margin:0}
-.row-actions{display:flex;gap:8px;margin-top:14px}
+.row-actions{display:flex;gap:8px;margin-top:14px}.row-actions #mCancel,.row-actions #cfNo{order:99}   /* 닫기·취소는 항상 맨 오른쪽 */
 .row-actions .btn{flex:1}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#191f28;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
