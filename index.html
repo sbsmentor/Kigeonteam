@@ -432,7 +432,7 @@ const RENDER={};
 
 // ── 상태 ──
 const S={hol:{},roster:{},members:{},periods:{},targets:{},sales:{},cal:{},duty:{},off:{}};
-const OFF_KINDS=['병가','디보휴','디비X'];
+const OFF_KINDS=['병가','휴무','디비X'];
 const offOf=(d,mid)=>(((S.off||{})[d]||{})[mid]||{}).kind||null;
 let me=null,curPage=null,selPeriod=null,dashPid=null;   // dashPid: 대시보드 전용 (다른 화면 영업월과 따로)
 const $=id=>document.getElementById(id);
