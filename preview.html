@@ -1381,7 +1381,7 @@ function renderViral(v,tabH,d){
 }
 // 블로그 글 키워드·글자수 자동 불러오기 (config/blogApi 주소가 있을 때만)
 let blogApi=null;const virAuto={};
-async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:p.keyword||'',chars:p.chars||''})})}return out}
+async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:p.keyword||'',chars:p.chars||''})})}return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
 async function virAutoLoad(key,d,who,force){const m=S.members[who]||{},L=String(m.blogs||'').split(/[,\s]+/).filter(Boolean);if(!blogApi||!L.length||(virAuto[key]&&!force))return;
   virAuto[key]='loading';if(curPage==='daily'&&repTab==='viral'&&!repTyping())route();
   try{const P=await blogDay(L,d),dr=virDrafts[key];if(dr){dr.blog=dr.blog.filter(o=>o.url.trim());P.forEach(p=>{const o=dr.blog.find(b=>b.url.trim()===p.url);if(o){if(!o.kw)o.kw=p.kw;if(!o.chars)o.chars=p.chars}else dr.blog.push(p)})}
