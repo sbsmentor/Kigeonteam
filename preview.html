@@ -598,8 +598,7 @@ function openEvent(id,date){
   openModal(`<h1 style="font-size:17px">${id?'일정 수정':'일정 추가'}</h1><p class="sub">${esc(ownerName)}${id&&e.owner!==me?' (관리자 수정)':''}</p>
     <label>날짜</label><input class="inp" id="eDate" type="date" value="${esc(e.date)}">
     <label>시간 (24시간 · 14:00처럼 입력, 비우면 시간 미정)</label><input class="inp" id="eTime" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(e.time||'')}">
-    <label>종류</label><input class="inp" id="eType" list="eTypes" autocomplete="off" value="${esc(e.type||'')}"><datalist id="eTypes">${Object.keys(ETYPES).map(k=>`<option value="${k}">`).join('')}</datalist>
-    <div class="muted" style="margin-top:5px">상담·재상담·추가·회수·면담·면접·교육은 팀 캘린더에도 나오고, 그 밖의 종류는 내 캘린더에만 보입니다.</div>
+    <label>종류</label><input class="inp" id="eType" autocomplete="off" value="${esc(e.type||'')}">
     <label>이름</label><input class="inp" id="eNm" value="${esc(e.name||'')}">
     <label>내용 (필수)</label><input class="inp" id="eMemo" value="${esc(e.memo||'')}">
     <div class="err" id="evErr"></div>
