@@ -899,9 +899,13 @@ const fmtPhone=v=>{const d=String(v||'').replace(/\D/g,'');if(!d)return '';
   return d.length<=10?d.replace(/^(\d{3})(\d{3})(\d{0,4})$/,'$1-$2-$3'):d.replace(/^(\d{3})(\d{4})(\d{0,4}).*$/,'$1-$2-$3')};
 function phoneInput(el){el.addEventListener('input',()=>{const p=el.selectionStart===el.value.length;el.value=fmtPhone(el.value).replace(/-$/,'');if(p)el.selectionStart=el.selectionEnd=el.value.length})}
 // 영업 캘린더에서 Tab 키 → 내 캘린더 ↔ 팀 캘린더
-document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!me||curPage!=='calendar')return;
+// 보고에서 Tab 키 → 출근보고 → 퇴근보고 → 바이럴 보고 (→ 받은 보고: 팀장만) 순서로 넘김, Shift+Tab은 거꾸로
+const repTabs=()=>[['am','출근보고'],['pm','퇴근보고'],['viral','바이럴 보고'],...(amAdmin()?[['inbox','받은 보고']]:[])];
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!me||(curPage!=='calendar'&&curPage!=='daily'))return;
   if(!$('modal').classList.contains('hidden')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;
-  e.preventDefault();calView=calView==='team'?'me':'team';route();if(drawerOpen)renderDrawer()});
+  e.preventDefault();
+  if(curPage==='daily'){const T=repTabs().map(x=>x[0]),i=T.indexOf(repTab);repTab=T[(i+(e.shiftKey?-1:1)+T.length)%T.length];route();return}
+  calView=calView==='team'?'me':'team';route();if(drawerOpen)renderDrawer()});
 // 휴무 버튼 (팀장은 사람 선택 가능)
 function mountOff(dateEl,box,who,fold){let offWho=who,open=!fold;
   const draw=()=>{const d=dateEl.value,cur=d&&offOf(d,offWho);
@@ -1236,7 +1240,7 @@ function renderInbox(v,tabH,d){
 }
 RENDER.daily=function(v){
   if(!repDate)repDate=todayStr();if(!repWho)repWho=amAdmin()?'all':me;
-  const tabs=[['am','출근보고'],['pm','퇴근보고'],['viral','바이럴 보고'],...(amAdmin()?[['inbox','받은 보고']]:[])];
+  const tabs=repTabs();
   const tabH=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${repTab===k?'on':''}" data-rtab="${k}">${n}</button>`).join('')}</div>`;
   if(repTab==='viral'){v.innerHTML=tabH+'<div class="card placeholder"><b>바이럴 보고</b>양식을 정하면 세팅합니다.</div>';v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});return}
   const d=repDate;sortedPeriods().forEach(([k])=>ensureCal(k));ensureDaily(d);ensureDaily(addD(d,1));
