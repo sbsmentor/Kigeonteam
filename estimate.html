@@ -98,7 +98,7 @@ table.t td .until{color:var(--red);font-weight:700}
 .fn{margin-top:14px;font-size:11.5px;color:#8b95a1;line-height:1.75}
 .cempty{background:#fff;border-radius:14px;padding:40px;text-align:center;color:#8b95a1;font-size:14px;line-height:1.8}
 /* ---------- 입력 ---------- */
-.panel{width:430px;flex:none;background:#fff;border-radius:14px;padding:18px 18px 22px;position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.panel{width:430px;flex:none;background:#fff;border-radius:14px;padding:18px 18px 22px;position:sticky;top:var(--tabh,22px);max-height:calc(100vh - var(--tabh,22px) - 16px);overflow:auto;overscroll-behavior:contain;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .panel h2{margin:0 0 2px;font-size:19px;color:var(--navy)}
 .panel .sub{margin:0;font-size:12.5px;color:var(--sub);line-height:1.5}
 .grp{margin-top:16px;padding-top:12px;border-top:1px solid #edf0f4}
@@ -741,6 +741,10 @@ function draw(){
 `;
 }
 buildPanel(); draw(); drawSaved();
+// 마우스가 왼쪽 입력칸 위에 있으면 왼쪽만 스크롤 (끝에 닿아도 오른쪽 견적서가 따라 움직이지 않게) · 탭 바로 아래에 붙임
+(()=>{const t=document.querySelector('.tabs'),f=()=>document.documentElement.style.setProperty('--tabh',(t&&t.offsetHeight?t.offsetHeight+16:22)+'px');f();addEventListener('resize',f);
+  document.querySelectorAll('.panel').forEach(p=>p.addEventListener('wheel',e=>{if(matchMedia('(max-width:1000px)').matches)return;
+    const up=e.deltaY<0,top=p.scrollTop<=0,end=p.scrollTop+p.clientHeight>=p.scrollHeight-1;if((up&&top)||(!up&&end))e.preventDefault()},{passive:false}))})();
 </script><script>
 // PDF 저장 파일 이름: 'OOO 수강료' (크롬 PDF 저장은 문서 제목을 파일 이름으로 씀)
 const PDF_T0=document.title;
