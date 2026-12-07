@@ -902,18 +902,17 @@ function ctText(e,c){const nm=(S.members[e.owner]||{}).name||'';
     if(k==='who')return [label+' : '+v,''];
     return [label+' :'+(v?'\n\n'+v:''),''];})].join('\n').replace(/\n{3,}/g,'\n\n').trim();}
 function openContact(pid,id){
-  const e=(S.cal[pid]||{})[id];if(!e)return;const c=e.contact||{},own=canEdit(e),nm=(S.members[e.owner]||{}).name||'';
-  openModal(`<h1 style="font-size:18px">■ 정보파악</h1><p class="sub">${esc(e.name||'')} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type)}${c.updatedAt?` · ${esc(c.by||'')} ${new Date(c.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 저장`:''}</p>
-    <label>*컨텍자</label><input class="inp" value="${esc(nm)}" disabled>
-    ${CT_FIELDS.map(([k,label,r])=>`<label>${esc(label)}</label>${r>1?`<textarea class="inp ta" id="ct_${k}" rows="${r}"${own?'':' disabled'}>${esc(c[k]||'')}</textarea>`:`<input class="inp" id="ct_${k}" value="${esc(c[k]||'')}"${own?'':' disabled'}>`}`).join('')}
+  const e=(S.cal[pid]||{})[id];if(!e)return;const c=e.contact||{},own=canEdit(e);
+  const text=c.text!=null?c.text:(Object.keys(c).some(k=>CT_FIELDS.find(f=>f[0]===k))?ctText(e,c):'');   // 예전 칸별 저장분은 한 덩어리 글로 보여 줌
+  openModal(`<h1 style="font-size:18px">컨택 · 정보파악</h1><p class="sub">${esc(e.name||'')} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type)}${c.updatedAt?` · ${esc(c.by||'')} ${new Date(c.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 저장`:''}</p>
+    <textarea class="inp ta" id="ctText" rows="22" style="font-size:13.5px"${own?'':' disabled'}>${esc(text)}</textarea>
     <div class="err" id="ctErr"></div>
-    <div class="row-actions"><button class="btn ghost" id="ctCopy">양식 그대로 복사</button><button class="btn ghost" id="mCancel">닫기</button>${own?'<button class="btn" id="mSave">저장</button>':''}</div>`,'wide');
-  const read=()=>{const o={};CT_FIELDS.forEach(([k])=>{const v=$('ct_'+k).value;if(v.trim())o[k]=v});return o};
+    <div class="row-actions"><button class="btn ghost" id="ctCopy">복사</button><button class="btn ghost" id="mCancel">닫기</button>${own?'<button class="btn" id="mSave">저장</button>':''}</div>`,'wide');
+  $('ctText').focus();
   $('mCancel').onclick=closeModal;
-  $('ctCopy').onclick=async()=>{const t=ctText(e,own?read():c);try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch(er){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('복사했습니다.')}catch(_){$('ctErr').textContent='복사하지 못했습니다.'}ta.remove()}};
-  if($('mSave'))$('mSave').onclick=async()=>{const o=read();if(!Object.keys(o).length){$('ctErr').textContent='한 칸 이상 적어 주세요.';return}
-    o.by=S.members[me].name;o.updatedAt=Date.now();
-    try{await R(`cal/${pid}/${id}/contact`).set(o);closeModal();toast('저장했습니다.')}catch(er){$('ctErr').textContent='저장하지 못했습니다: '+er.message}};
+  $('ctCopy').onclick=async()=>{const t=$('ctText').value;if(!t.trim()){$('ctErr').textContent='복사할 내용이 없습니다.';return}try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch(er){const ta=$('ctText');ta.disabled=false;ta.select();try{document.execCommand('copy');toast('복사했습니다.')}catch(_){$('ctErr').textContent='복사하지 못했습니다.'}ta.disabled=!own}};
+  if($('mSave'))$('mSave').onclick=async()=>{const t=$('ctText').value;
+    try{await R(`cal/${pid}/${id}/contact`).set(t.trim()?{text:t,by:S.members[me].name,updatedAt:Date.now()}:null);closeModal();toast(t.trim()?'저장했습니다.':'컨택 내용을 지웠습니다.')}catch(er){$('ctErr').textContent='저장하지 못했습니다: '+er.message}};
 }
 
 // ══════════ 관리 (이기건 전용) ══════════
