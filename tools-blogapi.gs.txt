@@ -8,7 +8,7 @@ function doGet(e) {
     else if (p.blog) out = { posts: listDay(p.blog, p.date) };
     else if (p.yt) out = { posts: ytDay(p.yt, p.date) };
     else if (p.ig) out = { posts: igDay(p.ig, p.date) };
-    else if (p.kin) out = kinDay(p.kin, p.date, p.dbg);
+    else if (p.kin) out = kinDay(p.kin);
     else out = { error: 'url 또는 blog 를 넣어 주세요' };
   } catch (err) { out = { error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
@@ -113,19 +113,18 @@ function igDay(u, date) {
   return out;
 }
 
-// 지식인: 프로필 u값 → 답변 목록 중 그날 것
-function kinDay(u, date, dbg) {
-  var day = (date || today_()).replace(/-/g, '.'), uu = decodeURIComponent(String(u).replace(/^.*[?&]u=/, '').split('&')[0]);
+// 지식인: 프로필 u값 → 답변 목록 (목록 날짜는 질문 날짜라, 새 답변 판단은 사이트에서 '처음 보는 글'로 함)
+function kinDay(u) {
+  var uu = decodeURIComponent(String(u).replace(/^.*[?&]u=/, '').split('&')[0]);
   var html = getHtml('https://kin.naver.com/userinfo/answerList.naver?u=' + encodeURIComponent(uu));
-  var re = /href="(\/qna\/(?:my)?detail\.naver\?[^"]+)"[\s\S]*?(20\d\d\.\d\d\.\d\d)\./g, m, all = [], out = [];
+  var re = /href="(\/qna\/(?:my)?detail\.naver\?[^"]+)"[\s\S]*?(20\d\d\.\d\d\.\d\d)\./g, m, out = [];
   while ((m = re.exec(html))) {
     var q = m[1].replace(/&amp;/g, '&').split('?')[1], P = {};
     q.split('&').forEach(function (kv) { var a = kv.split('='); P[a[0]] = a[1]; });
-    var url = 'https://kin.naver.com/qna/detail.naver?d1id=' + (P.d1id || '') + '&dirId=' + (P.dirId || '') + '&docId=' + (P.docId || '') + (P.answerNo ? '&answerNo=' + P.answerNo : '');
-    all.push({ docId: P.docId, keys: Object.keys(P).join(','), date: m[2] });
-    if (m[2] === day && P.docId) out.push({ url: url });
+    if (!P.docId) continue;
+    out.push({ docId: P.docId, date: m[2], url: 'https://kin.naver.com/qna/detail.naver?' + (P.d1id ? 'd1id=' + P.d1id + '&' : '') + 'dirId=' + (P.dirId || '') + '&docId=' + P.docId + (P.answerNo ? '&answerNo=' + P.answerNo : '') });
   }
-  return dbg ? { posts: out, rows: all.slice(0, 15) } : { posts: out };
+  return { posts: out };
 }
 
 function test() {
