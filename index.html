@@ -372,7 +372,6 @@ const PAGES=[
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
   {id:'consult',icon:'📋',title:'매출 리스트'},
   {id:'daily',icon:'📝',title:'보고'},
-  {id:'viral',icon:'📢',title:'바이럴 관리'},
   {id:'fee',icon:'💳',title:'수강료'},
   {id:'db',icon:'🗂️',title:'DB목록'},
   {id:'mentor',icon:'👥',title:'멘토'},
@@ -989,6 +988,15 @@ const isCol=e=>e.type==='회수'&&!!e.link;
 function colInfo(e){const o=colOrigin(e);if(!o)return null;const oc=o[2].cs||{},got=(e.cs||{}).got||0;
   const due=(e.cs||{}).left!=null?(e.cs.left+got):oc.amount?Math.max(0,oc.amount-(oc.paid||0)+got):null;
   return {oid:o[0],opid:o[1],o:o[2],oc,due,got}}
+// ══════════ 보고 (오전 · 오후 · 바이럴) ══════════
+let repTab='am';
+RENDER.daily=function(v){
+  const tabs=[['am','오전 보고'],['pm','오후 보고'],['viral','바이럴 보고']];
+  const t=tabs.find(x=>x[0]===repTab)||tabs[0];
+  v.innerHTML=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${repTab===k?'on':''}" data-rtab="${k}">${n}</button>`).join('')}</div>
+    <div class="card placeholder"><b>${t[1]}</b>양식을 정하면 세팅합니다.</div>`;
+  v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
+};
 RENDER.consult=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
