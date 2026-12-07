@@ -35,7 +35,7 @@ input,select{font-family:inherit;font-size:14px}
 .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
 
 #app{display:flex;min-height:100vh}
-nav{width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-direction:column}
+nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-direction:column}
 .brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
 .brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(90deg,#7cc4ff,#a8a5ff);-webkit-background-clip:text;background-clip:text;color:transparent}.brand span{font-size:12px;opacity:.65}
 .menu{flex:1;padding:10px 8px;overflow-y:auto}
@@ -44,7 +44,8 @@ nav{width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-di
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
 .menu .sep{height:1px;background:rgba(255,255,255,.12);margin:8px 6px}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
-header{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
+html{overflow-y:scroll;scrollbar-gutter:stable}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
+header{position:sticky;top:0;z-index:60;height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}
 .who{display:flex;align-items:center;gap:4px;white-space:nowrap;position:relative}
@@ -1567,7 +1568,7 @@ function openMember(id){
   const m=id?S.members[id]:{name:'',role:'멘토',order:sortedMembers(true).length+1};
   openModal(`<h1 style="font-size:17px">${id?'팀원 수정':'팀원 추가'}</h1><p class="sub">${id?esc(m.name):'새 팀원의 처음 비밀번호는 1234입니다.'}</p>
     <label>이름</label><input class="inp" id="eName" value="${esc(m.name)}">
-    <label>직책</label><input class="inp" id="eRole" value="${esc(m.role||'')}" placeholder="팀장 / 멘토">
+    <label>직책</label><input class="inp" id="eRole" value="${esc(m.role||'')}" placeholder="팀장 / 경력멘토 / 멘토">
     <label>순서</label><input class="inp" id="eOrd" inputmode="numeric" value="${m.order||''}">
     <label>입사일 (영업월 시작일 이후 입사면 다음 영업월부터 대시보드에 표시)</label><input class="inp" id="eJoin" type="date" value="${esc(m.joined||'')}">
     <div class="err" id="eErr"></div>
