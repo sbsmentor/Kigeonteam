@@ -159,7 +159,13 @@ header h2 .mbadge{margin-left:8px}
 .calm .mday.today{border-color:#bcd5fb;background:#fafcff}
 .mdh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
 .mdh b{font-size:15px}
-.csr{display:grid;grid-template-columns:96px 64px minmax(0,1fr) 64px 70px 110px 86px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px}
+.csd{display:flex;align-items:center;gap:8px;padding:9px 16px;background:#f9fafb;border-bottom:1px solid #f2f4f6;font-size:13px;font-weight:800;color:var(--text)}
+.csd span{font-size:11.5px;font-weight:800;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:1px 7px}
+.csd.today{background:#eef5ff;color:var(--blue)}
+.ctb{border:1px solid #cfe0fb;background:#fff;color:var(--blue);border-radius:7px;font-size:11.5px;font-weight:800;padding:2px 8px;margin-left:4px}
+.ctb.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.inp.ta{height:auto;padding:10px 12px;line-height:1.55;resize:vertical;font-family:inherit}
+.csr{display:grid;grid-template-columns:70px 64px minmax(0,1fr) 64px 70px 110px 86px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px}
 .csr.h{background:#f9fafb;color:var(--sub);font-size:12px;font-weight:700;padding:10px 16px}
 .csr.can{cursor:pointer}.csr.can:hover{background:#fafbfd}.csr.open{background:#f5f9ff}
 .csr .r{text-align:right}.csr .c{text-align:center}.csr .nm b{font-weight:800}
@@ -385,7 +391,7 @@ function route(){
 }
 
 // ── 모달 ──
-function openModal(html){$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');const f=$('modalBox').querySelector('input');if(f)f.focus()}
+function openModal(html,size){$('modalBox').style.maxWidth=size==='wide'?'720px':'';$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');const f=$('modalBox').querySelector('input');if(f)f.focus()}
 function closeModal(){$('modal').classList.add('hidden');route()}
 function moneyInputs(root){root.querySelectorAll('input.money').forEach(i=>{i.addEventListener('input',()=>{const n=toNum(i.value);i.value=i.value.trim()===''?'':won(n);i.dispatchEvent(new Event('calc'))})})}
 
@@ -671,7 +677,7 @@ function openEvent(id,date,pid){
     if(!memo){$('evErr').textContent='내용을 넣어 주세요.';return}
     const data={date:d,time:tm,type:$('eType').value.trim(),name:nm,memo,owner:e.owner,updatedAt:Date.now()};
     if(e.done){data.done=true;data.doneAt=e.doneAt||Date.now()}
-    if(e.cs)data.cs=e.cs;if(e.link)data.link=e.link;
+    if(e.cs)data.cs=e.cs;if(e.link)data.link=e.link;if(e.contact)data.contact=e.contact;
     try{
       if(id){const u={};u[`cal/${np}/${id}`]=data;if(np!==pid)u[`cal/${pid}/${id}`]=null;await db.ref(ROOT).update(u)}
       else await R('cal/'+np).push(data);
@@ -727,12 +733,12 @@ RENDER.consult=function(v){
     <div class="kpi"><div class="k">평균 등록금액</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">완납·COD ${K.amtN}건 기준</div></div>
   </div>
   <div class="card" style="padding:0;overflow:hidden">
-    <div class="csr h"><span>날짜</span><span>담당</span><span>이름 · 내용</span><span>방문</span><span>결과</span><span class="r">금액</span><span class="c">팀장 확인</span></div>
-    ${loading?'<div class="empty">불러오는 중…</div>':rows.length?rows.map(([id,e,pid])=>{const c=e.cs||{},m=S.members[e.owner]||{};return `
+    <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>방문</span><span>결과</span><span class="r">금액</span><span class="c">팀장 확인</span></div>
+    ${loading?'<div class="empty">불러오는 중…</div>':rows.length?rows.map(([id,e,pid],ri)=>{const c=e.cs||{},m=S.members[e.owner]||{};const dh=ri===0||rows[ri-1][1].date!==e.date;const dn=rows.filter(x=>x[1].date===e.date).length;return `${dh?`<div class="csd${e.date===todayStr()?' today':''}">${md(e.date)} (${DOWK[dowOf(e.date)]})${e.date===todayStr()?' · 오늘':''}<span>${dn}건</span></div>`:''}
       <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}" data-cs="${id}">
-        <span class="num">${md(e.date)} ${e.time?esc(e.time):''}</span>
+        <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
         <span>${esc(m.name||'')}</span>
-        <span class="nm"><b>${esc(e.name||'')}</b> <span class="muted">${esc(e.type)}</span><div class="muted ell">${esc(e.memo||'')}</div></span>
+        <span class="nm"><b>${esc(e.name||'')}</b> <span class="muted">${esc(e.type)}</span> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}</button><div class="muted ell">${esc(e.memo||'')}</div></span>
         <span>${visitPill(c)}</span><span>${resultPill(c)}</span>
         <span class="r num">${c.amount?won(c.amount):'—'}</span>
         <span class="c">${amAdmin()?`<button class="okb${c.ok?' on':''}" data-ok="${id}">${c.ok?'✓ 확인':'확인'}</button>`:(c.ok?'<span class="cpill g">✓ 확인</span>':'<span class="muted">대기</span>')}</span>
@@ -744,6 +750,7 @@ RENDER.consult=function(v){
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
   v.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{csWho=b.dataset.who;csOpen=null;route()});
   v.querySelectorAll('.csr[data-cs]').forEach(el=>el.onclick=()=>{const id=el.dataset.cs;csOpen=csOpen===id?null:id;csDraft=null;route()});
+  v.querySelectorAll('[data-ct]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openContact(pid,b.dataset.ct)});
   v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const e=(S.cal[pid]||{})[b.dataset.ok];if(!e||!amAdmin())return;const ok=!(e.cs||{}).ok;
     try{await R(`cal/${pid}/${b.dataset.ok}/cs`).update(ok?{ok:true,okAt:Date.now()}:{ok:null,okAt:null});toast(ok?'확인했습니다.':'확인을 취소했습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}});
   if(csOpen)drawCsForm(pid,csOpen);
@@ -797,6 +804,39 @@ async function saveCs(pid,id,e,d){
   u[`cal/${pid}/${id}/cs`]=Object.keys(cs).length?cs:null;
   await db.ref(ROOT).update(u);
   want.forEach(([,w])=>ensureCal(periodOf(w.date)));
+}
+
+// ── 컨택 (정보파악 양식) ──
+const CT_FIELDS=[
+ ['who','*본인확인 및 문의여부 체크',2],
+ ['why','*배워보시려는 계기 및 수강 희망 시기',4],
+ ['exp','*분야 경험 및 수강 경험 여부',3],
+ ['live','*현재 거주지 및 평소 스케줄 어떤지 (가용시간체크)',3],
+ ['plan','*상담 명분 제시 및 상담 일정 확정',6],
+ ['etc','*이외 상담내용',5],
+ ['fee','** 수강료 / 시간표에 대한 나의 응대',3],
+ ['with','같이 방문하실 지인 / 기타 특이사항',3],
+ ['call','통화시간',1],
+ ['addr','DB 정보 내 거주지 필수 입력 ! →',1]
+];
+function ctText(e,c){const nm=(S.members[e.owner]||{}).name||'';
+  return ['■ 정보파악','','*컨텍자 : '+nm,'',...CT_FIELDS.flatMap(([k,label])=>{const v=(c[k]||'').trim();
+    if(k==='call'||k==='addr')return [label+' '+(k==='call'?': ':'')+v];
+    if(k==='who')return [label+' : '+v,''];
+    return [label+' :'+(v?'\n\n'+v:''),''];})].join('\n').replace(/\n{3,}/g,'\n\n').trim();}
+function openContact(pid,id){
+  const e=(S.cal[pid]||{})[id];if(!e)return;const c=e.contact||{},own=canEdit(e),nm=(S.members[e.owner]||{}).name||'';
+  openModal(`<h1 style="font-size:18px">■ 정보파악</h1><p class="sub">${esc(e.name||'')} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type)}${c.updatedAt?` · ${esc(c.by||'')} ${new Date(c.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 저장`:''}</p>
+    <label>*컨텍자</label><input class="inp" value="${esc(nm)}" disabled>
+    ${CT_FIELDS.map(([k,label,r])=>`<label>${esc(label)}</label>${r>1?`<textarea class="inp ta" id="ct_${k}" rows="${r}"${own?'':' disabled'}>${esc(c[k]||'')}</textarea>`:`<input class="inp" id="ct_${k}" value="${esc(c[k]||'')}"${own?'':' disabled'}>`}`).join('')}
+    <div class="err" id="ctErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="ctCopy">양식 그대로 복사</button><button class="btn ghost" id="mCancel">닫기</button>${own?'<button class="btn" id="mSave">저장</button>':''}</div>`,'wide');
+  const read=()=>{const o={};CT_FIELDS.forEach(([k])=>{const v=$('ct_'+k).value;if(v.trim())o[k]=v});return o};
+  $('mCancel').onclick=closeModal;
+  $('ctCopy').onclick=async()=>{const t=ctText(e,own?read():c);try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch(er){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('복사했습니다.')}catch(_){$('ctErr').textContent='복사하지 못했습니다.'}ta.remove()}};
+  if($('mSave'))$('mSave').onclick=async()=>{const o=read();if(!Object.keys(o).length){$('ctErr').textContent='한 칸 이상 적어 주세요.';return}
+    o.by=S.members[me].name;o.updatedAt=Date.now();
+    try{await R(`cal/${pid}/${id}/contact`).set(o);closeModal();toast('저장했습니다.')}catch(er){$('ctErr').textContent='저장하지 못했습니다: '+er.message}};
 }
 
 // ══════════ 관리 (이기건 전용) ══════════
