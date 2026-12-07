@@ -225,6 +225,7 @@ header h2 .mbadge{margin-left:8px}
 .csr.can{cursor:pointer}.csr.can:hover{background:#fafbfd}.csr.open{background:#f5f9ff}
 .csr .r{text-align:right}.csr .c{text-align:center}.csr .nm b{font-weight:800}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colhint{color:#e08a00}
 .resl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .cpill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .cpill.g{background:#e7f6ee;color:#147a43}.cpill.b{background:#e8f3ff;color:#1b64da}.cpill.r{background:#fdecec;color:#c03a2b}.cpill.n{background:#f2f4f6;color:var(--sub)}
@@ -926,15 +927,33 @@ function csRows(pid){
     .map(([id,e])=>[id,e,pid]).sort((a,b)=>(a[1].date+(a[1].time||'99'))<(b[1].date+(b[1].time||'99'))?-1:1);
 }
 const csPill=(t,cls)=>`<span class="cpill ${cls}">${t}</span>`;
+function colCells(e,ci){const c=e.cs||{},from=ci?`${md(ci.o.date)} ${esc(ci.o.type)}${ci.oc.result?' '+esc(ci.oc.result):''}`:'';
+  if(c.collect==='회수함'){const left=ci&&ci.due!=null?Math.max(0,ci.due-(c.got||0)):null;
+    return `<span>${csPill('회수','g')}</span><span class="resl">${left===0||left===null?csPill('회수 완료 '+won(c.got||0),'g'):csPill('부분 회수 '+won(c.got||0),'b')+`<span class="muted">잔액 ${won(left)}</span>`}</span><span class="r num">${won(c.got||0)}</span>`}
+  if(c.collect==='못 받음')return `<span>${csPill('못 받음','r')}</span><span class="resl">${csPill('못 받음','r')}${c.colDate?`<span class="muted">다음 ${md(c.colDate)}</span>`:''}</span><span class="r num"><span class="muted">${ci&&ci.due!=null?won(ci.due):'—'}</span></span>`;
+  return `<span>${csPill('예정','n')}</span><span class="resl">${ci&&ci.due!=null?csPill('회수 예정 '+won(ci.due),'n'):csPill('회수 예정','n')}<span class="muted">${from}</span></span><span class="r num"><span class="muted">${ci&&ci.due!=null?won(ci.due):'—'}</span></span>`}
 function visitPill(cs){return cs.visit==='방문'?csPill('방문','g'):cs.visit==='취소'?csPill('취소','r'):csPill('예정','n')}
 function resultPill(cs){if(!cs.result)return '<span class="muted">—</span>';
   const pill=cs.result==='완납'?csPill('완납','g'):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/${won(Math.max(0,cs.amount-(cs.paid||0)))})`:'COD','b'):csPill('미등록','r');   // COD(입금액/잔액)
   return `<span class="resl">${pill}${cs.detail?`<span class="muted">${esc(cs.detail)}</span>`:''}</span>`}
+// ── 회수 줄: 원래 상담과 연결 (e.link = 원래 일정 id, e.linkPid = 그 영업월) ──
+// 연결 일정 쓰기: 이미 있는 일정이면 날짜·이름 같은 칸만 바꾸고, 그 일정에 적은 결과(cs)·완료·컨택은 그대로 둠
+function putLinked(u,np,lid,fields,oldPid){const prev=oldPid&&(S.cal[oldPid]||{})[lid];
+  if(prev&&oldPid===np){for(const k in fields)u[`cal/${np}/${lid}/${k}`]=fields[k]}
+  else{u[`cal/${np}/${lid}`]=Object.assign({},prev||{},fields);if(oldPid&&oldPid!==np)u[`cal/${oldPid}/${lid}`]=null}}
+function dropLinked(u,pid,lid){const x=(S.cal[pid]||{})[lid];if(x&&x.cs&&x.cs.collect==='회수함')throw new Error('이미 회수금액을 넣은 회수 일정('+md(x.date)+')이 있어서 회수일정을 지울 수 없습니다. 그 회수 줄에서 먼저 회수 여부를 풀어 주세요.');u[`cal/${pid}/${lid}`]=null}
+function findEv(id,hint){if(hint&&(S.cal[hint]||{})[id])return [hint,S.cal[hint][id]];for(const k in S.cal){if((S.cal[k]||{})[id])return [k,S.cal[k][id]]}return null}
+function colOrigin(e){let cur=e,guard=0;while(cur&&cur.link&&guard++<20){const f=findEv(cur.link,cur.linkPid);if(!f)return null;if(!f[1].link)return [cur.link,f[0],f[1]];cur=f[1]}return null}
+const isCol=e=>e.type==='회수'&&!!e.link;
+// 이 회수 줄 전에 남아 있던 잔액 (원래 수강료 − 원래 입금액 + 이 줄에서 이미 넣은 회수금액)
+function colInfo(e){const o=colOrigin(e);if(!o)return null;const oc=o[2].cs||{},got=(e.cs||{}).got||0;
+  const due=oc.amount?Math.max(0,oc.amount-(oc.paid||0)+got):null;return {oid:o[0],opid:o[1],o:o[2],oc,due,got}}
 RENDER.consult=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
   const pid=selPeriod,p=S.periods[pid]||{},i=ps.findIndex(x=>x[0]===pid);
   const rows=csRows(pid),loading=S.cal[pid]==null;
+  rows.forEach(([,e])=>{if(e.linkPid)ensureCal(e.linkPid)});
   const K={n:rows.length,vis:0,can:0,full:0,cod:0,no:0,amt:0,amtN:0,ok:0};
   rows.forEach(([,e])=>{const c=e.cs||{};if(c.visit==='방문')K.vis++;if(c.visit==='취소')K.can++;if(c.result==='완납')K.full++;if(c.result==='COD')K.cod++;if(c.result==='미등록')K.no++;
     if((c.result==='완납'||c.result==='COD')&&c.amount){K.amt+=+c.amount;K.amtN++}if(c.ok)K.ok++});
@@ -955,15 +974,16 @@ RENDER.consult=function(v){
     <div class="kpi"><div class="k">평균 수강료</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">완납·COD ${K.amtN}건 기준</div></div>
   </div>
   <div class="card" style="padding:0;overflow:hidden">
-    <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>전화번호</span><span>방문</span><span>결과</span><span class="r">수강료</span><span class="c">팀장 확인</span></div>
+    <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>전화번호</span><span>방문</span><span>결과</span><span class="r">수강료 · 회수</span><span class="c">팀장 확인</span></div>
     ${loading?'<div class="empty">불러오는 중…</div>':rows.length?rows.map(([id,e,pid],ri)=>{const c=e.cs||{},m=S.members[e.owner]||{};const dh=ri===0||rows[ri-1][1].date!==e.date;const dn=rows.filter(x=>x[1].date===e.date).length;return `${dh?`<div class="csd${e.date===todayStr()?' today':''}">${md(e.date)} (${DOWK[dowOf(e.date)]})${e.date===todayStr()?' · 오늘':''}<span>${dn}건</span></div>`:''}
       <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}" data-cs="${id}">
         <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
         <span>${esc(m.name||'')}</span>
-        <span class="nm"><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}</button><div class="muted ell">${esc(e.memo||'')}</div></span>
-        <span class="num">${e.phone?`<a class="tel" href="tel:${esc(e.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()">${esc(e.phone)}</a>`:'<span class="muted">—</span>'}</span>
-        <span>${visitPill(c)}</span><span>${resultPill(c)}</span>
-        <span class="r num">${c.amount?won(c.amount):'—'}</span>
+        <span class="nm"><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}</button><div class="muted ell">${esc(e.memo||'')}${c.colDate&&!isCol(e)?` <span class="colhint">· 회수 ${md(c.colDate)}${c.colTime?' '+esc(c.colTime):''}</span>`:''}</div></span>
+        ${(()=>{const ci=isCol(e)?colInfo(e):null,ph=e.phone||(ci&&ci.o.phone)||'';
+          const phc=`<span class="num">${ph?`<a class="tel" href="tel:${esc(ph.replace(/\D/g,''))}" onclick="event.stopPropagation()">${esc(ph)}</a>`:'<span class="muted">—</span>'}</span>`;
+          if(!isCol(e))return phc+`<span>${visitPill(c)}</span><span>${resultPill(c)}</span><span class="r num">${c.amount?won(c.amount):'—'}</span>`;
+          return phc+colCells(e,ci)})()}
         <span class="c">${amAdmin()?`<button class="okb${c.ok?' on':''}" data-ok="${id}">${c.ok?'✓ 확인':'확인'}</button>`:(c.ok?'<span class="cpill g">✓ 확인</span>':'<span class="muted">대기</span>')}</span>
       </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):'<div class="empty">이 영업월에 추가·면담·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
   </div>
@@ -976,8 +996,52 @@ RENDER.consult=function(v){
   v.querySelectorAll('[data-ct]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openContact(pid,b.dataset.ct)});
   v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const e=(S.cal[pid]||{})[b.dataset.ok];if(!e||!amAdmin())return;const ok=!(e.cs||{}).ok;
     try{await R(`cal/${pid}/${b.dataset.ok}/cs`).update(ok?{ok:true,okAt:Date.now()}:{ok:null,okAt:null});toast(ok?'확인했습니다.':'확인을 취소했습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}});
-  if(csOpen)drawCsForm(pid,csOpen);
+  if(csOpen){const oe=(S.cal[pid]||{})[csOpen];if(oe&&isCol(oe))drawColForm(pid,csOpen);else drawCsForm(pid,csOpen)}
 };
+function drawColForm(pid,id){
+  const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
+  const own=canEdit(e),adm=amAdmin(),ci=colInfo(e);
+  if(!csDraft)csDraft=Object.assign({},e.cs||{});
+  const d=csDraft,chip=v=>`<button class="chip${d.collect===v?' on':''}" data-cv="${v}"${own?'':' disabled'}>${v}</button>`;
+  const due=ci&&ci.due!=null?ci.due:null,left=()=>due==null?null:Math.max(0,due-(d.collect==='회수함'?(d.got||0):0));
+  box.innerHTML=`<div class="csl">
+    <div class="frow"><span class="fl">회수 예정</span><b>${due!=null?won(due)+'원':'—'}</b>${ci?`<span class="muted" style="margin-left:8px">${md(ci.o.date)} ${esc(ci.o.type)}${ci.oc.result?' · '+esc(resText(ci.oc)):''}${ci.oc.detail?' · '+esc(ci.oc.detail):''}</span>`:'<span class="muted" style="margin-left:8px">원래 상담을 찾지 못했습니다.</span>'}</div>
+    <div class="frow"><span class="fl">회수 여부</span>${chip('회수함')}${chip('못 받음')}</div>
+    ${d.collect==='회수함'?`<div class="frow"><span class="fl">회수금액</span><input class="inp r money" id="colGot" inputmode="numeric" style="max-width:200px" value="${d.got?won(d.got):''}"${own?'':' disabled'}><span class="muted">원${due!=null?` · 남는 잔액 <b id="colLeft">${won(left())}</b>원`:''}</span></div>`:''}
+    ${d.collect?`<div class="frow"><span class="fl">다음 회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">잔액이 남으면 넣어 주세요</span></div>`:''}
+    ${ci&&ci.oc.amount&&(ci.oc.result==='COD'||ci.oc.result==='미등록'||ci.oc.result==='완납')?'<div class="muted" style="font-size:12px;margin:2px 0 6px">저장하면 원래 상담의 입금액에 회수금액이 더해지고, 잔액이 0이면 완납으로 바뀝니다.</div>':''}
+  </div><div class="err" id="csErr"></div>
+  ${own||adm?`<div class="frow" style="justify-content:flex-end"><button class="btn ghost sm" id="csCancel">닫기</button><button class="btn sm" id="csSave">저장</button></div>`:''}`;
+  box.onclick=ev=>ev.stopPropagation();moneyInputs(box);
+  const keep=()=>{if($('colGot'))d.got=toNum($('colGot').value);if($('csColD')){d.colDate=$('csColD').value;d.colTime=$('csColT').value}};
+  box.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{keep();d.collect=d.collect===b.dataset.cv?null:b.dataset.cv;drawColForm(pid,id)});
+  if($('colGot'))$('colGot').addEventListener('calc',()=>{d.got=toNum($('colGot').value);if($('colLeft'))$('colLeft').textContent=won(left())});
+  if($('csCancel'))$('csCancel').onclick=()=>{csOpen=null;csDraft=null;route()};
+  if($('csSave'))$('csSave').onclick=async()=>{keep();try{await saveCol(pid,id,e,d,ci);csOpen=null;csDraft=null;route();toast('저장했습니다.')}catch(er){$('csErr').textContent=er.message}};
+}
+async function saveCol(pid,id,e,d,ci){
+  const ct=normTime(d.colTime);if(ct===null)throw new Error('시간은 24시간 기준 14:00, 11:30처럼 넣어 주세요.');
+  const old=e.cs||{},oldGot=old.collect==='회수함'?(old.got||0):0,newGot=d.collect==='회수함'?(d.got||0):0;
+  if(d.collect==='회수함'&&!newGot)throw new Error('회수금액을 넣어 주세요.');
+  if(ci&&ci.due!=null&&newGot>ci.due)throw new Error('회수금액이 남은 잔액('+won(ci.due)+'원)보다 큽니다.');
+  const u={};
+  // 원래 상담: 입금액에 반영, 결과 자동 (잔액 0 → 완납, 입금 있음 → COD, 없음 → 처음 결과)
+  if(ci&&ci.oc.amount&&newGot!==oldGot){const oc=ci.oc,base=oc.baseResult||oc.result,paid=Math.max(0,(oc.result==='완납'&&!oc.paid?oc.amount:(oc.paid||0))-oldGot+newGot);
+    const res=paid>=oc.amount?'완납':paid>0?'COD':base;
+    const p=`cal/${ci.opid}/${ci.oid}/cs/`;u[p+'paid']=paid||null;u[p+'result']=res;u[p+'baseResult']=base;}
+  // 다음 회수 줄
+  const lid=id+'_col',want=d.collect&&d.colDate;
+  if(want){const np=periodOf(d.colDate);if(!np)throw new Error('다음 회수일정 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');
+    putLinked(u,np,lid,{date:d.colDate,time:ct||'',type:'회수',name:e.name,memo:e.memo||'회수',owner:e.owner,link:ci?ci.oid:e.link,linkPid:ci?ci.opid:(e.linkPid||null),phone:e.phone||(ci&&ci.o.phone)||null,updatedAt:Date.now()},old.colPid)}
+  else if(old.colPid)dropLinked(u,old.colPid,lid);
+  const cs={collect:d.collect||null,got:newGot||null,colDate:want?d.colDate:null,colTime:want?ct||null:null,colPid:want?periodOf(d.colDate):null,ok:old.ok||null,okAt:old.okAt||null};
+  Object.keys(cs).forEach(k=>{if(cs[k]==null)delete cs[k]});
+  u[`cal/${pid}/${id}/cs`]=Object.keys(cs).length?cs:null;
+  if(d.collect==='회수함'&&!e.done){u[`cal/${pid}/${id}/done`]=true;u[`cal/${pid}/${id}/doneAt`]=Date.now()}
+  else if(d.collect!=='회수함'&&old.collect==='회수함'&&e.done){u[`cal/${pid}/${id}/done`]=null;u[`cal/${pid}/${id}/doneAt`]=null}
+  await db.ref(ROOT).update(u);
+  if(want)ensureCal(periodOf(d.colDate));
+}
 function drawCsForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
   const own=canEdit(e),adm=amAdmin();
@@ -1027,22 +1091,21 @@ async function saveCs(pid,id,e,d){
     reason:(d.visit==='취소'||d.result==='미등록')&&d.reason?d.reason.trim():null,
     colDate:needCol&&d.colDate?d.colDate:null,colTime:needCol&&d.colDate?ct:null,
     recDate:d.recDate||null,recTime:d.recDate?rt:null,ok:(e.cs||{}).ok||null,okAt:(e.cs||{}).okAt||null,
-    detail:d.visit==='방문'&&d.result&&d.detail?d.detail.trim():null,db:d.visit==='방문'&&d.result&&d.db?d.db.trim():null,report:d.visit==='방문'&&d.result&&d.report&&d.report.trim()?d.report:null,paid:d.visit==='방문'&&d.result==='COD'&&d.paid?d.paid:null};
+    detail:d.visit==='방문'&&d.result&&d.detail?d.detail.trim():null,db:d.visit==='방문'&&d.result&&d.db?d.db.trim():null,report:d.visit==='방문'&&d.result&&d.report&&d.report.trim()?d.report:null,paid:d.visit==='방문'&&d.result==='COD'&&d.paid?d.paid:null,baseResult:(e.cs||{}).baseResult||null};
   if(!amAdmin()){cs.recDate=(e.cs||{}).recDate||null;cs.recTime=(e.cs||{}).recTime||null}
   cs.recDate=null;cs.recTime=null;   // 재컨택 없음 (회수일정으로 통일) · 예전 재상담 연결 일정은 아래에서 지움
   if(cs.result==='COD'&&cs.paid&&cs.amount&&cs.paid>cs.amount)throw new Error('입금액이 수강료보다 큽니다.');
   const u={},old=e.cs||{};
   // 연결 일정: 회수(id_col) · 재상담(id_rec). 날짜·시간이 같으면 회수 하나만
   const want=[];
-  if(cs.colDate)want.push(['col',{date:cs.colDate,time:cs.colTime||'',type:'회수',name:e.name,memo:'회수'+(e.memo?' · '+e.memo:''),owner:e.owner,link:id}]);
+  if(cs.colDate)want.push(['col',{date:cs.colDate,time:cs.colTime||'',type:'회수',name:e.name,memo:'회수'+(e.memo?' · '+e.memo:''),owner:e.owner,link:id,linkPid:pid,phone:e.phone||null}]);
   if(cs.recDate&&!(cs.colDate&&cs.colDate===cs.recDate&&(!cs.colTime||!cs.recTime||cs.colTime===cs.recTime)))   // 회수일정과 겹치면(같은 날, 시간이 같거나 한쪽이 비어 있음) 회수 일정 하나만
     want.push(['rec',{date:cs.recDate,time:cs.recTime||'',type:'재상담',name:e.name,memo:'재컨택 (팀장 지정)'+(e.memo?' · '+e.memo:''),owner:e.owner,link:id}]);
   for(const k of ['col','rec']){
     const lid=id+'_'+k,oldPid=old[k+'Pid'],w=want.find(x=>x[0]===k);
     if(w){const np=periodOf(w[1].date);if(!np)throw new Error((k==='col'?'회수일정':'재컨택')+' 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');
-      const prev=oldPid&&(S.cal[oldPid]||{})[lid];if(prev&&prev.done){w[1].done=true;w[1].doneAt=prev.doneAt||Date.now()}
-      w[1].updatedAt=Date.now();u[`cal/${np}/${lid}`]=w[1];if(oldPid&&oldPid!==np)u[`cal/${oldPid}/${lid}`]=null;cs[k+'Pid']=np;}
-    else{if(oldPid)u[`cal/${oldPid}/${lid}`]=null;cs[k+'Pid']=null}
+      w[1].updatedAt=Date.now();putLinked(u,np,lid,w[1],oldPid);cs[k+'Pid']=np;}
+    else{if(oldPid)dropLinked(u,oldPid,lid);cs[k+'Pid']=null}
   }
   Object.keys(cs).forEach(k=>{if(cs[k]==null)delete cs[k]});
   u[`cal/${pid}/${id}/cs`]=Object.keys(cs).length?cs:null;
