@@ -263,6 +263,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .cki small{font-size:11px;color:var(--sub);font-weight:500}
 .ckp{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff1e6;color:#d9480f;margin-left:6px}.vbrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.vbrow>b{width:56px;flex:none}.vbrow>.muted{width:64px;flex:none;font-size:12px}.vbrow .inp{flex:1;margin:0}.vbrow .vbres{width:auto;flex:none;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.vrow .inp{margin:0}.vrow .vurl{flex:1 1 auto;min-width:0}.vrow .vkw{width:170px;flex:none}.vrow .vch{width:90px;flex:none}
+.vch.low{border-color:#e03131;color:#e03131;background:#fff5f5}
 .vx{border:0;background:none;color:var(--sub);font-size:15px;cursor:pointer;padding:4px 6px}.vx:hover{color:var(--red)}
 .tamc{margin-bottom:14px}.vtx{font-size:13px;word-break:break-all}.vtx a{color:#3182f6;text-decoration:none}.tamh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.tamh b{font-size:15px}.tamh .btn{margin-left:auto}
 .tamt{margin:0;padding:14px 16px;background:#f7f8fa;border-radius:10px;font-family:inherit;font-size:14px;line-height:1.7;white-space:pre-wrap;color:var(--text)}
@@ -1351,7 +1352,7 @@ function renderViral(v,tabH,d){
     <div class="repgrid"><div>
       <div class="card"><h3>블로그 ${(()=>{const st=virAuto[key]||'',has=String((S.members[who]||{}).blogs||'').trim();if(!has||!blogApi)return '<span class="muted">링크를 붙여 넣으면 키워드·글자수가 채워집니다</span>';
         return `<span class="muted">${st==='loading'?'블로그에서 불러오는 중…':st.startsWith('done:')?`등록 블로그에서 ${md(d)} 글 ${st.slice(5)}개 불러옴`:st==='fail'?'불러오지 못했습니다':''}</span>${ok?'<button class="btn ghost sm" id="virReload" style="margin-left:auto">🔄 다시 불러오기</button>':''}`})()}</h3>
-        <div id="virBlog">${dr.blog.map((o,i)=>`<div class="vrow" data-i="${i}"><input class="inp vurl" placeholder="https://blog.naver.com/..." value="${esc(o.url||'')}"${dis}><input class="inp vkw" placeholder="키워드" value="${esc(o.kw||'')}"${dis}><input class="inp r vch" placeholder="글자수" inputmode="numeric" value="${o.chars?Number(o.chars).toLocaleString('ko-KR'):''}"${dis}>${ok?'<button class="vx" title="이 줄 지우기">✕</button>':''}</div>`).join('')}</div>
+        <div id="virBlog">${dr.blog.map((o,i)=>`<div class="vrow" data-i="${i}"><input class="inp vurl" placeholder="https://blog.naver.com/..." value="${esc(o.url||'')}"${dis}><input class="inp vkw" placeholder="키워드" value="${esc(o.kw||'')}"${dis}><input class="inp r vch${o.chars&&o.chars<2000?' low':''}" placeholder="글자수" inputmode="numeric" title="2,000자 이상이어야 합니다" value="${o.chars?Number(o.chars).toLocaleString('ko-KR'):''}"${dis}>${ok?'<button class="vx" title="이 줄 지우기">✕</button>':''}</div>`).join('')}</div>
         ${ok?'<button class="btn ghost sm" id="virAdd">＋ 블로그 줄 추가</button>':''}</div>
       <div class="card"><h3>SNS <span class="muted">인스타·유튜브 등 링크, 한 줄에 하나</span></h3><textarea class="inp ta" id="virSns" rows="4"${dis}>${esc(dr.sns)}</textarea></div>
       <div class="card"><h3>지식인 <span class="muted">링크, 한 줄에 하나</span></h3><textarea class="inp ta" id="virKin" rows="3"${dis}>${esc(dr.kin)}</textarea></div>
@@ -1359,7 +1360,7 @@ function renderViral(v,tabH,d){
     <div class="card"><h3>바이럴 보고 <span class="muted">미리보기</span></h3><pre class="tamt" id="virPrev"></pre></div></div>`;
   const cur=()=>({blog:dr.blog.filter(o=>o.url.trim()).map(o=>({url:o.url.trim(),kw:(o.kw||'').trim()||null,chars:toNum(o.chars)||null})),sns:virLines(dr.sns),kin:virLines(dr.kin)});
   const prev=()=>{$('virPrev').textContent=virText(S.members[who]||{},cur())};prev();
-  window.virRefresh=()=>{v.querySelectorAll('.vrow').forEach(row=>{const o=dr.blog[+row.dataset.i];if(!o)return;const k=row.querySelector('.vkw'),c=row.querySelector('.vch');if(document.activeElement!==k)k.value=o.kw||'';if(document.activeElement!==c)c.value=o.chars?Number(o.chars).toLocaleString('ko-KR'):''});prev()};
+  window.virRefresh=()=>{v.querySelectorAll('.vrow').forEach(row=>{const o=dr.blog[+row.dataset.i];if(!o)return;const k=row.querySelector('.vkw'),c=row.querySelector('.vch');if(document.activeElement!==k)k.value=o.kw||'';if(document.activeElement!==c)c.value=o.chars?Number(o.chars).toLocaleString('ko-KR'):'';c.classList.toggle('low',!!o.chars&&o.chars<2000)});prev()};
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-rwho]').forEach(b=>b.onclick=()=>{repWho=b.dataset.rwho;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
@@ -1372,7 +1373,7 @@ function renderViral(v,tabH,d){
     u.addEventListener('input',()=>{const L=virLines(u.value);if(L.length>1){dr.blog.splice(i,1,...L.map(x=>({url:x,kw:'',chars:''})));route();L.forEach(x=>blogFetch(key,x));return}o.url=u.value;prev()});
     u.addEventListener('change',()=>{if(/^https?:\/\//.test(o.url.trim())&&!o.kw&&!o.chars)blogFetch(key,o.url.trim())});
     row.querySelector('.vkw').addEventListener('input',e=>{o.kw=e.target.value;prev()});
-    row.querySelector('.vch').addEventListener('input',e=>{o.chars=toNum(e.target.value)||'';prev()});
+    row.querySelector('.vch').addEventListener('input',e=>{o.chars=toNum(e.target.value)||'';e.target.classList.toggle('low',!!o.chars&&o.chars<2000);prev()});
     const x=row.querySelector('.vx');if(x)x.onclick=()=>{dr.blog.splice(i,1);route()}});
   $('virAdd').onclick=()=>{dr.blog.push({url:'',kw:'',chars:''});route();const L=v.querySelectorAll('.vurl');L[L.length-1].focus()};
   $('virSns').addEventListener('input',e=>{dr.sns=e.target.value;prev()});$('virKin').addEventListener('input',e=>{dr.kin=e.target.value;prev()});
