@@ -49,7 +49,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}
 .who{display:flex;align-items:center;gap:4px;white-space:nowrap;position:relative}
 .who .me{font-size:14px;font-weight:700;margin-right:2px}
-.who .sbslogo{height:20px;width:auto;display:block;margin-right:8px}.who .org{font-size:13px;font-weight:700;color:var(--sub2);padding-right:12px;margin-right:10px;border-right:1px solid #e5e8eb}
+.who .sbslogo{height:20px;width:auto;display:block;margin-right:8px}.who .org{display:flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--sub2);margin-right:6px}.who .org .gg{display:flex;align-items:center}.who .org i{display:inline-block;width:1px;height:12px;background:#c9cdd2;margin:0 8px}
 .kebab{width:32px;height:32px;border:0;background:transparent;border-radius:8px;font-size:20px;line-height:1;color:var(--sub2);cursor:pointer}
 .kebab:hover,.kebab.on{background:var(--bg);color:var(--text)}
 .dd{position:absolute;top:40px;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:150px;z-index:60}
@@ -345,7 +345,7 @@ header h2 .mbadge{margin-left:8px}
   #view{padding:14px}
   header{padding:0 14px}
   .who .me{font-size:13px}
-  .who .sbslogo{display:none}.who .org{font-size:12px;padding-right:8px;margin-right:6px}
+  .who .sbslogo{display:none}.who .org{font-size:12px;margin-right:4px}.who .org .gg{display:none}
   .kpi .v{font-size:18px}
 }
 </style>
@@ -375,7 +375,7 @@ header h2 .mbadge{margin-left:8px}
   <main>
     <header>
       <div style="display:flex;align-items:center"><button id="menuBtn" aria-label="메뉴">☰</button><h2 id="pageTitle"></h2></div>
-      <div class="who"><img class="sbslogo" src="logo.png" alt="SBS 아카데미게임학원"><span class="org">사업부-5팀</span><span class="me" id="meName"></span>
+      <div class="who"><img class="sbslogo" src="logo.png" alt="SBS 아카데미게임학원"><span class="org"><span class="gg">게임강남<i></i></span>사업부 5팀</span><span class="me" id="meName"></span>
         <button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
         <div class="dd hidden" id="moreMenu"><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
       </div>
