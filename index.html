@@ -64,6 +64,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .dd button:hover{background:var(--bg)}
 .dd button.out{color:var(--red)}
 #view{padding:22px;flex:1}
+#estWrap{flex:1;display:flex}#estWrap.hidden{display:none}#estF{border:0;width:100%;height:calc(100vh - var(--hd));display:block;background:#f3f6fa}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
 .card h3{font-size:17px;font-weight:800;padding-left:12px;border-left:4px solid var(--blue);line-height:1.3;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
 .card h3 .muted{font-weight:400}
@@ -411,6 +412,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
       </div>
     </header>
     <div id="view"></div>
+    <div id="estWrap" class="hidden"><iframe id="estF" title="견적서"></iframe></div>
   </main>
 </div>
 
@@ -455,7 +457,7 @@ const PAGES=[
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
   {id:'consult',icon:'📋',title:'매출 리스트'},
   {id:'daily',icon:'📝',title:'보고'},
-  {id:'fee',icon:'💳',title:'수강료'},
+  {id:'fee',icon:'🧾',title:'견적서'},
   {id:'db',icon:'🗂️',title:'DB목록'},
   {id:'mentor',icon:'👥',title:'멘토'},
   {id:'admin',icon:'⚙️',title:'관리',admin:true}
@@ -522,7 +524,7 @@ function subscribe(){
     R('config/blogApi').on('value',s=>{blogApi=s.val()||null});
   });
 }
-function rerender(){if(me&&curPage&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
+function rerender(){if(me&&curPage&&curPage!=='fee'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
 // ── 로그인 ──
 function fillLogin(){const i=$('loginName');if(!i.value){try{i.value=localStorage.getItem('team5_lastName')||''}catch(e){}}if(i.value&&!$('loginPw').value)$('loginPw').focus();else if(!i.value)i.focus()}
@@ -577,6 +579,7 @@ function route(){
   document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.dataset.id===page.id));
   $('pageTitle').textContent=page.icon+' '+page.title;
   document.title=page.title+' | 5팀 영업관리';
+  $('estWrap').classList.toggle('hidden',page.id!=='fee');$('view').classList.toggle('hidden',page.id==='fee');
   const v=$('view'),y=window.scrollY;v.innerHTML='';
   if(RENDER[page.id])RENDER[page.id](v);
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
@@ -1543,6 +1546,12 @@ RENDER.daily=function(v){
   if($('repSend'))$('repSend').onclick=async()=>{const t=$('repTxt').value.trim();if(!t){toast('보고 내용이 없습니다.');return}
     try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('저장했습니다. 팀장 화면에 바로 보입니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
 };
+// 견적서: 업무일지의 '수강료 견적서·비교표' 그대로 (견적서 작성 · 비교표 · 동의서). 다른 화면 갔다 와도 작성 중인 내용 유지
+const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};
+RENDER.fee=function(){const f=$('estF');if(f.dataset.on)return;f.dataset.on='1';
+  f.onload=()=>{try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
+    if(mi){mi.value=m.name||'';mi.dispatchEvent(new Event('input'))}if(ph){ph.value=m.phone||PHONES[m.name]||ph.value;ph.dispatchEvent(new Event('input'))}}catch(e){}};
+  f.src='estimate.html'};
 RENDER.consult=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
