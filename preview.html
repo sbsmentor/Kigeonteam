@@ -36,9 +36,9 @@ input,select{font-family:inherit;font-size:14px}
 
 #app{display:flex;min-height:100vh}
 nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-direction:column}
-.brand .blogo{display:block;height:21px;width:auto;margin-bottom:9px}
-.brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
-.brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(90deg,#7cc4ff,#a8a5ff);-webkit-background-clip:text;background-clip:text;color:transparent}.brand span{font-size:12px;opacity:.65}
+.brand{height:56px;box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 18px;display:flex;flex-direction:column;justify-content:center;gap:3px;flex:none}   /* 헤더와 같은 높이·같은 줄 */
+.brand .blogo{display:block;height:18px;width:auto}
+.brand b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#3182f6;line-height:1.2}.brand span{font-size:12px;opacity:.65}
 .menu{flex:1;padding:10px 8px;overflow-y:auto}
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
@@ -370,7 +370,7 @@ header h2 .mbadge{margin-left:8px}
 
 <div id="app" class="hidden">
   <nav id="nav">
-    <div class="brand"><img class="blogo" src="logo_w.png" alt="SBS 아카데미게임학원"><b>5팀 영업관리</b></div>
+    <div class="brand"><img class="blogo" src="logo.png" alt="SBS 아카데미게임학원"><b>5팀 영업관리</b></div>
     <div class="menu" id="menu"></div>
 
   </nav>
