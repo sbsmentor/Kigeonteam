@@ -376,13 +376,13 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 @media (max-width:760px){
   .legend.mhide{display:none}  .calbar .pnav{display:none}.calbar{gap:8px}.calbar .l,.calbar .r{width:100%}.calbar .r{display:flex;gap:8px}.calbar .r>*{flex:1}
   .mdv{margin-top:4px}.mdnav{display:flex;align-items:center;gap:6px;margin-bottom:8px}.mdnav>button{width:36px;height:36px;border:0;border-radius:10px;background:#fff;font-size:20px;color:#4e5968;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-  .mdt{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.mdt b{font-size:18px;font-weight:800}.tdg{font-size:11.5px;font-weight:700;color:#fff;background:#3182f6;border-radius:999px;padding:2px 8px}
-  .totd{border:0;background:#e8f3ff;color:#3182f6;font-weight:700;font-size:12px;border-radius:999px;padding:3px 10px}.mdt .hname{font-size:12px;color:#f04452}
+  .mdt{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.mdt b{font-size:18px;font-weight:800}.tdg,.totd{font-size:12px;font-weight:700;line-height:1;border-radius:5px;padding:5px 8px;border:1.5px solid #3182f6;font-family:inherit}.tdg{color:#fff;background:#3182f6}
+  .totd{background:#fff;color:#3182f6}.mdt .hname{font-size:12px;color:#f04452}
   .wstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);margin-bottom:10px}
   .wd{border:0;background:none;border-radius:10px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#191f28;font-family:inherit}
   .wd small{font-size:11px;color:#8b95a1}.wd b{font-size:16px;font-weight:700;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%}
   .wd.sun b,.wd.sun small{color:#f04452}.wd.sat b,.wd.sat small{color:#3182f6}.wd.td b{box-shadow:inset 0 0 0 2px #3182f6}.wd.on b{background:#3182f6;color:#fff!important;box-shadow:none}
-  .wd i{height:16px;font-style:normal}.wd em{font-style:normal;font-size:10.5px;font-weight:700;color:#3182f6;background:#e8f3ff;border-radius:999px;padding:0 6px}.wd em.o{color:#8b95a1;background:#f2f4f6}
+  .wd i{height:16px;font-style:normal}.wd em{font-style:normal;font-size:10.5px;font-weight:700;color:#3182f6;background:#fff;border:1.5px solid #3182f6;border-radius:4px;padding:0 5px;line-height:14px;display:inline-block}.wd em.o{color:#3182f6;background:#e8f3ff}
   .mdb{padding:14px}.mdbh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.mdbh b{font-size:15px}.mdbh span{font-size:12px;color:var(--sub2)}
   .card .tbl-wrap.dashtbl{display:none}.mcards{display:block}
   .mdh{gap:6px}.mdh>b{flex:none;white-space:nowrap}.mdh .dbtn,.mdh .cnt{flex:none;white-space:nowrap}.mdh .dty{flex:1 1 auto}
@@ -1008,7 +1008,7 @@ RENDER.calendar=function(v){
     let strip='';for(let k=0;k<7;k++){const x=addD(w0,k),hl=holOf(x),n=cntOf(x),dw=dowOf(x),off=Object.keys((S.off||{})[x]||{}).filter(id=>calView==='team'||id===me).length;
       strip+=`<button class="wd${x===d?' on':''}${x===t?' td':''}${dw===6?' sat':dw===0||hl?' sun':''}" data-mday="${x}"><small>${DOWK[dw]}</small><b>${+x.slice(8)}</b><i>${n?`<em>${n}</em>`:off?'<em class="o">휴</em>':''}</i></button>`}
     const hl=holOf(d);
-    body=`<div class="mdv"><div class="mdnav"><button data-mstep="-7" aria-label="지난주">‹</button><div class="mdt"><b>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${DOWK[dowOf(d)]})</b>${d===t?'<span class="tdg">오늘</span>':`<button class="totd" data-mday="${t}">오늘로</button>`}${hl?`<span class="hname">${esc(hl.join(' · '))}</span>`:''}</div><button data-mstep="7" aria-label="다음주">›</button></div>
+    body=`<div class="mdv"><div class="mdnav"><button data-mstep="-7" aria-label="지난주">‹</button><div class="mdt"><b>${+d.slice(5,7)}월 ${+d.slice(8)}일 (${DOWK[dowOf(d)]})</b>${d===t?'<span class="tdg">오늘</span>':`<button class="totd" data-mday="${t}">오늘</button>`}${hl?`<span class="hname">${esc(hl.join(' · '))}</span>`:''}</div><button data-mstep="7" aria-label="다음주">›</button></div>
       <div class="wstrip">${strip}</div>
       <div class="mdb card"><div class="mdbh"><b>${calView==='me'?'내 일정':'팀 일정'} ${dl.length}건</b><span>남은 일정 ${dl.filter(x=>!x[1].done).length}건</span></div>${dayInner(d,dl)}</div></div>`;
   }
