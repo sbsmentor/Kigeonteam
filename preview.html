@@ -335,7 +335,7 @@ RENDER.dashboard=function(v){
       <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th><th></th></tr></thead>
       <tbody>
       ${rows.map(r=>`<tr>
-        <td class="who"><b>${esc(r.m.name)}</b><span>${esc(r.m.role||'')}</span>${r.m.active===false?' <span class="pill gr">퇴사</span>':''}${r.d.updatedAt?`<div class="upd">${esc(r.d.updatedBy||'')} ${new Date(r.d.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 수정</div>`:''}</td>
+        <td class="who"><b>${esc(r.m.name)}</b><span>${esc(r.m.role||'')}</span>${r.d.updatedAt?`<div class="upd">${esc(r.d.updatedBy||'')} ${new Date(r.d.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 수정</div>`:''}</td>
         <td class="num">${r.target?won(r.target):'—'}</td>
         <td class="num"><b>${won(r.c.total)}</b></td>
         <td class="num">${won(r.c.nw)}</td>
@@ -401,14 +401,14 @@ function openTargets(pid){
 // ══════════ 관리 (이기건 전용) ══════════
 RENDER.admin=function(v){
   if(!amAdmin()){v.innerHTML='';return}
-  const ms=sortedMembers(true),ps=sortedPeriods().reverse();
+  const ms=sortedMembers(),ps=sortedPeriods().reverse();
   v.innerHTML=`
   <div class="card"><h3>팀원 관리 <button class="btn sm" id="addM">+ 팀원 추가</button></h3>
     <div class="tbl-wrap"><table class="t" style="min-width:640px">
-      <thead><tr><th>순서</th><th style="text-align:left">이름</th><th style="text-align:left">직책</th><th style="text-align:left">입사일</th><th style="text-align:left">상태</th><th></th></tr></thead>
-      <tbody>${ms.map(([id,m])=>`<tr><td class="num">${m.order||''}</td><td style="text-align:left"><b>${esc(m.name)}</b>${isAdmin(id)?' <span class="pill">관리자</span>':''}</td><td style="text-align:left">${esc(m.role||'')}</td><td style="text-align:left" class="num">${esc(m.joined||'—')}</td><td style="text-align:left">${m.active===false?'<span class="pill gr">퇴사</span>':'<span class="pill g">재직</span>'}</td><td><button class="btn ghost sm" data-em="${id}">수정</button></td></tr>`).join('')}</tbody>
+      <thead><tr><th>순서</th><th style="text-align:left">이름</th><th style="text-align:left">직책</th><th style="text-align:left">입사일</th><th></th></tr></thead>
+      <tbody>${ms.map(([id,m])=>`<tr><td class="num">${m.order||''}</td><td style="text-align:left"><b>${esc(m.name)}</b>${isAdmin(id)?' <span class="pill">관리자</span>':''}</td><td style="text-align:left">${esc(m.role||'')}</td><td style="text-align:left" class="num">${esc(m.joined||'—')}</td><td><button class="btn ghost sm" data-em="${id}">수정</button></td></tr>`).join('')}</tbody>
     </table></div>
-    <p class="muted" style="margin-top:10px">퇴사 처리하면 로그인 목록에서 빠지고, 지난 영업월 매출 기록은 그대로 남습니다.</p>
+    <p class="muted" style="margin-top:10px">팀원을 삭제하면 로그인 목록과 이 목록에서 빠지고, 지난 영업월 매출 기록은 대시보드에 그대로 남습니다.</p>
   </div>
   <div class="card"><h3>영업월 관리 <button class="btn sm" id="addP">+ 영업월 추가</button></h3>
     <div class="tbl-wrap"><table class="t" style="min-width:520px">
@@ -429,18 +429,18 @@ function openMember(id){
     <label>직책</label><input class="inp" id="eRole" value="${esc(m.role||'')}" placeholder="팀장 / 멘토">
     <label>순서</label><input class="inp" id="eOrd" inputmode="numeric" value="${m.order||''}">
     <label>입사일 (이 날짜가 든 영업월부터 대시보드에 표시)</label><input class="inp" id="eJoin" type="date" value="${esc(m.joined||'')}">
-    ${id?`<label>상태</label><select class="inp" id="eAct"><option value="1"${m.active!==false?' selected':''}>재직</option><option value="0"${m.active===false?' selected':''}>퇴사</option></select>`:''}
     <div class="err" id="eErr"></div>
-    ${id&&id!==me?`<button class="btn danger sm" id="ePw" style="margin-top:4px">비밀번호 1234로 초기화</button>`:''}
+    ${id&&id!==me?`<div style="display:flex;gap:8px;margin-top:4px"><button class="btn danger sm" id="ePw">비밀번호 1234로 초기화</button><button class="btn danger sm" id="eDel">팀원 삭제</button></div>`:''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   $('mCancel').onclick=closeModal;
+  if($('eDel'))$('eDel').onclick=async()=>{const b=$('eDel');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 삭제';return}
+    try{await R('members/'+id+'/active').set(false);closeModal();toast(m.name+' 팀원을 삭제했습니다.')}catch(e){$('eErr').textContent='삭제하지 못했습니다: '+e.message}};
   if($('ePw'))$('ePw').onclick=async()=>{try{await R(`members/${id}/pw`).set('1234');toast(m.name+' 비밀번호를 1234로 초기화했습니다.')}catch(e){$('eErr').textContent='초기화하지 못했습니다: '+e.message}};
   $('mSave').onclick=async()=>{
     const name=$('eName').value.trim();if(!name){$('eErr').textContent='이름을 입력해 주세요.';return}
     const data={name,role:$('eRole').value.trim(),order:toNum($('eOrd').value),joined:$('eJoin').value||null};
-    if(id&&id===me&&$('eAct').value==='0'){$('eErr').textContent='본인 계정은 퇴사 처리할 수 없습니다.';return}
     try{
-      if(id){data.active=$('eAct').value==='1';await R('members/'+id).update(data)}
+      if(id){await R('members/'+id).update(data)}
       else{data.pw='1234';data.active=true;await R('members').push(data)}
       closeModal();toast('저장했습니다.');
     }catch(e){$('eErr').textContent='저장하지 못했습니다: '+e.message}
