@@ -36,9 +36,10 @@ input,select{font-family:inherit;font-size:14px}
 
 #app{display:flex;min-height:100vh}
 nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-direction:column}
-.brand{height:56px;box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 18px;display:flex;flex-direction:column;justify-content:center;gap:3px;flex:none}   /* 헤더와 같은 높이·같은 줄 */
-.brand .blogo{display:block;height:18px;width:auto}
-.brand b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#3182f6;line-height:1.2}.brand span{font-size:12px;opacity:.65}
+:root{--hd:76px}   /* 헤더 높이 = 왼쪽 로고 칸 높이 */
+.brand{height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 18px;display:flex;flex-direction:column;justify-content:center;gap:6px;flex:none}
+.brand .blogo{display:block;height:22px;width:auto}
+.brand b{display:block;font-size:15px;font-weight:800;letter-spacing:-.2px;color:#3182f6;line-height:1.2}.brand span{font-size:12px;opacity:.65}
 .menu{flex:1;padding:10px 8px;overflow-y:auto}
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
@@ -46,7 +47,7 @@ nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;wid
 .menu .sep{height:1px;background:rgba(255,255,255,.12);margin:8px 6px}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 html{overflow-y:scroll;scrollbar-gutter:stable}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
-header{position:sticky;top:0;z-index:30;height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
+header{position:sticky;top:0;z-index:30;height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}
 .who{display:flex;align-items:center;gap:4px;white-space:nowrap;position:relative}
@@ -345,7 +346,7 @@ header h2 .mbadge{margin-left:8px}
   nav.open{transform:none}
   #menuBtn{display:block}
   #view{padding:14px}
-  header{padding:0 14px}
+  :root{--hd:56px}header{padding:0 14px}.brand .blogo{height:18px}.brand{gap:3px}.brand b{font-size:12.5px}
   .who .me{font-size:13px}
   .who .sbslogo{display:none}.who .org{font-size:12px;margin-right:4px}.who .org .gg{display:none}
   .kpi .v{font-size:18px}
