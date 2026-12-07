@@ -1012,7 +1012,9 @@ const REP_TYPES={'추가':1,'상담':1,'재상담':1,'회수':1};
 function repEvents(d,who){const out=[];for(const k in S.cal)for(const id in (S.cal[k]||{})){const e=S.cal[k][id];if(e.date===d&&REP_TYPES[e.type]&&(who==='all'||e.owner===who))out.push([id,e,k])}
   return out.sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1)}
 const hhmm=t=>t?(t.endsWith(':00')?(+t.slice(0,2))+'시':(+t.slice(0,2))+'시'+t.slice(3)):'시간미정';
-const expOf=e=>e.type==='상담'?{amt:100,pct:50}:(e.exp||{});   // 상담은 항상 가망 100만원 · 50%
+const colDue=e=>{if(!isCol(e))return null;const ci=colInfo(e);return ci&&ci.due!=null?man(ci.due):null};   // 회수: 원래 상담의 COD 잔액(만원)
+const expOf=e=>{if(e.type==='상담')return {amt:100,pct:50};   // 상담은 항상 가망 100만원 · 50%
+  const cd=colDue(e);if(cd!=null)return {amt:cd,pct:(e.exp||{}).pct};return e.exp||{}};
 function expLine(e){const x=expOf(e),m=S.members[e.owner]||{};return [hhmm(e.time),e.name||'',x.amt?fmtMan(x.amt):'',m.name||'',e.type,x.pct!=null&&x.pct!==''?x.pct+'%':''].filter(Boolean).join(' ')}
 function expSum(list){let tot=0,fix=0;list.forEach(([,e])=>{const x=expOf(e);tot+=+x.amt||0;if(+x.pct>=100)fix+=+x.amt||0});return [tot,fix]}
 // 그날 들어온 돈 (대시보드 자동 합산과 같은 기준)
@@ -1091,7 +1093,7 @@ RENDER.daily=function(v){
     <div class="repgrid"><div>
       ${am?`<div class="card"><h3>금일 예정 · 가망 <span class="muted">금액은 만원, 확률 100%면 확정</span></h3>
         ${ev.length?ev.map(([id,e,pid])=>{const x=e.exp||{},ok=canEdit(e);return `<div class="exrow"><span class="num">${e.time?esc(e.time):'미정'}</span><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span><b>${esc(e.name||'')}</b>${team?`<span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>`:''}
-          ${e.type==='상담'?'<span class="exin"><span class="muted">100만원 · 50% (상담 고정)</span></span>':`<span class="exin"><input class="inp r" data-exa="${id}" data-pid="${pid}" inputmode="numeric" placeholder="가망" value="${x.amt||''}"${ok?'':' disabled'}><span class="muted">만원</span><input class="inp r" data-exp="${id}" data-pid="${pid}" inputmode="numeric" placeholder="%" value="${x.pct!=null?x.pct:''}"${ok?'':' disabled'} style="width:56px"><span class="muted">%</span></span>`}</div>`}).join(''):'<div class="muted">오늘 추가·상담·회수 일정이 없습니다. 영업 캘린더에 쓰면 여기 나옵니다.</div>'}</div>`:''}
+          ${e.type==='상담'?'<span class="exin"><span class="muted">100만원 · 50% (상담 고정)</span></span>':colDue(e)!=null?`<span class="exin"><span class="muted">잔액 ${fmtMan(colDue(e))}만원</span><input type="hidden" data-exa="${id}" data-pid="${pid}" value=""><input class="inp r" data-exp="${id}" data-pid="${pid}" inputmode="numeric" placeholder="%" value="${x.pct!=null?x.pct:''}"${ok?'':' disabled'} style="width:56px"><span class="muted">%</span></span>`:`<span class="exin"><input class="inp r" data-exa="${id}" data-pid="${pid}" inputmode="numeric" placeholder="가망" value="${x.amt||''}"${ok?'':' disabled'}><span class="muted">만원</span><input class="inp r" data-exp="${id}" data-pid="${pid}" inputmode="numeric" placeholder="%" value="${x.pct!=null?x.pct:''}"${ok?'':' disabled'} style="width:56px"><span class="muted">%</span></span>`}</div>`}).join(''):'<div class="muted">오늘 추가·상담·회수 일정이 없습니다. 영업 캘린더에 쓰면 여기 나옵니다.</div>'}</div>`:''}
       <div class="card"><h3>${am?'목표 (컨택·생성 → 상담확보)':'실적 (컨택·생성 → 상담확보)'}</h3>
         ${mids.map(m=>{const x=(dy[m]||{})[key]||{},ok=canMe(m);return `<div class="callrow">${team?`<b>${esc((S.members[m]||{}).name||'')}</b>`:''}
           <label>컨택<input class="inp r" data-cl="${m}" data-f="contact" inputmode="numeric" value="${x.contact||''}"${ok?'':' disabled'}></label>
