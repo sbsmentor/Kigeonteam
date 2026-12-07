@@ -930,7 +930,7 @@ const csPill=(t,cls)=>`<span class="cpill ${cls}">${t}</span>`;
 function colCells(e,ci){const c=e.cs||{},from=ci?`${md(ci.o.date)} ${esc(ci.o.type)}${ci.oc.result?' '+esc(ci.oc.result):''}`:'';
   const left=c.left!=null?c.left:ci&&ci.due!=null?Math.max(0,ci.due-(c.got||0)):null;   // 그 회수 때 남은 잔액 (저장 시점 기록)
   if(c.collect==='완납')return `<span>${csPill('완납','g')}</span><span class="resl">${csPill('회수 완료 '+won(c.got||0),'g')}</span><span class="r num">${won(c.got||0)}</span>`;
-  if(c.collect==='COD유지')return `<span>${csPill('COD','b')}</span><span class="resl">${csPill('COD 유지'+(c.got?' · 회수 '+won(c.got):''),'b')}${left!=null?`<span class="muted">잔액 ${won(left)}</span>`:''}${c.colDate?`<span class="muted">다음 ${md(c.colDate)}</span>`:''}</span><span class="r num">${c.got?won(c.got):'<span class="muted">0</span>'}</span>`;
+  if(c.collect==='COD유지')return `<span>${csPill('COD','b')}</span><span class="resl">${csPill('COD 유지','b')}${left!=null?`<span class="muted">잔액 ${won(left)}</span>`:''}</span><span class="r num"><span class="muted">—</span></span>`;
   if(c.collect==='환불')return `<span>${csPill('환불','r')}</span><span class="resl">${csPill('환불','r')}</span><span class="r num"><span class="muted">—</span></span>`;
   return `<span>${csPill('예정','n')}</span><span class="resl">${ci&&ci.due!=null?csPill('회수 예정 '+won(ci.due),'n'):csPill('회수 예정','n')}<span class="muted">${from}</span></span><span class="r num"><span class="muted">${ci&&ci.due!=null?won(ci.due):'—'}</span></span>`}
 function visitPill(cs){return cs.visit==='방문'?csPill('방문','g'):cs.visit==='취소'?csPill('취소','r'):csPill('예정','n')}
@@ -1011,9 +1011,7 @@ function drawColForm(pid,id){
     <div class="frow"><span class="fl">결과</span>${chip('완납')}${chip('COD유지','COD 유지')}${chip('환불')}</div>
     ${d.collect==='완납'?`<div class="frow"><span class="fl">회수금액</span><b>${due!=null?won(due)+'원':'—'}</b><span class="muted" style="margin-left:8px">남은 잔액 전부 · 원래 상담이 완납으로 바뀝니다</span></div>`:''}
     ${d.collect==='환불'?`<div class="frow"><span class="muted">저장하면 원래 상담 결과가 환불로 바뀝니다.</span></div>`:''}
-    ${d.collect==='COD유지'?`<div class="frow"><span class="fl">회수금액</span><input class="inp r money" id="colGot" inputmode="numeric" style="max-width:200px" value="${d.got?won(d.got):''}"${own?'':' disabled'}><span class="muted">원${due!=null?` · 남는 잔액 <b id="colLeft">${won(left())}</b>원`:''}</span></div>`:''}
-    ${d.collect==='COD유지'?`<div class="frow"><span class="fl">다음 회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">남은 잔액 받을 날</span></div>`:''}
-    ${d.collect==='COD유지'?'<div class="muted" style="font-size:12px;margin:2px 0 6px">저장하면 원래 상담의 입금액에 회수금액이 더해집니다.</div>':''}
+    ${d.collect==='COD유지'?`<div class="frow"><span class="muted">COD 그대로 둡니다${due!=null?` · 잔액 ${won(due)}원`:''}</span></div>`:''}
   </div><div class="err" id="csErr"></div>
   ${own||adm?`<div class="frow" style="justify-content:flex-end"><button class="btn ghost sm" id="csCancel">닫기</button><button class="btn sm" id="csSave">저장</button></div>`:''}`;
   box.onclick=ev=>ev.stopPropagation();moneyInputs(box);
@@ -1026,8 +1024,7 @@ function drawColForm(pid,id){
 async function saveCol(pid,id,e,d,ci){
   const ct=normTime(d.colTime);if(ct===null)throw new Error('시간은 24시간 기준 14:00, 11:30처럼 넣어 주세요.');
   const old=e.cs||{},oldGot=old.got||0,due=ci&&ci.due!=null?ci.due:null;
-  const newGot=d.collect==='완납'?(due||0):d.collect==='COD유지'?(d.got||0):0;
-  if(d.collect==='COD유지'&&due!=null&&newGot>=due)throw new Error('잔액을 다 받았으면 "완납"을 눌러 주세요.');
+  const newGot=d.collect==='완납'?(due||0):0;
   // 원래 상담: 입금액 반영, 결과 자동 (완납 / COD / 환불 / 처음 결과)
   const u={};
   if(ci&&(ci.oc.amount||d.collect==='환불'||old.collect==='환불')){const oc=ci.oc,base=oc.baseResult||oc.result,
@@ -1035,11 +1032,11 @@ async function saveCol(pid,id,e,d,ci){
     const res=d.collect==='환불'?'환불':oc.amount&&paid>=oc.amount?'완납':paid>0?'COD':base;
     const pp=`cal/${ci.opid}/${ci.oid}/cs/`;if(oc.amount)u[pp+'paid']=paid||null;u[pp+'result']=res;u[pp+'baseResult']=base;}
   // 다음 회수 줄 (COD 유지일 때만)
-  const lid=id+'_col',want=d.collect==='COD유지'&&d.colDate;
+  const lid=id+'_col',want=false;
   if(want){const np=periodOf(d.colDate);if(!np)throw new Error('다음 회수일정 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');
     putLinked(u,np,lid,{date:d.colDate,time:ct||'',type:'회수',name:e.name,memo:e.memo||'회수',owner:e.owner,link:ci?ci.oid:e.link,linkPid:ci?ci.opid:(e.linkPid||null),phone:e.phone||(ci&&ci.o.phone)||null,updatedAt:Date.now()},old.colPid)}
   else if(old.colPid)dropLinked(u,old.colPid,lid);
-  const cs={collect:d.collect||null,got:newGot||null,left:d.collect==='COD유지'&&due!=null?due-newGot:null,colDate:want?d.colDate:null,colTime:want?ct||null:null,colPid:want?periodOf(d.colDate):null,ok:old.ok||null,okAt:old.okAt||null};
+  const cs={collect:d.collect||null,got:newGot||null,left:d.collect==='COD유지'&&due!=null?due:null,colDate:want?d.colDate:null,colTime:want?ct||null:null,colPid:want?periodOf(d.colDate):null,ok:old.ok||null,okAt:old.okAt||null};
   Object.keys(cs).forEach(k=>{if(cs[k]==null)delete cs[k]});
   u[`cal/${pid}/${id}/cs`]=Object.keys(cs).length?cs:null;
   if(d.collect&&!e.done){u[`cal/${pid}/${id}/done`]=true;u[`cal/${pid}/${id}/doneAt`]=Date.now()}
