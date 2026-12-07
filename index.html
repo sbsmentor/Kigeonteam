@@ -1068,11 +1068,10 @@ function renderInbox(v,tabH,d){
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <span class="pill">출근보고 ${cnt('am')}/${ms.length}</span><span class="pill">퇴근보고 ${cnt('pm')}/${ms.length}</span></div></div>
     <div class="inbox">${ms.map(([id,m])=>{const r=(dy[id]||{}).rep||{};return `<div class="card ibx"><h3>${esc(m.name)} <span class="muted">${esc(m.role||'')}</span></h3>
-      ${['am','pm'].map(k=>{const x=r[k],lbl=k==='am'?'출근보고':'퇴근보고';return `<div class="ibs"><div class="ibh"><b>${lbl}</b>${x?`<span class="rstat ok">${tm(x.at)} 제출</span><button class="btn ghost sm" data-icp="${id}|${k}">복사</button>`:'<span class="rstat no">미제출</span>'}</div>${x?`<pre class="ibt">${esc(x.text)}</pre>`:''}</div>`}).join('')}</div>`}).join('')}</div>`;
+      ${['am','pm'].map(k=>{const x=r[k],lbl=k==='am'?'출근보고':'퇴근보고';return `<div class="ibs"><div class="ibh"><b>${lbl}</b>${x?`<span class="rstat ok">${tm(x.at)} 저장</span>`:'<span class="rstat no">미작성</span>'}</div>${x?`<pre class="ibt">${esc(x.text)}</pre>`:''}</div>`}).join('')}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
-  v.querySelectorAll('[data-icp]').forEach(b=>b.onclick=async()=>{const [id,k]=b.dataset.icp.split('|'),t=(((dy[id]||{}).rep||{})[k]||{}).text||'';try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch(er){toast('복사하지 못했습니다.')}});
 }
 RENDER.daily=function(v){
   if(!repDate)repDate=todayStr();if(!repWho)repWho=me;
@@ -1083,7 +1082,7 @@ RENDER.daily=function(v){
   if(repTab==='inbox'){renderInbox(v,tabH,d);return}
   const who=repWho,team=who==='all',mids=team?sortedMembers().map(x=>x[0]):[who],dy=(S.daily||{})[d]||{};
   const ev=repEvents(d,who),am=repTab==='am',key=am?'goal':'done';
-  const whoBtns=[[me,'나'],...(amAdmin()?[['all','팀 전체'],...sortedMembers().filter(([id])=>id!==me).map(([id,m])=>[id,m.name])]:[])];
+  const whoBtns=[[me,(S.members[me]||{}).name||''],...(amAdmin()?[['all','팀 전체'],...sortedMembers().filter(([id])=>id!==me).map(([id,m])=>[id,m.name])]:[])];
   const canMe=m=>m===me||amAdmin();
   v.innerHTML=tabH+`<div class="calbar"><div class="l">
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
@@ -1100,9 +1099,9 @@ RENDER.daily=function(v){
           <label>${am?'메이드 목표':'메이드'}<input class="inp r" data-cl="${m}" data-f="made" inputmode="numeric" value="${x.made||''}"${ok?'':' disabled'}></label></div>`}).join('')}
         <p class="muted" style="margin:6px 0 0;font-size:12px">입력하면 바로 저장됩니다. 메이드 = 내방 상담 약속을 잡은 건수</p></div>
     </div>
-    <div class="card"><h3>${am?'출근보고':'퇴근보고'} <span class="muted">자동 작성</span>${(()=>{if(team)return '';const r=(((dy[who]||{}).rep)||{})[repTab];return `<span class="rstat${r?' ok':''}">${r?'제출함 '+new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 제출 안 함'}</span>`})()}<button class="btn ghost sm" id="repCopy2" style="margin-left:auto">복사</button>${!team&&canMe(who)?`<button class="btn sm" id="repSend">${(((dy[who]||{}).rep)||{})[repTab]?'다시 제출':'팀장에게 제출'}</button>`:''}</h3>
+    <div class="card"><h3>${am?'출근보고':'퇴근보고'} <span class="muted">자동 작성</span>${(()=>{if(team)return '';const r=(((dy[who]||{}).rep)||{})[repTab];return `<span class="rstat${r?' ok':''}">${r?'저장함 '+new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 저장 안 함'}</span>`})()}${!team&&canMe(who)?`<button class="btn sm" id="repSend" style="margin-left:auto">저장</button>`:''}</h3>
       <textarea class="inp ta" id="repTxt" rows="24" style="font-size:13px;line-height:1.6">${esc(repDraft(repTab))}</textarea>
-      <p class="muted" style="margin:6px 0 0;font-size:12px">카톡에 붙여 넣기 전에 여기서 고쳐도 됩니다 (고친 글은 저장되지 않음).</p></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">여기서 고친 글 그대로 저장됩니다.</p></div>
     </div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-rwho]').forEach(b=>b.onclick=()=>{repWho=b.dataset.rwho;route()});
@@ -1115,8 +1114,7 @@ RENDER.daily=function(v){
   v.querySelectorAll('[data-cl]').forEach(i=>i.addEventListener('change',async()=>{const m=i.dataset.cl,f=i.dataset.f,n=toNum(i.value);
     try{await R(`daily/${d}/${m}/${key}/${f}`).set(n||null);S.daily[d]=S.daily[d]||{};S.daily[d][m]=S.daily[d][m]||{};S.daily[d][m][key]=Object.assign({},S.daily[d][m][key],{[f]:n||undefined});refresh()}catch(er){toast('저장하지 못했습니다: '+er.message)}}));
   if($('repSend'))$('repSend').onclick=async()=>{const t=$('repTxt').value.trim();if(!t){toast('보고 내용이 없습니다.');return}
-    try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('팀장에게 제출했습니다.');route()}catch(er){toast('제출하지 못했습니다: '+er.message)}};
-  $('repCopy2').onclick=async()=>{const t=$('repTxt').value;try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch(er){$('repTxt').select();try{document.execCommand('copy');toast('복사했습니다.')}catch(_){toast('복사하지 못했습니다.')}}};
+    try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('저장했습니다. 팀장 화면에 바로 보입니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
 };
 RENDER.consult=function(v){
   const ps=sortedPeriods();
