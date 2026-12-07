@@ -1,0 +1,133 @@
+// 5팀 영업관리 — 네이버 블로그 글 키워드·글자수 불러오기
+// ?url=글주소            → 그 글 하나
+// ?blog=아이디&date=YYYY-MM-DD → 그날 올라간 글 전부 (RSS 기준)
+function doGet(e) {
+  var p = (e && e.parameter) || {}, out;
+  try {
+    if (p.url) out = readPost(p.url);
+    else if (p.blog) out = { posts: listDay(p.blog, p.date) };
+    else if (p.yt) out = { posts: ytDay(p.yt, p.date) };
+    else if (p.ig) out = { posts: igDay(p.ig, p.date) };
+    else if (p.kin) out = kinDay(p.kin, p.date, p.dbg);
+    else out = { error: 'url 또는 blog 를 넣어 주세요' };
+  } catch (err) { out = { error: String(err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function idsOf(url) {
+  var m = String(url).match(/blogId=([\w-]+).*logNo=(\d+)/) || String(url).match(/blog\.naver\.com\/([\w-]+)\/(\d+)/);
+  if (!m) throw new Error('네이버 블로그 글 주소가 아닙니다');
+  return [m[1], m[2]];
+}
+
+function getHtml(u) {
+  return UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: true,
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36' } }).getContentText('UTF-8');
+}
+
+function clean(s) {
+  return String(s).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, function (a, n) { return String.fromCharCode(+n); })
+    .replace(/[​﻿]/g, '');
+}
+
+function readPost(url) {
+  var id = idsOf(url), html = getHtml('https://blog.naver.com/PostView.naver?blogId=' + id[0] + '&logNo=' + id[1]);
+  var t = html.match(/<div class="se-module se-module-text se-title-text[^"]*">([\s\S]*?)<\/div>/) || html.match(/se-title-text[\s\S]*?>([\s\S]*?)<\/div>/);
+  var title = t ? clean(t[1]).replace(/\s+/g, ' ').trim() : '';
+  if (!title) { var og = html.match(/<meta property="og:title" content="([^"]*)"/); title = og ? clean(og[1]).trim() : ''; }
+  var start = html.indexOf('se-main-container'), body = start >= 0 ? html.slice(start) : html;
+  var stop = body.search(/<div[^>]+class="[^"]*(post_footer_contents|post-btn|wrap_postcomment|se-viewer-footer)/);
+  if (stop > 0) body = body.slice(0, stop);
+  var paras = [], all = [], re = /<p class="se-text-paragraph[^"]*"[^>]*>([\s\S]*?)<\/p>/g, m;
+  while ((m = re.exec(body))) { var x = clean(m[1]).replace(/[ \t\u00a0]+/g, ' ').trim(); all.push(x); if (x) paras.push(x); }
+  var text = paras.join('\n'), whole = clean(body.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')).replace(/\s+/g, ' ').trim();
+  return {
+    url: 'https://blog.naver.com/' + id[0] + '/' + id[1], title: title, keyword: pickKeyword(title, text),
+    chars: paras.join('').length, charsNoSpace: text.replace(/\s/g, '').length,
+    dbg: { nParas: paras.length, nAll: all.length, joinNl: paras.join('\n').length, joinAllNl: all.join('\n').length, whole: whole.length, wholeNoSp: whole.replace(/\s/g, '').length, titleLen: title.length }
+  };
+}
+
+// 메인 키워드: 제목 단어 중 본문에 가장 많이 나오는 것 ('학원' 들어간 단어는 가산점)
+function pickKeyword(title, text) {
+  var josa = /(에서는|에서|으로|에게|까지|부터|이라면|라면|이란|란|은|는|이|가|을|를|의|와|과|도|만|에|로)$/;
+  var words = String(title).split(/[\s,·|\[\]()\/!?:~"'“”‘’<>.\-]+/).map(function (w) { return w.length > 4 ? w.replace(josa, '') : w; })
+    .filter(function (w) { return w.length >= 3 && !/^\d+$/.test(w); });
+  if (!words.length) return '';
+  var seg = String(title).split(/\s*[|｜:]\s*/)[0].trim();          // '선릉3D애니메이션학원 | ...' → 앞부분
+  if (seg && seg !== String(title).trim() && seg.length <= 25) return seg;
+  for (var k = 0; k < words.length; k++) if (/학원$/.test(words[k])) return words[k];
+  var best = '', bestScore = -1, body = String(text).replace(/\s+/g, '');
+  words.forEach(function (w, i) {
+    var n = body.split(w.replace(/\s+/g, '')).length - 1;
+    var score = n * (/학원/.test(w) ? 3 : 1) + w.length * 0.1 - i * 0.05;
+    if (score > bestScore) { bestScore = score; best = w; }
+  });
+  return best;
+}
+
+function listDay(blog, date) {
+  var day = date || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  var xml = getHtml('https://rss.blog.naver.com/' + encodeURIComponent(blog) + '.xml');
+  var items = xml.split('<item>').slice(1), out = [];
+  items.forEach(function (it) {
+    var link = (it.match(/<link>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/) || [])[1] || '';
+    var pub = (it.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || '';
+    if (!link || !pub) return;
+    if (Utilities.formatDate(new Date(pub), 'Asia/Seoul', 'yyyy-MM-dd') !== day) return;
+    try { out.push(readPost(link.split('?')[0].trim())); } catch (e) { out.push({ url: link.split('?')[0].trim(), error: String(e) }); }
+  });
+  return out;
+}
+
+function dayOf(d) { return Utilities.formatDate(d, 'Asia/Seoul', 'yyyy-MM-dd'); }
+function today_() { return dayOf(new Date()); }
+
+// 유튜브: @핸들 또는 채널 주소 → 채널 RSS에서 그날 올린 영상
+function ytDay(h, date) {
+  var day = date || today_(), id = (String(h).match(/(UC[\w-]{22})/) || [])[1];
+  if (!id) {
+    var handle = decodeURIComponent(String(h)).replace(/^.*youtube\.com\//, '').replace(/^@?/, '@').split(/[\/?]/)[0];
+    var html = getHtml('https://www.youtube.com/' + encodeURIComponent(handle).replace('%40', '@'));
+    id = (html.match(/"externalId":"(UC[\w-]{22})"/) || html.match(/"channelId":"(UC[\w-]{22})"/) || html.match(/channel\/(UC[\w-]{22})/) || [])[1];
+    if (!id) throw new Error('유튜브 채널을 찾지 못했습니다');
+  }
+  var xml = getHtml('https://www.youtube.com/feeds/videos.xml?channel_id=' + id), out = [];
+  xml.split('<entry>').slice(1).forEach(function (e) {
+    var vid = (e.match(/<yt:videoId>([\w-]+)<\/yt:videoId>/) || [])[1], href = (e.match(/<link rel="alternate" href="([^"]+)"/) || [])[1];
+    var pub = (e.match(/<published>([^<]+)<\/published>/) || [])[1];
+    if (vid && pub && dayOf(new Date(pub)) === day) out.push({ url: href || ('https://youtube.com/shorts/' + vid), title: clean((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '') });
+  });
+  return out;
+}
+
+// 인스타그램: 아이디 → 공개 프로필의 최근 게시물 중 그날 것 (막히면 error)
+function igDay(u, date) {
+  var day = date || today_(), user = String(u).replace(/^.*instagram\.com\//, '').split(/[\/?]/)[0].replace(/^@/, '');
+  var r = UrlFetchApp.fetch('https://i.instagram.com/api/v1/users/web_profile_info/?username=' + encodeURIComponent(user), { muteHttpExceptions: true,
+    headers: { 'x-ig-app-id': '936619743392459', 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0' } });
+  if (r.getResponseCode() !== 200) throw new Error('인스타 응답 ' + r.getResponseCode());
+  var j = JSON.parse(r.getContentText()), edges = (((j.data || {}).user || {}).edge_owner_to_timeline_media || {}).edges || [], out = [];
+  edges.forEach(function (x) { var n = x.node; if (dayOf(new Date(n.taken_at_timestamp * 1000)) === day) out.push({ url: 'https://www.instagram.com/' + (n.product_type === 'clips' ? 'reel' : 'p') + '/' + n.shortcode + '/' }); });
+  return out;
+}
+
+// 지식인: 프로필 u값 → 답변 목록 중 그날 것
+function kinDay(u, date, dbg) {
+  var day = (date || today_()).replace(/-/g, '.'), uu = decodeURIComponent(String(u).replace(/^.*[?&]u=/, '').split('&')[0]);
+  var html = getHtml('https://kin.naver.com/userinfo/answerList.naver?u=' + encodeURIComponent(uu));
+  var re = /href="(\/qna\/(?:my)?detail\.naver\?[^"]+)"[\s\S]*?(20\d\d\.\d\d\.\d\d)\./g, m, all = [], out = [];
+  while ((m = re.exec(html))) {
+    var q = m[1].replace(/&amp;/g, '&').split('?')[1], P = {};
+    q.split('&').forEach(function (kv) { var a = kv.split('='); P[a[0]] = a[1]; });
+    var url = 'https://kin.naver.com/qna/detail.naver?d1id=' + (P.d1id || '') + '&dirId=' + (P.dirId || '') + '&docId=' + (P.docId || '') + (P.answerNo ? '&answerNo=' + P.answerNo : '');
+    all.push({ docId: P.docId, keys: Object.keys(P).join(','), date: m[2] });
+    if (m[2] === day && P.docId) out.push({ url: url });
+  }
+  return dbg ? { posts: out, rows: all.slice(0, 15) } : { posts: out };
+}
+
+function test() {
+  Logger.log(JSON.stringify(readPost('https://blog.naver.com/babe0704/224499360989')));
+}
