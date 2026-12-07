@@ -172,6 +172,7 @@ header h2 .mbadge{margin-left:8px}
 .csr.can{cursor:pointer}.csr.can:hover{background:#fafbfd}.csr.open{background:#f5f9ff}
 .csr .r{text-align:right}.csr .c{text-align:center}.csr .nm b{font-weight:800}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .cpill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .cpill.g{background:#e7f6ee;color:#147a43}.cpill.b{background:#e8f3ff;color:#1b64da}.cpill.r{background:#fdecec;color:#c03a2b}.cpill.n{background:#f2f4f6;color:var(--sub)}
 .okb{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--sub2)}
@@ -762,7 +763,7 @@ const csPill=(t,cls)=>`<span class="cpill ${cls}">${t}</span>`;
 function visitPill(cs){return cs.visit==='방문'?csPill('방문','g'):cs.visit==='취소'?csPill('취소','r'):csPill('예정','n')}
 function resultPill(cs){if(!cs.result)return '<span class="muted">—</span>';
   const pill=cs.result==='완납'?csPill('완납','g'):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/${won(Math.max(0,cs.amount-(cs.paid||0)))})`:'COD','b'):csPill('미등록','r');   // COD(입금액/잔액)
-  return pill+(cs.detail?`<div class="muted" style="margin-top:3px">${esc(cs.detail)}</div>`:'')}
+  return `<span class="resl">${pill}${cs.detail?`<span class="muted">${esc(cs.detail)}</span>`:''}</span>`}
 RENDER.consult=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
