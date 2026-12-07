@@ -137,6 +137,10 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .drow .dgrid{grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px}
 .dcd[data-dedit]{cursor:pointer}.cd.dcd[data-dedit]:hover{border-color:var(--blue)}
 #drw .dty{cursor:default}
+#cfm{position:fixed;inset:0;z-index:90;background:rgba(25,31,40,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#cfm .cfb{background:#fff;border-radius:16px;padding:22px 22px 16px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#cfm .btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+#cfm h3{font-size:17px;margin:0 0 8px}#cfm p{font-size:13.5px;color:var(--sub2);line-height:1.6;margin:0 0 6px}
 .dsh{font-size:9.5px;font-weight:700;opacity:.75;margin-right:3px}
 .dshb{display:inline-flex;background:rgba(255,255,255,.6);border-radius:6px;margin-right:6px;padding:1px}
 .dchip2 .dshb button{font-size:11px;padding:2px 5px;color:var(--sub)}.dchip2 .dshb button.on{background:var(--navy);color:#fff}
@@ -485,6 +489,12 @@ function route(){
 
 // ── 모달 ──
 function openModal(html,size){$('modalBox').style.maxWidth=size==='wide'?'720px':'';$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');const f=$('modalBox').querySelector('input');if(f)f.focus()}
+// 확인 창 (삭제 등) → 확인 누르면 true
+function askConfirm(title,msg,okText){return new Promise(res=>{let el=$('cfm');if(!el){el=document.createElement('div');el.id='cfm';document.body.appendChild(el)}
+  el.innerHTML=`<div class="cfb" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${msg?`<p>${msg}</p>`:''}<div class="row-actions"><button class="btn ghost" id="cfNo">취소</button><button class="btn danger" id="cfOk">${esc(okText||'삭제')}</button></div></div>`;
+  el.classList.remove('hidden');const done=v=>{el.classList.add('hidden');document.removeEventListener('keydown',kd,true);res(v)};
+  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}else if(e.key==='Enter'){e.preventDefault();done(true)}};document.addEventListener('keydown',kd,true);
+  $('cfNo').onclick=()=>done(false);$('cfOk').onclick=()=>done(true);el.onmousedown=e=>{if(e.target===el)done(false)};$('cfOk').focus()})}
 function closeModal(){$('modal').classList.add('hidden');route()}
 function moneyInputs(root){root.querySelectorAll('input.money').forEach(i=>{i.addEventListener('input',()=>{const n=toNum(i.value);i.value=i.value.trim()===''?'':won(n);i.dispatchEvent(new Event('calc'))})})}
 
@@ -861,8 +871,13 @@ function openEvent(id,date,pid){
   phoneInput($('ePhone'));$('eType').addEventListener('input',()=>$('ePhWrap').classList.toggle('hidden',!CS_TYPES[$('eType').value.trim()]));
   $('mCancel').onclick=closeModal;
   if($('evDone'))$('evDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}};
-  if($('evDel'))$('evDel').onclick=async()=>{const b=$('evDel');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 삭제';return}
-    try{await R(`cal/${pid}/${id}`).remove();closeModal();toast('삭제했습니다.')}catch(er){$('evErr').textContent='삭제하지 못했습니다: '+er.message}};
+  if($('evDel'))$('evDel').onclick=async()=>{const x=(S.cal[pid]||{})[id]||{},xc=x.cs||{};
+    if(isCol(x)&&xc.collect){$('evErr').textContent='회수 결과('+xc.collect+')가 들어간 회수 일정입니다. 매출 리스트에서 결과를 먼저 풀어 주세요.';return}
+    const lk=xc.colPid&&(S.cal[xc.colPid]||{})[id+'_col'];
+    if(lk&&lk.cs&&lk.cs.collect){$('evErr').textContent='연결된 회수 일정('+md(lk.date)+')에 결과가 들어 있어서 지울 수 없습니다. 그 회수 줄에서 결과를 먼저 풀어 주세요.';return}
+    if(!await askConfirm('일정을 삭제하시겠습니까?',`<b>${esc(x.name||'')}</b> · ${md(x.date||'')} ${esc(x.time||'')} ${esc(x.type||'')}${lk?`<br>연결된 회수 일정(${md(lk.date)})도 같이 지워집니다.`:''}<br>삭제하면 되돌릴 수 없습니다.`))return;
+    const u={[`cal/${pid}/${id}`]:null};if(lk)u[`cal/${xc.colPid}/${id}_col`]=null;
+    try{await db.ref(ROOT).update(u);closeModal();toast('삭제했습니다.')}catch(er){$('evErr').textContent='삭제하지 못했습니다: '+er.message}};
   $('mSave').onclick=async()=>{
     const d=$('eDate').value,nm=$('eNm').value.trim(),memo=$('eMemo').value.trim(),tm=normTime($('eTime').value);
     if(!d){$('evErr').textContent='날짜를 넣어 주세요.';return}
@@ -1207,7 +1222,7 @@ function openMember(id){
     ${id&&id!==me?`<div style="display:flex;gap:8px;margin-top:4px"><button class="btn danger sm" id="ePw">비밀번호 1234로 초기화</button><button class="btn danger sm" id="eDel">팀원 삭제</button></div>`:''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   $('mCancel').onclick=closeModal;
-  if($('eDel'))$('eDel').onclick=async()=>{const b=$('eDel');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 삭제';return}
+  if($('eDel'))$('eDel').onclick=async()=>{if(!await askConfirm(m.name+' 팀원을 삭제하시겠습니까?','로그인 목록과 팀원 목록에서 빠지고, 지난 매출 기록은 남습니다.'))return;
     const u={[`members/${id}/active`]:false,[`roster/${id}/active`]:false};if(m.uid)u['uids/'+m.uid]=null;
     try{await db.ref(ROOT).update(u);closeModal();toast(m.name+' 팀원을 삭제했습니다.')}catch(e){$('eErr').textContent='삭제하지 못했습니다: '+e.message}};
   if($('ePw'))$('ePw').onclick=async()=>{const b=$('ePw');b.disabled=true;
