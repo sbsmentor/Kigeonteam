@@ -753,7 +753,9 @@ function csRows(pid){
 }
 const csPill=(t,cls)=>`<span class="cpill ${cls}">${t}</span>`;
 function visitPill(cs){return cs.visit==='방문'?csPill('방문','g'):cs.visit==='취소'?csPill('취소','r'):csPill('예정','n')}
-function resultPill(cs){return cs.result==='완납'?csPill('완납','g')+(cs.detail?`<div class="muted" style="margin-top:3px">${esc(cs.detail)}</div>`:''):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/${won(cs.amount)})`:'COD','b')+(cs.amount?`<div class="muted" style="margin-top:3px">잔액 ${won(Math.max(0,cs.amount-(cs.paid||0)))}</div>`:''):cs.result==='미등록'?csPill('미등록','r'):'<span class="muted">—</span>'}
+function resultPill(cs){if(!cs.result)return '<span class="muted">—</span>';
+  const pill=cs.result==='완납'?csPill('완납','g'):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/${won(Math.max(0,cs.amount-(cs.paid||0)))})`:'COD','b'):csPill('미등록','r');   // COD(입금액/잔액)
+  return pill+(cs.detail?`<div class="muted" style="margin-top:3px">${esc(cs.detail)}</div>`:'')}
 RENDER.consult=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
@@ -811,8 +813,8 @@ function drawCsForm(pid,id){
     <div class="frow"><span class="fl">방문</span>${chip('visit','방문')}${chip('visit','취소')}</div>
     ${d.visit==='방문'?`<div class="frow"><span class="fl">결과</span>${chip('result','완납')}${chip('result','COD')}${chip('result','미등록')}</div>`:''}
     ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):''}"${own?'':' disabled'}><span class="muted">원</span></div>`:''}
-    ${d.visit==='방문'&&d.result==='완납'?`<div class="frow"><span class="fl">등록 내용</span><input class="inp" id="csDetail" style="max-width:320px" value="${esc(d.detail||'')}"${own?'':' disabled'}><span class="muted">예: 4+2 교상 20</span></div>`:''}
     ${d.visit==='방문'&&d.result==='COD'?`<div class="frow"><span class="fl">입금액</span><input class="inp r money" id="csPaid" inputmode="numeric" style="max-width:200px" value="${d.paid?won(d.paid):''}"${own?'':' disabled'}><span class="muted">원 · 잔액 <b id="csBal">${won(Math.max(0,(d.amount||0)-(d.paid||0)))}</b>원</span></div>`:''}
+    ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">등록 내용</span><input class="inp" id="csDetail" style="max-width:320px" value="${esc(d.detail||'')}"${own?'':' disabled'}><span class="muted">예: 4+2 교상 20</span></div>`:''}
     ${d.visit==='취소'||d.result==='미등록'?`<div class="frow"><span class="fl">사유</span><input class="inp" id="csReason" value="${esc(d.reason||'')}"${own?'':' disabled'}></div>`:''}
     ${needCol?`<div class="frow"><span class="fl">회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">저장하면 담당자 캘린더에 "회수" 일정이 생깁니다</span></div>`:''}
     ${d.visit==='방문'&&(d.result==='완납'||d.result==='COD')?'':`<div class="frow"><span class="fl">재컨택</span><input class="inp" id="csRecD" type="date" style="max-width:170px" value="${esc(d.recDate||'')}"${adm?'':' disabled'}><input class="inp" id="csRecT" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.recTime||'')}"${adm?'':' disabled'}><span class="muted">${adm?'팀장 입력 · 담당자 캘린더에 "재상담" 일정이 생깁니다':'팀장이 정해 줍니다'}</span></div>`}
@@ -836,7 +838,7 @@ async function saveCs(pid,id,e,d){
     reason:(d.visit==='취소'||d.result==='미등록')&&d.reason?d.reason.trim():null,
     colDate:needCol&&d.colDate?d.colDate:null,colTime:needCol&&d.colDate?ct:null,
     recDate:d.recDate||null,recTime:d.recDate?rt:null,ok:(e.cs||{}).ok||null,okAt:(e.cs||{}).okAt||null,
-    detail:d.visit==='방문'&&d.result==='완납'&&d.detail?d.detail.trim():null,paid:d.visit==='방문'&&d.result==='COD'&&d.paid?d.paid:null};
+    detail:d.visit==='방문'&&d.result&&d.detail?d.detail.trim():null,paid:d.visit==='방문'&&d.result==='COD'&&d.paid?d.paid:null};
   if(!amAdmin()){cs.recDate=(e.cs||{}).recDate||null;cs.recTime=(e.cs||{}).recTime||null}
   if(cs.result==='완납'||cs.result==='COD'){cs.recDate=null;cs.recTime=null}   // 완납·COD는 재컨택 없음
   if(cs.result==='COD'&&cs.paid&&cs.amount&&cs.paid>cs.amount)throw new Error('입금액이 수강료보다 큽니다.');
