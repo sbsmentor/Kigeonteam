@@ -1370,7 +1370,10 @@ function renderInbox(v,tabH,d){
     <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:offOf(d,id)?`<span class="rstat" style="margin-left:auto">${esc(offOf(d,id))}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?repView(x.text,k,m.name):offOf(d,id)?`<div class="rnone">오늘 ${esc(offOf(d,id))}입니다.</div>`:`<div class="rnone">아직 ${k==='am'?'출근':'퇴근'}보고를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
-  if($('tamCopy'))$('tamCopy').onclick=async()=>{const t=teamAmText(d);try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('복사했습니다. 팀장방에 붙여 넣으세요.')};
+  if($('tamCopy'))$('tamCopy').onclick=()=>{const t=teamAmText(d);
+    openModal(`<h1 style="font-size:17px">팀장방 보고</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · 팀원 캘린더의 상담·회수·추가 일정으로 자동 작성</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">📋 복사</button></div>`);
+    $('mCancel').onclick=closeModal;
+    $('mSave').onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}closeModal();toast('복사했습니다. 팀장방에 붙여 넣으세요.')}};
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
 }
