@@ -205,7 +205,8 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 @media screen and (min-width:1001px){html,body{height:100%;overflow:hidden}
   .wrap{height:calc(100vh - var(--tabh,56px));padding:0;gap:0;align-items:stretch;justify-content:flex-start}
   .wrap>.panel{position:static;align-self:flex-start;max-height:calc(100% - 44px);margin:22px 0 22px 22px}
-  .rsc{flex:1;min-width:0;height:100%;overflow:auto;overscroll-behavior:contain;padding:22px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:22px}}
+  .rsc{flex:1;min-width:0;height:100%;overflow:auto;overscroll-behavior:contain;padding:22px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:22px}
+  .rsc>.paper,.rsc>.apaper{max-width:100%;flex:none}}
 @media screen and (max-width:1000px){.rsc{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}}
 @media print{.rsc{display:block;padding:0;overflow:visible;height:auto}}
 @media (max-width:1000px){.wrap{flex-direction:column;align-items:center}.panel{position:static;width:100%;max-height:none}}
