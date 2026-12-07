@@ -174,7 +174,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .callrow{display:flex;align-items:center;gap:10px;padding:6px 0;flex-wrap:wrap}.callrow>b{width:56px}.callrow label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub2);margin:0}.callrow .inp{width:64px;margin:0;padding:6px 8px}
 .hname{font-size:11px;font-weight:700;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:-2px 0 4px}
 .mdh .hname{margin:0;flex:none}.mday.hol .mdh b{color:var(--red)}
-.fbtns{gap:6px}.csr.open{cursor:default}
+.fbtns{gap:6px}.cstop.one{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.cstop.one>.csgrid{flex:1;min-width:0}.cstop.one>.fbtns{margin-left:auto}.csf .err:empty{display:none}.csr.open{cursor:default}
 #cfm{position:fixed;inset:0;z-index:90;background:rgba(25,31,40,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 #cfm .cfb{background:#fff;border-radius:16px;padding:22px 22px 16px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 #cfm .btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
@@ -1061,6 +1061,7 @@ function phoneInput(el){el.addEventListener('input',()=>{const p=el.selectionSta
 const repTabs=()=>[['am','출근보고'],['pm','퇴근보고'],['viral','바이럴 보고'],...(amAdmin()?[['inbox','받은 보고']]:[])];
 document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!me||!['calendar','daily','consult'].includes(curPage))return;
   if(!$('modal').classList.contains('hidden')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;
+  if(curPage==='consult'&&csOpen)return;
   e.preventDefault();
   if(curPage==='daily'){const T=repTabs().map(x=>x[0]),i=T.indexOf(repTab);repTab=T[(i+(e.shiftKey?-1:1)+T.length)%T.length];route();return}
   if(curPage==='consult'){const T=['all',...membersIn(selPeriod).map(x=>x[0])],i=Math.max(0,T.indexOf(csWho));csWho=T[(i+(e.shiftKey?-1:1)+T.length)%T.length];csOpen=null;csDraft=null;route();return}   // 매출 리스트: 팀 전체 → 이기건 → 김기은 → 김동혁
@@ -1669,7 +1670,8 @@ function drawCsForm(pid,id){
   const d=csDraft,chip=(k,val)=>`<button class="chip${d[k]===val?' on':''}" data-k="${k}" data-v="${val}"${own?'':' disabled'}>${val}</button>`;
   const needCol=d.visit==='취소'||(d.visit==='방문'&&(d.result==='COD'||d.result==='미등록'));
   const showRep=d.visit==='방문'&&!!d.result;
-  box.innerHTML=`<div class="csgrid${showRep?' two':''}"><div class="csl">
+  const btns=own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${own?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:'';
+  box.innerHTML=`<div class="cstop${showRep?'':' one'}"><div class="csgrid${showRep?' two':''}"><div class="csl">
     <div class="frow"><span class="fl">방문</span>${chip('visit','방문')}${chip('visit','취소')}</div>
     ${d.visit==='방문'?`<div class="frow"><span class="fl">결과</span>${chip('result','완납')}${chip('result','COD')}${chip('result','미등록')}</div>`:''}
     ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):''}"${own?'':' disabled'}><span class="muted">원</span></div>`:''}
@@ -1685,8 +1687,9 @@ function drawCsForm(pid,id){
       <div class="rr"><span>납부기한</span><b id="repDue"></b></div>
       <div class="rr"><span>체크날짜</span><b id="repChk"></b></div>
       <div class="rl">내용(상황/전략)</div><textarea class="inp ta" id="csRep" rows="7"${own?'':' disabled'}>${esc(d.report||'')}</textarea></div>`:''}</div>
+    ${showRep?'':btns}</div>
     <div class="err" id="csErr"></div>
-    ${own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${own?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:''}`;
+    ${showRep?btns:''}`;
   box.onclick=ev=>ev.stopPropagation();
   const keep=()=>{const g=i=>$(i)?$(i).value:undefined;if(g('csAmt')!==undefined)d.amount=toNum(g('csAmt'));if(g('csDetail')!==undefined)d.detail=g('csDetail');if(g('csDb')!==undefined)d.db=g('csDb');if(g('csRep')!==undefined)d.report=g('csRep');if(g('csPaid')!==undefined)d.paid=toNum(g('csPaid'));if(g('csReason')!==undefined)d.reason=g('csReason');
     if(g('csColD')!==undefined){d.colDate=g('csColD');d.colTime=g('csColT')}};
