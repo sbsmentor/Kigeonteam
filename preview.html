@@ -873,7 +873,7 @@ function renderDrawer(){
   dw.innerHTML=`<div class="drw-h"><div class="top"><h3>${d===t?'오늘 일정':md(d)+' ('+DOWK[dowOf(d)]+') 일정'}<small>${md(d)} (${DOWK[dowOf(d)]}) · ${calView==='me'?'내 일정':'팀 전체'} ${list.length}건 · 남은 일정 ${list.filter(x=>!x[1].done).length}건</small></h3><button class="xbtn" id="drwX" aria-label="닫기">✕</button></div>
     <div class="seg"><button class="${calView==='me'?'on':''}" data-dv="me">내 일정</button><button class="${calView==='team'?'on':''}" data-dv="team">팀 전체</button></div></div>
     <div class="drw-b">${du?`<div style="display:flex;margin-bottom:12px;font-size:12px">${dutyHtml(du).replace(/ title="[^"]*"/,'')}</div>`:''}${(()=>{const o=Object.entries((S.off||{})[d]||{}).filter(([id])=>S.members[id]&&(calView==='team'||id===me));
-      return (o.length||amAdmin())?`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px">${o.map(([id,x])=>`<span class="offc" style="--oc:${memCol(id)[1]};display:inline-block;margin:0">${esc(S.members[id].name)} ${esc(x.kind)}</span>`).join('')}${amAdmin()?`<button class="offb" data-droff="${d}" style="padding:4px 10px;font-size:12px">＋ 휴무</button>`:''}</div>`:''})()}
+      return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px">${o.map(([id,x])=>`<span class="offc" style="--oc:${memCol(id)[1]};display:inline-block;margin:0">${esc(S.members[id].name)} ${esc(x.kind)}</span>`).join('')}<button class="offb" data-droff="${d}" style="padding:4px 10px;font-size:12px">＋ 휴무</button></div>`})()}
     ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)?' can':''}${e.done?' done':''}" ${calEdit(e)?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
       :`<div class="empty">${d===t?'오늘':'이날'} ${calView==='me'?'내':'팀'} 일정이 없습니다.</div>`}
     ${calView==='me'?`<button class="abtn" id="drwAdd" style="width:100%;margin-top:6px">＋ 이 날짜에 일정 추가</button>`:''}
@@ -906,12 +906,12 @@ function mountOff(dateEl,box,who){let offWho=who;
     box.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{const d=dateEl.value;if(!d)return;const k=b.dataset.off;
       try{await R(`off/${d}/${offWho}`).set(k?{kind:k,by:me,at:Date.now()}:null);toast(k?`${md(d)} ${S.members[offWho].name} ${k}로 표시했습니다.`:'휴무를 취소했습니다.');closeModal()}catch(er){toast('저장하지 못했습니다: '+er.message)}})};
   draw();dateEl.addEventListener('change',draw)}
-function openOff(date){const o=(S.off||{})[date]||{},first=sortedMembers().map(x=>x[0]).find(id=>(S.members[id]||{}).role!=='팀장')||me;
-  openModal(`<h1 style="font-size:17px">휴무 넣기</h1><p class="sub">팀 캘린더 · 사람을 고르고 종류를 누르면 저장됩니다</p>
+function openOff(date){
+  openModal(`<h1 style="font-size:17px">휴무 넣기</h1><p class="sub">${amAdmin()?'사람을 고르고 종류를 누르면 저장됩니다':esc(S.members[me].name)+' · 종류를 누르면 저장됩니다'}</p>
     <label>날짜</label><input class="inp" id="oDate" type="date" value="${esc(date)}">
     <div class="offrow" id="oOff"></div>
     <div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button></div>`);
-  mountOff($('oDate'),$('oOff'),Object.keys(o)[0]||first);$('mCancel').onclick=closeModal}
+  mountOff($('oDate'),$('oOff'),me);$('mCancel').onclick=closeModal}   // 항상 로그인한 사람이 먼저
 function openQuick(date){
   openModal(`<h1 style="font-size:17px">일정 추가</h1><p class="sub">${esc(S.members[me].name)}</p>
     <label>날짜</label><input class="inp" id="qDate" type="date" value="${esc(date)}">
