@@ -117,7 +117,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .ptitle{font-size:22px;font-weight:800;letter-spacing:-.6px;margin:0 6px}
 .ptitle small{display:block;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:0;margin-top:1px}
 .tbtn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:0;border-radius:11px;background:#191f28;color:#fff;font-weight:700;font-size:13px}
-.tbtn i{font-style:normal;background:#3182f6;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:11.5px;padding:0 6px}
+.tbtn i{font-style:normal;background:#3182f6;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:11.5px;padding:0 7px}.tbtn i small{opacity:.7;font-size:10.5px;margin-left:1px}.tbtn i.all{background:var(--green)}
 .abtn{height:38px;padding:0 14px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:700;font-size:13px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:12px;color:var(--sub2)}
 .lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:8px;height:8px;border-radius:50%}
@@ -555,7 +555,7 @@ RENDER.calendar=function(v){
   const loading=S.cal[pid]===null||S.cal[pid]===undefined;
   const byDay={};evList(calView,p.start,p.end).forEach(x=>(byDay[x[1].date]=byDay[x[1].date]||[]).push(x));
   const duty=S.duty||{};
-  const todayN=evList(calView,t,t).length;
+  const todayL=evList(calView,t,t),todayN=todayL.length,todayLeft=todayL.filter(x=>!x[1].done).length;
   const legend=calView==='team'
     ?sortedMembers(true).filter(([id,m])=>m.active!==false).map(([id,m])=>`<span class="lg"><i style="background:${memCol(id)[1]}"></i>${esc(m.name)}</span>`).join('')
     :Object.entries(ETYPES).map(([k,c])=>`<span class="lg"><i style="background:${c[1]}"></i>${k}</span>`).join('')+'<span class="lg"><i style="background:#6b7684"></i>그 밖의 종류 (내 캘린더에만)</span>';
@@ -587,7 +587,7 @@ RENDER.calendar=function(v){
       <div class="pnav"><button id="pPrev" aria-label="이전 영업월"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="pNext" aria-label="다음 영업월"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div>
       <div class="seg"><button class="${calView==='me'?'on':''}" data-view="me">내 캘린더</button><button class="${calView==='team'?'on':''}" data-view="team">팀 캘린더</button></div>
     </div>
-    <div class="r"><button class="tbtn" id="todayBtn">오늘 일정 <i>${todayN}</i></button>${calView==='me'?'<button class="abtn" id="evAdd">＋ 일정 추가</button>':''}</div>
+    <div class="r"><button class="tbtn" id="todayBtn" title="오늘 일정 ${todayN}건 중 남은 ${todayLeft}건">오늘 일정 <i class="${todayN&&!todayLeft?'all':''}">${todayN&&!todayLeft?'모두 완료':todayLeft+(todayN?`<small>/${todayN}</small>`:'')}</i></button>${calView==='me'?'<button class="abtn" id="evAdd">＋ 일정 추가</button>':''}</div>
   </div>
   <div class="legend">${legend}${loading?'<span class="lg">불러오는 중…</span>':''}</div>
   ${body}`;
@@ -609,7 +609,7 @@ function renderDrawer(){
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawerOpen&&$('modal').classList.contains('hidden'))closeDrawer()});}
   if(!drawerOpen||!me||curPage!=='calendar'){bg.classList.remove('open');dw.classList.remove('open');return}
   const t=todayStr(),d=drawerDate||t,list=evList(calView,d,d),du=(S.duty||{})[d];
-  dw.innerHTML=`<div class="drw-h"><div class="top"><h3>${d===t?'오늘 일정':md(d)+' ('+DOWK[dowOf(d)]+') 일정'}<small>${md(d)} (${DOWK[dowOf(d)]}) · ${calView==='me'?'내 일정':'팀 전체'} ${list.length}건</small></h3><button class="xbtn" id="drwX" aria-label="닫기">✕</button></div>
+  dw.innerHTML=`<div class="drw-h"><div class="top"><h3>${d===t?'오늘 일정':md(d)+' ('+DOWK[dowOf(d)]+') 일정'}<small>${md(d)} (${DOWK[dowOf(d)]}) · ${calView==='me'?'내 일정':'팀 전체'} ${list.length}건 · 남은 일정 ${list.filter(x=>!x[1].done).length}건</small></h3><button class="xbtn" id="drwX" aria-label="닫기">✕</button></div>
     <div class="seg"><button class="${calView==='me'?'on':''}" data-dv="me">내 일정</button><button class="${calView==='team'?'on':''}" data-dv="team">팀 전체</button></div></div>
     <div class="drw-b">${du?`<div class="du" style="font-size:12px;margin-bottom:12px">당직 · ${esc(du)}</div>`:''}
     ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${canEdit(e)?' can':''}${e.done?' done':''}" ${canEdit(e)?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${canEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
