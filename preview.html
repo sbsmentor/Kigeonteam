@@ -1506,7 +1506,7 @@ function teamAmText(d){const ev=repEvents(d,'all').sort((a,b)=>(a[1].time||'99')
   return ['[5팀 출근 보고 ]','','■금일 예정',...(ev.length?ev.map(([,e])=>expLine(e)):['없음']),'',`총 가망 : ${fmtMan(tot)} / 확정 : ${fmtMan(fix)}`].join('\n')}
 function renderInbox(v,tabH,d){
   if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
-  const dy=(S.daily||{})[d]||{},k=inboxKind,ms=membersOn(d).filter(([,m])=>k==='viral'||m.role!=='팀장'),tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const dy=(S.daily||{})[d]||{},k=inboxKind,ms=membersOn(d),tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
   const has=id=>((dy[id]||{}).rep||{})[k]||(k==='viral'&&virOf(d,id)),done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
