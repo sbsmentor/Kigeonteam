@@ -93,6 +93,7 @@ table.t td .until{color:var(--red);font-weight:700}
 .md.neg span:last-child{color:#3182f6}
 .md.hl span:first-child{color:#3182f6;font-weight:700}
 .cmp{margin-top:14px;background:#191f28;color:#fff;border-radius:14px;padding:18px;font-size:15.5px;line-height:1.65}
+.t tr.book td.bplan{font-weight:700;letter-spacing:.02em}
 .cmp em{font-style:normal;color:#7cc4ff;font-weight:800}.cmp .rsn-h{font-size:17px;font-weight:900;margin-bottom:8px}.cmp .rsn{margin:0;padding-left:20px;display:grid;gap:7px}.cmp .rsn li{font-size:14.5px;line-height:1.6}.cmp .rsn b{color:#fff;font-weight:800}
 .fn{margin-top:14px;font-size:11.5px;color:#8b95a1;line-height:1.75}
 .cempty{background:#fff;border-radius:14px;padding:40px;text-align:center;color:#8b95a1;font-size:14px;line-height:1.8}
@@ -233,6 +234,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
     <div class="row"><div><label>상담일</label><input id="cdate" type="date"></div><div><label>완납일 (선택)</label><input id="pdate" type="date"></div></div>
   </div>
   <div class="grp"><h3>수강과목 <span style="font-size:11.5px;color:var(--sub);font-weight:400">전체 최대 24과목</span></h3><div id="subs"></div><button class="addb" data-add="sub">+ 과목 추가</button><div class="msg warn" id="cntmsg"></div></div>
+  <div class="grp"><h3>온라인 교재</h3><div id="books"></div><button class="addb" data-add="book">+ 온라인 교재 추가</button></div>
   <div class="grp"><h3>지원내역</h3><div id="sups"></div><button class="addb" data-add="sup">+ 지원 추가</button></div>
   <div class="grp"><h3>견적 저장 <span style="font-size:11.5px;color:var(--sub);font-weight:400">비교표에서 불러올 수 있습니다</span></h3>
     <label>견적 이름 (비교표 카드 제목)</label><input id="qtitle">
@@ -303,7 +305,8 @@ const today=new Date(); $('cdate').value=`${today.getFullYear()}-${pad(today.get
 const fmtD=v=>{if(!v) return ''; const [y,m,d]=v.split('-'); return `${y}.${m}.${d}`;};
 
 const state={subs:[{key:'',name:'',cnt:1,start:'',day:'',time:'',fee:'',free:0}],sups:[
-  {name:'',note:'',amt:''}]};
+  {name:'',note:'',amt:''}],books:[]};
+const BOOK_PLANS=['1년 프리패스','2년 프리패스','3년 프리패스','평생권'];
 
 function optHtml(sel){
   let h='<option value="">— 과목 선택 —</option>', g='';
@@ -323,6 +326,10 @@ function buildPanel(){
     <div class="row"><div><label>수업시간</label><input data-k="subs.${i}.time" list="dlTime" value="${esc(s.time)}"></div><div><label>1과목 수강료(원)</label><input data-k="subs.${i}.fee" inputmode="numeric" value="${esc(s.fee)}"></div></div>
     <div class="row"><div><label>그중 무료수강 (개)</label><input data-k="subs.${i}.free" type="number" min="0" value="${esc(s.free)}"></div><div></div></div>
     </div>`).join('');
+  $('books').innerHTML=(state.books||[]).map((s,i)=>`<div class="item">
+    <div class="ih"><span>온라인 교재 ${i+1}</span><button class="x" data-del="books.${i}">삭제</button></div>
+    <div class="row"><div><label>이용권</label><select data-k="books.${i}.plan">${BOOK_PLANS.map(v=>`<option${s.plan===v?' selected':''}>${v}</option>`).join('')}</select></div><div><label>금액(원)</label><input data-k="books.${i}.fee" inputmode="numeric" value="${esc(s.fee)}"></div></div>
+    <label>표시명 (수강과목 칸)</label><input data-k="books.${i}.name" value="${esc(s.name)}"></div>`).join('');
   $('sups').innerHTML=state.sups.map((s,i)=>`<div class="item">
     <div class="ih"><span>지원 ${i+1}</span><button class="x" data-del="sups.${i}">삭제</button></div>
     <label>지원내역</label><input data-k="sups.${i}.name" value="${esc(s.name)}">
@@ -353,6 +360,7 @@ document.querySelector('#vQ .panel').addEventListener('click',e=>{
   if(d){const [arr,i]=d.split('.'); state[arr].splice(+i,1);}
   if(a==='sub'&&state.subs.reduce((t,s)=>t+Math.max(1,Math.round(num(s.cnt))||1),0)>=24){qmsgCnt('과목수가 이미 24개라 더 추가할 수 없습니다.');return;}
   if(a==='sub') state.subs.push({key:'',name:'',cnt:1,start:'',day:'',time:'',fee:'',free:0});
+  if(a==='book') (state.books=state.books||[]).push({name:'온라인 교재',plan:'1년 프리패스',fee:''});
   if(a==='sup') state.sups.push({name:'',note:'',amt:'',until:''});
   buildPanel(); draw();
 });
@@ -365,14 +373,15 @@ const loadAll=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(
 const saveAll=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}};
 let CUR_ID=null;
 const INFO=['name','course','mentor','phone','cdate','pdate'];
-function snapshot(title){return {title,info:Object.fromEntries(INFO.map(k=>[k,$(k).value])),subs:JSON.parse(JSON.stringify(state.subs)),sups:JSON.parse(JSON.stringify(state.sups))};}
+function snapshot(title){return {title,info:Object.fromEntries(INFO.map(k=>[k,$(k).value])),subs:JSON.parse(JSON.stringify(state.subs)),sups:JSON.parse(JSON.stringify(state.sups)),books:JSON.parse(JSON.stringify(state.books||[]))};}
 function qmsg(c,t){$('qmsg').className='msg '+c;$('qmsg').textContent=t;}
 function calc(q){
   const rows=q.subs.filter(s=>s.name||num(s.fee)).flatMap(expand);
   const groups=q.subs.filter(s=>s.name||num(s.fee)).map(s=>{const n=Math.max(1,Math.min(24,Math.round(num(s.cnt))||1));const fr=Math.max(0,Math.min(n,Math.round(num(s.free))||0));return {name:s.name,day:s.day,time:s.time,fee:num(s.fee),n,fr};});
   const sups=q.sups.filter(s=>s.name||num(s.amt)).map(s=>({name:s.name||'지원',amt:num(s.amt),until:s.until||''}));
-  const total=rows.reduce((a,r)=>a+r.fee,0), supTot=sups.reduce((a,s)=>a+s.amt,0), fin=total-supTot, cnt=rows.length, free=rows.filter(r=>r.free).length;
-  return {groups,sups,total,supTot,fin,cnt,free,paid:cnt-free,rate:total?supTot/total*100:0,per:cnt?fin/cnt:0};
+  const books=(q.books||[]).filter(b=>num(b.fee)).map(b=>({name:b.name||'온라인 교재',plan:b.plan||'',fee:num(b.fee)})), bookTot=books.reduce((a,b)=>a+b.fee,0);
+  const total=rows.reduce((a,r)=>a+r.fee,0)+bookTot, supTot=sups.reduce((a,s)=>a+s.amt,0), fin=total-supTot, cnt=rows.length, free=rows.filter(r=>r.free).length;
+  return {groups,books,bookTot,sups,total,supTot,fin,cnt,free,paid:cnt-free,rate:total?supTot/total*100:0,per:cnt?(fin-bookTot)/cnt:0};
 }
 function drawSaved(){
   const all=loadAll();
@@ -392,12 +401,12 @@ $('saveOver').onclick=()=>{
   const t=$('qtitle').value.trim()||all[i].title; all[i]={...all[i],saved:Date.now(),...snapshot(t)};
   saveAll(all); drawSaved(); qmsg('ok',`'${t}'에 덮어썼습니다.`);
 };
-$('newQ').onclick=()=>{CUR_ID=null; state.subs=[{key:'',name:'',cnt:1,start:'',day:'',time:'',fee:'',free:0}]; state.sups=[{name:'',note:'',amt:'',until:''}];
+$('newQ').onclick=()=>{CUR_ID=null; state.subs=[{key:'',name:'',cnt:1,start:'',day:'',time:'',fee:'',free:0}]; state.sups=[{name:'',note:'',amt:'',until:''}]; state.books=[];
   $('qtitle').value=''; buildPanel(); draw(); drawSaved(); qmsg('ok','빈 견적서입니다. 이름·기본 정보는 그대로 두었습니다.');};
 $('savedList').addEventListener('click',e=>{
   const ld=e.target.dataset.load, rm=e.target.dataset.rm, all=loadAll();
   if(ld){const q=all.find(x=>x.id===ld); if(!q) return; CUR_ID=q.id; INFO.forEach(k=>{$(k).value=q.info[k]||'';});
-    state.subs=JSON.parse(JSON.stringify(q.subs)); state.sups=JSON.parse(JSON.stringify(q.sups)); $('qtitle').value=q.title; buildPanel(); draw(); drawSaved(); qmsg('ok',`'${q.title}' 불러왔습니다.`);}
+    state.subs=JSON.parse(JSON.stringify(q.subs)); state.sups=JSON.parse(JSON.stringify(q.sups)); state.books=JSON.parse(JSON.stringify(q.books||[])); $('qtitle').value=q.title; buildPanel(); draw(); drawSaved(); qmsg('ok',`'${q.title}' 불러왔습니다.`);}
   if(rm){const q=all.find(x=>x.id===rm); if(!q) return;
     if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1'; e.target.textContent='한 번 더'; setTimeout(()=>{e.target.dataset.sure='';e.target.textContent='삭제';},2500); return;}
     saveAll(all.filter(x=>x.id!==rm)); if(CUR_ID===rm) CUR_ID=null; PICK=PICK.filter(x=>x!==rm); drawSaved(); drawCompare(); qmsg('ok',`'${q.title}' 삭제했습니다.`);}
@@ -492,6 +501,7 @@ function promo(C){
 function card(q,c,best){
   const row=(l,r,cls='')=>`<div class="md ${cls}"><span>${l}</span><span>${r}</span></div>`;
   let d=c.groups.map(g=>row(`${esc(g.name)}<small>${esc([g.day,g.time].filter(Boolean).join(' · '))}</small>`,`${man(g.fee)}만 × ${g.n-g.fr}${g.fr?` <em>+ 무료 ${g.fr}</em>`:''}`)).join('');
+  d+=(c.books||[]).map(b=>row(`${esc(b.name)}<small>${esc(b.plan)}</small>`,`${won(b.fee)}원`)).join('');
   d+=row('원수강료',`<s>${won(c.total)}원</s>`);
   d+=c.sups.map(s=>row(`${esc(s.name)}${untilTxt(s.until)?`<small>${untilTxt(s.until)}</small>`:''}`,`- ${won(s.amt)}원`,'neg hl')).join('');
   return `<div class="mc${best?' best':''}"><div class="mc-h">${best?'<span class="badge">★ 할인 최대</span>':''}<h4>${esc(q.title)}</h4><p>${c.cnt}과목 = 유료 ${c.paid}${c.free?` + 무료 ${c.free}`:''}</p></div>
@@ -619,6 +629,7 @@ function kakaoText(){
   L.push(`✅ 추천: ${no(bi)}${no(bi)?' ':''}${B.q.title}`);
   if(subj) L.push(`· ${subj}${bc.cnt>1?` 등 ${bc.cnt}과목`:''}을 끊기지 않고 이어서 배울 수 있어요`);
   if(bc.free) L.push(`· 무료 수강 ${bc.free}과목이 포함돼 있어요`);
+  (bc.books||[]).forEach(b=>L.push(`· ${b.name} ${b.plan}로 수업 밖에서도 계속 복습할 수 있어요`));
   if(C.length>1){const hi=Math.max(...C.map(x=>x.c.per));if(hi-bc.per>=1)L.push(`· 길게 갈수록 과목당 부담이 줄어서, 이 플랜이 과목당 ${won(hi-bc.per)}원 더 아껴져요`);}
   L.push(`· 등록금 ${won(bc.fin)}원${bc.supTot?` (지원 ${won(bc.supTot)}원 적용)`:''}`);
   if(C.length>1){L.push('','다른 안도 같이 보내 드려요');C.forEach((x,i)=>{if(i!==bi)L.push(`${no(i)} ${x.q.title} · ${x.c.cnt}과목 · ${won(x.c.fin)}원`)})}
@@ -657,7 +668,8 @@ function expand(s){
 function draw(){
   const subs=state.subs.filter(s=>s.name||num(s.fee)).flatMap(expand);
   const sups=state.sups.filter(s=>s.name||num(s.amt));
-  const total=subs.reduce((a,s)=>a+s.fee,0);
+  const books=(state.books||[]).filter(b=>b.name||num(b.fee));
+  const total=subs.reduce((a,s)=>a+s.fee,0)+books.reduce((a,b)=>a+num(b.fee),0);
   const cnt=subs.length;
   let run=total; const supRows=sups.map(s=>{run-=num(s.amt); return {...s,after:run};});
   const supTot=sups.reduce((a,s)=>a+num(s.amt),0), fin=total-supTot;
@@ -676,7 +688,8 @@ function draw(){
     <tr><th style="width:34%">수강과목</th><th style="width:9%">과목수</th><th style="width:15%">개강일정</th><th style="width:13%">출석일</th><th style="width:15%">수업시간</th><th style="width:14%">수강료</th></tr>
     ${subs.map(s=>`<tr><td class="l">${esc(s.name)}${s.free?'<span class="free">(무료수강)</span>':''}</td><td>1과목</td>${(()=>{ const T=v=>/추후/.test(String(v||'')); if(s.tbd&&T(s.day)&&T(s.time)) return s.first?`<td colspan="3" rowspan="${s.span}" class="tbd">추후 안내</td>`:'';   // 개강일정·출석일·수업시간 모두 추후안내 → 한 칸으로 병합
       return (s.tbd?(s.first?`<td rowspan="${s.span}">${esc(s.start)}</td>`:''):`<td>${esc(s.start)}</td>`)+(s.first?`<td rowspan="${s.span}">${esc(s.day)}</td><td rowspan="${s.span}">${esc(s.time)}</td>`:''); })()}<td class="r">${s.fee?won(s.fee):''}</td></tr>`).join('')}
-    ${blank(3-subs.length,6)}
+    ${books.map(b=>`<tr class="book"><td class="l">${esc(b.name||'온라인 교재')}</td><td colspan="4" class="bplan">${esc(b.plan)}</td><td class="r">${num(b.fee)?won(num(b.fee)):''}</td></tr>`).join('')}
+    ${blank(3-subs.length-books.length,6)}
     <tr class="sum"><td colspan="5">총 수강료</td><td class="r">${won(total)}원</td></tr>
   </table>
   <div class="sec">견적서 안내</div>
@@ -688,7 +701,7 @@ function draw(){
   <div class="tot">
     <div><span>총 수강료</span><b>${won(total)}원</b></div>
     <div class="red"><span>총 지원금액</span><b>- ${won(supTot)}원</b></div>
-    <div><span>과목당 평균 수강료 (${cnt}과목)</span><b>${cnt?won(fin/cnt):0}원</b></div>
+    <div><span>과목당 평균 수강료 (${cnt}과목)</span><b>${cnt?won((fin-books.reduce((x,b)=>x+num(b.fee),0))/cnt):0}원</b></div>
     <div class="fin"><span>총 등록금</span><b>${won(fin)}원</b></div>
   </div>
   <div class="notes">
