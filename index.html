@@ -905,7 +905,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e
 // 휴무 버튼 (팀장은 사람 선택 가능)
 function mountOff(dateEl,box,who,fold){let offWho=who,open=!fold;
   const draw=()=>{const d=dateEl.value,cur=d&&offOf(d,offWho);
-    if(!open){box.innerHTML=`<button type="button" class="offb${cur?' on':''}" id="offOpen">${cur?'휴무 · '+esc(cur):'휴무'} ▾</button>`;$('offOpen').onclick=()=>{open=true;draw()};return}
+    if(!open){box.innerHTML=`<button type="button" class="offb${cur?' on':''}" id="offOpen">${cur?'휴무 · '+esc(cur):'휴무'}</button>`;$('offOpen').onclick=()=>{open=true;draw()};return}
     box.innerHTML=`<span class="ol">휴무</span>${amAdmin()?`<select class="inp" id="qOffWho">${sortedMembers().map(([id,m])=>`<option value="${id}"${id===offWho?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''}${OFF_KINDS.map(k=>`<button type="button" class="offb${cur===k?' on':''}" data-off="${k}">${k}</button>`).join('')}${cur?'<button type="button" class="offb x" data-off="">휴무 취소</button>':''}`;
     if($('qOffWho'))$('qOffWho').onchange=e=>{offWho=e.target.value;draw()};
     box.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{const d=dateEl.value;if(!d)return;const k=b.dataset.off;
