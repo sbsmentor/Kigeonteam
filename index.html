@@ -53,6 +53,7 @@ body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:
 .mit tr.nm th{font-size:17px;font-weight:800;padding-top:4px}.mit tr.nm th.me{color:#3182f6}
 .mit td a{color:#3182f6;text-decoration:none}.mit td a:hover{text-decoration:underline}
 .mied{border:0;background:none;color:var(--sub2);cursor:pointer;font-size:14px;margin-left:4px;padding:2px 4px;border-radius:6px}.mied:hover{background:#f2f4f6}
+.mita{height:auto;min-height:42px;padding:10px 12px;line-height:1.5;resize:vertical;font:inherit}.mit td{line-height:1.7}
 .mied-g{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;margin:12px 0}.mied-g label{font-size:13px;color:var(--sub2);font-weight:700}
 .menu a.mdd{justify-content:flex-start}.menu a.mdd .car{margin-left:auto;font-size:11px;opacity:.7}
 .msub{margin:2px 0 4px 14px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}.msub a{padding:8px 12px;font-size:13.5px}
@@ -1803,7 +1804,7 @@ function openContact(pid,id){
 // ══════════ 관리 (이기건 전용) ══════════
 // ── 멘토: 지금 팀에 있는 사람만, 순서대로 (팀장 → 멘토) · 팀 시트 Mentor 탭 정보 ──
 const MI_F=[['ext','내선번호'],['phone','개인번호'],['blog','블로그'],['insta','인스타'],['kinName','지식인'],['game','게임URL'],['webtoon','웹툰URL'],['ipsi','입시URL'],['cpc','CPC URL'],['mbti','MBTI'],['birth','생일']];
-const MI_LINK=['blog','insta','game','webtoon','ipsi','cpc'];
+const MI_LINK=['blog','insta','game','webtoon','ipsi','cpc'];   // 여러 개 가능 (줄바꿈으로 구분)
 // 처음 값 = 2-3팀 영업리스트 Mentor 탭 (화면에서 고치면 그 값이 우선)
 const MI_DEF={'이기건':{ext:'02-6205-1338',phone:'010-7110-6282',blog:'https://blog.naver.com/noorunge_',insta:'https://www.instagram.com/geon_sbsacademy/',kinName:'입시취업전문멘토',game:'sbsgameoffice.co.kr',webtoon:'sbswebtoonstudy.com',ipsi:'https://koreagamewebtoon.com?mentor_branch=6&mentor_id=2402168',cpc:'sbsgameacademygn.net',mbti:'ENTJ',birth:'08.24'},
   '김기은':{ext:'02-525-5269',phone:'010-2241-3613',blog:'https://blog.naver.com/rlarldms7578',insta:'https://www.instagram.com/kieun_sbsacademy',game:'http://sbsgamespot.co.kr/',webtoon:'http://sbsgameperpect-webtoon.com/',ipsi:'https://koreagamewebtoon.com?mentor_branch=6&mentor_id=2502274',cpc:'http://sbsgameperpectedu.com/',mbti:'INTJ',birth:'06.02'},
@@ -1816,17 +1817,17 @@ RENDER.mentor=function(v){
   const isLead=m=>/팀장/.test(m.role||''),all=membersOn(todayStr()),list=[...all.filter(([,m])=>isLead(m)),...all.filter(([,m])=>!isLead(m))];
   const cell=(f,m)=>{const x=miOf(m),val=x[f]||'';
     if(f==='kinName'){const h=kinHref(m.kin);const t=val||(h?'지식인':'');return t?(h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)):''}
-    if(!val)return '';if(MI_LINK.includes(f))return `<a href="${esc(miHref(val))}" target="_blank" rel="noopener">${esc(miShow(val))}</a>`;return esc(val)};
+    if(!val)return '';if(MI_LINK.includes(f))return String(val).split(/[\s,]+/).filter(Boolean).map(u=>`<a href="${esc(miHref(u))}" target="_blank" rel="noopener">${esc(miShow(u))}</a>`).join('<br>');return esc(val)};
   const can=id=>amAdmin()||id===me;
   v.innerHTML=`<div class="card mtab"><div class="tblwrap"><table class="mit">
     <tr class="nm"><th>담당자</th>${list.map(([id,m])=>`<th class="${id===me?'me':''}"><small>${esc(isLead(m)?'팀장':'멘토')}</small>${esc(m.name)}${can(id)?`<button class="mied" data-mied="${id}" title="수정">✎</button>`:''}</th>`).join('')}</tr>
     ${MI_F.map(([f,t])=>`<tr><th>${t}</th>${list.map(([,m])=>`<td>${cell(f,m)}</td>`).join('')}</tr>`).join('')}
   </table></div></div>`;
   v.querySelectorAll('[data-mied]').forEach(b=>b.onclick=()=>{const id=b.dataset.mied,m=S.members[id],x=miOf(m);
-    openModal(`<h3>${esc(m.name)} 정보 수정</h3><div class="mied-g">${MI_F.map(([f,t])=>`<label>${t}${f==='kinName'?' (표시 이름)':''}</label><input class="inp" data-mf="${f}" value="${esc(x[f]||'')}">`).join('')}</div>
+    openModal(`<h3>${esc(m.name)} 정보 수정</h3><div class="mied-g">${MI_F.map(([f,t])=>(MI_LINK.includes(f)?`<label>${t}</label><textarea class="inp mita" data-mf="${f}" rows="${Math.max(1,String(x[f]||'').split(/[\s,]+/).filter(Boolean).length)}" placeholder="여러 개면 줄을 바꿔서">${esc(String(x[f]||'').split(/[\s,]+/).filter(Boolean).join('\n'))}</textarea>`:`<label>${t}${f==='kinName'?' (표시 이름)':''}</label><input class="inp" data-mf="${f}" value="${esc(x[f]||'')}">`)).join('')}</div>
       <div class="err" id="miErr"></div><div class="row-actions"><button class="btn" id="miSave">저장</button><button class="btn ghost" id="miNo">닫기</button></div>`,'mid');
-    $('miNo').onclick=closeModal;
-    $('miSave').onclick=async()=>{const o={};$('modalBox').querySelectorAll('[data-mf]').forEach(i=>o[i.dataset.mf]=i.value.trim());
+    $('miNo').onclick=closeModal;$('modalBox').querySelectorAll('.mita').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=fit});
+    $('miSave').onclick=async()=>{const o={};$('modalBox').querySelectorAll('[data-mf]').forEach(i=>o[i.dataset.mf]=MI_LINK.includes(i.dataset.mf)?i.value.split(/[\s,]+/).filter(Boolean).join('\n'):i.value.trim());
       try{await R('members/'+id+'/info').set(o);closeModal();toast('저장했습니다.')}catch(er){$('miErr').textContent='저장하지 못했습니다: '+er.message}}});
 };
 let adminTab='member',dutyPid=null;
