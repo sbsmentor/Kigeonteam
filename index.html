@@ -47,8 +47,10 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 header{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}
-.status{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:#bbb}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
+.who{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.who .me{font-size:14px;font-weight:700}
+.who button{background:#fff;border:1px solid var(--line);color:var(--sub);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer}
+.who button:hover{color:var(--text);border-color:#bbb}
 #view{padding:22px;flex:1}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
 .card h3{font-size:17px;font-weight:800;padding-left:12px;border-left:4px solid var(--blue);line-height:1.3;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
@@ -218,7 +220,7 @@ header h2 .mbadge{margin-left:8px}
   #menuBtn{display:block}
   #view{padding:14px}
   header{padding:0 14px}
-  .status .txt{display:none}
+  .who .me{font-size:13px}
   .kpi .v{font-size:18px}
 }
 </style>
@@ -243,14 +245,13 @@ header h2 .mbadge{margin-left:8px}
     <div class="brand"><b>5팀 영업관리</b><span>SBS아카데미게임학원 강남점</span></div>
     <div class="menu" id="menu"></div>
     <div class="navfoot">
-      <div class="me" id="meName"></div>
-      <button id="pwBtn">비밀번호 변경</button><button id="logoutBtn">로그아웃</button>
+      <button id="pwBtn">비밀번호 변경</button>
     </div>
   </nav>
   <main>
     <header>
       <div style="display:flex;align-items:center"><button id="menuBtn" aria-label="메뉴">☰</button><h2 id="pageTitle"></h2></div>
-      <div class="status"><span class="dot" id="connDot"></span><span class="txt" id="connTxt">연결 중</span></div>
+      <div class="who"><span class="me" id="meName"></span><button id="logoutBtn">로그아웃</button></div>
     </header>
     <div id="view"></div>
   </main>
@@ -332,7 +333,7 @@ function watchConn(){
   if(!db){setConn(false);return}
   db.ref('.info/connected').on('value',s=>setConn(s.val()===true));
 }
-function setConn(ok){$('connDot').className='dot '+(ok?'ok':'bad');$('connTxt').textContent=ok?'실시간 연결됨':'연결 끊김 (재연결 중)'}
+function setConn(ok){}
 
 // ── 데이터 구독 ──
 function subscribe(){
