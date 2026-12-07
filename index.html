@@ -495,6 +495,14 @@ function askConfirm(title,msg,okText){return new Promise(res=>{let el=$('cfm');i
   el.classList.remove('hidden');const done=v=>{el.classList.add('hidden');document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}else if(e.key==='Enter'){e.preventDefault();done(true)}};document.addEventListener('keydown',kd,true);
   $('cfNo').onclick=()=>done(false);$('cfOk').onclick=()=>done(true);el.onmousedown=e=>{if(e.target===el)done(false)};$('cfOk').focus()})}
+// 일정 삭제 (확인 창 → 연결 회수 일정도 정리). 지웠으면 true
+async function deleteEvent(pid,id,errEl){const x=(S.cal[pid]||{})[id]||{},xc=x.cs||{},err=t=>{if(errEl)errEl.textContent=t;else toast(t)};
+  if(isCol(x)&&xc.collect){err('회수 결과('+xc.collect+')가 들어간 회수 일정입니다. 결과를 먼저 풀어 주세요.');return false}
+  const lk=xc.colPid&&(S.cal[xc.colPid]||{})[id+'_col'];
+  if(lk&&lk.cs&&lk.cs.collect){err('연결된 회수 일정('+md(lk.date)+')에 결과가 들어 있어서 지울 수 없습니다. 그 회수 줄에서 결과를 먼저 풀어 주세요.');return false}
+  if(!await askConfirm('일정을 삭제하시겠습니까?',`<b>${esc(x.name||'')}</b> · ${md(x.date||'')} ${esc(x.time||'')} ${esc(x.type||'')}${lk?`<br>연결된 회수 일정(${md(lk.date)})도 같이 지워집니다.`:''}<br>삭제하면 되돌릴 수 없습니다.`))return false;
+  const u={[`cal/${pid}/${id}`]:null};if(lk)u[`cal/${xc.colPid}/${id}_col`]=null;
+  try{await db.ref(ROOT).update(u);toast('삭제했습니다.');return true}catch(er){err('삭제하지 못했습니다: '+er.message);return false}}
 function closeModal(){$('modal').classList.add('hidden');route()}
 function moneyInputs(root){root.querySelectorAll('input.money').forEach(i=>{i.addEventListener('input',()=>{const n=toNum(i.value);i.value=i.value.trim()===''?'':won(n);i.dispatchEvent(new Event('calc'))})})}
 
@@ -871,13 +879,7 @@ function openEvent(id,date,pid){
   phoneInput($('ePhone'));$('eType').addEventListener('input',()=>$('ePhWrap').classList.toggle('hidden',!CS_TYPES[$('eType').value.trim()]));
   $('mCancel').onclick=closeModal;
   if($('evDone'))$('evDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}};
-  if($('evDel'))$('evDel').onclick=async()=>{const x=(S.cal[pid]||{})[id]||{},xc=x.cs||{};
-    if(isCol(x)&&xc.collect){$('evErr').textContent='회수 결과('+xc.collect+')가 들어간 회수 일정입니다. 매출 리스트에서 결과를 먼저 풀어 주세요.';return}
-    const lk=xc.colPid&&(S.cal[xc.colPid]||{})[id+'_col'];
-    if(lk&&lk.cs&&lk.cs.collect){$('evErr').textContent='연결된 회수 일정('+md(lk.date)+')에 결과가 들어 있어서 지울 수 없습니다. 그 회수 줄에서 결과를 먼저 풀어 주세요.';return}
-    if(!await askConfirm('일정을 삭제하시겠습니까?',`<b>${esc(x.name||'')}</b> · ${md(x.date||'')} ${esc(x.time||'')} ${esc(x.type||'')}${lk?`<br>연결된 회수 일정(${md(lk.date)})도 같이 지워집니다.`:''}<br>삭제하면 되돌릴 수 없습니다.`))return;
-    const u={[`cal/${pid}/${id}`]:null};if(lk)u[`cal/${xc.colPid}/${id}_col`]=null;
-    try{await db.ref(ROOT).update(u);closeModal();toast('삭제했습니다.')}catch(er){$('evErr').textContent='삭제하지 못했습니다: '+er.message}};
+  if($('evDel'))$('evDel').onclick=async()=>{if(await deleteEvent(pid,id,$('evErr')))closeModal()};
   $('mSave').onclick=async()=>{
     const d=$('eDate').value,nm=$('eNm').value.trim(),memo=$('eMemo').value.trim(),tm=normTime($('eTime').value);
     if(!d){$('evErr').textContent='날짜를 넣어 주세요.';return}
@@ -1028,12 +1030,13 @@ function drawColForm(pid,id){
     ${d.collect==='환불'?`<div class="frow"><span class="muted">저장하면 원래 상담 결과가 환불로 바뀝니다.</span></div>`:''}
     ${d.collect==='COD유지'?`<div class="frow"><span class="muted">COD 그대로 둡니다${due!=null?` · 잔액 ${won(due)}원`:''}</span></div>`:''}
   </div><div class="err" id="csErr"></div>
-  ${own||adm?`<div class="frow" style="justify-content:flex-end"><button class="btn ghost sm" id="csCancel">닫기</button><button class="btn sm" id="csSave">저장</button></div>`:''}`;
+  ${own||adm?`<div class="frow" style="justify-content:flex-end">${own?'<button class="btn danger sm" id="csDel" style="margin-right:auto">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button><button class="btn sm" id="csSave">저장</button></div>`:''}`;
   box.onclick=ev=>ev.stopPropagation();moneyInputs(box);
   const keep=()=>{if($('colGot'))d.got=toNum($('colGot').value);if($('csColD')){d.colDate=$('csColD').value;d.colTime=$('csColT').value}};
   box.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{keep();d.collect=d.collect===b.dataset.cv?null:b.dataset.cv;drawColForm(pid,id)});
   if($('colGot'))$('colGot').addEventListener('calc',()=>{d.got=toNum($('colGot').value);if($('colLeft'))$('colLeft').textContent=won(left())});
   if($('csCancel'))$('csCancel').onclick=()=>{csOpen=null;csDraft=null;route()};
+  if($('csDel'))$('csDel').onclick=async()=>{if(await deleteEvent(pid,id,$('csErr'))){csOpen=null;csDraft=null;route()}};
   if($('csSave'))$('csSave').onclick=async()=>{keep();try{await saveCol(pid,id,e,d,ci);csOpen=null;csDraft=null;route();toast('저장했습니다.')}catch(er){$('csErr').textContent=er.message}};
 }
 async function saveCol(pid,id,e,d,ci){
@@ -1083,7 +1086,7 @@ function drawCsForm(pid,id){
       <div class="rr"><span>체크날짜</span><b id="repChk"></b></div>
       <div class="rl">내용(상황/전략)</div><textarea class="inp ta" id="csRep" rows="7"${own?'':' disabled'}>${esc(d.report||'')}</textarea></div>`:''}</div>
     <div class="err" id="csErr"></div>
-    ${own||adm?`<div class="frow" style="justify-content:flex-end"><button class="btn ghost sm" id="csCancel">닫기</button><button class="btn sm" id="csSave">저장</button></div>`:''}`;
+    ${own||adm?`<div class="frow" style="justify-content:flex-end">${own?'<button class="btn danger sm" id="csDel" style="margin-right:auto">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button><button class="btn sm" id="csSave">저장</button></div>`:''}`;
   box.onclick=ev=>ev.stopPropagation();
   const keep=()=>{const g=i=>$(i)?$(i).value:undefined;if(g('csAmt')!==undefined)d.amount=toNum(g('csAmt'));if(g('csDetail')!==undefined)d.detail=g('csDetail');if(g('csDb')!==undefined)d.db=g('csDb');if(g('csRep')!==undefined)d.report=g('csRep');if(g('csPaid')!==undefined)d.paid=toNum(g('csPaid'));if(g('csReason')!==undefined)d.reason=g('csReason');
     if(g('csColD')!==undefined){d.colDate=g('csColD');d.colTime=g('csColT')}};
@@ -1095,6 +1098,7 @@ function drawCsForm(pid,id){
   box.querySelectorAll('input,textarea').forEach(i=>i.addEventListener('input',rep));box.querySelectorAll('input.money').forEach(i=>i.addEventListener('calc',rep));rep();
   if($('repCopy'))$('repCopy').onclick=async()=>{keep();const t=repText(e,d);try{await navigator.clipboard.writeText(t);toast('보고를 복사했습니다.')}catch(er){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('보고를 복사했습니다.')}catch(_){$('csErr').textContent='복사하지 못했습니다.'}ta.remove()}};
   if($('csCancel'))$('csCancel').onclick=()=>{csOpen=null;csDraft=null;route()};
+  if($('csDel'))$('csDel').onclick=async()=>{if(await deleteEvent(pid,id,$('csErr'))){csOpen=null;csDraft=null;route()}};
   if($('csSave'))$('csSave').onclick=async()=>{keep();try{await saveCs(pid,id,e,d);csOpen=null;csDraft=null;route();toast('저장했습니다.')}catch(er){$('csErr').textContent=er.message}};
 }
 function resText(c){if(!c.result)return '';if(c.result==='COD')return c.amount?`COD(${won(c.paid||0)}/${won(Math.max(0,(c.amount||0)-(c.paid||0)))})`:'COD';return c.result}
