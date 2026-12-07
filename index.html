@@ -46,7 +46,10 @@ nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;wid
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
 .menu .sep{height:1px;background:rgba(255,255,255,.12);margin:8px 6px}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
-html{overflow-y:scroll;scrollbar-gutter:stable}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
+html{overflow-y:scroll;scrollbar-gutter:stable}
+.hline{flex:1 1 auto;min-width:0;text-align:center;font-size:14px;font-weight:600;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 16px;opacity:0;transition:opacity .25s}.hline.on{opacity:1}
+.hline::before{content:'“';color:#3182f6;font-weight:800;margin-right:4px}.hline::after{content:'”';color:#3182f6;font-weight:800;margin-left:4px}
+@media (max-width:1100px){.hline{display:none}}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
 header{position:sticky;top:0;z-index:30;height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}
@@ -377,7 +380,8 @@ header h2 .mbadge{margin-left:8px}
   </nav>
   <main>
     <header>
-      <div style="display:flex;align-items:center"><button id="menuBtn" aria-label="메뉴">☰</button><h2 id="pageTitle"></h2></div>
+      <div style="display:flex;align-items:center;flex:none"><button id="menuBtn" aria-label="메뉴">☰</button><h2 id="pageTitle"></h2></div>
+      <div class="hline" id="hLine"></div>
       <div class="who"><span class="org"><span class="gg">게임강남<i></i></span>사업부 5팀</span><span class="me" id="meName"></span>
         <button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
         <div class="dd hidden" id="moreMenu"><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
@@ -628,6 +632,42 @@ const QUOTES=[
  ['학생이 말한 꿈을 기억해 두면 다음 상담이 쉬워진다.',''],
  ['마감까지 남은 날은 핑계가 아니라 기회의 수다.','']
 ];
+// 헤더 한 줄 (5분마다 바뀜, 모두 같은 줄을 봄)
+const HEAD_LINES=[
+ '전화기는 무겁지 않다. 무거운 건 안 건 전화다.',
+ '부재중은 거절이 아니다. 아직 못 만났을 뿐.',
+ '상담 잡은 날은 점심이 더 맛있다.',
+ '오늘의 커피는 내방 상담이 사 준다.',
+ '"생각해 볼게요"를 "언제 다시 볼까요"로 바꾸는 사람이 이긴다.',
+ '목표는 달력에 있고, 매출은 통화 버튼에 있다.',
+ '등록은 기세, 관리는 정성.',
+ '노쇼 방지 주문: "내일 뵙기 전에 한 번 더 연락드릴게요."',
+ '월말에 웃는 사람은 월초에 전화한 사람이다.',
+ '컨택 하나 더 = 퇴근길 발걸음 하나 더 가볍게.',
+ 'DB는 안 썩는다. 다만 식는다. 오늘 데우자.',
+ '할 말 없을 땐 질문하자. 학생은 자기 얘기를 좋아한다.',
+ '확정은 사인에서, 가망은 다음 약속에서.',
+ '매출표는 거짓말을 안 한다. 그래서 오늘도 채운다.',
+ '퇴근보고가 즐거우려면 출근보고가 빵빵해야 한다.',
+ '수강생 안부 문자 한 통, 추가등록의 씨앗 한 톨.',
+ '"바빠서요"는 "아직 설득 안 됐어요"의 다른 말.',
+ '상담실 문을 열고 들어온 순간, 이미 반은 우리 편.',
+ '오늘 거절 다섯 번이면, 등록 하나가 줄 서 있다.',
+ '팀 매출은 덧셈, 팀 분위기는 곱셈.',
+ '마감 일주일 전의 나에게 고마워할 일을 오늘 하자.',
+ '전화 공포증 치료법: 일단 누른다.',
+ '가망 100보다 확정 1이 더 배부르다.',
+ '회수는 타이밍, 타이밍은 오늘.',
+ '학생 이름을 기억하면 상담이 반으로 짧아진다.',
+ '블로그 한 편은 잠든 사이에도 일한다.',
+ '바이럴은 오늘 심고 다음 달에 거둔다.',
+ '내일의 나를 위해 오늘의 콜리스트를 비우자.',
+ '기세는 목소리 톤에서 시작된다. 한 톤 올려서 "안녕하세요!"',
+ '5팀의 전화벨은 쉬지 않는다.'
+];
+function drawHeadLine(){const el=$('hLine');if(!el)return;const i=Math.floor(Date.now()/3e5)%HEAD_LINES.length;if(el.dataset.i===String(i))return;
+  el.dataset.i=i;el.classList.remove('on');setTimeout(()=>{el.textContent=HEAD_LINES[i];el.title=HEAD_LINES[i];el.classList.add('on')},el.textContent?250:0)}
+setInterval(drawHeadLine,10000);document.addEventListener('DOMContentLoaded',drawHeadLine);setTimeout(drawHeadLine,0);
 function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
