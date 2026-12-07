@@ -54,6 +54,8 @@ body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:
 .mit td a{color:#3182f6;text-decoration:none}.mit td a:hover{text-decoration:underline}
 .mied{border:0;background:none;color:var(--sub2);cursor:pointer;font-size:14px;margin-left:4px;padding:2px 4px;border-radius:6px}.mied:hover{background:#f2f4f6}
 .mita{height:auto;min-height:42px;padding:10px 12px;line-height:1.5;resize:vertical;font:inherit}.mit td{line-height:1.7}
+.mph{display:block;width:76px;height:76px;border-radius:50%;object-fit:cover;margin:4px auto 8px;border:1px solid var(--line)}.mph.none{display:flex;align-items:center;justify-content:center;background:#f2f4f6;color:#8b95a1;font-size:15px;font-weight:700}
+.miph{display:flex;align-items:center;gap:16px;margin:12px 0 4px}.miph .mph{margin:0}.miphb{display:flex;gap:6px}
 .mied-g{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;margin:12px 0}.mied-g label{font-size:13px;color:var(--sub2);font-weight:700}
 .menu a.mdd{justify-content:flex-start}.menu a.mdd .car{margin-left:auto;font-size:11px;opacity:.7}
 .msub{margin:2px 0 4px 14px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}.msub a{padding:8px 12px;font-size:13.5px}
@@ -1820,15 +1822,21 @@ RENDER.mentor=function(v){
     if(!val)return '';if(MI_LINK.includes(f))return String(val).split(/[\s,]+/).filter(Boolean).map(u=>`<a href="${esc(miHref(u))}" target="_blank" rel="noopener">${esc(miShow(u))}</a>`).join('<br>');return esc(val)};
   const can=id=>amAdmin()||id===me;
   v.innerHTML=`<div class="card mtab"><div class="tblwrap"><table class="mit">
-    <tr class="nm"><th>담당자</th>${list.map(([id,m])=>`<th class="${id===me?'me':''}"><small>${esc(isLead(m)?'팀장':'멘토')}</small>${esc(m.name)}${can(id)?`<button class="mied" data-mied="${id}" title="수정">✎</button>`:''}</th>`).join('')}</tr>
+    <tr class="nm"><th>담당자</th>${list.map(([id,m])=>`<th class="${id===me?'me':''}">${miOf(m).photo?`<img class="mph" src="${esc(miOf(m).photo)}" alt="">`:`<div class="mph none">${esc((m.name||'').slice(-2))}</div>`}<small>${esc(isLead(m)?'팀장':'멘토')}</small>${esc(m.name)}${can(id)?`<button class="mied" data-mied="${id}" title="수정">✎</button>`:''}</th>`).join('')}</tr>
     ${MI_F.map(([f,t])=>`<tr><th>${t}</th>${list.map(([,m])=>`<td>${cell(f,m)}</td>`).join('')}</tr>`).join('')}
   </table></div></div>`;
   v.querySelectorAll('[data-mied]').forEach(b=>b.onclick=()=>{const id=b.dataset.mied,m=S.members[id],x=miOf(m);
-    openModal(`<h3>${esc(m.name)} 정보 수정</h3><div class="mied-g">${MI_F.map(([f,t])=>(MI_LINK.includes(f)?`<label>${t}</label><textarea class="inp mita" data-mf="${f}" rows="${Math.max(1,String(x[f]||'').split(/[\s,]+/).filter(Boolean).length)}" placeholder="여러 개면 줄을 바꿔서">${esc(String(x[f]||'').split(/[\s,]+/).filter(Boolean).join('\n'))}</textarea>`:`<label>${t}${f==='kinName'?' (표시 이름)':''}</label><input class="inp" data-mf="${f}" value="${esc(x[f]||'')}">`)).join('')}</div>
+    let photo=x.photo||'';
+    openModal(`<h3>${esc(m.name)} 정보 수정</h3><div class="miph"><div id="miPv"></div><div class="miphb"><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">사진 고르기<input type="file" id="miFile" accept="image/*" hidden></label><button class="btn ghost sm" id="miRm" type="button">사진 빼기</button></div></div><div class="mied-g">${MI_F.map(([f,t])=>(MI_LINK.includes(f)?`<label>${t}</label><textarea class="inp mita" data-mf="${f}" rows="${Math.max(1,String(x[f]||'').split(/[\s,]+/).filter(Boolean).length)}" placeholder="여러 개면 줄을 바꿔서">${esc(String(x[f]||'').split(/[\s,]+/).filter(Boolean).join('\n'))}</textarea>`:`<label>${t}${f==='kinName'?' (표시 이름)':''}</label><input class="inp" data-mf="${f}" value="${esc(x[f]||'')}">`)).join('')}</div>
       <div class="err" id="miErr"></div><div class="row-actions"><button class="btn" id="miSave">저장</button><button class="btn ghost" id="miNo">닫기</button></div>`,'mid');
+    const pv=()=>{$('miPv').innerHTML=photo?`<img class="mph" src="${photo}" alt="">`:`<div class="mph none">${esc((m.name||'').slice(-2))}</div>`;$('miRm').style.display=photo?'':'none'};pv();
+    $('miRm').onclick=()=>{photo='';pv()};
+    // 사진은 정사각형으로 잘라 300px JPEG로 줄여서 저장 (용량 작게)
+    $('miFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const z=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=300;
+      c.getContext('2d').drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,300,300);photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(im.src);pv()};im.onerror=()=>{$('miErr').textContent='이미지를 읽지 못했습니다.'};im.src=URL.createObjectURL(f)};
     $('miNo').onclick=closeModal;$('modalBox').querySelectorAll('.mita').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};fit();t.oninput=fit});
     $('miSave').onclick=async()=>{const o={};$('modalBox').querySelectorAll('[data-mf]').forEach(i=>o[i.dataset.mf]=MI_LINK.includes(i.dataset.mf)?i.value.split(/[\s,]+/).filter(Boolean).join('\n'):i.value.trim());
-      try{await R('members/'+id+'/info').set(o);closeModal();toast('저장했습니다.')}catch(er){$('miErr').textContent='저장하지 못했습니다: '+er.message}}});
+      o.photo=photo||null;try{await R('members/'+id+'/info').set(o);closeModal();toast('저장했습니다.')}catch(er){$('miErr').textContent='저장하지 못했습니다: '+er.message}}});
 };
 let adminTab='member',dutyPid=null;
 RENDER.admin=function(v){
