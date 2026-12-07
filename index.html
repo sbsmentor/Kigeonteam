@@ -137,6 +137,9 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .drow .dgrid{grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px}
 .dcd[data-dedit]{cursor:pointer}.cd.dcd[data-dedit]:hover{border-color:var(--blue)}
 #drw .dty{cursor:default}
+#dpop{position:fixed;z-index:70;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:10px}
+#dpop .dph{display:flex;align-items:center;margin-bottom:8px;font-size:13px}#dpop .dph button{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:12px;padding:3px 8px;cursor:pointer}
+#dpop .dgrid{font-size:12.5px;line-height:24px}
 .dview{min-height:30px;display:block;background:#f7f8fa;border-radius:8px;padding:5px;cursor:pointer;min-width:0}.dc[data-dedit],.drow[data-dedit]{cursor:pointer}.dc[data-dedit]:hover{border-color:var(--blue)}
 .drow .dview{flex:1}.dempty{color:#b0b8c1;font-size:12px}
 .dmh{display:flex;align-items:center;gap:8px;margin-bottom:14px}.dnav{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;font-size:18px;color:var(--sub2);cursor:pointer}
@@ -678,14 +681,14 @@ RENDER.calendar=function(v){
   const byDay={};evList(calView,p.start,p.end).forEach(x=>(byDay[x[1].date]=byDay[x[1].date]||[]).push(x));
   const duty=S.duty||{};
   const todayL=evList(calView,t,t),todayN=todayL.length,todayLeft=todayL.filter(x=>!x[1].done).length;
-  const legend=calView!=='me'
+  const legend=calView==='team'
     ?sortedMembers(true).filter(([id,m])=>m.active!==false).map(([id,m])=>`<span class="lg"><i style="background:${memCol(id)[1]}"></i>${esc(m.name)}</span>`).join('')
     :Object.entries(ETYPES).map(([k,c])=>`<span class="lg"><i style="background:${c[1]}"></i>${k}</span>`).join('')+'<span class="lg"><i style="background:#6b7684"></i>그 밖의 종류 (내 캘린더에만)</span>';
   const dayCell=(d)=>{
     const i=dowOf(d),cls=(i===6?' sat':i===0?' sun':'');
     if(!(d>=p.start&&d<=p.end))return `<div class="cd out${cls}"><div class="dn"><b>${+d.slice(8)}</b></div></div>`;
     const n=(byDay[d]||[]).length;
-    return `<div class="cd${cls}${d===t?' today':''}${calView==='me'?' add':''}" data-day="${d}"><div class="dn"><b class="dnum" data-open="${d}" title="그날 일정 보기">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</b>${dutyHtml(duty[d]).replace('<span class="dty"',`<span class="dty" data-open="${d}"`)}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}" title="당직 입력">당직 ✎</button>`:''}</div><div class="evs">${(byDay[d]||[]).map(x=>evChip(...x)).join('')}</div>${calView==='me'?'<span class="plus">＋</span>':''}</div>`;
+    return `<div class="cd${cls}${d===t?' today':''}${calView==='me'?' add':''}" data-day="${d}"><div class="dn"><b class="dnum" data-open="${d}" title="그날 일정 보기">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</b>${dutyHtml(duty[d]).replace('<span class="dty"',`<span class="dty" data-dpop="${d}"`)}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}" title="당직 입력">당직 ✎</button>`:''}</div><div class="evs">${(byDay[d]||[]).map(x=>evChip(...x)).join('')}</div>${calView==='me'?'<span class="plus">＋</span>':''}</div>`;
   };
   let body='';
   if(window.innerWidth>760){
@@ -698,40 +701,24 @@ RENDER.calendar=function(v){
     for(let d=p.start;d<=p.end;d=addD(d,1)){
       if(!((byDay[d]||[]).length||duty[d]||d===t))continue;
       const n=(byDay[d]||[]).length;
-      body+=`<div class="mday${d===t?' today':''}"><div class="mdh"><b data-open="${d}">${md(d)} (${DOWK[dowOf(d)]})</b>${dutyHtml(duty[d]).replace('<span class="dty"',`<span class="dty" data-open="${d}"`)}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}">당직 ✎</button>`:''}${calView==='me'?`<button class="dbtn" data-addday="${d}">＋ 추가</button>`:''}</div>${(byDay[d]||[]).map(x=>evChip(...x)).join('')||'<div class="muted">일정 없음</div>'}</div>`;
+      body+=`<div class="mday${d===t?' today':''}"><div class="mdh"><b data-open="${d}">${md(d)} (${DOWK[dowOf(d)]})</b>${dutyHtml(duty[d]).replace('<span class="dty"',`<span class="dty" data-dpop="${d}"`)}${n?`<span class="cnt" data-open="${d}">${n}건</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}">당직 ✎</button>`:''}${calView==='me'?`<button class="dbtn" data-addday="${d}">＋ 추가</button>`:''}</div>${(byDay[d]||[]).map(x=>evChip(...x)).join('')||'<div class="muted">일정 없음</div>'}</div>`;
     }
     body+='</div>';
-  }
-  if(calView==='duty'){   // 당직만 보기: 칸마다 당직자 전원을 두 줄씩 칸으로
-    const g=d=>duty[d]?dutyHtml(duty[d]).replace(/ title="[^"]*"/,'').replace('class="dty"','class="dgrid"'):'<span class="dempty">—</span>';
-    const ed=d=>amAdmin()?` data-dedit="${d}"`:'';
-    if(window.innerWidth>760){
-      const s0=addD(p.start,-dowOf(p.start)),e0=addD(p.end,6-dowOf(p.end));
-      body='<div class="cal">'+DOWK.map((k,x)=>`<div class="ch${x===6?' sat':x===0?' sun':''}">${k}</div>`).join('');
-      for(let d=s0;d<=e0;d=addD(d,1)){const w=dowOf(d),cls=w===6?' sat':w===0?' sun':'';
-        body+=(d<p.start||d>p.end)?`<div class="cd out${cls}"><div class="dn"><b>${+d.slice(8)}</b></div></div>`
-          :`<div class="cd dcd${cls}${d===t?' today':''}"${ed(d)}><div class="dn"><b>${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</b></div>${g(d)}</div>`}
-      body+='</div>';
-    }else{
-      body='<div class="calm">';
-      for(let d=p.start;d<=p.end;d=addD(d,1))body+=`<div class="mday dcd${d===t?' today':''}"${ed(d)}><div class="mdh"><b>${md(d)} (${DOWK[dowOf(d)]})</b></div>${g(d)}</div>`;
-      body+='</div>';
-    }
   }
   const i=ps.findIndex(x=>x[0]===pid);
   v.innerHTML=`
   <div class="calbar">
     <div class="l">
       <div class="pnav"><button id="pPrev" aria-label="이전 영업월"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="pNext" aria-label="다음 영업월"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div>
-      <div class="seg"><button class="${calView==='me'?'on':''}" data-view="me">내 캘린더</button><button class="${calView==='team'?'on':''}" data-view="team">팀 캘린더</button><button class="${calView==='duty'?'on':''}" data-view="duty">당직</button></div>
+      <div class="seg"><button class="${calView==='me'?'on':''}" data-view="me">내 캘린더</button><button class="${calView==='team'?'on':''}" data-view="team">팀 캘린더</button></div>
     </div>
     <div class="r"><button class="tbtn" id="todayBtn" title="오늘 일정 ${todayN}건 중 남은 ${todayLeft}건">오늘 일정 <i class="${todayN&&!todayLeft?'all':''}">${todayN&&!todayLeft?'모두 완료':todayLeft+(todayN?`<small>/${todayN}</small>`:'')}</i></button>${calView==='me'?'<button class="abtn" id="evAdd">＋ 일정 추가</button>':''}</div>
   </div>
   <div class="legend">${legend}${loading?'<span class="lg">불러오는 중…</span>':''}</div>
   ${body}`;
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
-  v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{calView=b.dataset.view;if(calView==='duty')drawerOpen=false;route()});
-  v.querySelectorAll('[data-dedit]').forEach(el=>el.onclick=()=>openDuty(el.dataset.dedit));
+  v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{calView=b.dataset.view;route()});
+  v.querySelectorAll('[data-dpop]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();dutyPop(el.dataset.dpop,el)});
   $('todayBtn').onclick=()=>openDay(t);
   if($('evAdd'))$('evAdd').onclick=()=>openEvent(null,(t>=p.start&&t<=p.end)?t:p.start);
   v.querySelectorAll('[data-ev]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();openEvent(el.dataset.ev,null,el.dataset.pid)});
@@ -751,6 +738,20 @@ function fitDuty(root){(root||document).querySelectorAll('.dty').forEach(el=>{
   const order=[...kids.filter(k=>k.classList.contains('dn0')).reverse(),...kids.filter(k=>k.classList.contains('dn1')).reverse()];
   let n=0;for(const k of order){if(!over())break;k.style.display='none';n++;more.textContent='+'+n}
 })}
+// 날짜 옆 당직 이름을 누르면 그날 당직자만 작은 창으로
+function dutyPop(d,anchor){
+  let el=$('dpop');if(!el){el=document.createElement('div');el.id='dpop';document.body.appendChild(el);
+    document.addEventListener('click',e=>{if(!e.target.closest('#dpop'))el.classList.add('hidden')});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')el.classList.add('hidden')});
+    window.addEventListener('scroll',()=>el.classList.add('hidden'),true)}
+  const str=(S.duty||{})[d];if(!str)return;
+  el.innerHTML=`<div class="dph"><b>${md(d)} (${DOWK[dowOf(d)]}) 당직</b>${amAdmin()?'<button id="dpEdit">수정</button>':''}</div>${dutyHtml(str).replace(/ title="[^"]*"/,'').replace('class="dty"','class="dgrid"')}`;
+  el.classList.remove('hidden');
+  const r=anchor.getBoundingClientRect(),w=Math.min(240,window.innerWidth-16);el.style.width=w+'px';
+  el.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+  const h=el.offsetHeight;el.style.top=(r.bottom+6+h>window.innerHeight?Math.max(8,r.top-6-h):r.bottom+6)+'px';
+  if($('dpEdit'))$('dpEdit').onclick=()=>{el.classList.add('hidden');openDuty(d)};
+}
 function openDay(d){drawerDate=d;drawerOpen=true;renderDrawer()}
 function renderDrawer(){
   let bg=$('drwBg'),dw=$('drw');
