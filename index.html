@@ -261,7 +261,9 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 #ckAlarm .cka-bar button{border:0;border-radius:999px;background:#fff;color:#e03131;font-weight:800;font-size:13.5px;padding:7px 14px;cursor:pointer;white-space:nowrap}
 #ckAlarm .cka-bar small{font-weight:600;opacity:.75}
 .cki small{font-size:11px;color:var(--sub);font-weight:500}
-.ckp{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff1e6;color:#d9480f;margin-left:6px}.tamc{margin-bottom:14px}.tamh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.tamh b{font-size:15px}.tamh .btn{margin-left:auto}
+.ckp{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff1e6;color:#d9480f;margin-left:6px}.vrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.vrow .inp{margin:0}.vrow .vurl{flex:1 1 auto;min-width:0}.vrow .vkw{width:170px;flex:none}.vrow .vch{width:90px;flex:none}
+.vx{border:0;background:none;color:var(--sub);font-size:15px;cursor:pointer;padding:4px 6px}.vx:hover{color:var(--red)}
+.tamc{margin-bottom:14px}.vtx{font-size:13px;word-break:break-all}.vtx a{color:#3182f6;text-decoration:none}.tamh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.tamh b{font-size:15px}.tamh .btn{margin-left:auto}
 .tamt{margin:0;padding:14px 16px;background:#f7f8fa;border-radius:10px;font-family:inherit;font-size:14px;line-height:1.7;white-space:pre-wrap;color:var(--text)}
 .ckp.late{background:#e03131;color:#fff}.ckp.ok{background:#ebfbee;color:#2b8a3e}
 .mbadge{display:inline-block;margin-left:auto;background:#e5484d;color:#fff;font-size:11px;font-weight:800;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 6px;vertical-align:2px}
@@ -494,6 +496,7 @@ function subscribe(){
     R('sales').on('value',s=>{S.sales=s.val()||{};rerender()});
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
     R('off').on('value',s=>{S.off=s.val()||{};rerender();updateBadges()});
+    R('config/blogApi').on('value',s=>{blogApi=s.val()||null});
   });
 }
 function rerender(){if(me&&curPage&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
@@ -1261,7 +1264,7 @@ function preOff(){if(!me||(S.members[me]||{}).role==='팀장')return;const n=new
   if(!seen&&!onIt&&$('modal').classList.contains('hidden')){try{localStorage.setItem(flag,'1')}catch(e){}
     repDate=tm;repWho=me;repTab='am';location.hash='daily';toast(`내일(${md(tm)}) ${k}입니다. 내일 출근보고를 지금 저장해 주세요.`)}}
 setInterval(()=>{if(me){ckAlarm();preOff();if(curPage==='calendar')rerender()}},20000);
-const repTyping=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#view')&&a.tagName==='INPUT'};
+const repTyping=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#view')&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')};
 const man=n=>Math.round((Number(n)||0)/10000);   // 원 → 만원
 const fmtMan=n=>(Number(n)||0).toLocaleString('ko-KR');
 const callMembers=ids=>ids.filter(m=>(S.members[m]||{}).role!=='팀장');   // 팀장은 컨택·생성 목표 없음
@@ -1322,6 +1325,62 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
   return L.join('\n')}
 // 받은 보고 (팀장): 출근보고 / 퇴근보고 중 하나만 골라 팀원 보고를 나란히
 let inboxKind=null;
+const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+// ── 바이럴 보고 ── daily/{날짜}/{mid}/vir = {blog:[{url,kw,chars}], sns:[url], kin:[url]}
+const virDrafts={};
+const virOf=(d,mid)=>((((S.daily||{})[d]||{})[mid]||{}).vir)||null;
+const virLines=t=>String(t||'').split(/\s+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
+function virText(m,x){const L=[`${m.name} ${m.role||''}`.trim()];x=x||{};const b=x.blog||[],sn=x.sns||[],k=x.kin||[];
+  L.push('블로그 - '+(b.length?b.length+'건':'X'));b.forEach(o=>{const t=[o.kw,o.chars?'글자수 : '+Number(o.chars).toLocaleString('ko-KR'):''].filter(Boolean).join(' / ');L.push(o.url+(t?` (${t})`:''))});
+  L.push('SNS - '+(sn.length?sn.length+'건':'X'));sn.forEach(u=>L.push(u));
+  L.push('지식인 - '+(k.length?k.length+'건':'X'));k.forEach(u=>L.push(u));return L.join('\n')}
+function teamViralText(d){return ['게임강남 5팀','',''].concat(...sortedMembers().map(([id,m],i)=>[virText(m,virOf(d,id))].concat(i<sortedMembers().length-1?['','']:[]))).join('\n')}
+function renderViral(v,tabH,d){
+  const who=repWho,ok=who===me||amAdmin(),key=d+'|'+who,saved=virOf(d,who);
+  const dr=virDrafts[key]||(virDrafts[key]={blog:((saved||{}).blog||[]).map(o=>Object.assign({},o)),sns:((saved||{}).sns||[]).join('\n'),kin:((saved||{}).kin||[]).join('\n')});
+  if(!dr.blog.length)dr.blog.push({url:'',kw:'',chars:''});
+  const whoBtns=amAdmin()?sortedMembers().map(([id,m])=>[id,m.name]):[[me,(S.members[me]||{}).name||'']];
+  const r=((((S.daily||{})[d]||{})[who]||{}).rep||{}).viral,dis=ok?'':' disabled';
+  v.innerHTML=tabH+`<div class="calbar"><div class="l">
+      <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
+      ${whoBtns.length>1?`<div class="seg">${whoBtns.map(([k,n])=>`<button class="${who===k?'on':''}" data-rwho="${k}">${esc(n)}</button>`).join('')}</div>`:''}
+      <span class="rstat${r?' ok':''}">${r?'저장함 '+new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 저장 안 함'}</span>
+      ${ok?'<button class="btn sm" id="virSave">저장</button>':''}
+    </div></div>
+    <div class="repgrid"><div>
+      <div class="card"><h3>블로그 <span class="muted">링크를 붙여 넣으면 줄이 생깁니다 · 여러 개 한 번에 붙여 넣어도 됩니다</span></h3>
+        <div id="virBlog">${dr.blog.map((o,i)=>`<div class="vrow" data-i="${i}"><input class="inp vurl" placeholder="https://blog.naver.com/..." value="${esc(o.url||'')}"${dis}><input class="inp vkw" placeholder="키워드" value="${esc(o.kw||'')}"${dis}><input class="inp r vch" placeholder="글자수" inputmode="numeric" value="${o.chars?Number(o.chars).toLocaleString('ko-KR'):''}"${dis}>${ok?'<button class="vx" title="이 줄 지우기">✕</button>':''}</div>`).join('')}</div>
+        ${ok?'<button class="btn ghost sm" id="virAdd">＋ 블로그 줄 추가</button>':''}</div>
+      <div class="card"><h3>SNS <span class="muted">인스타·유튜브 등 링크, 한 줄에 하나</span></h3><textarea class="inp ta" id="virSns" rows="4"${dis}>${esc(dr.sns)}</textarea></div>
+      <div class="card"><h3>지식인 <span class="muted">링크, 한 줄에 하나</span></h3><textarea class="inp ta" id="virKin" rows="3"${dis}>${esc(dr.kin)}</textarea></div>
+    </div>
+    <div class="card"><h3>바이럴 보고 <span class="muted">미리보기</span></h3><pre class="tamt" id="virPrev"></pre></div></div>`;
+  const cur=()=>({blog:dr.blog.filter(o=>o.url.trim()).map(o=>({url:o.url.trim(),kw:(o.kw||'').trim()||null,chars:toNum(o.chars)||null})),sns:virLines(dr.sns),kin:virLines(dr.kin)});
+  const prev=()=>{$('virPrev').textContent=virText(S.members[who]||{},cur())};prev();
+  v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
+  v.querySelectorAll('[data-rwho]').forEach(b=>b.onclick=()=>{repWho=b.dataset.rwho;route()});
+  $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
+  if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
+  if(!ok)return;
+  const box=$('virBlog');
+  box.querySelectorAll('.vrow').forEach(row=>{const i=+row.dataset.i,o=dr.blog[i];
+    const u=row.querySelector('.vurl');
+    u.addEventListener('input',()=>{const L=virLines(u.value);if(L.length>1){dr.blog.splice(i,1,...L.map(x=>({url:x,kw:'',chars:''})));route();L.forEach(x=>blogFetch(key,x));return}o.url=u.value;prev()});
+    u.addEventListener('change',()=>{if(/^https?:\/\//.test(o.url.trim())&&!o.kw&&!o.chars)blogFetch(key,o.url.trim())});
+    row.querySelector('.vkw').addEventListener('input',e=>{o.kw=e.target.value;prev()});
+    row.querySelector('.vch').addEventListener('input',e=>{o.chars=toNum(e.target.value)||'';prev()});
+    const x=row.querySelector('.vx');if(x)x.onclick=()=>{dr.blog.splice(i,1);route()}});
+  $('virAdd').onclick=()=>{dr.blog.push({url:'',kw:'',chars:''});route();const L=v.querySelectorAll('.vurl');L[L.length-1].focus()};
+  $('virSns').addEventListener('input',e=>{dr.sns=e.target.value;prev()});$('virKin').addEventListener('input',e=>{dr.kin=e.target.value;prev()});
+  $('virSave').onclick=async()=>{const x=cur();
+    try{await R(`daily/${d}/${who}`).update({vir:x,'rep/viral':{text:virText(S.members[who]||{},x),at:Date.now()}});virDrafts[key]={blog:x.blog.map(o=>Object.assign({},o)),sns:x.sns.join('\n'),kin:x.kin.join('\n')};S.daily[d]=S.daily[d]||{};S.daily[d][who]=Object.assign({},S.daily[d][who],{vir:x});toast('저장했습니다. 팀장 화면에 바로 보입니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
+}
+// 블로그 글 키워드·글자수 자동 불러오기 (config/blogApi 주소가 있을 때만)
+let blogApi=null;
+async function blogFetch(key,url){if(!blogApi)return;const dr=virDrafts[key];if(!dr)return;
+  try{const r=await fetch(blogApi+(blogApi.includes('?')?'&':'?')+'url='+encodeURIComponent(url)).then(x=>x.json());
+    const o=dr.blog.find(b=>b.url.trim()===url);if(!o||r.error)return;if(!o.kw&&r.keyword)o.kw=r.keyword;if(!o.chars&&r.chars)o.chars=r.chars;
+    if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()}catch(e){}}
 // 저장된 보고 글을 읽기 쉽게: 핵심 숫자 칩 + 항목별 칸 + 일정 줄 정리 (글을 고쳤어도 읽을 수 있는 만큼만)
 function repView(text,kind,who){
   const lines=String(text).replace(/^\[[^\]]*\][^\n]*\n+/,'').split('\n');
@@ -1365,13 +1424,13 @@ function renderInbox(v,tabH,d){
   const dy=(S.daily||{})[d]||{},ms=sortedMembers().filter(([,m])=>m.role!=='팀장'),k=inboxKind,tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
   const done=ms.filter(([id])=>((dy[id]||{}).rep||{})[k]).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
-      <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button></div>
-      <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k==='am'?'<button class="btn sm" id="tamCopy" title="상담·회수·추가 일정으로 5팀 출근 보고를 만들어 복사합니다">📋 팀장방 보고</button>':''}</div></div>
-    <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:offOf(d,id)?`<span class="rstat" style="margin-left:auto">${esc(offOf(d,id))}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?repView(x.text,k,m.name):offOf(d,id)?`<div class="rnone">오늘 ${esc(offOf(d,id))}입니다.</div>`:`<div class="rnone">아직 ${k==='am'?'출근':'퇴근'}보고를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
+      <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
+      <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k!=='pm'?`<button class="btn sm" id="tamCopy">📋 팀장방 보고</button>`:''}</div></div>
+    <div class="inbox">${ms.map(([id,m])=>{const x=((dy[id]||{}).rep||{})[k];return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${tm(x.at)}</span>`:offOf(d,id)?`<span class="rstat" style="margin-left:auto">${esc(offOf(d,id))}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?(k==='viral'?`<pre class="tamt vtx">${linkify(x.text)}</pre>`:repView(x.text,k,m.name)):offOf(d,id)?`<div class="rnone">오늘 ${esc(offOf(d,id))}입니다.</div>`:`<div class="rnone">아직 ${k==='am'?'출근보고':k==='pm'?'퇴근보고':'바이럴 보고'}를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
-  if($('tamCopy'))$('tamCopy').onclick=()=>{const t=teamAmText(d);
-    openModal(`<h1 style="font-size:17px">팀장방 보고</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · 팀원 캘린더의 상담·회수·추가 일정으로 자동 작성</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">📋 복사</button></div>`);
+  if($('tamCopy'))$('tamCopy').onclick=()=>{const t=k==='viral'?teamViralText(d):teamAmText(d);
+    openModal(`<h1 style="font-size:17px">팀장방 보고 · ${k==='viral'?'바이럴':'출근'}</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · ${k==='viral'?'각자 저장한 바이럴 보고를 모아 자동 작성':'팀원 캘린더의 상담·회수·추가 일정으로 자동 작성'}</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">📋 복사</button></div>`);
     $('mCancel').onclick=closeModal;
     $('mSave').onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}closeModal();toast('복사했습니다. 팀장방에 붙여 넣으세요.')}};
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
@@ -1381,8 +1440,8 @@ RENDER.daily=function(v){
   if(!repDate)repDate=todayStr();if(!repWho||repWho==='all'||!S.members[repWho])repWho=me;   // 팀 전체 보기 없앰 (팀 보고는 받은 보고에서)
   const tabs=repTabs();
   const tabH=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${repTab===k?'on':''}" data-rtab="${k}">${n}</button>`).join('')}</div>`;
-  if(repTab==='viral'){v.innerHTML=tabH+'<div class="card placeholder"><b>바이럴 보고</b>양식을 정하면 세팅합니다.</div>';v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});return}
-  const d=repDate;sortedPeriods().forEach(([k])=>ensureCal(k));ensureDaily(d);ensureDaily(addD(d,1));
+  const d=repDate;
+  if(repTab==='viral'){ensureDaily(d);renderViral(v,tabH,d);return}sortedPeriods().forEach(([k])=>ensureCal(k));ensureDaily(d);ensureDaily(addD(d,1));
   if(repTab==='inbox'){renderInbox(v,tabH,d);return}
   const who=repWho,team=who==='all',mids=callMembers(team?sortedMembers().map(x=>x[0]):[who]),dy=(S.daily||{})[d]||{};
   const ev=repEvents(d,who),am=repTab==='am',key=am?'goal':'done';
