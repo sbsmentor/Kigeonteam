@@ -133,10 +133,11 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .dd2{font-size:12px;font-weight:700;color:var(--sub2)}.dc.sat .dd2,.drow.sat>span{color:#3182f6}.dc.sun .dd2,.drow.sun>span{color:var(--red)}
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;font-size:11.5px;font-weight:700;line-height:20px}
 .dgrid span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calm .dgrid{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12.5px;line-height:24px}
+.drow .dgrid,.calm .dgrid{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12.5px;line-height:24px}
+.drow .dgrid{grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px}
 .dcd[data-dedit]{cursor:pointer}.cd.dcd[data-dedit]:hover{border-color:var(--blue)}
 #drw .dty{cursor:default}
-.dview{min-height:30px;display:flex;align-items:center;background:#f7f8fa;border-radius:8px;padding:5px;cursor:pointer;min-width:0}.dc[data-dedit],.drow[data-dedit]{cursor:pointer}.dc[data-dedit]:hover{border-color:var(--blue)}
+.dview{min-height:30px;display:block;background:#f7f8fa;border-radius:8px;padding:5px;cursor:pointer;min-width:0}.dc[data-dedit],.drow[data-dedit]{cursor:pointer}.dc[data-dedit]:hover{border-color:var(--blue)}
 .drow .dview{flex:1}.dempty{color:#b0b8c1;font-size:12px}
 .dmh{display:flex;align-items:center;gap:8px;margin-bottom:14px}.dnav{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;font-size:18px;color:var(--sub2);cursor:pointer}
 .dst{margin-left:auto;font-size:12px;color:var(--sub)}.dst.ok{color:var(--green)}.dst.bad{color:var(--red)}
@@ -1106,11 +1107,11 @@ function renderDutyAdmin(v,tabs){
   const p=S.periods[dutyPid],i=ps.findIndex(x=>x[0]===dutyPid),duty=S.duty||{},t=todayStr();
   const cell=d=>{const w=dowOf(d),cls=w===6?' sat':w===0?' sun':'';
     if(d<p.start||d>p.end)return `<div class="dc out${cls}"></div>`;
-    return `<div class="dc${cls}${d===t?' today':''}"><div class="dd2">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</div><div class="dview">${dutyHtml(duty[d])||'<span class="dempty">＋ 입력</span>'}</div></div>`.replace('<div class="dc','<div data-dedit="'+d+'" class="dc')};
+    return `<div class="dc${cls}${d===t?' today':''}"><div class="dd2">${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</div><div class="dview">${duty[d]?dutyHtml(duty[d]).replace(/ title="[^"]*"/,'').replace('class="dty"','class="dgrid"'):'<span class="dempty">＋ 입력</span>'}</div></div>`.replace('<div class="dc','<div data-dedit="'+d+'" class="dc')};
   let grid='';
   if(window.innerWidth>760){const s0=addD(p.start,-dowOf(p.start)),e0=addD(p.end,6-dowOf(p.end));
     grid='<div class="dcal">'+DOWK.map((k,x)=>`<div class="ch${x===6?' sat':x===0?' sun':''}">${k}</div>`).join('');for(let d=s0;d<=e0;d=addD(d,1))grid+=cell(d);grid+='</div>'}
-  else{grid='<div class="dlist">';for(let d=p.start;d<=p.end;d=addD(d,1)){const w=dowOf(d);grid+=`<div data-dedit="${d}" class="drow${w===6?' sat':w===0?' sun':''}"><span>${md(d)} (${DOWK[w]})</span><div class="dview">${dutyHtml(duty[d])||'<span class="dempty">＋ 입력</span>'}</div></div>`}grid+='</div>'}
+  else{grid='<div class="dlist">';for(let d=p.start;d<=p.end;d=addD(d,1)){const w=dowOf(d);grid+=`<div data-dedit="${d}" class="drow${w===6?' sat':w===0?' sun':''}"><span>${md(d)} (${DOWK[w]})</span><div class="dview">${duty[d]?dutyHtml(duty[d]).replace(/ title="[^"]*"/,'').replace('class="dty"','class="dgrid"'):'<span class="dempty">＋ 입력</span>'}</div></div>`}grid+='</div>'}
   v.innerHTML=tabs+`<div class="card"><div class="calbar" style="margin-bottom:10px"><div class="l"><div class="pnav"><button id="dPrev"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name)} 당직<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="dNext"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div></div></div>
     <p class="muted" style="margin:0 0 10px">날짜를 누르면 당직 창이 열립니다.</p>${grid}</div>`;
   $('dPrev').onclick=()=>{dutyPid=ps[i-1][0];route()};$('dNext').onclick=()=>{dutyPid=ps[i+1][0];route()};
