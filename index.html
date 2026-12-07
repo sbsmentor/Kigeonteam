@@ -531,12 +531,10 @@ RENDER.calendar=function(v){
   const legend=calView==='team'
     ?sortedMembers(true).filter(([id,m])=>m.active!==false).map(([id,m])=>`<span class="lg"><i style="background:${memCol(id)[1]}"></i>${esc(m.name)}</span>`).join('')
     :Object.entries(ETYPES).map(([k,c])=>`<span class="lg"><i style="background:${c[1]}"></i>${k}</span>`).join('');
-  const wkOf=d=>Math.floor((new Date(addD(d,-dowOf(d))+'T00:00:00')-new Date(addD(p.start,-dowOf(p.start))+'T00:00:00'))/6048e5)+1;
   const dayCell=(d)=>{
     const i=dowOf(d),cls=(i===6?' sat':i===0?' sun':'');
     if(!(d>=p.start&&d<=p.end))return `<div class="cd out${cls}"><div class="dn"><b>${+d.slice(8)}</b></div></div>`;
-    const first=d===p.start||i===0;
-    return `<div class="cd${cls}${d===t?' today':''}${calView==='me'?' add':''}" data-day="${d}"><div class="dn"><b>${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</b>${first?`<span class="wkl">${wkOf(d)}주차</span>`:''}${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}" title="당직 입력">당직 ✎</button>`:''}</div>${duty[d]?`<div class="du">당직 ${esc(duty[d])}</div>`:''}${(byDay[d]||[]).map(([id,e])=>evChip(id,e)).join('')}${calView==='me'?'<span class="plus">＋</span>':''}</div>`;
+    return `<div class="cd${cls}${d===t?' today':''}${calView==='me'?' add':''}" data-day="${d}"><div class="dn"><b>${d===p.start||+d.slice(8)===1?md(d):+d.slice(8)}</b>${amAdmin()&&calView==='team'?`<button class="dbtn" data-duty="${d}" title="당직 입력">당직 ✎</button>`:''}</div>${duty[d]?`<div class="du">당직 ${esc(duty[d])}</div>`:''}${(byDay[d]||[]).map(([id,e])=>evChip(id,e)).join('')}${calView==='me'?'<span class="plus">＋</span>':''}</div>`;
   };
   let body='';
   if(window.innerWidth>760){
