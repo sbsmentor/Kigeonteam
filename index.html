@@ -177,6 +177,13 @@ header h2 .mbadge{margin-left:8px}
 .okb{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--sub2)}
 .okb.on{background:var(--green);border-color:var(--green);color:#fff}
 .csf{background:#f5f9ff;border-bottom:1px solid #e5ecf7;padding:6px 16px 14px}
+.csgrid.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.csrp{background:#fff;border:1px solid #e5ecf7;border-radius:12px;padding:12px 14px;margin-top:8px}
+.csrp .rh{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:8px}
+.csrp .rr{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font-size:13px;margin-bottom:5px;min-height:30px}
+.csrp .rr span,.csrp .rl{color:var(--sub2);font-weight:700;font-size:12.5px}.csrp .rl{margin:8px 0 5px}
+.csrp .inp{height:32px}.csrp .inp.ta{height:auto}
+@media (max-width:980px){.csgrid.two{grid-template-columns:1fr}}
 .frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .fl{width:64px;font-size:12.5px;font-weight:700;color:var(--sub2)}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--sub2)}
@@ -809,27 +816,42 @@ function drawCsForm(pid,id){
   if(!csDraft)csDraft=Object.assign({},e.cs||{});
   const d=csDraft,chip=(k,val)=>`<button class="chip${d[k]===val?' on':''}" data-k="${k}" data-v="${val}"${own?'':' disabled'}>${val}</button>`;
   const needCol=d.result==='COD'||d.result==='미등록';
-  box.innerHTML=`
+  const showRep=d.visit==='방문'&&!!d.result;
+  box.innerHTML=`<div class="csgrid${showRep?' two':''}"><div class="csl">
     <div class="frow"><span class="fl">방문</span>${chip('visit','방문')}${chip('visit','취소')}</div>
     ${d.visit==='방문'?`<div class="frow"><span class="fl">결과</span>${chip('result','완납')}${chip('result','COD')}${chip('result','미등록')}</div>`:''}
     ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):''}"${own?'':' disabled'}><span class="muted">원</span></div>`:''}
     ${d.visit==='방문'&&d.result==='COD'?`<div class="frow"><span class="fl">입금액</span><input class="inp r money" id="csPaid" inputmode="numeric" style="max-width:200px" value="${d.paid?won(d.paid):''}"${own?'':' disabled'}><span class="muted">원 · 잔액 <b id="csBal">${won(Math.max(0,(d.amount||0)-(d.paid||0)))}</b>원</span></div>`:''}
-    ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">등록 내용</span><input class="inp" id="csDetail" style="max-width:320px" value="${esc(d.detail||'')}"${own?'':' disabled'}><span class="muted">예: 4+2 교상 20</span></div>`:''}
     ${d.visit==='취소'||d.result==='미등록'?`<div class="frow"><span class="fl">사유</span><input class="inp" id="csReason" value="${esc(d.reason||'')}"${own?'':' disabled'}></div>`:''}
     ${needCol?`<div class="frow"><span class="fl">회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">저장하면 담당자 캘린더에 "회수" 일정이 생깁니다</span></div>`:''}
     ${d.visit==='방문'&&(d.result==='완납'||d.result==='COD')?'':`<div class="frow"><span class="fl">재컨택</span><input class="inp" id="csRecD" type="date" style="max-width:170px" value="${esc(d.recDate||'')}"${adm?'':' disabled'}><input class="inp" id="csRecT" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.recTime||'')}"${adm?'':' disabled'}><span class="muted">${adm?'팀장 입력 · 담당자 캘린더에 "재상담" 일정이 생깁니다':'팀장이 정해 줍니다'}</span></div>`}
+    </div>${showRep?`<div class="csrp"><div class="rh">[상담 결과 보고]<button class="btn ghost sm" id="repCopy">보고 복사</button></div>
+      <div class="rr"><span>상담자</span><b>${esc((S.members[e.owner]||{}).name||'')}</b></div>
+      <div class="rr"><span>내담자</span><b>${esc(e.name||'')}</b></div>
+      <div class="rr"><span>DB종류</span><input class="inp" id="csDb" value="${esc(d.db||'')}"${own?'':' disabled'}></div>
+      <div class="rr"><span>결과</span><b id="repRes"></b></div>
+      <div class="rr"><span>견적</span><input class="inp" id="csDetail" value="${esc(d.detail||'')}"${own?'':' disabled'}></div>
+      <div class="rr"><span>납부기한</span><b id="repDue"></b></div>
+      <div class="rr"><span>체크날짜</span><b id="repChk"></b></div>
+      <div class="rl">내용(상황/전략)</div><textarea class="inp ta" id="csRep" rows="7"${own?'':' disabled'}>${esc(d.report||'')}</textarea></div>`:''}</div>
     <div class="err" id="csErr"></div>
     ${own||adm?`<div class="frow" style="justify-content:flex-end"><button class="btn ghost sm" id="csCancel">닫기</button><button class="btn sm" id="csSave">저장</button></div>`:''}`;
   box.onclick=ev=>ev.stopPropagation();
-  const keep=()=>{const g=i=>$(i)?$(i).value:undefined;if(g('csAmt')!==undefined)d.amount=toNum(g('csAmt'));if(g('csDetail')!==undefined)d.detail=g('csDetail');if(g('csPaid')!==undefined)d.paid=toNum(g('csPaid'));if(g('csReason')!==undefined)d.reason=g('csReason');
+  const keep=()=>{const g=i=>$(i)?$(i).value:undefined;if(g('csAmt')!==undefined)d.amount=toNum(g('csAmt'));if(g('csDetail')!==undefined)d.detail=g('csDetail');if(g('csDb')!==undefined)d.db=g('csDb');if(g('csRep')!==undefined)d.report=g('csRep');if(g('csPaid')!==undefined)d.paid=toNum(g('csPaid'));if(g('csReason')!==undefined)d.reason=g('csReason');
     if(g('csColD')!==undefined){d.colDate=g('csColD');d.colTime=g('csColT')}if(g('csRecD')!==undefined){d.recDate=g('csRecD');d.recTime=g('csRecT')}};
   box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.k,val=b.dataset.v;d[k]=d[k]===val?null:val;if(k==='visit'&&d.visit!=='방문'){d.result=null}drawCsForm(pid,id)});
   moneyInputs(box);
   const bal=()=>{if($('csBal'))$('csBal').textContent=won(Math.max(0,toNum(($('csAmt')||{}).value)-toNum(($('csPaid')||{}).value)))};
   box.querySelectorAll('input.money').forEach(i=>i.addEventListener('calc',bal));
+  const rep=()=>{if(!$('repRes'))return;keep();$('repRes').textContent=resText(d);const dd=d.colDate?d.colDate.slice(5).replace('-','.'):'';$('repDue').textContent=dd||'—';$('repChk').textContent=dd||'—'};
+  box.querySelectorAll('input,textarea').forEach(i=>i.addEventListener('input',rep));box.querySelectorAll('input.money').forEach(i=>i.addEventListener('calc',rep));rep();
+  if($('repCopy'))$('repCopy').onclick=async()=>{keep();const t=repText(e,d);try{await navigator.clipboard.writeText(t);toast('보고를 복사했습니다.')}catch(er){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('보고를 복사했습니다.')}catch(_){$('csErr').textContent='복사하지 못했습니다.'}ta.remove()}};
   if($('csCancel'))$('csCancel').onclick=()=>{csOpen=null;csDraft=null;route()};
   if($('csSave'))$('csSave').onclick=async()=>{keep();try{await saveCs(pid,id,e,d);csOpen=null;csDraft=null;route();toast('저장했습니다.')}catch(er){$('csErr').textContent=er.message}};
 }
+function resText(c){if(!c.result)return '';if(c.result==='COD')return c.amount?`COD(${won(c.paid||0)}/${won(Math.max(0,(c.amount||0)-(c.paid||0)))})`:'COD';return c.result}
+function repText(e,c){const dd=c.colDate?c.colDate.slice(5).replace('-','.'):'';
+  return ['[상담 결과 보고]','','상담자 : '+((S.members[e.owner]||{}).name||''),'내담자 : '+(e.name||''),'DB종류 : '+(c.db||''),'결과 : '+resText(c),'견적 : '+(c.detail||''),'납부기한 : '+dd,'체크날짜 : '+dd,'','내용(상황/전략)',(c.report||'').trim()].join('\n').trim()}
 async function saveCs(pid,id,e,d){
   const ct=normTime(d.colTime),rt=normTime(d.recTime);
   if(ct===null||rt===null)throw new Error('시간은 24시간 기준 14:00, 11:30처럼 넣어 주세요.');
@@ -838,7 +860,7 @@ async function saveCs(pid,id,e,d){
     reason:(d.visit==='취소'||d.result==='미등록')&&d.reason?d.reason.trim():null,
     colDate:needCol&&d.colDate?d.colDate:null,colTime:needCol&&d.colDate?ct:null,
     recDate:d.recDate||null,recTime:d.recDate?rt:null,ok:(e.cs||{}).ok||null,okAt:(e.cs||{}).okAt||null,
-    detail:d.visit==='방문'&&d.result&&d.detail?d.detail.trim():null,paid:d.visit==='방문'&&d.result==='COD'&&d.paid?d.paid:null};
+    detail:d.visit==='방문'&&d.result&&d.detail?d.detail.trim():null,db:d.visit==='방문'&&d.result&&d.db?d.db.trim():null,report:d.visit==='방문'&&d.result&&d.report&&d.report.trim()?d.report:null,paid:d.visit==='방문'&&d.result==='COD'&&d.paid?d.paid:null};
   if(!amAdmin()){cs.recDate=(e.cs||{}).recDate||null;cs.recTime=(e.cs||{}).recTime||null}
   if(cs.result==='완납'||cs.result==='COD'){cs.recDate=null;cs.recTime=null}   // 완납·COD는 재컨택 없음
   if(cs.result==='COD'&&cs.paid&&cs.amount&&cs.paid>cs.amount)throw new Error('입금액이 수강료보다 큽니다.');
