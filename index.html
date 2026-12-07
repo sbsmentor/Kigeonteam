@@ -150,6 +150,11 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .ra{font-size:12.5px;color:var(--sub2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp{font-size:11.5px;font-weight:800;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:1px 7px}.rp.full{color:#fff;background:var(--blue)}
 .rr{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}.rr.g{background:#e7f6ec;color:var(--green)}.rr.b{background:#e8f3ff;color:var(--blue)}.rr.r{background:#fdecec;color:var(--red)}.rr.n{background:#f2f4f6;color:var(--sub)}
+.rmoney{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rmoney>div{background:#f7f8fa;border-radius:8px;padding:7px 9px}.rmoney span{display:block;font-size:11px;color:var(--sub)}.rmoney b{font-size:15px;font-variant-numeric:tabular-nums}
+.rmoney .zero b{color:#b0b8c1}.rmoney .neg b{color:var(--red)}
+.rfun{background:#f7f8fa;border-radius:10px;padding:8px 10px}.rfun+.rfun{margin-top:6px}.rfn{font-size:12px;font-weight:800;margin-bottom:4px}
+.rfs{display:flex;align-items:center;gap:6px}.rfs>div{flex:1}.rfs span{display:block;font-size:11px;color:var(--sub)}.rfs b{font-size:15px;font-variant-numeric:tabular-nums}.rfs b small{font-size:11px;color:var(--sub);font-weight:700;margin-left:1px}.rfs i{font-style:normal;color:#b0b8c1}
+.rfs .hi b{color:var(--blue)}.rbar{height:5px;background:#e5e8eb;border-radius:9px;margin-top:6px;overflow:hidden}.rbar i{display:block;height:100%;background:var(--blue);border-radius:9px}.rbar i.ok{background:var(--green)}
 .rl.tot{font-weight:800;color:var(--text)}
 .rnone{font-size:13px;color:var(--sub);padding:14px 0 4px}
 .ibt{white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.6;background:#f7f8fa;border-radius:10px;padding:10px 12px;margin:8px 0 0;max-height:none;overflow:visible}
@@ -1089,9 +1094,18 @@ function repView(text,kind,who){
   else{const net=g(/→ 순 ([\d,]+)/),vs=g(/가망 [\d,]+ 대비 (\d+)%/),reg=g(/등록 (\d+)건/),mk=g(/→ 상담확보 (\d+)/),r=g(/달성 ([\d.]+)%/);
     if(net)chips.push(['오늘 순매출',net,1]);if(vs)chips.push(['가망 대비',vs+'%']);if(reg)chips.push(['등록',reg+'건']);if(mk)chips.push(['상담확보',mk]);else if(r)chips.push(['달성률',r+'%']);}
   const TY=/(상담|재상담|추가|회수)/;
-  let html='',open=false;
+  let html='',open=false,sec='';
   lines.forEach(l=>{const t=l.trim();if(!t)return;
-    if(t.startsWith('■')){if(open)html+='</div>';html+=`<div class="rs"><div class="rsh">${esc(t.replace(/^■\s*/,''))}</div>`;open=true;return}
+    if(t.startsWith('■')){if(open)html+='</div>';sec=t.replace(/^■\s*/,'');html+=`<div class="rs"><div class="rsh">${esc(sec)}</div>`;open=true;return}
+    // 금일 매출: 신규·추가·회수·환불 네 칸 (순매출·가망 대비·등록은 위 숫자 칸에 있음)
+    const mm=t.match(/^신규 ([\d,]+) · 추가 ([\d,]+) · 회수 ([\d,]+) · 환불 ([\d,]+)/);
+    if(mm){html+=`<div class="rmoney">${[['신규',mm[1]],['추가',mm[2]],['회수',mm[3]],['환불',mm[4],1]].map(([k,v,neg])=>`<div class="${neg&&v!=='0'?'neg':''}${v==='0'?' zero':''}"><span>${k}</span><b>${neg&&v!=='0'?'−':''}${v}</b></div>`).join('')}</div>`;return}
+    if(/^(가망 [\d,]+ 대비|등록 \d+건)/.test(t))return;
+    // 컨택 · 생성 → 상담확보 (목표 대비 막대)
+    const cm=t.match(/^(?:(\S+) )?컨택 (\d+) · 생성 (\d+) → 상담확보 (\d+)(?: \(목표 (\d+)\))?/);
+    if(cm){const [,who2,c,g2,m2,goal]=cm,pct=goal?Math.min(100,Math.round(m2/goal*100)):null;
+      html+=`<div class="rfun">${who2&&who2!=='팀'?`<div class="rfn">${esc(who2)}</div>`:''}<div class="rfs"><div><span>컨택</span><b>${c}</b></div><i>→</i><div><span>생성</span><b>${g2}</b></div><i>→</i><div class="hi"><span>상담확보</span><b>${m2}${goal?`<small>/${goal}</small>`:''}</b></div></div>${goal?`<div class="rbar"><i class="${+m2>=+goal?'ok':''}" style="width:${pct}%"></i></div>`:''}</div>`;return}
+    if(/^팀 합계 컨택/.test(t)){html+=`<div class="rl tot">${esc(t)}</div>`;return}
     if(!open){html+='<div class="rs">';open=true}
     const m=t.match(/^(\d{1,2}시(?:\d{2})?|시간미정)\s+(.+)$/);
     if(m){let rest=m[2],pc='';const pm=rest.match(/\s(\d{1,3})%$/);if(pm){pc=pm[1];rest=rest.slice(0,-pm[0].length)}
