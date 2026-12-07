@@ -265,7 +265,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .vbrow{display:flex;align-items:center;gap:10px;padding:3px 0}.vbrow .vbl{width:56px;flex:none;font-size:13px;font-weight:700;color:var(--sub2)}.vbrow .inp{flex:1;margin:0}
 .vload{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;margin-bottom:14px;border-radius:12px;background:#191f28;color:#ffd43b;font-weight:800;font-size:15px}
 .vload small{color:#adb5bd;font-weight:500;font-size:12px}.vload i{width:18px;height:18px;border:3px solid rgba(255,212,59,.3);border-top-color:#ffd43b;border-radius:50%;animation:vspin .8s linear infinite}
-@keyframes vspin{to{transform:rotate(360deg)}}.vgrid.busy{opacity:.45;pointer-events:none}
+@keyframes vspin{to{transform:rotate(360deg)}}.vwrap.busy{opacity:.45;pointer-events:none}.vwrap .vcard{margin-bottom:14px}.vname{flex:none;font-size:12px;font-weight:800;color:var(--oc);background:#f1f3f5;border-left:3px solid var(--oc);border-radius:5px;padding:2px 7px;min-width:44px;text-align:center}.vman select.inp{margin:0 0 6px;width:auto}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}.vcard{margin:0}.vch{display:flex;align-items:center;gap:8px;margin-bottom:10px}.vch b{font-size:16px}.vch .muted{font-size:12px}
 .vsec{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.vsl{font-size:12px;font-weight:800;color:var(--sub2)}
 .vrow2{display:flex;align-items:center;gap:6px}.vrow2 .vlink{flex:1;min-width:0;font-size:13px;color:#3182f6;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vrow2 .inp{margin:0;padding:6px 8px;height:auto;font-size:13px}.vrow2 .vkw{width:150px;flex:none}.vrow2 .vch2{width:76px;flex:none}.vch2.low{border-color:#e03131;color:#e03131;background:#fff5f5}
@@ -1358,24 +1358,23 @@ async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=sortedM
     toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
 function renderViral(v,tabH,d){
   const ms=sortedMembers(),can=id=>id===me||amAdmin();
-  const card=([id,m])=>{const x=virOf(d,id)||{},b=x.blog||[],sn=x.sns||[],k=x.kin||[],ok=can(id),cnt=b.length+sn.length+k.length,man=virManual===d+'|'+id;
-    const del=(f,i)=>ok?`<button class="vx" data-vdel="${id}|${f}|${i}" title="빼기">✕</button>`:'';
-    return `<div class="card vcard"><div class="vch"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span><span class="pill${cnt?' g':''}">${cnt?cnt+'건':'없음'}</span>${ok?`<button class="btn ghost sm" data-vman="${id}" style="margin-left:auto">${man?'수기 작성 닫기':'✏️ 수기 작성'}</button>`:''}</div>
-      <div class="vsec"><span class="vsl">블로그</span>${b.length?b.map((o,i)=>`<div class="vrow2"><a href="${esc(o.url)}" target="_blank" rel="noopener" class="vlink">${esc(o.url.replace(/^https?:\/\/(www\.)?/,''))}</a><input class="inp vkw" data-ved="${id}|${i}|kw" placeholder="키워드" value="${esc(o.kw||'')}"${ok?'':' disabled'}><input class="inp r vch2${o.chars&&o.chars<2000?' low':''}" data-ved="${id}|${i}|chars" placeholder="글자수" inputmode="numeric" value="${o.chars?Number(o.chars).toLocaleString('ko-KR'):''}"${ok?'':' disabled'}>${del('blog',i)}</div>`).join(''):'<span class="muted">X</span>'}</div>
-      <div class="vsec"><span class="vsl">SNS</span>${sn.length?sn.map((u,i)=>`<div class="vrow2"><a href="${esc(u)}" target="_blank" rel="noopener" class="vlink">${esc(u.replace(/^https?:\/\/(www\.)?/,''))}</a>${del('sns',i)}</div>`).join(''):'<span class="muted">X</span>'}</div>
-      <div class="vsec"><span class="vsl">지식인</span>${k.length?k.map((u,i)=>`<div class="vrow2"><a href="${esc(u)}" target="_blank" rel="noopener" class="vlink">${esc(u.replace(/^https?:\/\/(www\.)?/,''))}</a>${del('kin',i)}</div>`).join(''):'<span class="muted">X</span>'}</div>
-      ${man?`<div class="vman"><p class="muted" style="margin:0 0 6px;font-size:12px">링크를 붙여 넣고 [추가]를 누르세요. 한 줄에 하나, 여러 개 한 번에 가능합니다.</p>
-        <label>블로그</label><textarea class="inp ta" id="vmB" rows="2" placeholder="https://blog.naver.com/..."></textarea>
-        <label>SNS (인스타·유튜브 등)</label><textarea class="inp ta" id="vmS" rows="2" placeholder="https://www.instagram.com/reel/..."></textarea>
-        <label>지식인</label><textarea class="inp ta" id="vmK" rows="2" placeholder="https://kin.naver.com/qna/detail.naver?..."></textarea>
-        <div class="row-actions" style="justify-content:flex-end"><button class="btn sm" id="vmAdd" data-vid="${id}">추가</button></div></div>`:''}</div>`};
+  const tag=id=>`<span class="vname" style="--oc:${memCol(id)[1]}">${esc((S.members[id]||{}).name||'')}</span>`;
+  const del=(id,f,i)=>can(id)?`<button class="vx" data-vdel="${id}|${f}|${i}" title="빼기">✕</button>`:'';
+  const sec=(f,title)=>{const rows=[];ms.forEach(([id])=>((virOf(d,id)||{})[f]||[]).forEach((o,i)=>rows.push([id,o,i])));const man=virManual===d+'|'+f,mine=ms.filter(([id])=>can(id));
+    return `<div class="card vcard"><div class="vch"><b>${title}</b><span class="pill${rows.length?' g':''}">${rows.length?rows.length+'건':'없음'}</span>${mine.length?`<button class="btn ghost sm" data-vman="${f}" style="margin-left:auto">${man?'닫기':'✏️ 수기 작성'}</button>`:''}</div>
+      ${rows.length?rows.map(([id,o,i])=>f==='blog'?`<div class="vrow2">${tag(id)}<a href="${esc(o.url)}" target="_blank" rel="noopener" class="vlink">${esc(o.url.replace(/^https?:\/\/(www\.)?/,''))}</a><input class="inp vkw" data-ved="${id}|${i}|kw" placeholder="키워드" value="${esc(o.kw||'')}"${can(id)?'':' disabled'}><input class="inp r vch2${o.chars&&o.chars<2000?' low':''}" data-ved="${id}|${i}|chars" placeholder="글자수" inputmode="numeric" value="${o.chars?Number(o.chars).toLocaleString('ko-KR'):''}"${can(id)?'':' disabled'}>${del(id,f,i)}</div>`
+        :`<div class="vrow2">${tag(id)}<a href="${esc(o)}" target="_blank" rel="noopener" class="vlink">${esc(o.replace(/^https?:\/\/(www\.)?/,''))}</a>${del(id,f,i)}</div>`).join(''):'<p class="muted" style="margin:4px 0">없음</p>'}
+      ${man?`<div class="vman">${mine.length>1?`<select class="inp" id="vmWho">${mine.map(([id,m])=>`<option value="${id}"${id===me?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`:`<input type="hidden" id="vmWho" value="${mine[0][0]}">`}
+        <textarea class="inp ta" id="vmTxt" rows="3" placeholder="${f==='blog'?'https://blog.naver.com/...':f==='sns'?'https://www.instagram.com/reel/...':'https://kin.naver.com/qna/detail.naver?...'}  (한 줄에 하나, 여러 개 가능)"></textarea>
+        <div class="row-actions" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" id="vmAdd" data-vf="${f}">추가</button></div></div>`:''}</div>`};
   v.innerHTML=tabH+`<div class="calbar"><div class="l">
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       ${blogApi?`<button class="btn sm" id="virLoad"${virLoading?' disabled':''}>${virLoading?'⏳ 불러오는 중…':`📥 ${md(d)} 불러오기`}</button>`:''}${amAdmin()?`<button class="btn ghost sm" id="virCopy">📋 바이럴방 보고</button>`:''}
     </div></div>
     <p class="muted" style="margin:-4px 0 12px;font-size:12px">불러오기를 누르면 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [✏️ 수기 작성]으로 넣어 주세요.</p>
     ${virLoading&&virLoading.d===d?`<div class="vload"><i></i>${esc(virLoading.t)}<small>블로그·유튜브·지식인을 읽어 오는 데 사람당 몇 초씩 걸립니다</small></div>`:''}
-    <div class="vgrid${virLoading&&virLoading.d===d?' busy':''}">${ms.map(card).join('')}</div>`;
+    <div class="repgrid vwrap${virLoading&&virLoading.d===d?' busy':''}"><div>${sec('blog','블로그')}${sec('sns','SNS')}${sec('kin','지식인')}</div>
+      <div class="card"><h3>바이럴방 보고 <span class="muted">미리보기</span></h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);virManual=null;route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);virManual=null;route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
@@ -1383,18 +1382,18 @@ function renderViral(v,tabH,d){
   if($('virCopy'))$('virCopy').onclick=()=>{const t=teamViralText(d);
     openModal(`<h1 style="font-size:17px">바이럴방 보고</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]})</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">📋 복사</button></div>`);
     $('mCancel').onclick=closeModal;$('mSave').onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}closeModal();toast('복사했습니다. 바이럴방에 붙여 넣으세요.')}};
-  v.querySelectorAll('[data-vman]').forEach(b=>b.onclick=()=>{const k=d+'|'+b.dataset.vman;virManual=virManual===k?null:k;route()});
+  v.querySelectorAll('[data-vman]').forEach(b=>b.onclick=()=>{const k=d+'|'+b.dataset.vman;virManual=virManual===k?null:k;route();const t=$('vmTxt');if(t)t.focus()});
   v.querySelectorAll('[data-ved]').forEach(i=>{const [id,ix,f]=i.dataset.ved.split('|');
     if(f==='chars')i.addEventListener('input',()=>i.classList.toggle('low',toNum(i.value)>0&&toNum(i.value)<2000));
     i.addEventListener('change',async()=>{const x=JSON.parse(JSON.stringify(virOf(d,id)||{blog:[],sns:[],kin:[]})),o=x.blog[+ix];if(!o)return;
       if(f==='chars'){const n=toNum(i.value);o.chars=n||null;i.value=n?n.toLocaleString('ko-KR'):''}else o.kw=i.value.trim()||null;
-      try{await virSave(d,id,x);toast('고쳤습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}})});
+      try{await virSave(d,id,x);const pv=v.querySelector('.vtx');if(pv)pv.innerHTML=linkify(teamViralText(d));toast('고쳤습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}})});
   v.querySelectorAll('[data-vdel]').forEach(b=>b.onclick=async()=>{const [id,f,ix]=b.dataset.vdel.split('|'),x=JSON.parse(JSON.stringify(virOf(d,id)||{blog:[],sns:[],kin:[]}));
     (x[f]||[]).splice(+ix,1);try{await virSave(d,id,x);route()}catch(er){toast('저장하지 못했습니다: '+er.message)}});
-  if($('vmAdd'))$('vmAdd').onclick=async()=>{const id=$('vmAdd').dataset.vid,B=virLines($('vmB').value),Sn=virLines($('vmS').value),K=virLines($('vmK').value);
-    if(!B.length&&!Sn.length&&!K.length){toast('링크를 넣어 주세요.');return}
-    const add={blog:[],sns:Sn,kin:K};$('vmAdd').disabled=true;$('vmAdd').textContent='추가 중…';
-    for(const u of B){let o={url:u,kw:'',chars:''};if(blogApi){try{const r=await fetch(blogApi+'?url='+encodeURIComponent(u)).then(x=>x.json());if(!r.error)o={url:r.url||u,kw:kwOf(r.title,r.keyword),chars:r.chars||''}}catch(e){}}add.blog.push(o)}
+  if($('vmAdd'))$('vmAdd').onclick=async()=>{const f=$('vmAdd').dataset.vf,id=$('vmWho').value,L=virLines($('vmTxt').value);
+    if(!L.length){toast('링크를 넣어 주세요.');return}$('vmAdd').disabled=true;$('vmAdd').textContent='추가 중…';
+    const add={blog:[],sns:[],kin:[]};
+    if(f==='blog'){for(const u of L){let o={url:u,kw:'',chars:''};if(blogApi){try{const r=await fetch(blogApi+'?url='+encodeURIComponent(u)).then(x=>x.json());if(!r.error)o={url:r.url||u,kw:kwOf(r.title,r.keyword),chars:r.chars||''}}catch(e){}}add.blog.push(o)}}else add[f]=L;
     try{await virSave(d,id,virMerge(virOf(d,id),add));virManual=null;toast('추가했습니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
   if(blogApi&&d===todayStr()&&!virLoadedOnce[d]&&!ms.some(([id])=>virOf(d,id))&&(S.daily||{})[d]!==undefined){virLoadedOnce[d]=1;virLoadAll(d,$('virLoad'))}   // 오늘 처음 열면 자동으로 한 번
 }
