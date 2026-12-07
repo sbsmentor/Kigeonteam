@@ -36,6 +36,7 @@ input,select{font-family:inherit;font-size:14px}
 
 #app{display:flex;min-height:100vh}
 nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-direction:column}
+.brand .blogo{display:block;height:21px;width:auto;margin-bottom:9px}
 .brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
 .brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(90deg,#7cc4ff,#a8a5ff);-webkit-background-clip:text;background-clip:text;color:transparent}.brand span{font-size:12px;opacity:.65}
 .menu{flex:1;padding:10px 8px;overflow-y:auto}
@@ -45,7 +46,7 @@ nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;wid
 .menu .sep{height:1px;background:rgba(255,255,255,.12);margin:8px 6px}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 html{overflow-y:scroll;scrollbar-gutter:stable}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
-header{position:sticky;top:0;z-index:60;height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
+header{position:sticky;top:0;z-index:30;height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}
 .who{display:flex;align-items:center;gap:4px;white-space:nowrap;position:relative}
@@ -369,14 +370,14 @@ header h2 .mbadge{margin-left:8px}
 
 <div id="app" class="hidden">
   <nav id="nav">
-    <div class="brand"><b>5팀 영업관리</b><span>SBS아카데미게임학원 강남점</span></div>
+    <div class="brand"><img class="blogo" src="logo_w.png" alt="SBS 아카데미게임학원"><b>5팀 영업관리</b></div>
     <div class="menu" id="menu"></div>
 
   </nav>
   <main>
     <header>
       <div style="display:flex;align-items:center"><button id="menuBtn" aria-label="메뉴">☰</button><h2 id="pageTitle"></h2></div>
-      <div class="who"><img class="sbslogo" src="logo.png" alt="SBS 아카데미게임학원"><span class="org"><span class="gg">게임강남<i></i></span>사업부 5팀</span><span class="me" id="meName"></span>
+      <div class="who"><span class="org"><span class="gg">게임강남<i></i></span>사업부 5팀</span><span class="me" id="meName"></span>
         <button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
         <div class="dd hidden" id="moreMenu"><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
       </div>
