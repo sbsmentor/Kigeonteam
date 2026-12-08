@@ -2135,22 +2135,29 @@ function renderInbox(v,tabH,d){
 // 사업부 마감보고: 인트라넷 매출관리(개인매출기준) 강남 전체 합계 — 결산기준(그 달 1일~보고일) · 영업기준(영업월 시작~보고일) · 금일
 // 매출 = 수납액 합, 환불 = 환불액 합, 순매출 = 매출 − 환불, 환불율 = 환불 ÷ 매출 (12/5 보고 예시와 같은 계산 확인)
 let closeRes={};
-async function closeLoad(d){const K=window.KGW;if(!K||!K.ready){closeRes[d]={err:'인트라넷이 연결되어 있지 않습니다 (회사 PC에서 자동연결)'};return}
+async function closeLoad(d,quiet){const K=window.KGW;if(!K||!K.ready){   // 인트라넷 연결이 없으면(휴대폰·집) 회사 PC에서 저장해 둔 자료로 보고
+    if(quiet)return;closeRes[d]={loading:1};if(curPage==='daily'&&repTab==='close')route();
+    const sv=window.snapLoad?await window.snapLoad('close_'+d):null;
+    closeRes[d]=sv&&sv.data&&sv.data.a?Object.assign({},sv.data,{at:sv.data.at||sv.at,snap:1}):{err:'저장된 자료가 없습니다. 회사 PC에서 사이트가 열려 있으면 10분마다 자동 저장됩니다. (저장 전이면 회사에서 마감보고를 한 번 열어 주세요)'};
+    if(curPage==='daily'&&repTab==='close')route();return}
   const pid=periodOf(d),p=pid&&S.periods[pid];if(!p){closeRes[d]={err:'이 날짜가 든 영업월이 없습니다.'};return}
-  closeRes[d]={loading:1};if(curPage==='daily'&&repTab==='close')route();
+  if(!quiet||!closeRes[d]){closeRes[d]={loading:1};if(curPage==='daily'&&repTab==='close')route();}
   try{const sum=async(f,t)=>{const r=await intraPost('op/sl/sl0a03/person/list',{siteCode:'02',placeSeq:6,selManKind:'1',fromDate:f,toDate:t,partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null});
       const R=(r&&r.rows)||[];return {pay:R.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:R.reduce((a,x)=>a+(+x.return_amount_all||0),0)}};
-    const a=await sum(d.slice(0,8)+'01',d),b=await sum(p.start,d),c=await sum(d,d);closeRes[d]={a,b,c,at:Date.now()}}
+    const a=await sum(d.slice(0,8)+'01',d),b=await sum(p.start,d),c=await sum(d,d);closeRes[d]={a,b,c,at:Date.now()};try{window.snapSave&&window.snapSave('close_'+d,closeRes[d])}catch(_){}}
   catch(e){closeRes[d]={err:e.message}}
   if(curPage==='daily'&&repTab==='close')route()}
 function closeText(x){const w=n=>Math.round(n).toLocaleString('ko-KR'),rt=(r,p)=>p?(r/p*100===0?'0%':(Math.round(r/p*10000)/100).toFixed(2)+'%'):'0%';
   const blk=(t,o)=>`${t}\n매출 : ${w(o.pay)}\n환불 : ${w(o.ret)}\n순매출 : ${w(o.pay-o.ret)}\n환불율 : ${rt(o.ret,o.pay)}`;
   return `[사업부 마감보고]\n\n${blk('결산기준',x.a)}\n\n${blk('영업기준',x.b)}\n\n금일 매출 : ${w(x.c.pay)}\n금일 환불 : ${w(x.c.ret)}\n환불율 : ${rt(x.c.ret,x.c.pay)}`}
+// 회사 PC에서 사이트가 열려 있으면 10분마다 오늘 마감보고 숫자를 저장 → 휴대폰에서 저장본으로 보고 (이기건 팀장만)
+setInterval(()=>{try{if(window.KGW&&window.KGW.ready&&repTabs().some(t=>t[0]==='close'))closeLoad(todayStr(),true)}catch(e){}},10*60000);
+setTimeout(()=>{try{if(window.KGW&&window.KGW.ready&&repTabs().some(t=>t[0]==='close'))closeLoad(todayStr(),true)}catch(e){}},60000);
 function renderClose(v,tabH,d){const x=closeRes[d];if(!x)setTimeout(()=>closeLoad(d),0);
   const pid=periodOf(d),p=pid&&S.periods[pid];
   const body=!x||x.loading?'<div class="empty" style="padding:30px;text-align:center;color:#8b95a1">인트라넷 매출 불러오는 중…</div>':x.err?`<div class="err" style="padding:14px">${esc(x.err)}</div>`:
     `<textarea id="clTxt" class="inp" style="width:100%;height:420px;font-size:15px;line-height:1.6;font-family:inherit;resize:vertical">${esc(closeText(x))}</textarea>
-     <div class="row-actions" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn" id="clCopy">복사</button><button class="btn ghost" id="clRe">다시 불러오기</button><span class="muted" style="align-self:center">${new Date(x.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준</span></div>`;
+     <div class="row-actions" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn" id="clCopy">복사</button><button class="btn ghost" id="clRe">다시 불러오기</button><span class="muted" style="align-self:center">${x.snap?'저장본 · ':''}${new Date(x.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} 기준</span></div>`;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div></div></div>
     <div class="card" style="max-width:560px"><h3>사업부 마감보고 <span class="muted">인트라넷 매출관리(개인매출기준) 강남 전체</span></h3>
       <p class="muted" style="margin:0 0 10px;font-size:12.5px">결산기준 ${d.slice(0,8)}01 ~ ${d} · 영업기준 ${p?p.start:'-'} ~ ${d} · 금일 ${d}</p>${body}</div>`;
