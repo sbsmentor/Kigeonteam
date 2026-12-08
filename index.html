@@ -1958,19 +1958,19 @@ function preOff(){if(!me||(S.members[me]||{}).role==='팀장')return;const n=new
   const onIt=curPage==='daily'&&repDate===tm&&repTab==='am';
   if(!seen&&!onIt&&$('modal').classList.contains('hidden')){try{localStorage.setItem(flag,'1')}catch(e){}
     repDate=tm;repWho=me;repTab='am';location.hash='daily';toast(`내일(${md(tm)}) ${k}입니다. 내일 출근보고를 지금 저장해 주세요.`)}}
-// ── 일정 알람: 내 일정(시간 있는 것) 시작 1시간 · 30분 · 10분 전 · 확인 누를 때까지 화면에 남음 (소리 없이) ──
+// ── 일정 알람: 내 일정(팀장은 팀 캘린더 전체 일정, 시간 있는 것) 시작 1시간 · 30분 · 10분 전 · 확인 누를 때까지 화면에 남음 (소리 없이) ──
 const EVA_T=[60,30,10],EVA_COL={60:['#3182f6','#e8f3ff'],30:['#f59f00','#fff6e0'],10:['#f04452','#ffeeee']};
 const evaAck=d=>{try{return JSON.parse(localStorage.getItem('team5_evalm_'+d)||'{}')}catch(e){return {}}};
 let evaBlink=null;
 function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ack=evaAck(t),show=[];
-  evList('me',t,t).forEach(([id,e,pid])=>{if(e.done||!/^\d{1,2}:\d{2}$/.test(e.time||''))return;const [h,m]=e.time.split(':').map(Number),left=h*60+m-nm;if(left<=0||left>60)return;
+  evList(amAdmin()?'team':'me',t,t).forEach(([id,e,pid])=>{if(e.done||!/^\d{1,2}:\d{2}$/.test(e.time||''))return;const [h,m]=e.time.split(':').map(Number),left=h*60+m-nm;if(left<=0||left>60)return;
     const th=Math.min(...EVA_T.filter(x=>left<=x)),k=`${id}|${e.time}|${th}`;if(ack[k])return;show.push({id,e,pid,left,th,k})});
   let box=$('evAlm');
   if(!show.length){if(box)box.remove();if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}
   if(!box){box=document.createElement('div');box.id='evAlm';document.body.appendChild(box)}
   const sig=show.map(x=>x.k+'|'+x.left).join();if(box.dataset.sig!==sig){box.dataset.sig=sig;
     box.innerHTML=show.map(x=>`<div class="eva t${x.th}" style="--ac:${EVA_COL[x.th][0]};--acb:${EVA_COL[x.th][1]}"><div class="evtop"><span class="chip"><i></i>${x.left}분 후</span><span class="ty">${esc(x.e.type||'일정')}</span><button class="x" data-evok="${x.k}" title="닫기">×</button></div>
-      <div class="t"><em>${esc(x.e.time)}</em>${esc(x.e.name||'')}</div>${x.e.memo||x.e.phone?`<div class="m">${esc([x.e.memo,x.e.phone].filter(Boolean).join(' · '))}</div>`:''}
+      <div class="t"><em>${esc(x.e.time)}</em>${esc(x.e.name||'')}${x.e.owner&&x.e.owner!==me?` <small style="color:var(--sub2);font-weight:600">· ${esc((S.members[x.e.owner]||{}).name||'')}</small>`:''}</div>${x.e.memo||x.e.phone?`<div class="m">${esc([x.e.memo,x.e.phone].filter(Boolean).join(' · '))}</div>`:''}
       <div class="eva-act">${x.e.inq?`<button data-evjl="${x.id}" data-pid="${x.pid}">상담일지</button>`:''}<button class="ok" data-evok="${x.k}">확인</button></div><div class="bar" style="width:${Math.max(4,Math.round((1-x.left/x.th)*100))}%"></div></div>`).join('');
     box.querySelectorAll('[data-evok]').forEach(b=>b.onclick=()=>{const a=evaAck(t);a[b.dataset.evok]=Date.now();try{localStorage.setItem('team5_evalm_'+t,JSON.stringify(a))}catch(e){}evAlarm()});
     box.querySelectorAll('[data-evjl]').forEach(b=>b.onclick=()=>openJournal(b.dataset.pid,b.dataset.evjl))}
