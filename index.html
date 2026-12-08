@@ -1972,7 +1972,7 @@ const evaAck=d=>{try{return JSON.parse(localStorage.getItem('team5_evalm_'+d)||'
 let evaBlink=null;
 function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ack=evaAck(t),show=[];
   evList(amAdmin()?'team':'me',t,t).forEach(([id,e,pid])=>{if(e.done||!/^\d{1,2}:\d{2}$/.test(e.time||''))return;const [h,m]=e.time.split(':').map(Number),left=h*60+m-nm;if(left<=0||left>60)return;
-    const th=Math.min(...EVA_T.filter(x=>left<=x)),k=`${id}|${e.time}`;if(ack[k])return;   // 확인 누르면 그 일정은 다시 안 뜸show.push({id,e,pid,left,th,k})});
+    const th=Math.min(...EVA_T.filter(x=>left<=x)),k=`${id}|${e.time}`;if(ack[k])return;show.push({id,e,pid,left,th,k})});
   let box=$('evAlm');
   if(!show.length){if(box)box.remove();if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}
   if(!box){box=document.createElement('div');box.id='evAlm';document.body.appendChild(box)}
