@@ -476,7 +476,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 .mcg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:8px}.mcg>div{min-width:0}.mcg span{display:block;font-size:11.5px;color:var(--sub)}.mcg b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.mcg b.neg{color:var(--red)}.mcg small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc .upd{font-size:11px;color:var(--sub);margin-top:6px}
 @media (max-width:760px){
-  .legend.mhide{display:none}  .calbar .pnav{display:none}.calbar{gap:8px}.calbar .l,.calbar .r{width:100%}.calbar .r{display:flex;gap:8px}.calbar .r>*{flex:1}
+  .legend.mhide{display:none}  .calbar.cal .pnav{display:none}.calbar{gap:8px}.calbar .l,.calbar .r{width:100%}.calbar .r{display:flex;gap:8px}.calbar .r>*{flex:1}
   .mdv{margin-top:4px}.mdnav{display:flex;align-items:center;gap:6px;margin-bottom:8px}.mdnav>button{width:36px;height:36px;border:0;border-radius:10px;background:#fff;font-size:20px;color:#4e5968;box-shadow:0 1px 2px rgba(0,0,0,.06)}
   .mdt{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.mdt b{font-size:18px;font-weight:800}.tdg,.totd{font-size:12px;font-weight:700;line-height:1;border-radius:5px;padding:5px 8px;border:1.5px solid #3182f6;font-family:inherit}.tdg{color:#fff;background:#3182f6}
   .totd{background:#fff;color:#3182f6}.mdt .hname{font-size:12px;color:#f04452}
@@ -1471,7 +1471,7 @@ RENDER.calendar=function(v){
   }
   const i=ps.findIndex(x=>x[0]===pid);
   v.innerHTML=`
-  <div class="calbar">
+  <div class="calbar cal">
     <div class="l">
       <div class="pnav"><button id="pPrev" aria-label="이전 영업월"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="pNext" aria-label="다음 영업월"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div>
       <div class="seg"><button class="${calView==='me'?'on':''}" data-view="me">내 캘린더</button><button class="${calView==='team'?'on':''}" data-view="team">팀 캘린더</button></div>
