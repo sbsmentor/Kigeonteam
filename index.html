@@ -354,7 +354,7 @@ header h2 .mbadge{margin-left:8px}
 .ctb.on{background:var(--blue);border-color:var(--blue);color:#fff}
 /* 인트라넷 상담일지 */
 .jlw{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
-.ctf{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}.ctfh{background:#1e3a7b;color:#fff;font-weight:700;text-align:center;padding:10px;font-size:14px}.ctfr{display:flex;border-top:1px solid var(--line)}.ctfh+.ctfr{border-top:0}.ctfl{width:96px;flex:none;display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:700;color:var(--sub2);background:#f8f9fb}.ctfv{flex:1;padding:8px 10px;min-width:0}.ctfv .inp{margin:0}.ctfres{display:flex;gap:6px;flex-wrap:wrap}.ctfres select{width:140px;flex:none}.ctfres input[type=date]{width:150px;flex:none}.ctfres #ctRm{flex:1;min-width:140px}.ctfv textarea{font-size:13.5px;height:auto;padding:10px 12px;resize:vertical}
+.ctf{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}.ctfh{background:#1e3a7b;color:#fff;font-weight:700;text-align:center;padding:10px;font-size:14px;cursor:pointer;list-style:none;user-select:none}.ctfh::-webkit-details-marker{display:none}.ctfh{position:relative}.ctfh::after{content:'▾ 접기';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;opacity:.85}details.ctf:not([open]) .ctfh::after{content:'▸ 열기'}.ctfr{display:flex;border-top:1px solid var(--line)}.ctfh+.ctfr{border-top:0}.ctfl{width:96px;flex:none;display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:700;color:var(--sub2);background:#f8f9fb}.ctfv{flex:1;padding:8px 10px;min-width:0}.ctfv .inp{margin:0}.ctfres{display:flex;gap:6px;flex-wrap:wrap}.ctfres select{width:140px;flex:none}.ctfres input[type=date]{width:150px;flex:none}.ctfres #ctRm{flex:1;min-width:140px}.ctfv textarea{font-size:13.5px;height:auto;padding:10px 12px;resize:vertical}
 .jl{border:1px solid #e5e8eb;border-radius:12px;padding:12px 14px;background:#fff}
 .jlh{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;margin-bottom:8px}.jlh b{font-size:13.5px}
 .jlt{background:#e8f3ff;color:#1b64da;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:800}.jlt.v{background:#e3f6ec;color:#0f8a4f}
@@ -2245,14 +2245,14 @@ function openContact(pid,id){
   const e=(S.cal[pid]||{})[id];if(!e)return;const c=e.contact||{},own=canEdit(e),dis=own?'':' disabled';
   const text=c.text!=null?c.text:(Object.keys(c).some(k=>CT_FIELDS.find(f=>f[0]===k))?ctText(e,c):'');   // 예전 칸별 저장분은 한 덩어리 글로 보여 줌
   openModal(`<h1 style="font-size:18px">컨택 · 정보파악</h1><p class="sub">${esc(e.name||'')} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type)}${c.updatedAt?` · ${esc(c.by||'')} ${new Date(c.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 저장`:''}</p>
-    ${e.inq?`<label style="margin-top:0">인트라넷 상담일지</label><div class="jlw" id="ctJl"></div>`:''}
-    <div class="ctf"><div class="ctfh">메모작성</div>
+    <details class="ctf" id="ctBox" open><summary class="ctfh">메모작성</summary>
       <div class="ctfr"><div class="ctfl">컨택결과</div><div class="ctfv ctfres">
         <select class="inp" id="ctRes"${dis}><option value="">상담결과선택</option>${CT_RES.map(r=>`<option${c.result===r?' selected':''}>${r}</option>`).join('')}</select>
         <input class="inp" id="ctDate" type="date" value="${esc(c.rdate||'')}"${dis}>
         <input class="inp" id="ctRm" placeholder="결과메모" value="${esc(c.rmemo||'')}"${dis}></div></div>
       <div class="ctfr"><div class="ctfl">컨택내용</div><div class="ctfv"><textarea class="inp ta" id="ctText" rows="${e.inq?10:16}"${dis}>${esc(text)}</textarea></div></div>
-    </div>
+    </details>
+    ${e.inq?`<label>인트라넷 상담일지</label><div class="jlw" id="ctJl"></div>`:''}
     <div class="err" id="ctErr"></div>
     <div class="row-actions"><button class="btn ghost" id="ctCopy">복사</button><button class="btn ghost" id="mCancel">닫기</button>${own?'<button class="btn" id="mSave">저장</button>':''}</div>`,'wide');
   if(e.inq)jlFill($('ctJl'),e);
