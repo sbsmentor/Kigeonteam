@@ -1864,7 +1864,7 @@ function ttTableHtml(cs,ws,we,DN){
   const cols=[];   // {room, sub, list}
   for(const r of rooms){ const rc=cs.filter(c=>ttRoom(c)===r).sort((a,b)=>ttSeq(a).localeCompare(ttSeq(b))||a.start_time.localeCompare(b.start_time));
     const lanes=[]; rc.forEach(c=>{ const D=ttDays(c), s0=mins(c.start_time), e0=mins(c.end_time);
-      let k=lanes.findIndex(l=>l.every(o=>{ const ov=s0<mins(o.end_time)&&mins(o.start_time)<e0; const dd=[...D].some(d=>ttDays(o).has(d)); return !(ov&&dd); }));
+      let k=lanes.findIndex(l=>l.every(o=>{ const ov=s0<mins(o.end_time)&&mins(o.start_time)<e0; return !ov; }));   // 시간이 겹치면 요일이 달라도 칸을 나눔 (한 칸에 두 반을 그리면 하나가 덮여 사라짐)
       if(k<0){ k=lanes.length; lanes.push([]); } lanes[k].push(c); });
     lanes.forEach((l,i)=>cols.push({room:r,sub:`${r}-${i+1}`,list:l})); }
   const st=c=>{ const cp=ttCap(c); return cp.cls==='over'?'#ff4d4d':cp.cls==='full'?'#2929a3':'#cc9900'; };
