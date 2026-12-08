@@ -115,7 +115,9 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .quote p{font-size:16.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px}
 .quote small{display:block;margin-top:6px;font-size:12.5px;color:#8b95a1}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.dtabs{display:flex;width:fit-content;background:#e9edf3;border-radius:14px;padding:4px;gap:4px;margin:0 0 14px}
+.dtog{position:relative;display:grid;grid-template-columns:1fr 1fr;width:240px;background:#e9edf3;border-radius:999px;padding:4px;margin:0 0 14px;user-select:none}
+.dtog i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(25,31,40,.15);transition:transform .2s ease}.dtog.br i{transform:translateX(100%)}
+.dtog button{position:relative;z-index:1;border:0;background:transparent;padding:10px 0;font-weight:800;font-size:14.5px;color:#6b7684;cursor:pointer;border-radius:999px;outline:none}.dtog button[aria-selected="true"]{color:var(--blue)}.dtog button:focus-visible{box-shadow:0 0 0 2px var(--blue)}
 .dtabs button{border:0;background:transparent;border-radius:10px;padding:9px 20px;font-weight:800;font-size:14.5px;color:#6b7684;cursor:pointer;transition:background .15s,color .15s}
 .dtabs button:hover{color:var(--text)}.dtabs button.on{background:#fff;color:var(--blue);box-shadow:0 2px 6px rgba(25,31,40,.12)}
 .brnav{margin-left:4px}.brnav button[disabled]{opacity:.3;cursor:default}
@@ -676,10 +678,8 @@ function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
   let h='';
   vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
-    if(p.id==='dashboard'){const op=dbOpen||curPage==='dashboard';
-      h+=`<a href="#dashboard" data-id="dashboard" class="mdd" id="mDash">📊 대시보드<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${DASH_TABS.map(([k,t])=>`<a href="#dashboard" data-dashtab="${k}" class="${curPage==='dashboard'&&dashTab===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='consult'){const op=slOpen||SL_TABS.some(x=>x[0]===curPage);
-      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">📋 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k&&k!=='fee'?'on':''}">${t}</a>`+(k==='fee'?`<div class="msub msub2">${EST_TABS.map(([e,et])=>`<a href="#fee" data-esttab="${e}" class="${curPage==='fee'&&estTab===e?'on':''}">${et}</a>`).join('')}</div>`:'')).join('')}</div>`;return}
+      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">📋 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='mentor'){const op=mtOpen||MT_TABS.some(x=>x[0]===curPage);
       h+=`<a href="#mentor" data-id="mentor" class="mdd" id="mMt">👥 멘토<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${MT_TABS.map(([k,t])=>`<a href="#${k}" data-mttab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='manage'){const op=mgOpen||curPage==='manage';
@@ -698,9 +698,6 @@ function buildMenu(){
   $('menu').querySelectorAll('[data-mttab]').forEach(a=>a.onclick=e=>{e.preventDefault();mtOpen=true;$('nav').classList.remove('open');const k=a.dataset.mttab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const mg=$('mMg');if(mg)mg.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mg.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mg.querySelector('.car').textContent=show?'▴':'▾';mgOpen=show};
   $('menu').querySelectorAll('[data-mtab]').forEach(a=>a.onclick=e=>{e.preventDefault();mgOpen=true;$('nav').classList.remove('open');workTab=a.dataset.mtab;if(location.hash!=='#manage')location.hash='manage';else route()});
-  const md=$('mDash');if(md)md.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=md.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);md.querySelector('.car').textContent=show?'▴':'▾';dbOpen=show};
-  $('menu').querySelectorAll('[data-dashtab]').forEach(a=>a.onclick=e=>{e.preventDefault();dbOpen=true;$('nav').classList.remove('open');dashTab=a.dataset.dashtab;if(location.hash!=='#dashboard')location.hash='dashboard';else route()});
-  $('menu').querySelectorAll('[data-esttab]').forEach(a=>a.onclick=e=>{e.preventDefault();slOpen=true;$('nav').classList.remove('open');estTab=a.dataset.esttab;if(location.hash!=='#fee')location.hash='fee';else{route();estGo()}});
   const ms=$('mSl');if(ms)ms.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=ms.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);ms.querySelector('.car').textContent=show?'▴':'▾';slOpen=show};
   $('menu').querySelectorAll('[data-sltab]').forEach(a=>a.onclick=e=>{e.preventDefault();slOpen=true;$('nav').classList.remove('open');const k=a.dataset.sltab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const ma=$('mAdm');if(ma)ma.onclick=e=>{e.preventDefault();e.stopPropagation();admOpen=!(admOpen||curPage==='admin');if(!admOpen&&curPage==='admin')admOpen=false;
@@ -1081,7 +1078,8 @@ async function brmLoad(ym,force){const K=window.KGW;if(!K||BRM_ING[ym])return;if
     try{R('intraSales/br_'+ym).set(BRM[ym]).catch(()=>{})}catch(_){}}
   catch(e){BRM[ym]=Object.assign({},BRM[ym]||{},{err:e.message})}
   finally{delete BRM_ING[ym];if(curPage==='dashboard'&&dashTab==='br')rerender()}}
-const dashTabsH=()=>'';   // 우리 팀 / 지점은 왼쪽 메뉴 대시보드 아래에서 고름
+const dashTabsH=()=>`<div class="dtog${dashTab==='br'?' br':''}" role="tablist"><i></i><button type="button" role="tab" aria-selected="${dashTab==='team'}" data-dtab="team">우리 팀</button><button type="button" role="tab" aria-selected="${dashTab==='br'}" data-dtab="br">지점</button></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dtab]');if(!b||curPage!=='dashboard')return;e.preventDefault();if(dashTab!==b.dataset.dtab){dashTab=b.dataset.dtab;route()}});
 function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym=brMonth;brmLoad(ym);
   const X=brmOf(ym),[yy,mm]=ym.split('-'),cur=ym===ymOf(t),Q=todayQuote();
   // 참조: 이 결산월에 걸친 영업월(이번 달이면 오늘이 든 영업월, 지난 달이면 말일이 든 영업월)
@@ -1105,7 +1103,6 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
     ${dashTabsH()}
     <div class="bar"><div class="left"><div class="pnav brnav"><button id="bmPrev">‹</button><div class="ptitle">${+yy}년 ${+mm}월 결산${cur?'<small>이번 달</small>':''}</div><button id="bmNext"${cur?' disabled':''}>›</button></div>
       <button class="btn ghost sm" id="bmRe">새로고침</button></div></div>${body}`;
-  v.querySelectorAll('[data-dtab]').forEach(b=>b.onclick=()=>{dashTab=b.dataset.dtab;route()});
   $('bmPrev').onclick=()=>{brMonth=ymAdd(ym,-1);route()};$('bmNext').onclick=()=>{if(!cur){brMonth=ymAdd(ym,1);route()}};
   $('bmRe').onclick=()=>{brmLoad(ym,true);if(rpid)intraLoad(rpid,true)};}
 let dashTab='team';   // 대시보드 안 탭: team = 우리 팀 · br = 지점
@@ -1170,7 +1167,6 @@ RENDER.dashboard=function(v){
     </div>
   </div>`;
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
-  v.querySelectorAll('[data-dtab]').forEach(b=>b.onclick=()=>{dashTab=b.dataset.dtab;route()});
 };
 
 function openSales(pid,mid){
@@ -2158,8 +2154,7 @@ window.KGW.auto=function(){ const K=this; if(K.x()){ if(!K.ready) kgwxHello(); r
 setTimeout(()=>{ if(window.me||typeof me!=='undefined') window.KGW.auto(); },2500);
 // 대시보드·매출계획을 보고 있으면 5분마다 인트라넷 매출 새로 불러옴
 setInterval(()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } },5*60000);   // 인트라넷의 [업무 연결]로 열린 창이면 바로 연결
-function estGo(){const f=$('estF');try{const d=f.contentDocument;if(!d)return;if(!d.getElementById('estHideTabs')){const st=d.createElement('style');st.id='estHideTabs';st.textContent='.tabs>button[data-tab]{display:none!important}.tabs{justify-content:flex-end}';d.head.appendChild(st)}
-  const b=d.querySelector('.tabs [data-tab="'+estTab+'"]');if(b&&!b.classList.contains('on'))b.click()}catch(e){}}
+function estGo(){}
 RENDER.fee=function(){const f=$('estF');if(f.dataset.on){estGo();return}f.dataset.on='1';
   f.onload=()=>{estGo();try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
     if(mi){mi.value=m.name||'';mi.dispatchEvent(new Event('input'))}if(ph){ph.value=m.phone||PHONES[m.name]||ph.value;ph.dispatchEvent(new Event('input'))}}catch(e){}};
