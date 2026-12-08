@@ -115,6 +115,10 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .quote p{font-size:16.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px}
 .quote small{display:block;margin-top:6px;font-size:12.5px;color:#8b95a1}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.brc .brw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.brb{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}.brt{font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.brt span{font-weight:500;font-size:12px;color:var(--sub2)}
+.brg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.brg div{display:flex;flex-direction:column}.brg span{font-size:12px;color:var(--sub2)}.brg b{font-size:16px;font-variant-numeric:tabular-nums}.brg b.neg{color:var(--red)}
+.brm .brv{font-size:28px;font-weight:800;margin:2px 0 8px}.brm .brs{font-size:12.5px;color:var(--sub2);margin-top:8px}.brm .brl{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px}.brm .brl small{color:var(--sub2)}
+@media (max-width:980px){.brc .brw{grid-template-columns:1fr}}
 .plbar{height:10px;border-radius:99px;background:#eef1f5;overflow:hidden;display:flex;margin-top:10px}.plbar i{display:block;height:100%}.plbar .a{background:#3182f6}.plbar .b{background:#9cc6ff}
 .plr{display:grid;grid-template-columns:62px 60px minmax(0,1fr) 96px 120px 64px 120px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px;cursor:pointer}
 .plr:hover{background:#f8fafc}.plr.h{cursor:default;background:#f9fafb;font-size:12px;color:var(--sub);font-weight:700}.plr.h:hover{background:#f9fafb}
@@ -762,7 +766,14 @@ async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
   try{ const r=await K.fetch('/api/op/sl/sl0a03/person/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:p.start,toDate:p.end,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
     const j=await r.json(); if(!j||!j.errorCode||j.errorCode.code!=='OK') throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');
     const by={}; ((j.data&&j.data.rows)||[]).forEach(x=>{ const n=String(x.employee_name||'').replace(/\d+$/,'').trim(); if(n) by[n]={nw:+x.new_current_amount||0,ad:+x.add_current_amount||0,rf:+x.return_amount_all||0}; });
-    INTRA[pid]={at:Date.now(),by}; try{ R('intraSales/'+pid).set(INTRA[pid]).catch(()=>{}); }catch(_){} }
+    // 지점(강남 전체) 매출: 영업기준 = 영업월 전체 행 합 · 결산기준 = 그 달 1일~오늘(지난 영업월이면 영업월 마지막 날이 든 달 1일~마지막 날) — 사업부 마감보고와 같은 계산(수납액·환불액 합)
+    const sumR=L=>({pay:L.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:L.reduce((a,x)=>a+(+x.return_amount_all||0),0)});
+    const t0=todayStr(), cur=p.start<=t0&&t0<=p.end, cTo=cur?t0:p.end, cFrom=cTo.slice(0,8)+'01';
+    const r2=await K.fetch('/api/op/sl/sl0a03/person/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:cFrom,toDate:cTo,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
+    const j2=await r2.json(); if(!j2||!j2.errorCode||j2.errorCode.code!=='OK') throw new Error((j2&&j2.errorCode&&j2.errorCode.message)||'조회 실패');
+    const R2=(j2.data&&j2.data.rows)||[], cby={}; R2.forEach(x=>{ const n=String(x.employee_name||'').replace(/\d+$/,'').trim(); if(n) cby[n]={pay:+x.payed_amount||0,ret:+x.return_amount_all||0}; });
+    const br={sl:{f:p.start,t:cur?t0:p.end,...sumR((j.data&&j.data.rows)||[])},cs:{f:cFrom,t:cTo,...sumR(R2),by:cby}};
+    INTRA[pid]={at:Date.now(),by,br}; try{ R('intraSales/'+pid).set(INTRA[pid]).catch(()=>{}); }catch(_){} }
   catch(e){ INTRA_FAIL[pid]=Date.now(); }
   finally{ delete INTRA_ING[pid]; if(curPage==='dashboard'||curPage==='plan') rerender(); } }
 window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } });
@@ -1041,6 +1052,17 @@ function drawHeadLine(){const el=$('hLine');if(!el)return;const A=hlAll(),i=Math
 document.addEventListener('visibilitychange',()=>{const el=$('hLine');if(!el||document.hidden)return;const L=[...el.querySelectorAll('.ht')];L.slice(0,-1).forEach(o=>o.remove());if(L.length)L[L.length-1].style.transform='translateY(0)'});
 setInterval(drawHeadLine,2000);document.addEventListener('DOMContentLoaded',drawHeadLine);setTimeout(drawHeadLine,0);
 function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
+// 지점 매출(강남 전체) 결산기준·영업기준 + 우리 팀 결산기준 기여도 (팀 순매출 ÷ 지점 순매출)
+function brCard(IN,rows){ const br=IN&&IN.br; if(!br||!br.cs||!br.sl) return '';
+  const md2=d=>{const [,m,dd]=d.split('-');return (+m)+'/'+(+dd)};
+  const blk=(t,o)=>`<div class="brb"><div class="brt">${t}<span>${md2(o.f)} ~ ${md2(o.t)}</span></div><div class="brg"><div><span>매출</span><b>${won(o.pay)}</b></div><div><span>환불</span><b class="${o.ret?'neg':''}">${won(o.ret)}</b></div><div><span>순매출</span><b>${won(o.pay-o.ret)}</b></div><div><span>환불율</span><b>${pct(o.ret,o.pay)}</b></div></div></div>`;
+  const names=rows.map(r=>String(r.m.name||'').trim()), by=br.cs.by||{};
+  const tm=names.map(n=>({n,net:by[n]?by[n].pay-by[n].ret:0})), tNet=tm.reduce((a,x)=>a+x.net,0), bNet=br.cs.pay-br.cs.ret, share=bNet>0?tNet/bNet*100:0;
+  return `<div class="card brc"><h3>지점 매출 <span class="muted">인트라넷 매출관리(개인매출기준) 강남 전체 · 사업부 마감보고와 같은 계산</span></h3>
+    <div class="brw">${blk('결산기준',br.cs)}${blk('영업기준',br.sl)}
+    <div class="brb brm"><div class="brt">우리 팀 기여도<span>결산기준 순매출</span></div><div class="brv">${bNet>0?share.toFixed(1)+'%':'—'}</div>
+      <div class="prog"><i style="width:${Math.min(100,Math.max(0,share))}%"></i></div><div class="brs">팀 ${won(tNet)} / 지점 ${won(bNet)}</div>
+      <div class="brl">${tm.map(x=>`<span>${esc(x.n)} <b>${won(x.net)}</b>${bNet>0?` <small>${(x.net/bNet*100).toFixed(1)}%</small>`:''}</span>`).join('')}</div></div></div></div>`; }
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
@@ -1070,6 +1092,7 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
+  ${brCard(IN,rows)}
   <div class="card">
     <h3>개인별 매출 ${needIntra&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
     <div class="tbl-wrap dashtbl"><table class="t">
