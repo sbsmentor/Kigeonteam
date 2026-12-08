@@ -1767,8 +1767,10 @@ function req(method,path,body,form){
     const tok=P.localStorage.getItem('accessToken')||'';
     const opt={method,headers:{'Authorization':'Bearer '+tok}};
     if(method==='GET'){} else if(form) opt.body=form; else {opt.headers['Content-Type']='application/json'; opt.body=JSON.stringify(body);}
-    const r=await P.fetch('/api/'+path,opt);
+    let r=await P.fetch('/api/'+path,opt);
     let j=null; try{j=await r.json();}catch(e){}
+    // 로그인 만료(401)면 확장 프로그램이 새 로그인 정보를 받을 시간을 주고 한 번만 다시 시도 (바로 '중지됨'으로 막히지 않게)
+    if(r.status===401&&!(j&&j.errorCode&&j.errorCode.code==='TOKEN_BLOCKED')){ await sleep(4000); const tk2=P.localStorage.getItem('accessToken')||''; opt.headers['Authorization']='Bearer '+tk2; r=await P.fetch('/api/'+path,opt); j=null; try{j=await r.json();}catch(e){} lastReq=Date.now(); }
     const code=j&&j.errorCode&&j.errorCode.code;
     const m=(j&&j.errorCode&&j.errorCode.message)||'';
     // 로그인 만료·계정 차단만 전체 중지 (차단 방지). 한 건만 거부(403 접근 거부 등)되면 그 건만 실패 처리

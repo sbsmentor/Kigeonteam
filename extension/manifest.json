@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "5팀 영업관리 인트라넷 자동 연결",
-  "version": "2.2",
+  "version": "2.3",
   "description": "5팀 영업관리 사이트가 인트라넷(kegone) 창을 띄우지 않고 자료를 가져오게 합니다. 회사 PC에서 인트라넷에 한 번 로그인해 두면 됩니다.",
   "permissions": [
     "storage",

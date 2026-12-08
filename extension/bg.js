@@ -8,17 +8,25 @@ const setRule = () => chrome.declarativeNetRequest.updateSessionRules({ removeRu
 chrome.runtime.onStartup.addListener(setRule); chrome.runtime.onInstalled.addListener(setRule); setRule();
 // 로그인 정보가 없거나 만료됐으면: 인트라넷을 뒤쪽 탭으로 잠깐 열어 로그인 정보를 새로 받고 닫음 (화면에 창이 뜨지 않음)
 let refreshing = null, lastMiss = 0;
+// 2.3: 예전엔 인트라넷 탭이 '열리기만 하면' 끝난 걸로 봐서, 새 로그인 정보가 생기기 전에 탭을 닫는 경우가 있었음
+//      → 이제는 로그인 정보가 실제로 바뀔 때까지(최대 20초) 기다림. 로그인 화면으로 갔을 때만 '로그아웃 상태'로 보고 3분 쉼
 function refreshToken() {
   if (refreshing) return refreshing;
-  if (Date.now() - lastMiss < 10 * 60000) return Promise.resolve();   // 로그아웃 상태면 10분에 한 번만 다시 시도
+  if (Date.now() - lastMiss < 3 * 60000) return Promise.resolve();
   refreshing = (async () => {
-    const before = (await chrome.storage.local.get(['at'])).at || 0;
-    let tab = null;
+    const before = (await chrome.storage.local.get(['token'])).token || '';
+    let tab = null, loggedOut = false;
     try { tab = await chrome.tabs.create({ url: KG + '/', active: false }); } catch (e) { return; }
-    for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 500)); const a = (await chrome.storage.local.get(['at'])).at || 0; if (a > before) break; }
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 500));
+      const t = (await chrome.storage.local.get(['token'])).token || '';
+      if (t && t !== before) break;
+      try { const tb = await chrome.tabs.get(tab.id); if (tb && /\/login/.test(tb.url || tb.pendingUrl || '')) { loggedOut = true; if (i > 6) break; } } catch (e) { break; }
+    }
     try { await chrome.tabs.remove(tab.id); } catch (e) {}
-    if (((await chrome.storage.local.get(['at'])).at || 0) <= before) lastMiss = Date.now();
-  })().finally(() => { setTimeout(() => { refreshing = null; }, 60000); });   // 1분 안에는 다시 열지 않음
+    const after = (await chrome.storage.local.get(['token'])).token || '';
+    if (after === before && loggedOut) lastMiss = Date.now();
+  })().finally(() => { refreshing = null; });
   return refreshing;
 }
 async function call(m, st) {

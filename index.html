@@ -1284,7 +1284,7 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
   <div class="card">
-    <h3>개인별 매출 ${needIntra&&!(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(window.KGW&&window.KGW.ext()))&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
+    <h3>개인별 매출 ${needIntra&&!((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820)&&!(window.KGW&&window.KGW.ext()))&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
     <div class="tbl-wrap dashtbl"><table class="t">
       <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th></tr></thead>
       <tbody>
@@ -2232,7 +2232,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
       $('kgwNo').onclick=closeModal;$('kgwOpen').onclick=()=>{this.win=window.open(KG_ORIGIN+'/','kgw');closeModal()};return}
     openModal(`<h3>인트라넷 연결</h3><p style="font-size:14px;line-height:1.7;color:var(--sub2);margin:10px 0">업무 메뉴는 회사 PC에서 <b>인트라넷 창</b>을 거쳐 자료를 가져옵니다.</p>
     <ol style="font-size:14px;line-height:1.8;padding-left:20px;margin-bottom:14px"><li>처음 한 번만: 아래 <b>[업무 연결]</b> 버튼을 북마크바로 끌어다 놓으세요.</li><li><b>[인트라넷 열기]</b>를 누르고 로그인하세요.</li><li>열린 인트라넷 창에서 북마크바의 <b>[업무 연결]</b>을 누르세요.</li></ol>
-    <p style="font-size:12.5px;color:var(--sub2);margin:0 0 12px">북마크 없이 쓰려면: <a href="kgw-extension.zip" download>자동 연결 크롬 확장 받기 (2.2)</a> → 압축 풀기 → 크롬 주소창에 chrome://extensions → 오른쪽 위 '개발자 모드' 켜기 → '압축해제된 확장 프로그램을 로드합니다' → 푼 폴더 선택</p>
+    <p style="font-size:12.5px;color:var(--sub2);margin:0 0 12px">북마크 없이 쓰려면: <a href="kgw-extension.zip" download>자동 연결 크롬 확장 받기 (2.3)</a> → 압축 풀기 → 크롬 주소창에 chrome://extensions → 오른쪽 위 '개발자 모드' 켜기 → '압축해제된 확장 프로그램을 로드합니다' → 푼 폴더 선택</p>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><a class="btn ghost" id="kgwBm" href="#" style="text-decoration:none;cursor:grab">🔗 업무 연결</a><span class="muted" style="font-size:12.5px">← 북마크바로 끌어다 놓기</span></div>
     <div class="row-actions"><button class="btn" id="kgwOpen">인트라넷 열기</button><button class="btn ghost" id="kgwNo">닫기</button></div>`,'kgw');
     $('kgwBm').setAttribute('href',KGW_BM);$('kgwBm').onclick=e=>{e.preventDefault();toast('북마크바로 끌어다 놓아 주세요.')};
@@ -2312,7 +2312,7 @@ setInterval(()=>{if(window.KGW.ready)inqSync()},30*60000);
 if(window.opener)window.KGW.hello(window.opener);
 if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)};setTimeout(kh,200);setTimeout(kh,1200);setInterval(kh,4000);document.documentElement.classList.add('kgframed')}
 // 인트라넷 자동연결 확장 프로그램: 설치된 버전이 낮으면 새 버전 받으라고 안내 (나중에 → 오늘 하루 안 보임)
-const EXT_LATEST='2.2';
+const EXT_LATEST='2.3';
 const verLow=(v,l)=>{ const a=String(v||'0').split('.').map(Number), b=l.split('.').map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)<(b[i]||0); } return false; };
 function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgwExt) return;   // 확장이 없는 PC는 안내 안 함
   const v=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1':'1.1'), vLab=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1 이하':'1.x'); if(!verLow(v,EXT_LATEST)) return;
