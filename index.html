@@ -1451,11 +1451,11 @@ function ensureCal(pid){if(!pid||calSubs[pid]||!db)return;calSubs[pid]=1;S.cal[p
   R('cal/'+pid).on('value',s=>{S.cal[pid]=s.val()||{};rerender();if(drawerOpen)renderDrawer();updateBadges()})}
 // 완료 안 한 내 일정 (오늘·지난 날짜, 이번·지난 영업월)
 function pendingList(){if(!me)return [];const t=todayStr(),ps=sortedPeriods().filter(([,p])=>p.start<=t).slice(-2),out=[];
-  ps.forEach(([pid])=>{ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(e.owner===me&&e.date<=t&&!e.done)out.push([id,e,pid])})});return out}
+  ps.forEach(([pid])=>{ensureCal(pid);const team=amAdmin();Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if((team?!!ETYPES[e.type]:e.owner===me)&&e.date<=t&&!e.done)out.push([id,e,pid])})});return out}   // 팀장은 팀 캘린더 전체 기준
 function updateBadges(){if(typeof S==='undefined'||!me)return;const n=pendingList().length,mb=$('calBadge');
   if(mb){mb.textContent=n;mb.classList.toggle('hidden',!n)}
   const t=todayStr();ensureDaily(t);ensureDaily(addD(t,1));ensureDaily(addD(t,-1));ckAlarm();preOff();const cd=$('ckDot');if(cd){const need=ckNeeded(t,me)&&(S.daily||{})[t]!==undefined,left=need?ckState(t,me).filter(x=>!x.done).length:0;cd.textContent='체크 '+left;cd.classList.toggle('hidden',!left)}
-  const pt=$('pageTitle');if(pt){let hb=$('hdBadge');if(curPage==='calendar'&&n){if(!hb){hb=document.createElement('span');hb.id='hdBadge';hb.className='mbadge';pt.appendChild(hb)}hb.textContent=n;hb.title='완료 안 한 일정 '+n+'건'}else if(hb)hb.remove()}}
+  const pt=$('pageTitle');if(pt){let hb=$('hdBadge');if(curPage==='calendar'&&n){if(!hb){hb=document.createElement('span');hb.id='hdBadge';hb.className='mbadge';pt.appendChild(hb)}hb.textContent=n;hb.title=(amAdmin()?'팀 전체 ':'')+'완료 안 한 일정 '+n+'건'}else if(hb)hb.remove()}}
 const evColor=e=>calView==='team'?memCol(e.owner):(ETYPES[e.type]||ETYPES['교육']);
 const canEdit=e=>e.owner===me||amAdmin();
 const calEdit=e=>calView!=='team'&&canEdit(e);   // 팀 캘린더는 보기만
