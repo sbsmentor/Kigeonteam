@@ -1754,6 +1754,8 @@ const P={
     setItem:(k,v)=>{if(k!=='accessToken'&&k!=='user')localStorage.setItem(LSP()+k,v)},
     removeItem:k=>localStorage.removeItem(LSP()+k)},
   confirm:m=>window.confirm(m),prompt:(m,d)=>window.prompt(m,d),document:document};
+// 뒤에서 자료만 미리 저장하는 화면(bg=1)에서는 어떤 저장·확인 창도 열지 않음 (안전장치)
+if(new URLSearchParams(location.search).get('bg')==='1'){ P.confirm=()=>false; P.prompt=()=>null; window.confirm=()=>false; window.alert=()=>{}; window.prompt=()=>null; }
 let GAP=450; let lastReq=0, STOP=false, STOP_WHY='';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 인트라넷 차단 방지: 요청은 한 번에 하나씩, 최소 GAP ms 간격
