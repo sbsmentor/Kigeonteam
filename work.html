@@ -367,6 +367,14 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #apW .apt select{height:32px;min-width:90px;margin-left:6px;border:1px solid #d1d6db;border-radius:6px;padding:0 8px}
 #apW .apbtn{height:32px;padding:0 14px;border:0;border-radius:6px;background:#1f6fd1;color:#fff;font-weight:700;cursor:pointer}#apW .apbtn:disabled{opacity:.5;cursor:default}
 #apW .apc{overflow:auto;padding:0 20px 20px}#apW .apc img{display:block;width:100%;height:auto;border:1px solid #eef0f3}
+
+#pgPdb .sl-wrap{padding:14px 18px 24px}#pgPdb .sl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#pgPdb .slc{background:#fff;border:1px solid #e5e8eb;border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px rgba(25,31,40,.05);display:flex;flex-direction:column}
+#pgPdb .slc small{font-size:12.5px;color:#4e5968;margin-bottom:6px}#pgPdb .slc b{font-size:25px;letter-spacing:-.5px}#pgPdb .slc span{font-size:13px;color:#6b7684}
+#pgPdb .slc.tot{background:linear-gradient(135deg,#3182f6,#5b5ff7);border:0;color:#fff}#pgPdb .slc.tot small,#pgPdb .slc.tot span{color:#dbe8ff}
+#pgPdb .pbox{background:#fff;border:1px solid #e5e8eb;border-radius:16px;padding:18px 20px;box-shadow:0 4px 14px rgba(25,31,40,.05)}#pgPdb .pbox h3{font-size:16px;margin:0 0 12px}#pgPdb .pbox h3 small{font-size:12.5px;color:#8b95a1;font-weight:500}
+#pgPdb .slt{font-size:13.5px}#pgPdb .slt th{background:#f9fafb;color:#4e5968;font-size:12.5px;padding:10px;border-bottom:1px solid #e5e8eb;text-align:left;white-space:nowrap}#pgPdb .slt td{padding:10px;border-bottom:1px solid #f2f4f6;white-space:nowrap}
+@media (max-width:700px){#pgPdb .sl-cards{grid-template-columns:1fr}}
 </style><style id="pnCss">.pnw{display:flex;flex-direction:column;gap:22px;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1b2533}
 .pnpg{width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;padding:14mm 13mm 12mm;box-shadow:0 4px 20px rgba(20,40,70,.12)}
 .pnhd{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:2px solid #1b2533;margin-bottom:16px}
@@ -489,7 +497,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#3182f6!import
 th{color:#4e5968}
 .chip{border-color:#e5e8eb;color:#4e5968}.chip.on{background:#191f28;border-color:#191f28;color:#fff}
 /* ── 배정 · DB넘기기 · DB생성 · 컨택: 사이트(대시보드·영업캘린더) 디자인 ── */
-:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl){background:#f2f4f6}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl,#pgPdb){background:#f2f4f6}
 /* 매출현황: 대시보드처럼 카드·표 */
 #pgSl .sl-wrap{padding:14px 18px 24px}
 #pgSl .sl-cards{gap:12px;margin-bottom:16px}
@@ -501,7 +509,7 @@ th{color:#4e5968}
 #pgSl .pbox h3{font-size:16px;margin-bottom:12px}
 #pgSl .slt{font-size:14px}#pgSl .slt th{background:#f9fafb;color:#4e5968;font-size:13px;padding:10px 10px;border-bottom:1px solid #e5e8eb}#pgSl .slt td{padding:11px 10px;border-bottom:1px solid #f2f4f6}
 #pgSl .slt tfoot td{border-top:2px solid #e5e8eb;padding-top:12px}
-:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top{margin:16px 18px 0;background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:18px 20px;gap:14px 12px;align-items:flex-end}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl,#pgPdb)>.top{margin:16px 18px 0;background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:18px 20px;gap:14px 12px;align-items:flex-end}
 :is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top label{font-size:13px;color:#4e5968;font-weight:700;margin-bottom:7px;letter-spacing:-.2px}
 :is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top :is(input,select,.psel){height:44px;font-size:15px!important;font-weight:500;padding:0 14px;border-radius:12px;border:1px solid #d1d6db;background:#fff;color:#191f28;min-width:0}
 :is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top input[type=date]{width:170px}
@@ -530,7 +538,7 @@ html.only .alm{display:none!important}
 body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;border:0;z-index:30}body>.tabs .tb,body>.tabs .sp{display:none!important}.kgwst{position:fixed;bottom:16px;right:16px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .kgwst{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:8px;white-space:nowrap}.kgwst.on{color:#1f9d55;background:#e8f7ee}.kgwst.off{color:#f04452;background:#fff0f1;cursor:pointer;border:1px solid #f04452}
 </style></head><body>
-<div class="tabs"><button class="tb" data-tab="pgCal">일정</button><button class="tb" data-tab="pgCall">수강생관리</button><button class="tb" data-tab="pgTt">시간표</button><button class="tb" data-tab="pgOpen">개강안내</button><button class="tb" data-tab="pgAs">배정</button><button class="tb" data-tab="pgMv">DB넘기기</button><button class="tb" data-tab="pgGen">DB생성</button><button class="tb" data-tab="pgCt">컨택</button><button class="tb" data-tab="pgSl">매출현황</button><button class="tb" data-tab="pgPl">매출계획</button><button class="tb" data-tab="pgPay">월급</button><button class="tb" data-tab="pgSp">수강계획</button><span class="sp"></span><span id="kgwSt" class="kgwst"></span></div>
+<div class="tabs"><button class="tb" data-tab="pgCal">일정</button><button class="tb" data-tab="pgCall">수강생관리</button><button class="tb" data-tab="pgTt">시간표</button><button class="tb" data-tab="pgOpen">개강안내</button><button class="tb" data-tab="pgAs">배정</button><button class="tb" data-tab="pgMv">DB넘기기</button><button class="tb" data-tab="pgGen">DB생성</button><button class="tb" data-tab="pgCt">컨택</button><button class="tb" data-tab="pgSl">매출현황</button><button class="tb" data-tab="pgPl">매출계획</button><button class="tb" data-tab="pgPdb">개인DB</button><button class="tb" data-tab="pgPay">월급</button><button class="tb" data-tab="pgSp">수강계획</button><span class="sp"></span><span id="kgwSt" class="kgwst"></span></div>
 <div class="page" id="pgOpen" hidden>
 <div class="top">
   
@@ -1440,6 +1448,18 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
   <div class="pv" id="tPv"><div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div></div>
 </div>
 </div><!-- /pgCt -->
+<div class="page" id="pgPdb" hidden>
+<div class="top">
+  <div><label>기간 (문의 등록일)</label><select id="dbPer" class="psel"><option>불러오는 중…</option></select></div>
+  <div><label>내 개인 링크 코드</label><input id="dbCode" class="psel" style="width:130px" placeholder="예: gn-005"></div>
+  <button class="b" id="dbGo">조회</button>
+  <div class="status" id="dbSt">게임 전체(모든 지점) 문의DB에서 내 개인 링크 코드가 들어간 문의를 찾습니다. 다른 지점으로 들어간 건도 함께 보입니다.</div>
+</div>
+<div class="sl-wrap">
+  <div class="sl-cards" id="dbCards"></div>
+  <div class="pbox"><h3>내 링크로 들어온 문의 <small id="dbCnt"></small></h3><div id="dbList"><div class="empty" style="padding:6px 0">조회를 누르면 표시됩니다.</div></div></div>
+</div>
+</div><!-- /pgPdb -->
 <div class="page" id="pgPay" hidden>
 <div class="top">
   <div><label>영업월</label><select id="pPer" class="psel"><option>불러오는 중…</option></select></div>
@@ -2554,6 +2574,39 @@ async function payLoadRemote(){ const me=ME(); if(!me.no) return pSt('로그인 
 $('pGo').onclick=payLoadRemote;
 $('pPer').addEventListener('change',payLoadRemote);
 $('pAd').addEventListener('input',e=>{ const t=e.target, n=num(t.value); t.value=n?comma(n):''; const all=payAll(); all[perKey()]=Object.assign(all[perKey()]||{},{ad:n}); try{P.localStorage.setItem(PAYK,JSON.stringify(all))}catch(_){} payCalc(); });
+// ══════════ 개인DB: 게임 전체 문의DB에서 내 개인 링크(gn-005 등)로 들어온 문의 ══════════
+const DBKEY='kn_pdb_code_v1';
+const dbCodeOf=()=>{ const v=(P.localStorage.getItem(DBKEY)||'').trim(); if(v) return v; return ME().name==='이기건'?'gn-005':''; };
+const dbDay=v=>{ if(v==null||v==='') return ''; if(typeof v==='number') return ymd(new Date(v)); const t=String(v); return /^\d{4}-\d{2}-\d{2}/.test(t)?t.slice(0,10):/^\d{8}/.test(t)?`${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}`:t.slice(0,10); };
+let DBINIT=false, DBBUSY=false;
+async function dbInit(){ if(DBINIT) return; DBINIT=true; $('dbCode').value=dbCodeOf();
+  if(!CPERS.length){ try{ STOP=false; const d=await post('op/sl/sl0a03/periods',{siteCode:'02'}); CPERS=((d&&d.list)||[]).slice(0,13).map(p=>({s:p.sales_start_date,e:p.sales_end_date})); }catch(e){} }
+  const t=ymd(new Date()), m3=ymd(new Date(Date.now()-92*864e5));
+  $('dbPer').innerHTML=`<option value="${m3}|${t}">최근 3개월 (${m3} ~ ${t})</option>`+CPERS.map(p=>`<option value="${p.s}|${p.e}">${p.s} ~ ${p.e}${p.s<=t&&t<=p.e?' (진행 중)':''}</option>`).join('');
+  if($('dbCode').value) dbLoad(); }
+async function dbLoad(){ if(DBBUSY) return; const code=$('dbCode').value.trim().toLowerCase();
+  if(!code){ $('dbSt').textContent='내 개인 링크 코드를 넣어 주세요 (예: gn-005).'; $('dbSt').className='status err'; return; }
+  P.localStorage.setItem(DBKEY,code); DBBUSY=true; $('dbGo').disabled=true;
+  const [from,to]=$('dbPer').value.split('|'); $('dbSt').textContent='게임 전체 문의DB 불러오는 중…'; $('dbSt').className='status';
+  try{ STOP=false;
+    const base={siteCode:'02',placeNo:'',dateType:'01',startDate:from,endDate:to,domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
+    const L=[]; for(let page=1;page<=40;page++){ const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); $('dbSt').textContent=`게임 전체 문의DB 불러오는 중… ${L.length}건`; if(x.length<500) break; }
+    // 내 코드가 들어간 칸 찾기 (도메인·유입 주소·담당메모 등 어느 칸이든)
+    const hit=[]; for(const x of L){ const ks=Object.keys(x).filter(k=>typeof x[k]==='string'&&dec(x[k]).toLowerCase().includes(code)); if(ks.length) hit.push({x,ks}); }
+    const places=new Set(L.map(x=>String(x.place_no)));
+    hit.sort((a,b)=>String(dbDay(b.x.reg_date||b.x.request_day)).localeCompare(String(dbDay(a.x.reg_date||a.x.request_day))));
+    const gn=hit.filter(h=>String(h.x.place_no)==='6'), oth=hit.filter(h=>String(h.x.place_no)!=='6');
+    $('dbCards').innerHTML=`<div class="slc tot"><small>내 링크 문의 (게임 전체)</small><b>${hit.length}건</b><span>${from} ~ ${to}</span></div><div class="slc"><small>강남으로 들어옴</small><b>${gn.length}건</b></div><div class="slc"><small>다른 지점으로 들어감</small><b style="color:${oth.length?'#e5484d':'inherit'}">${oth.length}건</b></div>`;
+    $('dbCnt').textContent=`· 조회한 문의 ${L.length}건 (지점 ${places.size}곳) 중`;
+    const T=v=>esc(dec(v==null?'':String(v)));
+    $('dbList').innerHTML=hit.length?`<div style="overflow:auto"><table class="slt" style="width:100%;border-collapse:collapse"><thead><tr><th>등록일</th><th>지점</th><th>이름</th><th>과목</th><th>담당메모</th><th>도메인 · 유입</th><th>담당 멘토</th><th>결과</th><th>코드가 있던 칸</th></tr></thead><tbody>${hit.map(({x,ks})=>{ const other=String(x.place_no)!=='6';
+      return `<tr${other?' style="background:#fff5f5"':''}><td class="num">${esc(dbDay(x.reg_date||x.request_day))}</td><td>${other?'<b style="color:#e5484d">':'<b>'}${T(x.place_name||x.place_no)}</b></td><td><b>${T(x.name)}</b></td><td>${T(x.desired_department||x.subject)}</td><td>${T(x.manager)}</td><td>${T(x.domain)}${x.request_path?` <span class="muted">${T(x.request_path)}</span>`:''}</td><td>${T([x.mentor_name1,x.mentor_name2].filter(Boolean).join(' / '))}</td><td>${T(x.result_name||x.result)}</td><td class="muted">${esc(ks.join(', '))}</td></tr>`; }).join('')}</tbody></table></div>`
+      :`<div class="empty" style="padding:6px 0">이 기간에 '${esc(code)}'가 들어간 문의가 없습니다.</div>`;
+    const tt=new Date(); $('dbSt').textContent=`게임 전체 문의 ${L.length}건 확인 · 내 링크 ${hit.length}건${oth.length?` (다른 지점 ${oth.length}건)`:''} · ${tt.getHours()}:${pad(tt.getMinutes())} 기준`;
+  }catch(e){ $('dbSt').textContent='문의DB 불러오기 실패: '+e.message; $('dbSt').className='status err'; }
+  finally{ DBBUSY=false; $('dbGo').disabled=false; } }
+document.querySelector('.tb[data-tab=pgPdb]').addEventListener('click',()=>{ dbInit(); });
+$('dbGo').onclick=()=>dbLoad();
 document.querySelector('.tb[data-tab=pgPay]').addEventListener('click',()=>{ if(!PD) payLoadRemote(); });
 payCalc();
 

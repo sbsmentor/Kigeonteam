@@ -621,7 +621,7 @@ async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash
 const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
 let admOpen=false,wkOpen=false,slOpen=false,workTab='pgCall';
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획']];
-const WORK_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgOpen','개강안내'],['pgAs','배정'],['pgMv','DB넘기기'],['pgGen','DB생성'],['pgCt','컨택'],['pgPay','월급'],['fee','견적서']];
+const WORK_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgOpen','개강안내'],['pgAs','배정'],['pgMv','DB넘기기'],['pgGen','DB생성'],['pgCt','컨택'],['pgPdb','개인DB'],['pgPay','월급'],['fee','견적서']];
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
   let h='';
