@@ -229,7 +229,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .itb .ap{color:#2b3aa0;font-weight:800}
 .itb .nm{color:#1a237e;font-weight:800;font-size:13px}
 .itb .sin{color:#e53935;font-weight:800;margin-right:3px}
-.itb .n{color:#2b3aa0;font-weight:800}.itb .n0{color:#2b3aa0}
+.itb .n{color:#2b3aa0;font-weight:800}.itb .n0{color:#2b3aa0}.itb .jn{display:inline-block;min-width:22px;padding:2px 4px;border-radius:4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.itb .jn:hover{background:#e8eefc}
 .itb .lft{text-align:left}.itb .rt{text-align:right}
 .itb .bd{display:inline-block;font-size:11px;font-weight:700;border-radius:3px;padding:1px 5px;margin-left:4px;vertical-align:1px}
 .itb .bd.r{background:#e53935;color:#fff}.itb .bd.g{background:#e9edf2;color:#7a8796}.itb .bd.w{background:#ffb300;color:#fff}
@@ -1908,7 +1908,7 @@ function cFields(){ const t=CTY, sub=$('cmSub').value, money=t==='상담'||(t===
 $('cmSub').onchange=cFields;
 $('cmKtCp').onclick=async()=>{ const tx=$('cmKt'); let ok=false; try{ await navigator.clipboard.writeText(tx.value); ok=true; }catch(_){ tx.select(); try{ ok=document.execCommand('copy'); }catch(__){} }
   $('cmKtCp').textContent=ok?'복사됨 ✓':'복사 실패 — 직접 복사';
-  if(ok&&CEDIT){ const d=rDone(); d[CEDIT.id+'|'+CEDIT.date+'|'+CEDIT.start]=Date.now(); setLS(RK,d); try{ rCheck(); }catch(_){} } };
+  if(ok&&CEDIT){ const d=rDone(); d[CEDIT.id+'|'+CEDIT.date+'|'+CEDIT.start]=Date.now(); setLS(RK,d); } };
 // 이름 자동완성: 내 담당 학생(수강생현황 '내 학생만') · 고르면 연락처를 인트라넷에서 그 학생 1명만 마스킹 해제해 채움
 let CSTUS=null, CSTU=null, CACI=-1;
 let CSTUP=null;
@@ -2018,7 +2018,7 @@ function aShow(){ if(!$('alm').hidden||!AQ.length) return; const {e}=AQ[0], left
   $('alm').hidden=false; beep(); clearInterval(ABEEP); ABEEP=setInterval(beep,4000); }
 $('almOk').onclick=()=>{ const x=AQ.shift(); if(x){ const d=aDone(); d[x.k]=Date.now(); setLS(AK,d); } clearInterval(ABEEP); $('alm').hidden=true; aShow(); };
 $('cAlm').value=String(almMin()); $('cAlm').onchange=()=>{ try{P.localStorage.setItem('kn_alarm_min',$('cAlm').value)}catch(e){} };
-function tick(){ try{ rCheck(); aCheck(); }catch(e){} }
+function tick(){ try{ aCheck(); }catch(e){} }   // 상담 카톡 리마인드는 영업캘린더에서 표시
 setInterval(tick,20000); setTimeout(tick,1500);
 // 일정 탭을 열지 않아도 문의DB 상담예정을 미리 받아와 리마인드·알람이 동작하게 함 (켤 때 1번 + 30분마다)
 setTimeout(()=>{ cSyncDb().then(tick).catch(()=>{}); },2500); setInterval(()=>{ cSyncDb().then(tick).catch(()=>{}); },30*60000);
@@ -2509,7 +2509,7 @@ $('cGo').onclick=async()=>{
     CS=raw.map(x=>({no:x.student_no,app:x.application_no,name:dec(x.student_name),status:x.student_status_name||'',limit:classify(x),
       rem:+x.remaining_subject_count||0,remNames:dec(x.remaining_subject_names||''),balance:+x.balance||0,course:dec(x.course_name||''),dept:dec(x.department_name||''),reg:x.reg_date||'',
       cnt:+x.academic_journal_count||0,ecnt:+x.education_journal_count||0,ocnt:+x.opening_journal_count||0,rcnt:+x.refund_journal_count||0,last:null,notes:{},checked:false,phone:x.smart_phone_masked||'',
-      by:String(x.birthday_masked||'').slice(0,4),age:x.age,todayNote:x.today_note_yn==='Y',unpaid:x.unpaid_flag_yn==='Y',stage:x.student_stage||''}));
+      by:String(x.birthday_masked||'').slice(0,4),bd:String(x.birthday_masked||''),age:x.age,todayNote:x.today_note_yn==='Y',unpaid:x.unpaid_flag_yn==='Y',stage:x.student_stage||''}));
     // 전화번호: 100명씩 한 번에 가림 해제 (이 화면 메모리에만 둠, PC에 저장 안 함)
     for(let i=0;i<CS.length;i+=100){ try{ const part=CS.slice(i,i+100); const d=await post('sv/c01/student-contact/unmask',{students:part.map(s=>({siteCode:'02',studentNo:s.no})),targets:['phone']}); ((d&&d.list)||[]).forEach(r=>{ const o=CS.find(s=>String(s.no)===String(r.student_no)); if(o&&r.smart_phone) o.phone=r.smart_phone; }); }catch(e){ if(STOP) throw e; } cSt(`전화번호 불러오는 중… ${Math.min(i+100,CS.length)}/${CS.length}`); }
     // 일지 수가 캐시와 같으면 다시 조회 안 함
@@ -2538,6 +2538,27 @@ const hSave=S=>{try{P.localStorage.setItem(HKEY,JSON.stringify([...S]));}catch(e
 let CPICK=new Set();
 function barHtml(n,total,o){ const u=o.unit||'명'; return `<label><input type="checkbox" id="${o.id}All"${total&&n===total?' checked':''}>전체 선택</label><span class="cnt"><b>${n}</b>${u} 선택</span><span class="sp2"></span>
   <button class="act${o.restore?' rs':''}" id="${o.id}Act"${n?'':' disabled'}>${o.restore?'선택 복원':'선택 삭제'}</button>`; }
+// 생년월일: 인트라넷이 주는 값 그대로 (숫자 8자리면 인트라넷 목록처럼 YYMMDD)
+const bdOf=s=>{ const v=String(s.bd||'').trim(); if(!v) return '-'; const d=v.replace(/[^0-9*]/g,''); return d.length===8?d.slice(2):v; };
+// 학사·개강·환불·교육 일지 → 새 창
+const JN={'1':['학사일지','cnt'],'4':['개강일지','ocnt'],'2':['환불일지','rcnt'],'3':['교육일지','ecnt']};
+function jnPop(s,k){ const [lab,cf]=JN[k]; const w=window.open('','jn_'+s.no+'_'+k,'width=760,height=840,scrollbars=yes,resizable=yes');
+  if(!w){ cSt('팝업이 막혔습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.',1); return; }
+  const head=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(s.name)} ${lab}</title><style>
+    body{margin:0;font-family:'Pretendard','Malgun Gothic',sans-serif;color:#191f28;background:#f4f6f9}
+    .hd{position:sticky;top:0;background:#fff;border-bottom:1px solid #dde2e8;padding:14px 18px}.hd h1{margin:0;font-size:18px}.hd p{margin:4px 0 0;font-size:13px;color:#6b7684}
+    .w{padding:14px 18px}.nt{background:#fff;border:1px solid #e3e7ec;border-radius:8px;padding:11px 13px;margin-bottom:9px}
+    .h{font-size:12.5px;color:#4e5968;margin-bottom:5px}.h b{color:#191f28}.c{font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-all}
+    .e{padding:30px;text-align:center;color:#8b95a1;font-size:14px}.er{color:#c0392b}</style></head><body>
+    <div class="hd"><h1>${esc(s.name)} · ${lab}</h1><p>원서 ${esc(s.app||'-')} · ${esc(s.course||'')} · ${esc(s.status||'')}</p></div><div class="w" id="w">`;
+  const put=body=>{ try{ w.document.open(); w.document.write(head+body+'</div></body></html>'); w.document.close(); w.focus(); }catch(_){} };
+  put('<div class="e">불러오는 중…</div>');
+  (async()=>{ try{ STOP=false; const L=s.notes[k]||await lastNote(s.no,k);
+      // 환불일지는 인트라넷 건수와 같을 때만 보여 줌 (다른 일지가 섞이지 않게)
+      if(k==='2'&&L.length!==(+s[cf]||0)){ put(`<div class="e er">환불일지를 정확히 불러오지 못했습니다 (인트라넷 ${s[cf]}건 / 불러온 ${L.length}건).<br>인트라넷 수강생정보에서 확인해 주세요.</div>`); return; }
+      s.notes[k]=L; const S=[...L].sort((a,b)=>b.reg_date-a.reg_date);
+      put(S.length?S.map(n=>`<div class="nt"><div class="h">${fmtD(n.reg_date)} · <b>${esc(dec(n.counsel_result||''))}</b> · ${esc(dec(n.employee_name||''))}</div><div class="c">${esc(dec(n.content||''))}</div></div>`).join(''):`<div class="e">${lab}가 없습니다.</div>`);
+    }catch(e){ put(`<div class="e er">불러오기 실패: ${esc(e.message||e)}</div>`); } })(); }
 function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
@@ -2554,22 +2575,23 @@ function drawCall(){
     $('cAct').onclick=()=>{ const restore=CF==='hid', H2=hLoad(), n=CPICK.size; CPICK.forEach(k=>restore?H2.delete(k):H2.add(k)); hSave(H2); CPICK=new Set(); if(restore&&!H2.size) CF='all'; drawCall();
       cSt(restore?`${n}명을 목록에 다시 보이게 했습니다.`:`${n}명을 목록에서 숨겼습니다. (이 PC 목록에서만 숨김 · 인트라넷 정보는 그대로)`); }; }
   const reg=v=>{ if(v==null||v==='') return '-'; const n=+v; return (!isNaN(n)&&n>1e11)?fmtD(n).replace(/\./g,'-'):String(v).slice(0,10); };
-  const nc=v=>`<span class="${v?'n':'n0'}">${v}</span>`;
-  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th><th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>생년</th><th>연락처</th><th>등록일</th><th>잔액</th><th>남은 과목</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
+  const nc=(v,k)=>`<span class="${v?'n':'n0'} jn" data-jn="${k}" title="새 창으로 보기">${v}</span>`;
+  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th><th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>생년월일</th><th>연락처</th><th>등록일</th><th>잔액</th><th>남은 과목</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
     const lastTd=s.err?`<span class="due" title="${esc(s.err)}">확인 실패</span>`:s.limit==null?'<span class="dim">-</span>':s.last==null?(s.checked?'<span class="due">없음</span>':'<span class="dim">확인 중</span>'):`${fmtD(s.last)} <span class="${dd>=s.limit?'due':'dim'}">(${dd===0?'오늘':dd+'일 전'})</span>`;
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
       <td class="ap">${esc(s.app||'-')}</td>
       <td class="lft">${s.status==='신규'?'<span class="sin">신</span>':''}<span class="nm">${esc(s.name)}</span>${H.has(String(s.no))?'<span class="bd g">숨김</span>':''}</td>
-      <td>${esc(s.course||'-')}</td><td>${nc(s.cnt)}</td><td>${nc(s.ocnt)}</td><td>${nc(s.rcnt)}</td><td>${nc(s.ecnt)}</td>
-      <td>${esc(s.status||'-')}</td><td>${s.by?esc(s.by.slice(2))+'년생':'-'}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
+      <td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
+      <td>${esc(s.status||'-')}</td><td>${esc(bdOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
       <td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${s.rem}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty">해당하는 학생이 없습니다.</div>';
   if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
 $('cQ').addEventListener('input',()=>drawCall());
 $('cChips').onclick=e=>{const f=e.target.dataset.f; if(f){CF=f; drawCall();}};
-$('cList').onclick=async e=>{ if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
+$('cList').onclick=async e=>{ const jn=e.target.closest('[data-jn]'); if(jn){ const tr=jn.closest('tr[data-no]'), st=tr&&CS.find(x=>String(x.no)===tr.dataset.no); if(st) jnPop(st,jn.dataset.jn); return; }
+  if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
   const el=e.target.closest('tr[data-no]'); if(!el) return; const s=CS.find(x=>String(x.no)===el.dataset.no); if(!s) return; CSEL=s; drawCall(); $('cPvW').classList.add('open'); $('cPv').scrollTop=0; await openCall(s);};
 const cPvClose=()=>{ $('cPvW').classList.remove('open'); CSEL=null; drawCall(); };
 $('cPvX').onclick=cPvClose;

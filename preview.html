@@ -1067,7 +1067,7 @@ RENDER.calendar=function(v){
     <div class="r"><button class="tbtn" id="todayBtn" title="오늘 일정 ${todayN}건 중 남은 ${todayLeft}건">오늘 일정 <i class="${todayN&&!todayLeft?'all':''}">${todayN&&!todayLeft?'모두 완료':todayLeft+(todayN?`<small>/${todayN}</small>`:'')}</i></button>${calView==='me'?'<button class="abtn" id="evAdd">＋ 일정 추가</button>':''}</div>
   </div>
   ${ckBar()}
-  ${calView==='me'?rmdBar():''}
+  ${rmdBar()}
   <div class="legend${calView==='me'?' mhide':''}">${legend}${loading?'<span class="lg">불러오는 중…</span>':''}</div>
   ${body}`;
   v.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckClick(b.dataset.ck));bindRmd(v);
