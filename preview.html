@@ -118,16 +118,29 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .quote small{display:block;margin-top:6px;font-size:12.5px;color:#8b95a1}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .dseg{margin:0 0 14px}
-.hm{display:flex;flex-direction:column;gap:14px}.hm-hd small{font-size:13px;color:var(--sub2)}.hm-hd h2{margin:2px 0 0;font-size:22px}
-.hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hm-kc{text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px rgba(25,31,40,.05);font:inherit;color:inherit}
-.hm-kc:hover{border-color:#b9cbe0}.hm-kc small{font-size:12.5px;color:var(--sub2)}.hm-kc b{font-size:26px;font-weight:800}.hm-kc b.red{color:var(--red)}.hm-kc span{font-size:12.5px;color:var(--sub2)}
-.hm-rps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hm-rp{font-size:13px;font-weight:700;color:#8b95a1;background:#f2f4f6;border-radius:8px;padding:4px 10px}.hm-rp.ok{color:#16a974;background:#e7f6ee}
-.hm-r2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}.hm-ev h3,.hm-me h3,.hm-tm h3{margin:0 0 10px}
-.hm-e{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.hm-e:hover{background:#f7f9fc}.hm-e b{width:64px;flex:none}.hm-e .tg{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}.hm-e .nm{font-weight:700}.hm-e .mm{color:var(--sub2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hm-e.done{opacity:.45;text-decoration:line-through}.hm-me small{font-size:12.5px;color:var(--sub2)}.hm-me b.big{display:block;font-size:26px;font-weight:800;margin:2px 0 4px}.hm-pdb{margin-top:14px;font-size:13px;color:var(--sub2)}.hm-pdb b{color:var(--text)}
-.hm-go{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.hm-go button{height:58px;border:1px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.hm-go button:hover{border-color:var(--blue);color:var(--blue)}
-.hm-tr{display:grid;grid-template-columns:80px repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-@media (max-width:980px){.hm-k{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-r2{grid-template-columns:1fr}.hm-go{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-tr{grid-template-columns:1fr 1fr}}
+.hm{display:flex;flex-direction:column;gap:16px}
+.hm-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;background:linear-gradient(135deg,#191f28 0%,#1b3a73 60%,#3182f6 100%);color:#fff;border-radius:22px;padding:28px 32px;box-shadow:0 12px 30px rgba(27,58,115,.28)}
+.hm-hl small,.hm-hr small{font-size:13px;color:#c9d6ee;font-weight:600}.hm-hl small b{color:#ffd84d}.hm-hl h2{margin:8px 0 10px;font-size:28px;line-height:1.35;font-weight:900;letter-spacing:-.5px}
+.hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:34px;font-weight:900;letter-spacing:-1px;margin:4px 0 10px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
+.hm-bar{height:10px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-bottom:8px}.hm-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84d,#ffb020);border-radius:8px}
+.hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hm-kc{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(25,31,40,.05);font:inherit;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s}
+.hm-kc:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(25,31,40,.10);border-color:#c9d6ee}.hm-kc>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hm-ic{width:48px;height:48px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--ic) 13%,#fff)}
+.hm-kc small{font-size:12.5px;color:var(--sub2);font-weight:600}.hm-kc b{font-size:28px;font-weight:900;letter-spacing:-.5px;line-height:1.15}.hm-kc b em{font-style:normal;font-size:14px;font-weight:700;margin-left:2px;color:var(--sub2)}.hm-kc b.red{color:var(--red)}.hm-kc span{font-size:12px;color:var(--sub2)}
+.hm-rps{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.hm-rp{font-size:12.5px;font-weight:800;color:#8b95a1;background:#f2f4f6;border-radius:999px;padding:4px 10px}.hm-rp.ok{color:#0f8a5f;background:#e3f7ee}
+.hm-r2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}.hm-ev h3,.hm-tm h3{margin:0 0 12px}
+.hm-e{position:relative;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:12px;cursor:pointer;font-size:14px;margin-bottom:6px;background:#f8f9fb}
+.hm-e:before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:4px;background:var(--c)}.hm-e:hover{background:#eef4ff}
+.hm-e b{width:52px;flex:none;font-variant-numeric:tabular-nums}.hm-e .tg{font-size:12px;font-weight:800;border-radius:6px;padding:3px 8px;flex:none}.hm-e .nm{font-weight:800}.hm-e .mm{color:var(--sub2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-e .dn{margin-left:auto;font-size:11.5px;font-weight:800;color:#0f8a5f;background:#e3f7ee;border-radius:999px;padding:2px 8px}.hm-e.done{opacity:.55}.hm-e.done .nm{text-decoration:line-through}
+.hm-empty{padding:30px 0;text-align:center;color:var(--sub2);font-size:14px;line-height:1.7}.hm-empty b{color:var(--text)}
+.hm-side{display:flex;flex-direction:column;gap:16px}.hm-pd{display:flex;flex-direction:column;gap:2px}.hm-pd small{font-size:12.5px;color:var(--sub2);font-weight:600}.hm-pd b{font-size:30px;font-weight:900}.hm-pd b em{font-style:normal;font-size:14px;color:var(--sub2);margin-left:2px}.hm-pd span{font-size:12px;color:var(--sub2)}
+.hm-go{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hm-go button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:84px;border:1px solid var(--line);background:#fff;border-radius:16px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:all .12s}
+.hm-go button i{font-style:normal;font-size:24px}.hm-go button:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 18px rgba(49,130,246,.12)}
+.hm-th,.hm-tr{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:10px;align-items:center}.hm-th{font-size:12px;color:var(--sub2);font-weight:700;padding:0 0 8px;border-bottom:1px solid var(--line)}
+.hm-tr{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.hm-tr b small{display:block;font-size:11.5px;color:#3182f6;font-weight:700}.hm-tr span em{font-style:normal;color:var(--sub2);font-size:12.5px;margin-left:4px}
+@media (max-width:980px){.hm-k{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-r2{grid-template-columns:1fr}.hm-hr{text-align:left;min-width:0}.hm-th{display:none}.hm-tr{grid-template-columns:1fr 1fr}}
 .dpop{position:fixed;inset:0;z-index:9999;background:rgba(10,14,22,.72);display:grid;place-items:center;padding:20px;animation:dpf .2s ease}
 @keyframes dpf{from{opacity:0}to{opacity:1}}
 .dpop-b{width:min(760px,100%);background:#191f28;color:#fff;border-radius:24px;padding:40px 44px 30px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
@@ -569,7 +582,7 @@ const DEFAULT_PERIODS={
 
 // ── 메뉴 ──
 const PAGES=[
-  {id:'home',icon:'🏠',title:'홈',sub:true},
+  {id:'home',icon:'🏠',title:'홈'},
   {id:'dashboard',icon:'📊',title:'대시보드'},
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
   {id:'consult',icon:'📋',title:'매출 · 매출 리스트'},
@@ -1174,28 +1187,37 @@ RENDER.home=function(v){
   const pdb=HM.pdb&&HM.pdb.d===t&&!HM.pdb.err?HM.pdb.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':'—');
   const lead=amAdmin();
   const team=lead?membersOn(t).filter(([id])=>id!==me):[];
+  const ic=(e,c)=>`<span class="hm-ic" style="--ic:${c}">${e}</span>`;
   v.innerHTML=`<div class="hm">
-    <div class="hm-hd"><div><small>${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]})${dleft!=null?` · 마감까지 ${dleft}일`:''}</small><h2>${esc(m.name||'')} ${esc(m.role||'')}님, 오늘 할 일입니다</h2></div></div>
+    <div class="hm-hero">
+      <div class="hm-hl"><small>${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]})${dleft!=null?` · 마감까지 <b>${dleft}일</b>`:''}</small>
+        <h2>${esc(m.name||'')} ${esc(m.role||'')}님,<br>오늘도 기세로 갑니다.</h2>
+        <div class="hm-hs">오늘 일정 <b>${ev.length}건</b> · 남은 <b>${left}건</b></div></div>
+      <div class="hm-hr"><small>${p?esc(p.name)+' ':''}내 순매출</small><b>${won(net)}<em>원</em></b>
+        <div class="hm-bar"><i style="width:${Math.min(100,rate)}%"></i></div>
+        <div class="hm-hs">${tg?`목표 ${won(tg)}원 · 달성 <b>${rate.toFixed(1)}%</b>`:'목표 미설정'}</div></div>
+    </div>
     <div class="hm-k">
-      <button class="hm-kc" data-go="calendar"><small>오늘 일정</small><b>${ev.length}건</b><span>남은 ${left}건</span></button>
-      <button class="hm-kc" data-go="work:pgCt"><small>오늘 다음컨택 DB</small><b>${esc(nct)}</b><span>내 DB 기준</span></button>
-      <button class="hm-kc" data-go="manage:pgCall"><small>오늘 연락할 수강생</small><b class="${due&&due.n?'red':''}">${due?due.n+'명':'—'}</b><span>${due?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></button>
-      <button class="hm-kc" data-go="daily"><small>보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></button>
+      <button class="hm-kc" data-go="calendar">${ic('📅','#3182f6')}<div><small>오늘 일정</small><b>${ev.length}<em>건</em></b><span>남은 ${left}건</span></div></button>
+      <button class="hm-kc" data-go="work:pgCt">${ic('📞','#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>내 DB 기준</span></div></button>
+      <button class="hm-kc" data-go="manage:pgCall">${ic('🎓','#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${due&&due.n?'red':''}">${due?due.n+'<em>명</em>':'—'}</b><span>${due?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
+      <button class="hm-kc" data-go="daily">${ic('📝','#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>
     </div>
     <div class="hm-r2">
-      <div class="card hm-ev"><h3>오늘 일정</h3>${ev.length?ev.map(([eid,e,ep])=>{const c=ETYPES[e.type]||ETYPES['교육']||['#f2f4f6','#4e5968'];return `<div class="hm-e${e.done?' done':''}" data-hev="${eid}" data-hpid="${ep}"><b>${esc(e.time||'시간 미정')}</b><span class="tg" style="background:${c[0]};color:${c[1]}">${esc(e.type||'')}</span><span class="nm">${esc(e.name||'')}</span>${e.memo?`<span class="mm">${esc(e.memo)}</span>`:''}</div>`}).join(''):'<div class="empty" style="padding:18px 0">오늘 일정이 없습니다.</div>'}</div>
-      <div class="card hm-me"><h3>내 숫자 <span class="muted">${p?esc(p.name):''}</span></h3>
-        <small>순매출</small><b class="big">${won(net)}원</b>
-        <div class="prog"><i class="${rate>=100?'done':''}" style="width:${Math.min(100,rate)}%"></i></div>
-        <div class="muted" style="font-size:12.5px;margin-top:6px">${tg?`목표 ${won(tg)}원 · 달성 ${rate.toFixed(1)}%`:'목표 미설정'}</div>
-        <div class="hm-pdb">개인DB 유입 (이번 달) <b>${esc(pdb)}</b></div></div>
+      <div class="card hm-ev"><h3>오늘 일정 <span class="muted">누르면 열림</span></h3>${ev.length?ev.map(([eid,e,ep])=>{const c=ETYPES[e.type]||ETYPES['교육']||['#f2f4f6','#4e5968'];return `<div class="hm-e${e.done?' done':''}" data-hev="${eid}" data-hpid="${ep}" style="--c:${c[1]}"><b>${esc(e.time||'미정')}</b><span class="tg" style="background:${c[0]};color:${c[1]}">${esc(e.type||'')}</span><span class="nm">${esc(e.name||'')}</span>${e.memo?`<span class="mm">${esc(e.memo)}</span>`:''}${e.done?'<span class="dn">완료</span>':''}</div>`}).join(''):'<div class="hm-empty">오늘 잡힌 일정이 없습니다.<br><b>지금 전화 돌려서 하나 만들자.</b></div>'}</div>
+      <div class="hm-side">
+        <div class="card hm-pd"><small>이번 달 개인DB 유입</small><b>${esc(String(pdb).replace(/건$/,''))}${/건$/.test(pdb)?'<em>건</em>':''}</b><span>내 도메인 기준</span></div>
+        <div class="hm-go">
+          <button data-go="work:pgCt"><i>🗂️</i>내 DB</button><button data-go="manage:pgCall"><i>🎓</i>수강생관리</button><button data-go="manage:pgTt"><i>🕒</i>시간표</button>
+          <button data-go="fee"><i>📄</i>견적서</button><button data-go="daily"><i>📝</i>업무보고</button><button data-go="calendar"><i>📅</i>캘린더</button>
+        </div>
+      </div>
     </div>
-    <div class="hm-go">
-      <button data-go="work:pgCt">🗂️ 내 DB</button><button data-go="manage:pgCall">🎓 수강생관리</button><button data-go="manage:pgTt">🕒 시간표</button><button data-go="fee">📄 견적서</button><button data-go="daily">📝 업무보고</button>
-    </div>
-    ${lead?`<div class="card hm-tm"><h3>팀원 오늘 현황 <span class="muted">팀장에게만 보임</span></h3>${team.length?team.map(([id,tm])=>{const E=hmEvents(t,id),L2=E.filter(([,e])=>!e.done).length,r=hmRep(t,id),h=((((S.daily||{})[t]||{})[id]||{}).hm)||{};
-        return `<div class="hm-tr"><b>${esc(tm.name)}</b><span>일정 ${E.length}건 (남은 ${L2})</span><span>다음컨택 DB ${h.nct!=null?h.nct+'건':'—'}</span><span>연락할 수강생 ${h.due!=null?h.due+'명':'—'}</span><span>${rp(r.am,'출근')}${rp(r.pm,'퇴근')}${rp(r.viral,'바이럴')}</span></div>`}).join(''):'<div class="empty">팀원이 없습니다.</div>'}
-      <div class="muted" style="font-size:12px;margin-top:8px">다음컨택 DB·연락할 수강생은 팀원이 오늘 홈이나 수강생관리를 연 뒤에 보입니다.</div></div>`:''}
+    ${lead?`<div class="card hm-tm"><h3>팀원 오늘 현황 <span class="muted">팀장에게만 보임</span></h3>
+      <div class="hm-th"><span>이름</span><span>오늘 일정</span><span>다음컨택 DB</span><span>연락할 수강생</span><span>보고</span></div>
+      ${team.length?team.map(([id,tm])=>{const E=hmEvents(t,id),L2=E.filter(([,e])=>!e.done).length,r=hmRep(t,id),h=((((S.daily||{})[t]||{})[id]||{}).hm)||{};
+        return `<div class="hm-tr"><b>${esc(tm.name)}<small>${esc(tm.role||'')}</small></b><span>${E.length}건 <em>남은 ${L2}</em></span><span>${h.nct!=null?h.nct+'건':'—'}</span><span>${h.due!=null?h.due+'명':'—'}</span><span>${rp(r.am,'출근')}${rp(r.pm,'퇴근')}${rp(r.viral,'바이럴')}</span></div>`}).join(''):'<div class="empty">팀원이 없습니다.</div>'}
+      <div class="muted" style="font-size:12px;margin-top:10px">다음컨택 DB·연락할 수강생은 팀원이 오늘 홈이나 수강생관리를 연 뒤에 보입니다.</div></div>`:''}
   </div>`;
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
   v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>openEvent(el.dataset.hev,null,el.dataset.hpid));
