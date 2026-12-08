@@ -294,11 +294,23 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .cki i{width:16px;height:16px;border-radius:50%;border:2px solid #c9cdd2;display:inline-block;flex:none}
 .cki.on{background:#ebfbee;border-color:#b2f2bb;color:#2b8a3e;text-decoration:line-through}.cki.on i{border-color:#2f9e44;background:#2f9e44 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/12px no-repeat}
 .cki.late{border-color:#e03131;background:#fff0f0;color:#e03131}.cki.late i{border-color:#e03131}.cki.late small{color:#e03131;font-weight:700}
-#ckAlarm .cka-flash{position:fixed;inset:0;z-index:9998;pointer-events:none;box-shadow:inset 0 0 0 10px #e03131;animation:ckf .7s steps(1) infinite}
-@keyframes ckf{0%{background:rgba(224,49,49,.28)}50%{background:rgba(224,49,49,0);box-shadow:inset 0 0 0 10px rgba(224,49,49,.35)}}
-#ckAlarm .cka-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);z-index:9999;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:16px;background:#e03131;color:#fff;font-size:15px;box-shadow:0 8px 28px rgba(224,49,49,.5)}
-#ckAlarm .cka-bar b{font-size:16px;margin-right:4px;white-space:nowrap}
-#ckAlarm .cka-bar button{border:0;border-radius:999px;background:#fff;color:#e03131;font-weight:800;font-size:13.5px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+#ckAlarm .cka-flash{position:fixed;inset:0;z-index:9998;pointer-events:none;box-shadow:inset 0 0 0 5px #e03131;animation:ckf 1.2s ease-in-out infinite}
+@keyframes ckf{0%,100%{box-shadow:inset 0 0 0 5px rgba(224,49,49,.9)}50%{box-shadow:inset 0 0 0 5px rgba(224,49,49,.15)}}
+#ckAlarm .cka-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);z-index:9999;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:12px 14px 12px 16px;border-radius:16px;background:#fff;color:#191f28;font-size:14px;border:2px solid #e03131;box-shadow:0 10px 30px rgba(224,49,49,.28)}
+#ckAlarm .cka-bar b{font-size:15px;margin-right:4px;white-space:nowrap;color:#e03131}
+#ckAlarm .cka-bar button{border:0;border-radius:999px;background:#e03131;color:#fff;font-weight:800;font-size:13px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+/* 일정 알람: 1시간·30분·10분 전 (소리 없이 화면 카드 + 탭 제목) */
+#evAlm{position:fixed;top:72px;right:18px;z-index:9997;display:flex;flex-direction:column;gap:10px;width:360px;max-width:calc(100vw - 24px)}
+.eva{background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(25,31,40,.22);border:1px solid #e5e8eb;overflow:hidden;animation:evin .25s ease-out}
+.eva.t10{border:2px solid #e03131;animation:evin .25s ease-out,evp 1.2s ease-in-out infinite}
+@keyframes evin{from{transform:translateY(-8px);opacity:0}}@keyframes evp{50%{box-shadow:0 0 0 6px rgba(224,49,49,.18),0 14px 40px rgba(25,31,40,.22)}}
+.eva .evh{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#fff;background:var(--ac,#3182f6)}
+.eva .evh .ic{font-size:22px}.eva .evh b{font-size:19px;letter-spacing:-.3px}.eva .evh span{margin-left:auto;font-size:12.5px;opacity:.9;font-weight:700}
+.eva .evb{padding:12px 16px 4px}.eva .evb .t{font-size:16px;font-weight:800;color:#191f28}.eva .evb .t small{font-size:12px;font-weight:800;color:#fff;background:#4e5968;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.eva .evb .m{font-size:13px;color:#6b7684;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.eva .eva-act{display:flex;gap:8px;padding:10px 16px 14px;justify-content:flex-end}
+.eva .eva-act button{border:0;border-radius:10px;font-weight:800;font-size:13.5px;padding:9px 14px;cursor:pointer;background:#f2f4f6;color:#333d4b}.eva .eva-act button.ok{background:var(--ac,#3182f6);color:#fff;min-width:84px}
+@media (max-width:760px){#evAlm{top:auto;bottom:14px;right:12px;left:12px;width:auto}}
 #ckAlarm .cka-bar small{font-weight:600;opacity:.75}
 .cki small{font-size:11px;color:var(--sub);font-weight:500}
 .ckp{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff1e6;color:#d9480f;margin-left:6px}.vbbox{padding:12px 0;border-bottom:1px solid var(--line)}.vbh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.vbh b{font-size:15px}.vbh .muted{font-size:12px}.vbh .vbres{margin-left:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1539,7 +1551,25 @@ function preOff(){if(!me||(S.members[me]||{}).role==='팀장')return;const n=new
   const onIt=curPage==='daily'&&repDate===tm&&repTab==='am';
   if(!seen&&!onIt&&$('modal').classList.contains('hidden')){try{localStorage.setItem(flag,'1')}catch(e){}
     repDate=tm;repWho=me;repTab='am';location.hash='daily';toast(`내일(${md(tm)}) ${k}입니다. 내일 출근보고를 지금 저장해 주세요.`)}}
-setInterval(()=>{if(me){ckAlarm();preOff();if(curPage==='calendar')rerender()}},20000);
+// ── 일정 알람: 내 일정(시간 있는 것) 시작 1시간 · 30분 · 10분 전 · 확인 누를 때까지 화면에 남음 (소리 없이) ──
+const EVA_T=[60,30,10],EVA_COL={60:'#3182f6',30:'#f08c00',10:'#e03131'};
+const evaAck=d=>{try{return JSON.parse(localStorage.getItem('team5_evalm_'+d)||'{}')}catch(e){return {}}};
+let evaBlink=null;
+function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ack=evaAck(t),show=[];
+  evList('me',t,t).forEach(([id,e,pid])=>{if(e.done||!/^\d{1,2}:\d{2}$/.test(e.time||''))return;const [h,m]=e.time.split(':').map(Number),left=h*60+m-nm;if(left<=0||left>60)return;
+    const th=Math.min(...EVA_T.filter(x=>left<=x)),k=`${id}|${e.time}|${th}`;if(ack[k])return;show.push({id,e,pid,left,th,k})});
+  let box=$('evAlm');
+  if(!show.length){if(box)box.remove();if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}
+  if(!box){box=document.createElement('div');box.id='evAlm';document.body.appendChild(box)}
+  const sig=show.map(x=>x.k+'|'+x.left).join();if(box.dataset.sig!==sig){box.dataset.sig=sig;
+    box.innerHTML=show.map(x=>`<div class="eva t${x.th}" style="--ac:${EVA_COL[x.th]}"><div class="evh"><span class="ic">⏰</span><b>${x.left}분 남음</b><span>${x.th===60?'1시간 전':x.th+'분 전'} 알림</span></div>
+      <div class="evb"><div class="t">${esc(x.e.time)} ${esc(x.e.name||'')}<small>${esc(x.e.type||'일정')}</small></div>${x.e.memo||x.e.phone?`<div class="m">${esc([x.e.memo,x.e.phone].filter(Boolean).join(' · '))}</div>`:''}</div>
+      <div class="eva-act">${x.e.inq?`<button data-evjl="${x.id}" data-pid="${x.pid}">상담일지</button>`:''}<button class="ok" data-evok="${x.k}">확인</button></div></div>`).join('');
+    box.querySelectorAll('[data-evok]').forEach(b=>b.onclick=()=>{const a=evaAck(t);a[b.dataset.evok]=Date.now();try{localStorage.setItem('team5_evalm_'+t,JSON.stringify(a))}catch(e){}evAlarm()});
+    box.querySelectorAll('[data-evjl]').forEach(b=>b.onclick=()=>openJournal(b.dataset.pid,b.dataset.evjl))}
+  const f=show[0];if(!evaBlink){let on=0;evaBlink=setInterval(()=>{on^=1;const g=$('evAlm');if(!g){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle;return}document.title=on?`⏰ ${g.querySelector('.evh b').textContent} · ${(g.querySelector('.evb .t')||{}).textContent||''}`:baseTitle},800)}}
+setInterval(()=>{if(me){ckAlarm();evAlarm();preOff();if(curPage==='calendar')rerender()}},20000);
+setTimeout(()=>{try{evAlarm()}catch(e){}},3000);
 const repTyping=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#view')&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')};
 const man=n=>Math.round((Number(n)||0)/10000);   // 원 → 만원
 const fmtMan=n=>(Number(n)||0).toLocaleString('ko-KR');
