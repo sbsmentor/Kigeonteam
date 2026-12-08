@@ -1155,6 +1155,21 @@ function dutyPop(d,anchor){
   if($('dpEdit'))$('dpEdit').onclick=()=>{el.classList.add('hidden');openDuty(d)};
 }
 function openDay(d){drawerDate=d;drawerOpen=true;renderDrawer()}
+// 그날 일정 캡쳐 → 이미지 복사 (카톡에 바로 붙여넣기) · 복사가 안 되면 파일로 저장
+function loadH2C(){ if(window.html2canvas) return Promise.resolve(); return new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload=ok; sc.onerror=()=>no(new Error('캡쳐 도구를 불러오지 못했습니다')); document.head.appendChild(sc); }); }
+async function capDay(dw,d,list){ const msg=$('drwCapMsg'), b=$('drwCap'); b.disabled=true; msg.style.color='var(--sub)'; msg.textContent='캡쳐 중…';
+  try{ await loadH2C();
+    // 캡쳐용 판: 제목 + 그날 일정 (버튼·체크 없이 보기 좋게)
+    const box=document.createElement('div'); box.style.cssText='position:fixed;left:-10000px;top:0;width:460px;background:#fff;padding:22px 20px;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:#191f28';
+    box.innerHTML=`<div style="font-size:20px;font-weight:800;letter-spacing:-.5px">${md(d)} (${DOWK[dowOf(d)]}) ${calView==='team'?'5팀 일정':'내 일정'}</div><div style="font-size:12.5px;color:#8b95a1;margin:3px 0 14px">${list.length}건${calView==='team'?' · 팀 전체':''}</div>`+dw.querySelector('.drw-b').innerHTML;
+    box.querySelectorAll('button,input,.ckb,.del,[data-del]').forEach(x=>x.remove());
+    document.body.appendChild(box);
+    let cv; try{ cv=await html2canvas(box,{scale:2,backgroundColor:'#ffffff',useCORS:true}); } finally{ box.remove(); }
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    try{ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); msg.style.color='var(--green)'; msg.textContent='이미지를 복사했습니다. 카톡에 붙여넣으세요 (Ctrl+V)'; }
+    catch(e){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${d} 일정.png`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000); msg.style.color='var(--green)'; msg.textContent='이미지 파일로 저장했습니다 (다운로드 폴더)'; }
+  }catch(e){ msg.style.color='var(--red)'; msg.textContent='캡쳐 실패: '+(e.message||e); }
+  finally{ b.disabled=false; } }
 function renderDrawer(){
   let bg=$('drwBg'),dw=$('drw');
   if(!dw){bg=document.createElement('div');bg.className='drw-bg';bg.id='drwBg';dw=document.createElement('aside');dw.className='drw';dw.id='drw';document.body.append(bg,dw);bg.onclick=closeDrawer;
@@ -1163,10 +1178,11 @@ function renderDrawer(){
   document.documentElement.classList.add('lock');   // 일정 창이 떠 있는 동안 뒤 캘린더가 같이 스크롤되지 않게
   const t=todayStr(),d=drawerDate||t,list=evList(calView,d,d),du=(S.duty||{})[d];
   dw.innerHTML=`<div class="drw-h"><div class="top"><h3>${d===t?'오늘 일정':md(d)+' ('+DOWK[dowOf(d)]+') 일정'}<small>${md(d)} (${DOWK[dowOf(d)]}) · ${calView==='me'?'내 일정':'팀 전체'} ${list.length}건 · 남은 일정 ${list.filter(x=>!x[1].done).length}건</small></h3><button class="xbtn" id="drwX" aria-label="닫기">✕</button></div>
-    <div class="seg"><button class="${calView==='me'?'on':''}" data-dv="me">내 일정</button><button class="${calView==='team'?'on':''}" data-dv="team">팀 전체</button></div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg"><button class="${calView==='me'?'on':''}" data-dv="me">내 일정</button><button class="${calView==='team'?'on':''}" data-dv="team">팀 전체</button></div><button class="btn sm ghost" id="drwCap">📷 캡쳐하기</button><span id="drwCapMsg" style="font-size:12.5px;color:var(--green);font-weight:700"></span></div></div>
     <div class="drw-b">${dayInner(d,list)}    </div>`;
   bg.classList.add('open');requestAnimationFrame(()=>dw.classList.add('open'));
   $('drwX').onclick=closeDrawer;
+  $('drwCap').onclick=()=>capDay(dw,d,list);
   dw.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{calView=b.dataset.dv;route()});
   bindDay(dw,d);
 }
