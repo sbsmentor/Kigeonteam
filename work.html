@@ -111,7 +111,11 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .tt-side .kv{display:grid;grid-template-columns:72px 1fr;gap:6px 8px;font-size:13px;margin:12px 0}.tt-side .kv span{color:#8b95a1}
 .tt-side table{width:100%;border-collapse:collapse;font-size:12.5px}.tt-side th,.tt-side td{border-bottom:1px solid #eef2f7;padding:6px 4px;text-align:left}.tt-side th{color:#8b95a1;font-weight:700}
 .tt-side tr.me td{background:#fff4ea;font-weight:700}
-.tt-days{display:flex;gap:6px;padding:8px 18px 0;background:#fff}
+.tt-days{display:flex;gap:6px;padding:8px 18px 0;background:#fff;flex-wrap:wrap;align-items:stretch}
+.tt-days .ttsep{width:1px;background:var(--line);margin:4px 6px}
+.cc .alt{font-style:normal;font-size:10px;font-weight:800;color:#7c4ddb;background:#f3edff;border-radius:4px;padding:1px 4px;margin-left:4px}
+.vcol .cc.big{font-size:12.5px;padding:6px 9px 7px;border-left-width:5px;background:color-mix(in srgb,var(--c) 7%,#fff)}
+.vcol .cc.big .t1{font-size:14px;margin-bottom:2px}.vcol .cc.big .t2{font-size:12px;color:#333d4b}.vcol .cc.big .pt{display:inline-block;background:#fff;border:1px solid #dfe5ec;border-radius:4px;padding:0 4px;margin-right:3px;font-size:11px}
 .tt-days button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 22px;font:inherit;font-size:13px;font-weight:800;color:#333d4b;cursor:pointer;line-height:1.2}
 .tt-days button small{display:block;font-size:11px;font-weight:400;color:#8b95a1}.tt-days button.on{background:var(--brown);border-color:var(--brown);color:#fff}.tt-days button.on small{color:#cdd9ea}
 .tt-days button.sat{color:#2f6fd6}.tt-days button.sun{color:#d63b2f}.tt-days button.on.sat,.tt-days button.on.sun{color:#fff}.tt-days button b{font-size:11px;color:var(--accent);margin-left:3px}
@@ -219,6 +223,8 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .pv{flex:1;overflow:auto;padding:16px 20px}
 /* 수강생관리: 인트라넷 수강생목록 같은 표 + 오른쪽 상세 */
 .ctab{position:relative}
+.ctop .cdr{display:flex;gap:6px;align-items:center}.ctop .cdr input[type=date]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}.ctop .cdr .psel{min-width:0}
+.cwho{display:flex;gap:4px}.cwho button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;color:#333d4b;cursor:pointer}.cwho button.on{background:var(--brown);border-color:var(--brown);color:#fff}
 .ctab .list{width:auto;flex:1;border-right:0;background:#fff;padding:12px 14px}
 .itb{border-collapse:collapse;width:100%;min-width:1180px;font-size:12.5px;color:#333}
 .itb th{position:sticky;top:-12px;z-index:1;background:#f3f5f8;border:1px solid #dde2e8;padding:9px 6px;font-weight:700;color:#333;white-space:nowrap;text-align:center}
@@ -1336,16 +1342,16 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
 <div class="rmd" id="rmd" hidden></div>
 <div class="alm" id="alm" hidden><div class="almb"><div class="almi">⏰</div><div id="almTx"></div><button class="b" id="almOk">확인</button></div></div>
 <div class="page" id="pgCall">
-<div class="top">
-  <div><label>담당 멘토</label><div class="me" id="cMe">-</div></div>
-  <div><label>검색 (전체에서)</label><input id="cQ" class="w2" placeholder="이름 · 원서번호 · 전화번호"></div>
-  <button class="b" id="cGo">조회</button>
-  <div class="status" id="cStatus">조회를 누르면 인트라넷에 로그인한 멘토의 담당 학생 전체를 불러옵니다.</div>
+<div class="top ctop">
+  <div><label>담당</label><div class="seg cwho" id="cWho"><button class="on" data-w="me">나</button></div></div>
+  <div><label>등록일</label><div class="cdr"><input type="date" id="cFr" value="2007-01-01"> ~ <input type="date" id="cTo"></div></div>
+  <div><label>검색 (게임강남 전체)</label><div class="cdr"><select id="cTy" class="psel"><option value="STU">학생명</option><option value="STU_FWD">학생명 (앞글자)</option><option value="PHONE_FULL">핸드폰</option><option value="PHONE_LAST4">핸드폰 뒤 4자리</option><option value="PAGENO">원서번호</option><option value="CRS">과정명</option><option value="EMP">담당자</option></select><input id="cQ" class="w2" placeholder="검색어"><button class="b" id="cGo">검색</button><button class="b sec" id="cRe" title="검색을 지우고 담당 학생 목록으로">초기화</button></div></div>
+  <div class="status" id="cStatus">인트라넷이 연결되면 담당 학생을 자동으로 불러옵니다.</div>
   <div class="sp"></div>
   <div class="rule-l"><span class="tag todo">오늘 연락</span> 재학·가등록(신규·잔액 있음) 학생의 마지막 학사일지가 29일 이상 지났을 때</div>
 </div>
 <div class="main ctab">
-  <div class="list"><div class="chips" id="cChips"></div><div class="selbar" id="cBar"></div><div id="cList"><div class="empty">조회를 눌러 주세요.<br>처음 한 번은 학생 수만큼 학사일지를 확인해서 몇 분 걸립니다.<br>다음부터는 일지가 바뀐 학생만 확인합니다.</div></div></div>
+  <div class="list"><div class="chips" id="cChips"></div><div class="selbar" id="cBar"></div><div id="cList"><div class="empty">인트라넷이 연결되면 담당 학생을 자동으로 불러옵니다.<br>처음 한 번은 학생 수만큼 학사일지를 확인해서 몇 분 걸립니다.<br>다음부터는 일지가 바뀐 학생만 확인합니다.</div></div></div>
   <div class="pvw" id="cPvW"><button class="pvx" id="cPvX" title="닫기 (Esc)">✕</button><div class="pv" id="cPv"></div></div>
 </div>
 </div><!-- /pgCall -->
@@ -1687,7 +1693,7 @@ const monOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.se
 const termNow=()=>{ const t=ymd(new Date()); let i=TERMS.findIndex(x=>x[1]<=t&&t<=x[2]); if(i<0) i=TERMS.findIndex(x=>x[1]>t); return i<0?TERMS.length-1:i; };
 let TT_TI=termNow();
 const ttRange=()=>{ const t=TERMS[TT_TI]; return [new Date(t[1]+'T00:00'),new Date(t[2]+'T00:00')]; };
-let TT_DAY=[0,6].includes(new Date().getDay())?'we':'wd', TT_WK=null, TT_RAW=null, TT_RANGE='', TT_V='grid', TT_D='all', TT_SEL=null, TT_SORT='start';
+let TT_DAY='d'+(new Date().getDay()+1), TT_WK=null, TT_RAW=null, TT_RANGE='', TT_V='grid', TT_D='all', TT_SEL=null, TT_SORT='start';
 const ttName=c=>dec(c.subject_short_name).trim();
 const ttTeacher=c=>dec(c.teacher_name||'').replace(/[0-9]+/g,'').trim();
 const ttRoom=c=>dec(c.classroom_name||'').trim();
@@ -1713,9 +1719,9 @@ function ttFilt(){ const q=$('ttQ').value.trim().toLowerCase(), [w0,w1]=ttRange(
     if(q&&!(n+' '+ttTeacher(c)+' '+ttRoom(c)).toLowerCase().includes(q)) return false; return true; });
   return L0; }
 function ttCap(c){ const n=+c.counts||0, m=+c.general_time_capacity||0; return {n,m,cls:n>m?'over':n===m?'full':'open',txt:n>m?`${n}/${m} 초과`:n===m?`${n}/${m} 마감`:`${n}/${m} · ${m-n}석`,pct:m?Math.min(100,n/m*100):0}; }
-function ttCard(c,ws,we,noRoom){ const k=ttCat(ttName(c)), cp=ttCap(c), isNew=c.start_date>=ymd(ws)&&c.start_date<=ymd(we);
+function ttCard(c,ws,we,noRoom,alt){ const k=ttCat(ttName(c)), cp=ttCap(c), isNew=c.start_date>=ymd(ws)&&c.start_date<=ymd(we);
   return `<div class="cc ${cp.cls}${TT_SEL===c.class_time_no?' sel':''}" style="--c:${k.c}" data-n="${c.class_time_no}" title="${esc(ttName(c))} · ${esc(ttTeacher(c))}\n${c.start_date} ~ ${c.end_date}">
-   <div class="t1"><span>${esc(ttName(c))}${isNew?'<em class="nw">개강</em>':''}</span></div>
+   <div class="t1"><span>${esc(ttName(c))}${isNew?'<em class="nw">개강</em>':''}${alt?'<em class="alt">격주</em>':''}</span></div>
    <div class="t2">${noRoom===2?`<b class="pt">${ttPat(c)}</b> `:''}${c.start_time}~${c.end_time}${noRoom?'':' · '+esc(ttRoom(c))} · ${esc(ttTeacher(c))}</div>
    <div class="cap"><div class="cbar"><i style="width:${cp.pct}%"></i></div><b>${cp.txt}</b></div></div>`; }
 function ttDraw(){ const [ws,we]=ttRange(); const today=ymd(new Date()), T=TERMS[TT_TI];
@@ -1725,21 +1731,26 @@ function ttDraw(){ const [ws,we]=ttRange(); const today=ymd(new Date()), T=TERMS
   $('ttLegend').innerHTML=Object.entries(cats).map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')+`<span style="margin-left:auto">반 ${L.length}개 · 자리 있는 반 ${L.filter(c=>ttCap(c).cls==='open').length}개 · <b style="color:var(--accent)">개강</b> = 이번 학사 기간 개강</span>`;
   const days=[...Array(7)].map((_,i)=>{const d=new Date(ws); d.setDate(d.getDate()+i); return d;});
   const isWE=c=>c.weekend_yn==='Y';
-  $('ttDays').innerHTML=TT_V==='grid'?[['wd','평일'],['we','주말']].map(([k,l])=>`<button data-i="${k}" class="${TT_DAY===k?'on':''}">${l}<small>${L.filter(c=>isWE(c)===(k==='we')).length}반</small></button>`).join(''):'';
+  // 요일별 보기: 그 요일에 수업하는 반만 → 한 강의실에 한 칸씩이라 겹치지 않음 (1=일 … 7=토)
+  const dayHas=(c,n)=>String(c.class_day_type||'').split('/').some(p=>p.split(',').map(Number).includes(n));
+  const dayAlt=(c,n)=>{ const ps=String(c.class_day_type||'').split('/'); return ps.length>1&&!ps.every(p=>p.split(',').map(Number).includes(n)); };
+  const todayN=new Date().getDay()+1;
+  $('ttDays').innerHTML=TT_V==='grid'?[2,3,4,5,6,7,1].map(n=>`<button data-i="d${n}" class="${TT_DAY==='d'+n?'on':''}${n===7?' sat':n===1?' sun':''}">${'일월화수목금토'[n-1]}${n===todayN?'<b>오늘</b>':''}<small>${L.filter(c=>dayHas(c,n)).length}반</small></button>`).join('')+'<span class="ttsep"></span>'+[['wd','평일 전체'],['we','주말 전체']].map(([k,l])=>`<button data-i="${k}" class="${TT_DAY===k?'on':''}">${l}<small>${L.filter(c=>isWE(c)===(k==='we')).length}반</small></button>`).join(''):'';
   $('ttDay').style.display=TT_V==='grid'?'none':'';
   if(TT_V==='grid'){
     const H0=8, H1=22, span=(H1-H0)*60, mm=t=>{const [h,m]=t.split(':').map(Number); return h*60+m-H0*60;};
-    const cs=L.filter(c=>isWE(c)===(TT_DAY==='we'));
+    const DN=/^d\d$/.test(TT_DAY)?+TT_DAY.slice(1):0;
+    const cs=DN?L.filter(c=>dayHas(c,DN)):L.filter(c=>isWE(c)===(TT_DAY==='we'));
     const rooms=[...new Set((TT_RAW||[]).filter(c=>c.start_date<=ymd(we)&&c.end_date>=ymd(ws)).map(c=>ttRoom(c)))].sort((a,b)=>{const v=x=>/비대면/.test(x)?1:0; return v(a)-v(b)||a.localeCompare(b,'ko',{numeric:true});});
-    const nowM=(TT_DAY==='we')===[0,6].includes(new Date().getDay())&&today>=ymd(ws)&&today<=ymd(we)?(new Date().getHours()*60+new Date().getMinutes()-H0*60):-1, HH=58, TH=(H1-H0)*HH;
+    const nowM=(DN?DN===todayN:(TT_DAY==='we')===[0,6].includes(new Date().getDay()))&&today>=ymd(ws)&&today<=ymd(we)?(new Date().getHours()*60+new Date().getMinutes()-H0*60):-1, HH=DN?64:58, TH=(H1-H0)*HH;
     const RC={}, NL={}; for(const r of rooms){ const rc=cs.filter(c=>ttRoom(c)===r).sort((a,b)=>(a.start_time+a.class_day_type).localeCompare(b.start_time+b.class_day_type));
       const lanes=[]; rc.forEach(c=>{ let k=lanes.findIndex(e=>e<=mm(c.start_time)); if(k<0){k=lanes.length;lanes.push(0);} lanes[k]=mm(c.end_time); c._lane=k; }); RC[r]=rc; NL[r]=Math.max(1,lanes.length); }
-    const LW=150, gtc='62px '+rooms.map(r=>RC[r].length?`minmax(${NL[r]*LW}px,${NL[r]}fr)`:'minmax(90px,.6fr)').join(' ');
+    const LW=DN?170:150, gtc='62px '+rooms.map(r=>RC[r].length?`minmax(${NL[r]*LW}px,${NL[r]}fr)`:'minmax(90px,.6fr)').join(' ');
     let h=`<div class="vg"><div class="vh" style="grid-template-columns:${gtc}"><div class="vc0"></div>`+rooms.map(r=>{ const rc=cs.filter(c=>ttRoom(c)===r); const used=rc.reduce((a,c)=>a+mm(c.end_time)-mm(c.start_time),0); return `<div class="vrn">${esc(r)}<small>${rc.length?`${rc.length}반`:'비어 있음'}</small></div>`; }).join('')+`</div>
       <div class="vb" style="grid-template-columns:${gtc}"><div class="vax" style="height:${TH}px">${[...Array(H1-H0)].map((_,i)=>`<span style="top:${i*HH}px">${String(H0+i).padStart(2,'0')}:00</span>`).join('')}</div>`;
     for(const r of rooms){ const rc=RC[r], nL=NL[r];
       h+=`<div class="vcol${nowM>=0&&nowM<=span?' now':''}" style="height:${TH}px;--hh:${HH}px;--now:${nowM/span*TH}px">`+rc.map(c=>{ const t=Math.max(0,mm(c.start_time))/60*HH, hgt=(Math.min(span,mm(c.end_time))-Math.max(0,mm(c.start_time)))/60*HH;
-        return ttCard(c,ws,we,2).replace('style="--c:',`style="--top:${t+2}px;--h:${hgt-4}px;--l:calc(${c._lane/nL*100}% + 3px);--w:calc(${100/nL}% - 6px);--c:`); }).join('')+`</div>`; }
+        return ttCard(c,ws,we,2,DN&&dayAlt(c,DN)).replace('class="cc ',DN?'class="cc big ':'class="cc ').replace('style="--c:',`style="--top:${t+2}px;--h:${hgt-4}px;--l:calc(${c._lane/nL*100}% + 3px);--w:calc(${100/nL}% - 6px);--c:`); }).join('')+`</div>`; }
     h+='</div></div>';
     $('ttBody').innerHTML=rooms.length?h:'<div class="empty">조건에 맞는 반이 없습니다.</div>';
   } else {
@@ -1792,7 +1803,7 @@ async function ttGotoStu(s,btn){ const t0=btn.textContent; btn.textContent='반 
     TT_TI=ti; TT_V='grid'; $('ttQ').value='';
     const tb=document.querySelector('.tb[data-tab=pgTt]'); document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===tb)); document.querySelectorAll('.page').forEach(pg=>pg.hidden=pg.id!=='pgTt');   // 탭만 전환
     await ttLoad(); const f=(TT_RAW||[]).find(x=>x.class_time_no==c.class_time_no);
-    if(f){ TT_DAY=f.weekend_yn==='Y'?'we':'wd'; ttDraw(); ttOpen(f.class_time_no); const el=document.querySelector(`#ttBody .cc[data-n="${f.class_time_no}"]`); if(el) el.scrollIntoView({block:'center',inline:'center'}); }
+    if(f){ const fd=String(f.class_day_type||'').split(/[\/,]/).map(Number).filter(Boolean); TT_DAY=fd.includes(new Date().getDay()+1)?'d'+(new Date().getDay()+1):fd.length?'d'+fd[0]:(f.weekend_yn==='Y'?'we':'wd'); ttDraw(); ttOpen(f.class_time_no); const el=document.querySelector(`#ttBody .cc[data-n="${f.class_time_no}"]`); if(el) el.scrollIntoView({block:'center',inline:'center'}); }
     else $('ttStatus').textContent=`${s.name} 학생의 반(${dec(c.subject_name||'')} ${c.class_start_date})을 이 학사월 시간표에서 찾지 못했습니다.`;
   }catch(e){ btn.textContent='불러오기 실패'; setTimeout(()=>btn.textContent=t0,2000); return; }
   btn.textContent=t0; }
@@ -2467,7 +2478,6 @@ const phoneOf=n=>loadPh()[n]||PHONES[n]||'';
 (function(){
   let me=''; try{me=(JSON.parse(P.localStorage.getItem('user')||'{}').name||'').trim();}catch(e){}
   if(me){ $('mentor').value=me; $('mentor').readOnly=true; $('mentor').title='인트라넷에 로그인한 멘토 기준'; }
-  $('cMe').textContent=me||'(로그인 정보 없음)';
   $('phone').value=phoneOf($('mentor').value.trim());
   $('mentor').addEventListener('input',()=>{$('phone').value=phoneOf($('mentor').value.trim());});
   $('phone').addEventListener('change',()=>{const n=$('mentor').value.trim(); if(!n) return; const m=loadPh(); m[n]=$('phone').value.trim(); try{P.localStorage.setItem(PKEY,JSON.stringify(m));}catch(e){}});
@@ -2487,13 +2497,15 @@ function classify(x){
   if(st==='신규'&&bal>0) return 29;
   return null;   // 오늘 연락 표시 대상 아님
 }
-async function fetchMine(){
-  const t=ymd(new Date()); let all=[], page=1, total=null;
+// 인트라넷 수강생 검색 (sv/c01/student-search) — 조건: 검색구분(STU·STU_FWD·PHONE_FULL·PHONE_LAST4·PAGENO·CRS·EMP), 등록일, 내 학생만
+async function fetchList(o){
+  let all=[], page=1, total=null;
+  const qs=x=>Object.entries(x).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
   while(true){
-    const d=await get(`sv/c01/student-search?siteCode=02&placeNo=6&scopeViewId=C010101Page&startDate=2007-01-01&endDate=${t}&searchType=STU&searchString=&mineOnlyYn=Y&pageNo=${page}&pageSize=100`);
+    const d=await get('sv/c01/student-search?'+qs({siteCode:'02',placeNo:6,scopeViewId:'C010101Page',startDate:o.from,endDate:o.to,searchType:o.type||'STU',searchString:o.q||'',mineOnlyYn:o.mine?'Y':'N',pageNo:page,pageSize:100}));
     const L=(d&&d.list)||[]; total=d&&d.count; all=all.concat(L);
-    cSt(`담당 학생 목록 불러오는 중… ${all.length}${total?'/'+total:''}`);
-    if(L.length<100||(total&&all.length>=total)) break; page++;
+    cSt(`${o.lab||'학생'} 불러오는 중… ${all.length}${total?'/'+total:''}`);
+    if(L.length<100||(total&&all.length>=total)||all.length>=(o.max||5000)) break; page++;
   }
   return all;
 }
@@ -2501,32 +2513,60 @@ async function lastNote(no,ext){
   const d=await post('cm09/search/getStudentNoteList01',{siteCode:'02',studentNo:no,extInfo1:ext});
   return (d&&d.list)||[];
 }
-$('cGo').onclick=async()=>{
-  const b=$('cGo'); b.disabled=true; STOP=false; STOP_WHY='';
+const toS=x=>({no:x.student_no,app:x.application_no,name:dec(x.student_name),status:x.student_status_name||'',limit:classify(x),
+  rem:+x.remaining_subject_count||0,remNames:dec(x.remaining_subject_names||''),balance:+x.balance||0,course:dec(x.course_name||''),dept:dec(x.department_name||''),reg:x.reg_date||'',
+  cnt:+x.academic_journal_count||0,ecnt:+x.education_journal_count||0,ocnt:+x.opening_journal_count||0,rcnt:+x.refund_journal_count||0,last:null,notes:{},checked:false,phone:x.smart_phone_masked||'',
+  by:String(x.birthday_masked||'').slice(0,4),bd:String(x.birthday_masked||''),age:x.age,todayNote:x.today_note_yn==='Y',unpaid:x.unpaid_flag_yn==='Y',stage:x.student_stage||'',mentor:dec(x.mentor_name||'')});
+// 담당: 나 · 팀원 · 팀 전체 (팀원은 인트라넷 매출관리의 내 팀 명단)
+let CWHO='me', CMODE='who', CTEAM=null, CLOADING=false;
+const CSC={};   // 담당별로 불러온 목록 (이 화면 메모리)
+async function cTeam(){ if(CTEAM) return CTEAM; const me=ME(); CTEAM=[];
+  try{ STOP=false; const t=await myTeam(me); if(t){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:t.dept});
+      CTEAM=(emps||[]).map(e=>dec(e.employee_name||'').trim()).filter(n=>n&&n!==me.name); } }catch(e){}
+  $('cWho').innerHTML=[['me','나'],...CTEAM.map(n=>[n,n]),...(CTEAM.length?[['team','팀 전체']]:[])].map(([k,l])=>`<button data-w="${esc(k)}" class="${CMODE==='who'&&CWHO===k?'on':''}">${esc(l)}</button>`).join('');
+  return CTEAM; }
+const cRange=()=>({from:$('cFr').value||'2007-01-01',to:$('cTo').value||ymd(new Date())});
+async function cRaw(who){ const r=cRange(), me=ME();
+  if(who==='me') return fetchList({...r,mine:true,lab:'내 담당 학생'});
+  if(who==='team'){ let all=await fetchList({...r,mine:true,lab:'내 담당 학생'}); for(const n of CTEAM||[]) all=all.concat((await fetchList({...r,type:'EMP',q:n,lab:n+' 담당 학생'})).filter(x=>dec(x.mentor_name||'').trim()===n)); return all; }
+  return (await fetchList({...r,type:'EMP',q:who,lab:who+' 담당 학생'})).filter(x=>dec(x.mentor_name||'').trim()===who); }
+// 목록 불러오기 → 전화번호 → 학사일지(오늘 연락 판단)
+async function cLoad(spec){ if(CLOADING) return; CLOADING=true; const bs=[$('cGo'),$('cRe')]; bs.forEach(b=>b.disabled=true); STOP=false; STOP_WHY='';
   try{
-    const raw=await fetchMine();
+    await cTeam();
+    const raw=spec.search?await fetchList({...cRange(),type:spec.type,q:spec.q,max:1000,lab:'검색 결과'}):await cRaw(spec.who);
+    CS=raw.map(toS); CSEL=null; $('cPvW').classList.remove('open');
+    if(!spec.search) CSC[spec.who]=CS;
     const cache=loadN();
-    CS=raw.map(x=>({no:x.student_no,app:x.application_no,name:dec(x.student_name),status:x.student_status_name||'',limit:classify(x),
-      rem:+x.remaining_subject_count||0,remNames:dec(x.remaining_subject_names||''),balance:+x.balance||0,course:dec(x.course_name||''),dept:dec(x.department_name||''),reg:x.reg_date||'',
-      cnt:+x.academic_journal_count||0,ecnt:+x.education_journal_count||0,ocnt:+x.opening_journal_count||0,rcnt:+x.refund_journal_count||0,last:null,notes:{},checked:false,phone:x.smart_phone_masked||'',
-      by:String(x.birthday_masked||'').slice(0,4),bd:String(x.birthday_masked||''),age:x.age,todayNote:x.today_note_yn==='Y',unpaid:x.unpaid_flag_yn==='Y',stage:x.student_stage||''}));
-    // 전화번호: 100명씩 한 번에 가림 해제 (이 화면 메모리에만 둠, PC에 저장 안 함)
     for(let i=0;i<CS.length;i+=100){ try{ const part=CS.slice(i,i+100); const d=await post('sv/c01/student-contact/unmask',{students:part.map(s=>({siteCode:'02',studentNo:s.no})),targets:['phone']}); ((d&&d.list)||[]).forEach(r=>{ const o=CS.find(s=>String(s.no)===String(r.student_no)); if(o&&r.smart_phone) o.phone=r.smart_phone; }); }catch(e){ if(STOP) throw e; } cSt(`전화번호 불러오는 중… ${Math.min(i+100,CS.length)}/${CS.length}`); }
-    // 일지 수가 캐시와 같으면 다시 조회 안 함
-    let need=[];
+    const need=[];
     CS.forEach(s=>{ if(s.limit==null){s.checked=true;} else if(s.cnt===0){s.last=null;s.checked=true;} else if(cache[s.no]&&cache[s.no].cnt===s.cnt){s.last=cache[s.no].last;s.checked=true;} else need.push(s); });
     drawCall();
-    let k=0;
-    for(const s of need){
-      try{ const L=await lastNote(s.no,'1'); s.notes['1']=L; s.last=L.length?Math.max(...L.map(n=>+n.reg_date||0)):null; s.checked=true;
-        cache[s.no]={cnt:s.cnt,last:s.last}; saveN(cache); }
-      catch(e){ if(STOP) throw e; s.checked=true; s.err=e.message||'확인 실패'; }   // 이 학생만 실패, 나머지는 계속
-      k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall();
-    }
-    drawCall(); { const H=hLoad(); const V=CS.filter(s=>!H.has(String(s.no))); cSt(`담당 학생 ${V.length}명${H.size?` (종강으로 옮김 ${CS.length-V.length}명)`:''} · 오늘 연락 ${V.filter(isDue).length}명`); }
-  }catch(e){cSt('조회 실패: '+(e.message||e),1);}
-  finally{b.disabled=false;}
-};
+    let k=0; const list=CS;
+    for(const s of need){ if(CS!==list) break;   // 다른 담당·검색으로 바뀌면 멈춤
+      try{ const L=await lastNote(s.no,'1'); s.notes['1']=L; s.last=L.length?Math.max(...L.map(n=>+n.reg_date||0)):null; s.checked=true; cache[s.no]={cnt:s.cnt,last:s.last}; saveN(cache); }
+      catch(e){ if(STOP) throw e; s.checked=true; s.err=e.message||'확인 실패'; }
+      k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall(); }
+    drawCall(); const H=hLoad(), V=CS.filter(s=>!H.has(String(s.no)));
+    cSt(spec.search?`검색 결과 ${CS.length}명`:`${spec.who==='me'?'내':spec.who==='team'?'팀 전체':spec.who} 담당 학생 ${V.length}명${H.size?` (종강으로 옮김 ${CS.length-V.length}명)`:''} · 오늘 연락 ${V.filter(isDue).length}명`);
+  }catch(e){ cSt('불러오기 실패: '+(e.message||e),1); }
+  finally{ CLOADING=false; bs.forEach(b=>b.disabled=false); } }
+$('cGo').onclick=()=>{ const q=$('cQ').value.trim();
+  if(q){ CMODE='search'; CF='all'; document.querySelectorAll('#cWho button').forEach(b=>b.classList.remove('on')); cLoad({search:1,type:$('cTy').value,q}); }
+  else { CMODE='who'; if(CF==='all') CF='st'; cLoad({who:CWHO}); } };
+$('cQ').addEventListener('keydown',e=>{ if(e.key==='Enter') $('cGo').click(); });
+$('cRe').onclick=()=>{ $('cQ').value=''; $('cFr').value='2007-01-01'; $('cTo').value=ymd(new Date()); CMODE='who'; CF='st'; document.querySelectorAll('#cWho button').forEach(b=>b.classList.toggle('on',b.dataset.w===CWHO)); cLoad({who:CWHO}); };
+$('cWho').onclick=e=>{ const b=e.target.closest('button'); if(!b||CLOADING) return; CWHO=b.dataset.w; CMODE='who'; if(CF==='all') CF='st'; $('cQ').value='';
+  document.querySelectorAll('#cWho button').forEach(x=>x.classList.toggle('on',x===b));
+  if(CSC[CWHO]){ CS=CSC[CWHO]; CSEL=null; $('cPvW').classList.remove('open'); drawCall(); const V=CS.filter(s=>!hLoad().has(String(s.no))); cSt(`${CWHO==='me'?'내':CWHO==='team'?'팀 전체':CWHO} 담당 학생 ${V.length}명 · 오늘 연락 ${V.filter(isDue).length}명 (다시 불러오려면 검색)`); }
+  else cLoad({who:CWHO}); };
+// 자동 조회: 수강생관리 화면이 보이고 인트라넷이 연결돼 있으면 한 번 불러옴
+let CAUTO=false;
+function cAuto(){ if(CAUTO||!KGW||!KGW.ready||$('pgCall').hidden) return; CAUTO=true; $('cTo').value=$('cTo').value||ymd(new Date()); cLoad({who:'me'}); }
+$('cTo').value=ymd(new Date());
+window.parent.addEventListener('kgw',()=>setTimeout(cAuto,300));
+document.querySelector('.tb[data-tab=pgCall]').addEventListener('click',()=>setTimeout(cAuto,0));
+setTimeout(cAuto,1200);
 const days=s=>s.last==null?null:Math.round((TODAY0-d0(s.last))/DAY);
 const isDue=s=>s.limit!=null&&s.checked&&!s.err&&(s.last==null||days(s)>=s.limit);
 const fmtD=t=>{const d=new Date(t);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;};
@@ -2604,10 +2644,10 @@ function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
   // 재학(재학·신규 등) · 휴학 · 중퇴 · 종강(종강으로 옮긴 학생 + 수료)
-  const F={st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],end:['종강',s=>!vis(s)||s.status==='수료']};
-  if(!F[CF]) CF='st';
+  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],end:['종강',s=>!vis(s)||s.status==='수료']};
+  if(!F[CF]) CF=CMODE==='search'?'all':'st';
   $('cChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${CF===k?' on':''}" data-f="${esc(k)}">${esc(l)} ${CS.filter(f).length}</button>`).join('');
-  const q=$('cQ').value.trim();
+  const q='';   // 검색은 인트라넷에서 (검색 버튼)
   const qn=q.replace(/\s+/g,''), qd=qn.replace(/\D/g,''), hit=s=>s.name.replace(/\s+/g,'').includes(qn)||String(s.app||'').includes(qn)||(qd.length>=3&&String(s.phone||'').replace(/\D/g,'').includes(qd));
   const L=(q?CS.filter(hit):CS.filter(F[CF][1])).sort((a,b)=>appNo(b)-appNo(a));   // 원서번호 역순(최근 원서가 위)
   CPICK=new Set([...CPICK].filter(k=>L.some(s=>String(s.no)===k)));
@@ -2617,19 +2657,18 @@ function drawCall(){
       cSt(restore?`${n}명을 종강에서 뺐습니다. (수료 학생은 그대로 종강에 남습니다)`:`${n}명을 종강으로 옮겼습니다. (이 PC 목록에서만 · 인트라넷 정보는 그대로)`); }; }
   const reg=v=>{ if(v==null||v==='') return '-'; const n=+v; return (!isNaN(n)&&n>1e11)?fmtD(n).replace(/\./g,'-'):String(v).slice(0,10); };
   const nc=(v,k)=>`<span class="${v?'n':'n0'} jn" data-jn="${k}" title="새 창으로 보기">${v}</span>`;
-  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th><th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>나이</th><th>연락처</th><th>등록일</th><th>잔액</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
+  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th>${CMODE==='search'||CWHO!=='me'?'<th>담당</th>':''}<th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>나이</th><th>연락처</th><th>등록일</th><th>잔액</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
     const lastTd=s.err?`<span class="due" title="${esc(s.err)}">확인 실패</span>`:s.limit==null?'<span class="dim">-</span>':s.last==null?(s.checked?'<span class="due">없음</span>':'<span class="dim">확인 중</span>'):`${fmtD(s.last)} <span class="${dd>=s.limit?'due':'dim'}">(${dd===0?'오늘':dd+'일 전'})</span>`;
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
       <td class="ap">${esc(s.app||'-')}</td>
       <td>${s.status==='신규'?'<span class="sin">신</span>':''}<span class="nm">${esc(s.name)}</span></td>
-      <td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
+      ${CMODE==='search'||CWHO!=='me'?`<td>${esc(s.mentor||'-')}</td>`:''}<td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
       <td>${esc(s.status||'-')}</td><td>${esc(ageOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
       <td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty">해당하는 학생이 없습니다.</div>';
   if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
-$('cQ').addEventListener('input',()=>drawCall());
 $('cChips').onclick=e=>{const f=e.target.dataset.f; if(f){CF=f; drawCall();}};
 $('cList').onclick=async e=>{ const jn=e.target.closest('[data-jn]'); if(jn){ const tr=jn.closest('tr[data-no]'), st=tr&&CS.find(x=>String(x.no)===tr.dataset.no); if(st) jnPop(st,jn.dataset.jn); return; }
   if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
