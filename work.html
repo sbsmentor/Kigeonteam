@@ -1342,7 +1342,7 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
   <button class="b" id="cGo">조회</button>
   <div class="status" id="cStatus">조회를 누르면 인트라넷에 로그인한 멘토의 담당 학생 전체를 불러옵니다.</div>
   <div class="sp"></div>
-  <div class="rule-l"><span class="tag todo">오늘 연락</span> 재학 14일 · 가등록(신규·잔액 있음) 30일 동안 학사일지가 없을 때</div>
+  <div class="rule-l"><span class="tag todo">오늘 연락</span> 재학·가등록(신규·잔액 있음) 학생의 마지막 학사일지가 29일 이상 지났을 때</div>
 </div>
 <div class="main ctab">
   <div class="list"><div class="chips" id="cChips"></div><div class="selbar" id="cBar"></div><div id="cList"><div class="empty">조회를 눌러 주세요.<br>처음 한 번은 학생 수만큼 학사일지를 확인해서 몇 분 걸립니다.<br>다음부터는 일지가 바뀐 학생만 확인합니다.</div></div></div>
@@ -2483,8 +2483,8 @@ let CS=[], CSEL=null, CF='all';
 const cSt=(t,err)=>{$('cStatus').textContent=t;$('cStatus').className='status'+(err?' err':'');};
 function classify(x){
   const st=x.student_status_name, bal=+x.balance||0;
-  if(st==='재학') return 14;
-  if(st==='신규'&&bal>0) return 30;
+  if(st==='재학') return 29;   // 마지막 학사일지가 29일 이상 지나면 오늘 연락
+  if(st==='신규'&&bal>0) return 29;
   return null;   // 오늘 연락 표시 대상 아님
 }
 async function fetchMine(){
