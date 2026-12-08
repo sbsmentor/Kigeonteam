@@ -430,6 +430,9 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 /* ── DB생성 (그룹 색 띠 카드) ── */
 #pgGen .list{width:auto}
 #pgCt .list{width:auto;overflow:auto}
+#pgSub>.top label{font-size:13px;color:#4e5968;font-weight:700;margin-bottom:7px;display:block}#pgSub>.top input{height:44px;font-size:15px;padding:0 14px;border-radius:12px;border:1px solid #d1d6db}
+#pgSub>.top .b{height:44px;padding:0 20px;font-size:15px;border-radius:12px}#pgSub>.top .status{flex-basis:100%;order:99;font-size:13.5px;color:#4e5968;background:#f9fafb;border-radius:10px;padding:11px 14px;line-height:1.6}#pgSub>.top .status.err{color:#d6402b;background:#fff4f4}
+#pgSub .sbw{margin:14px 18px 18px;background:#fff;border:1px solid #e5e8eb;border-radius:16px;padding:14px;overflow:auto}#pgSub .mdt{width:100%;border-collapse:collapse;font-size:13px}#pgSub .mdt th{background:#f9fafb;color:#4e5968;padding:8px 6px;border-bottom:1px solid #e5e8eb;white-space:nowrap}#pgSub .mdt td{padding:8px 6px;border-bottom:1px solid #f2f4f6;text-align:center}#pgSub .mdt tr.done td{background:#effaf3}#pgSub .mdt tr.fail td{background:#fff4f4}
 #pgCt .mdt{width:100%;border-collapse:collapse;font-size:13px}#pgCt .mdt th{position:sticky;top:-14px;background:#f9fafb;color:#4e5968;font-weight:700;padding:8px 6px;border-bottom:1px solid #e5e8eb;white-space:nowrap;text-align:center;z-index:1}
 #pgCt .mdt td{padding:8px 6px;border-bottom:1px solid #f2f4f6;text-align:center;vertical-align:middle;color:#333d4b}#pgCt .mdt td.l{text-align:left}
 #pgCt .mdt tr.r{cursor:pointer}#pgCt .mdt tr.r:hover td{background:#f5f9ff}#pgCt .mdt tr.r.sel td{background:#e8f1ff}
@@ -671,7 +674,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#3182f6!import
 th{color:#4e5968}
 .chip{border-color:#e5e8eb;color:#4e5968}.chip.on{background:#191f28;border-color:#191f28;color:#fff}
 /* ── 배정 · DB넘기기 · DB생성 · 컨택: 사이트(대시보드·영업캘린더) 디자인 ── */
-:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl,#pgPdb){background:#f2f4f6}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl,#pgPdb,#pgSub){background:#f2f4f6}
 /* 매출현황: 대시보드처럼 카드·표 */
 #pgSl .sl-wrap{padding:14px 18px 24px}
 #pgSl .sl-cards{gap:12px;margin-bottom:16px}
@@ -683,7 +686,7 @@ th{color:#4e5968}
 #pgSl .pbox h3{font-size:16px;margin-bottom:12px}
 #pgSl .slt{font-size:14px}#pgSl .slt th{background:#f9fafb;color:#4e5968;font-size:13px;padding:10px 10px;border-bottom:1px solid #e5e8eb}#pgSl .slt td{padding:11px 10px;border-bottom:1px solid #f2f4f6}
 #pgSl .slt tfoot td{border-top:2px solid #e5e8eb;padding-top:12px}
-:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl,#pgPdb)>.top{margin:16px 18px 0;background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:18px 20px;gap:14px 12px;align-items:flex-end}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl,#pgPdb,#pgSub)>.top{margin:16px 18px 0;background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:18px 20px;gap:14px 12px;align-items:flex-end}
 :is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top label{font-size:13px;color:#4e5968;font-weight:700;margin-bottom:7px;letter-spacing:-.2px}
 :is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top :is(input,select,.psel){height:44px;font-size:15px!important;font-weight:500;padding:0 14px;border-radius:12px;border:1px solid #d1d6db;background:#fff;color:#191f28;min-width:0}
 :is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top input[type=date]{width:170px}
@@ -712,7 +715,7 @@ html.only .alm{display:none!important}
 body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;border:0;z-index:30}body>.tabs .tb,body>.tabs .sp{display:none!important}.kgwst{position:fixed;bottom:16px;right:16px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .kgwst{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:8px;white-space:nowrap}.kgwst.on{color:#1f9d55;background:#e8f7ee}.kgwst.off{color:#f04452;background:#fff0f1;cursor:pointer;border:1px solid #f04452}
 </style></head><body>
-<div class="tabs"><button class="tb" data-tab="pgCal">일정</button><button class="tb" data-tab="pgCall">수강생관리</button><button class="tb" data-tab="pgTt">시간표</button><button class="tb" data-tab="pgOpen">개강안내</button><button class="tb" data-tab="pgAs">배정</button><button class="tb" data-tab="pgMv">일자변경</button><button class="tb" data-tab="pgGen">DB생성</button><button class="tb" data-tab="pgCt">컨택</button><button class="tb" data-tab="pgSl">매출현황</button><button class="tb" data-tab="pgPl">매출계획</button><button class="tb" data-tab="pgPdb">개인DB</button><button class="tb" data-tab="pgPay">월급</button><button class="tb" data-tab="pgSp">수강계획</button><span class="sp"></span><span id="kgwSt" class="kgwst"></span></div>
+<div class="tabs"><button class="tb" data-tab="pgCal">일정</button><button class="tb" data-tab="pgCall">수강생관리</button><button class="tb" data-tab="pgTt">시간표</button><button class="tb" data-tab="pgOpen">개강안내</button><button class="tb" data-tab="pgAs">배정</button><button class="tb" data-tab="pgMv">일자변경</button><button class="tb" data-tab="pgGen">DB생성</button><button class="tb" data-tab="pgCt">컨택</button><button class="tb" data-tab="pgSub">서브멘토</button><button class="tb" data-tab="pgSl">매출현황</button><button class="tb" data-tab="pgPl">매출계획</button><button class="tb" data-tab="pgPdb">개인DB</button><button class="tb" data-tab="pgPay">월급</button><button class="tb" data-tab="pgSp">수강계획</button><span class="sp"></span><span id="kgwSt" class="kgwst"></span></div>
 <div class="page" id="pgOpen" hidden>
 <div class="top">
   
@@ -1624,6 +1627,16 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
   <div class="pvw" id="tPvW"><button class="pvx" id="tPvX" title="닫기 (Esc)">✕</button><div class="pv" id="tPv"></div></div>
 </div>
 </div><!-- /pgCt -->
+<div class="page" id="pgSub" hidden>
+<div class="top" style="display:flex;flex-wrap:wrap">
+  <div><label>다음컨택일</label><input type="date" id="sbDay"></div>
+  <div><label>출처에 들어간 글자 (비우면 전체)</label><input id="sbSrc" style="width:170px" value="AGF2026"></div>
+  <div><label>서브로 넣을 멘토</label><input id="sbWho" style="width:120px" value="김동혁"></div>
+  <button class="b" id="sbGo">조회</button><button class="b ok" id="sbRun" disabled>서브멘토 넣기</button>
+  <div class="status" id="sbSt">다음컨택일과 출처로 내 DB(내가 메인 또는 서브)를 찾아, 체크한 건에 서브멘토를 한 번에 넣습니다. 인트라넷 문의DB 저장과 같은 방식입니다.</div>
+</div>
+<div class="sbw" id="sbList"><div class="empty">조회를 눌러 주세요.</div></div>
+</div><!-- /pgSub -->
 <div class="page" id="pgPdb" hidden>
 <div class="top">
   <div><label>기간 (문의 등록일)</label><select id="dbPer" class="psel"><option>불러오는 중…</option></select></div>
@@ -2805,6 +2818,45 @@ async function dbLoad(){ if(DBBUSY) return; const me=ME();
   }catch(e){ $('dbSt').textContent='문의DB 불러오기 실패: '+e.message; $('dbSt').className='status err'; }
   finally{ DBBUSY=false; $('dbGo').disabled=false; } }
 document.querySelector('.tb[data-tab=pgPdb]').addEventListener('click',()=>{ dbInit(); });
+// ══════════ 서브멘토 넣기: 다음컨택일·출처로 고른 내 DB에 서브멘토를 한 번에 (인트라넷 '문의DB 저장'과 같은 setInqDbInfo, 상담메모 없이 · 2026-12-08 실제 요청 확인) ══════════
+let SB=[], SBWHO=null;
+$('sbDay').value=ymd(new Date());
+const sbNm=n=>dec(n||'').replace(/\d+$/,'').trim();
+const sbSt=(t,e)=>{$('sbSt').textContent=t;$('sbSt').className='status'+(e?' err':'');};
+function sbDraw(){ const n=SB.filter(o=>o.ck&&!o.ok).length; $('sbRun').disabled=!n||!SBWHO; $('sbRun').textContent=n?`서브멘토 넣기 (${n}건)`:'서브멘토 넣기';
+  $('sbList').innerHTML=SB.length?`<table class="mdt"><tr><th><input type="checkbox" id="sbAll"${SB.every(o=>o.ck||o.ok)?' checked':''}></th><th>이름</th><th>핸드폰</th><th>상담결과</th><th>다음컨택일</th><th>출처</th><th>메인</th><th>지금 서브</th><th>결과</th></tr>${SB.map((o,i)=>`<tr class="${o.ok?'done':o.err?'fail':''}"><td><input type="checkbox" data-i="${i}"${o.ck?' checked':''}${o.ok?' disabled':''}></td><td><b>${esc(o.name)}</b></td><td>${esc(o.x.cellphone||'')}</td><td>${esc(dec(o.x.result_name||''))}</td><td>${esc(String(o.x.counsel_datetime||'').slice(0,16))}</td><td>${esc(dec(o.x.source_text||''))}</td><td>${esc(sbNm(o.x.mentor_name1))}</td><td>${o.sub?`<b style="color:#d9661a">${esc(o.sub)}</b>`:'-'}</td><td>${o.ok?'<b style="color:#16a974">넣음</b>':o.err?`<span style="color:#d6402b">${esc(o.err)}</span>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
+  const a=$('sbAll'); if(a) a.onchange=()=>{ SB.forEach(o=>{ if(!o.ok) o.ck=a.checked; }); sbDraw(); }; }
+$('sbList').addEventListener('change',e=>{ const i=e.target.dataset.i; if(i==null) return; SB[+i].ck=e.target.checked; sbDraw(); });
+async function sbFindWho(name){ const d=await post('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:name,page:1,length:10,searchType:'mentor'});
+  const L=((d&&d.list)||[]).filter(x=>x.employee_name===name); if(L.length!==1) throw new Error(L.length?`'${name}' 멘토가 ${L.length}명 검색됩니다.`:`'${name}' 멘토를 찾지 못했습니다.`); return {no:L[0].employee_no,name:L[0].employee_name,dept:L[0].dept_name||''}; }
+$('sbGo').onclick=async()=>{ const day=$('sbDay').value, src=$('sbSrc').value.trim(), who=$('sbWho').value.trim(), me=ME();
+  if(!day) return sbSt('다음컨택일을 골라 주세요.',1); if(!who) return sbSt('서브로 넣을 멘토 이름을 넣어 주세요.',1); if(!me.no) return sbSt('인트라넷 로그인 정보를 읽지 못했습니다. 인트라넷에 다시 로그인해 주세요.',1);
+  const b=$('sbGo'); b.disabled=true; STOP=false; STOP_WHY=''; SB=[]; SBWHO=null; sbDraw();
+  try{ sbSt(`${who} 멘토 확인 중…`); SBWHO=await sbFindWho(who);
+    const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:ymd(new Date(Date.now()+864e5)),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:me.name,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
+    const L=[]; for(let page=1;page<=20;page++){ sbSt(`내 문의DB 불러오는 중… ${L.length}건`); const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); if(x.length<500) break; }
+    SB=L.filter(x=>String(x.counsel_datetime||'').slice(0,10)===day&&(!src||dec(x.source_text||'').includes(src))&&(sbNm(x.mentor_name1)===me.name||sbNm(x.mentor_name2)===me.name))
+      .map(x=>{ const sub=sbNm(x.mentor_name2); return {x,name:dec(x.name||''),sub,ck:(!sub||sub===me.name)&&sub!==SBWHO.name,ok:sub===SBWHO.name}; });
+    const already=SB.filter(o=>o.ok).length, other=SB.filter(o=>!o.ok&&o.sub&&o.sub!==me.name).length;
+    sbDraw(); sbSt(`다음컨택일 ${day}${src?` · 출처 '${src}'`:''} · 내 DB ${SB.length}건${already?` · 이미 ${SBWHO.name} 서브 ${already}건`:''}${other?` · 다른 서브가 있는 ${other}건은 체크를 뺐습니다`:''} · 서브로 넣을 멘토: ${SBWHO.name}${SBWHO.dept?' ('+SBWHO.dept+')':''}`);
+  }catch(e){ sbSt('조회 실패: '+(e.message||e),1); }
+  finally{ b.disabled=false; } };
+$('sbRun').onclick=async()=>{ const me=ME(), W=SBWHO, sel=SB.filter(o=>o.ck&&!o.ok); if(!W||!sel.length) return;
+  if(!P.confirm(`${sel.length}건의 서브담당을 ${W.name} 멘토로 저장합니다.\n(인트라넷 문의DB에 바로 저장됩니다. 상담메모는 남기지 않습니다)`)) return;
+  const b=$('sbRun'); b.disabled=true; $('sbGo').disabled=true; STOP=false; STOP_WHY=''; let ok=0, k=0;
+  for(const o of sel){ k++; sbSt(`넣는 중… ${k}/${sel.length}`); o.err='';
+    try{ const cur=await gDetailFull(o.x); const D=cur.db; if(!D) throw new Error('DB 정보를 읽지 못함');
+      const s2=sbNm(D.mentor_name2); if(s2&&s2!==me.name&&s2!==W.name) throw new Error(`서브가 ${s2}로 바뀌어 있어 건너뜀`);
+      const dbData={}; for(const key of DB_KEYS){ let v=D[key]; if(typeof v==='string') v=dec(v); dbData[key]=v===undefined?null:v; }
+      dbData.site_code=String(o.x.site_code||'02'); dbData.place_no=Number(o.x.place_no||6); dbData.request_day=null;
+      dbData.reg_emp_no=me.no; dbData.mod_emp_no=me.no; dbData.mentor_name2=W.name; dbData.mentor_no2=Number(W.no);
+      await post('st/a02/save/setInqDbInfo',{dbData,drawerMode:'EDIT'});
+      const af=await gDetailFull(o.x); if(!af.db||sbNm(af.db.mentor_name2)!==W.name) throw new Error('저장 후 확인되지 않음');
+      o.ok=true; o.ck=false; o.sub=W.name; ok++; }
+    catch(e){ o.err=e.message||String(e); if(STOP){ sbDraw(); break; } }
+    sbDraw(); }
+  sbSt(`${ok}건 서브담당을 ${W.name} 멘토로 넣고 인트라넷에서 확인했습니다.${sel.length-ok?` · 실패·건너뜀 ${sel.length-ok}건 (표의 결과 칸 참고)`:''}`);
+  $('sbGo').disabled=false; sbDraw(); };
 $('dbGo').onclick=()=>dbLoad();
 document.querySelector('.tb[data-tab=pgPay]').addEventListener('click',()=>{ if(!PD) payLoadRemote(); });
 payCalc();
