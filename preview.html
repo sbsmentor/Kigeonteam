@@ -345,6 +345,7 @@ header h2 .mbadge{margin-left:8px}
 .csr{display:grid;grid-template-columns:70px 64px minmax(0,1fr) 124px 64px 270px 110px 86px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px}
 .csr.h{background:#f9fafb;color:var(--sub);font-size:12px;font-weight:700;padding:10px 16px}
 .csr.can{cursor:pointer}.csr.can:hover{background:#fafbfd}.csr.open{background:#f5f9ff}
+.csr .own{min-width:0}.csr .ownb{display:inline-block;max-width:100%;padding:3px 8px;border-radius:7px;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 매출 리스트 담당: 팀원 색 배지 */
 .csr .r{text-align:right}.csr .c{text-align:center}.csr .nm b{font-weight:800}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .colhint{color:#e08a00}
@@ -410,7 +411,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   .mdh{gap:6px}.mdh>b{flex:none;white-space:nowrap}.mdh .dbtn,.mdh .cnt{flex:none;white-space:nowrap}.mdh .dty{flex:1 1 auto}
   .legend{font-size:12px;gap:4px 10px}
   .csr{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"nm nm nm nm" "tm ph ph ow" "vs rs am ok";gap:6px 10px;padding:12px 14px}
-  .csr>:nth-child(1){grid-area:tm;font-weight:700}.csr>:nth-child(2){grid-area:ow;text-align:right;color:var(--sub2)}.csr>:nth-child(3){grid-area:nm}.csr>:nth-child(4){grid-area:ph}
+  .csr>:nth-child(1){grid-area:tm;font-weight:700}.csr>:nth-child(2){grid-area:ow;text-align:right}.csr>:nth-child(3){grid-area:nm}.csr>:nth-child(4){grid-area:ph}
   .csr>:nth-child(5){grid-area:vs}.csr>:nth-child(6){grid-area:rs;min-width:0}.csr>:nth-child(7){grid-area:am;text-align:right}.csr>:nth-child(8){grid-area:ok;text-align:right}
   .csr .nm .ell{margin-top:2px}
 }
@@ -1953,7 +1954,7 @@ RENDER.consult=function(v){
     ${loading?'<div class="empty">불러오는 중…</div>':rows.length?rows.map(([id,e,pid],ri)=>{const c=e.cs||{},m=S.members[e.owner]||{};const dh=ri===0||rows[ri-1][1].date!==e.date;const dn=rows.filter(x=>x[1].date===e.date).length;return `${dh?`<div class="csd${e.date===todayStr()?' today':''}">${md(e.date)} (${DOWK[dowOf(e.date)]})${e.date===todayStr()?' · 오늘':''}<span>${dn}건</span></div>`:''}
       <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}" data-cs="${id}">
         <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
-        <span>${esc(m.name||'')}</span>
+        <span class="own"><span class="ownb" style="background:${memCol(e.owner)[0]};color:${memCol(e.owner)[1]}">${esc(m.name||'')}</span></span>
         <span class="nm"><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}</button><div class="muted ell">${esc(e.memo||'')}${c.colDate&&!isCol(e)?` <span class="colhint">· 회수 ${md(c.colDate)}${c.colTime?' '+esc(c.colTime):''}</span>`:''}</div></span>
         ${(()=>{const ci=isCol(e)?colInfo(e):null,ph=e.phone||(ci&&ci.o.phone)||'';
           const phc=`<span class="num">${ph?`<a class="tel" href="tel:${esc(ph.replace(/\D/g,''))}" onclick="event.stopPropagation()">${esc(ph)}</a>`:'<span class="muted">—</span>'}</span>`;

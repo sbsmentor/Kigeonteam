@@ -358,7 +358,16 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .mvjl{font-size:12px;line-height:1.45;min-width:340px}.mvjl>div{padding:3px 0;border-bottom:1px dashed #e3e8ef}.mvjl>div:last-child{border-bottom:0}.mvjl b{color:#191f28}.mvjl i{font-style:normal;color:#4b5563}.mvjm{display:block;white-space:pre-wrap;margin-top:2px;max-height:8.7em;overflow:hidden;cursor:pointer;position:relative;padding-left:8px;border-left:3px solid #dbe4f0}.mvjm.open{max-height:none}.mvjm:not(.open).long:after{content:'… 더보기';position:absolute;right:0;bottom:0;background:#fff;color:#2f6fd6;font-weight:800;padding-left:6px}.mvjr{display:inline-block;font-weight:800;color:#2f6fd6}.cvw{display:flex;border:1px solid #cfd8e3;border-radius:9px;overflow:hidden;align-self:flex-end}.cvw button{border:0;background:#fff;padding:8px 14px;font:inherit;font-size:13px;font-weight:800;color:#5c6b7c;cursor:pointer}.cvw button.on{background:#191f28;color:#fff}
 .cev.tm{cursor:default}.cev.tm[data-db]{cursor:pointer}.cev.tm .who{display:inline-block;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;background:var(--c);border-radius:4px;padding:0 5px;margin-right:4px}
 .hd .duty{display:block;font-size:10px;font-weight:700;color:#8a96a6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd .duty.my{color:#d63b2f;font-weight:900}
-.ckt{background:#fff8e1;border:1px solid #f1d58a;border-radius:10px;padding:8px 10px}.ckth{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px}.ckt textarea{width:100%;height:230px;font:inherit;font-size:13px;line-height:1.5;border:1px solid #e7d9a8;border-radius:8px;padding:8px;box-sizing:border-box}</style><style id="pnCss">.pnw{display:flex;flex-direction:column;gap:22px;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1b2533}
+.ckt{background:#fff8e1;border:1px solid #f1d58a;border-radius:10px;padding:8px 10px}.ckth{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px}.ckt textarea{width:100%;height:230px;font:inherit;font-size:13px;line-height:1.5;border:1px solid #e7d9a8;border-radius:8px;padding:8px;box-sizing:border-box}#apW{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+#apW.open{display:flex}
+#apW .apb{background:#fff;border-radius:10px;width:min(920px,100%);box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
+#apW .aph{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e5e8eb}#apW .aph b{font-size:17px}
+#apW .apx{border:0;background:none;font-size:20px;color:#8b95a1;cursor:pointer}
+#apW .apt{display:flex;gap:12px;align-items:center;justify-content:flex-end;padding:10px 20px;font-size:13px}
+#apW .apt select{height:32px;min-width:90px;margin-left:6px;border:1px solid #d1d6db;border-radius:6px;padding:0 8px}
+#apW .apbtn{height:32px;padding:0 14px;border:0;border-radius:6px;background:#1f6fd1;color:#fff;font-weight:700;cursor:pointer}#apW .apbtn:disabled{opacity:.5;cursor:default}
+#apW .apc{overflow:auto;padding:0 20px 20px}#apW .apc img{display:block;width:100%;height:auto;border:1px solid #eef0f3}
+</style><style id="pnCss">.pnw{display:flex;flex-direction:column;gap:22px;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1b2533}
 .pnpg{width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;padding:14mm 13mm 12mm;box-shadow:0 4px 20px rgba(20,40,70,.12)}
 .pnhd{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:2px solid #1b2533;margin-bottom:16px}
 .pnbr{font-size:11px;font-weight:800;color:#2f6fd6;letter-spacing:.3px}
@@ -2730,8 +2739,31 @@ function jnPop(s,k){ const J=JN[k]; const w=window.open('','jn_'+s.no+'_'+k,'wid
     }catch(e){ msg('저장 실패: '+(e.message||e),'er'); } finally{ b.disabled=false; } };
 }
 // 인트라넷 수강생 화면 주소 (tab1 수강생정보=원서 · tab2 수강정보)
-// 원서번호 → 인트라넷 전자원서 화면 (txtStudentSeq = 수강생 번호)
-const APLK=s=>`http://game.koreagroupware.com/app/if/if_student_reg/pop/if_student_digital_application.asp?txtStudentSeq=${s.no}&SiteCode=02&PlaceSeq=6`;
+// 원서번호 → 뉴인트라넷 전자원서 (원서 이미지 · 차수 선택 · 인쇄)
+async function appPop(st){
+  let w=$('apW'); if(!w){ w=document.createElement('div'); w.id='apW'; document.body.appendChild(w); }
+  const close=()=>{w.classList.remove('open'); w.innerHTML='';};
+  w.innerHTML=`<div class="apb" role="dialog" aria-modal="true"><div class="aph"><b>${esc(st.name)} 전자원서${st.app?`(${esc(st.app)})`:''}</b><button class="apx" title="닫기">✕</button></div>
+    <div class="apt"><button class="apbtn" id="apPrint" disabled>🖨 인쇄</button><label>원서차수 <select id="apSel" disabled></select></label></div>
+    <div class="apc" id="apC"><div class="muted" style="padding:40px;text-align:center">전자원서를 불러오는 중…</div></div></div>`;
+  w.classList.add('open');
+  w.onclick=e=>{ if(e.target===w||e.target.closest('.apx')) close(); };
+  const C=$('apC');
+  const img=async it=>{ let u=it.applicationimagedatauri||it.applicationimageurlpresigned||it.applicationimagepresignedurl;
+    if(!u){ const d=await post('st/a05/search/getApplicationImgInfo',{applicationIssueNo:it.application_issue_no,siteCode:'02',placeNo:6}); u=d&&(d.applicationimagedatauri||d.applicationimageurlpresigned||d.applicationimagepresignedurl); }
+    if(!u){ C.innerHTML='<div class="muted" style="padding:40px;text-align:center">해당 원서의 이미지 정보가 없습니다.</div>'; $('apPrint').disabled=true; return; }
+    C.innerHTML=`<img src="${u}" alt="전자원서">`; $('apPrint').disabled=false; };
+  try{
+    const d=await post('st/a05/search/getApplicationListByNo',{applicationNo:Number(st.app),siteCode:'02',placeNo:6,studentNo:st.no});
+    const L=(d&&d.list)||[];
+    if(!L.length){ C.innerHTML='<div class="muted" style="padding:40px;text-align:center">해당 수강생의 전자원서가 존재하지 않습니다.</div>'; return; }
+    const sel=$('apSel'); sel.innerHTML=L.map((x,i)=>`<option value="${i}">${esc(x.enrollment_no!=null?x.enrollment_no:i+1)}</option>`).join(''); sel.disabled=L.length<2;
+    sel.onchange=()=>{ C.innerHTML='<div class="muted" style="padding:40px;text-align:center">불러오는 중…</div>'; img(L[+sel.value]).catch(er=>C.innerHTML=`<div class="muted" style="padding:40px;text-align:center">불러오기 실패: ${esc(er.message)}</div>`); };
+    $('apPrint').onclick=()=>{ const im=C.querySelector('img'); if(!im) return; const pw=window.open('','_blank'); if(!pw) return;
+      pw.document.write(`<!DOCTYPE html><html><head><title>${esc(st.name)} 전자원서</title><style>@page{size:A4 portrait;margin:8mm}body{margin:0}img{width:100%}</style></head><body><img src="${im.src}" onload="setTimeout(()=>{print()},200)"></body></html>`); pw.document.close(); };
+    await img(L[0]);
+  }catch(er){ C.innerHTML=`<div class="muted" style="padding:40px;text-align:center">불러오기 실패: ${esc(er.message)}</div>`; }
+}
 const KLK=(s,t)=>`https://kegone.koreagroupware.com/sv/c01/c010201?studentNo=${s.no}&site=02&placeNo=6&activeTab=${t}&applicationNo=${s.app||''}`;
 // ── 수강생 정보 새 탭: 인트라넷 수강생 화면처럼 6개 탭 (보기 전용) ──
 // 자료: kegone 수강생 화면이 쓰는 조회 (sv/c01/c0102/…, 출석은 sv/c01/c010235/attend-by-class)
@@ -2820,7 +2852,7 @@ function drawCall(){
     const lastTd=s.err?`<span class="due" title="${esc(s.err)}">확인 실패</span>`:s.limit==null?'<span class="dim">-</span>':s.last==null?(s.checked?'<span class="due">없음</span>':'<span class="dim">확인 중</span>'):`${fmtD(s.last)} <span class="${dd>=s.limit?'due':'dim'}">(${dd===0?'오늘':dd+'일 전'})</span>`;
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
-      <td class="ap"><a class="ilk" href="${APLK(s)}" target="_blank" title="전자원서 새 탭">${esc(s.app||'-')}</a></td>
+      <td class="ap"><a class="ilk" href="#" data-app="${s.no}" title="전자원서 보기">${esc(s.app||'-')}</a></td>
       <td>${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 새 탭">${esc(s.name)}</a></td>
       ${CMODE==='search'||CWHO!=='me'?`<td>${esc(s.mentor||'-')}</td>`:''}<td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
       <td>${esc(s.status||'-')}</td><td>${esc(ageOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
@@ -2829,7 +2861,8 @@ function drawCall(){
   if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
 $('cChips').onclick=e=>{const f=e.target.dataset.f; if(f){CF=f; drawCall();}};
-$('cList').onclick=async e=>{ const sl=e.target.closest('[data-stu]'); if(sl){ e.preventDefault(); const st=CS.find(x=>String(x.no)===sl.dataset.stu); if(st) stuPop(st); return; }
+$('cList').onclick=async e=>{ const ap=e.target.closest('[data-app]'); if(ap){ e.preventDefault(); const st=CS.find(x=>String(x.no)===ap.dataset.app); if(st) appPop(st); return; }
+  const sl=e.target.closest('[data-stu]'); if(sl){ e.preventDefault(); const st=CS.find(x=>String(x.no)===sl.dataset.stu); if(st) stuPop(st); return; }
   const jn=e.target.closest('[data-jn]'); if(jn){ const tr=jn.closest('tr[data-no]'), st=tr&&CS.find(x=>String(x.no)===tr.dataset.no); if(st) jnPop(st,jn.dataset.jn); return; }
   if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
   };   // 줄을 눌러도 창은 열지 않음 (원서·성명은 인트라넷 새 탭, 일지 수는 일지 창)
