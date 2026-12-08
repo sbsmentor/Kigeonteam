@@ -63,6 +63,27 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .nt .c{white-space:pre-wrap;color:#191f28;word-break:break-all}
 /* 월급 */
 .pay{flex:1;overflow:auto;display:flex;gap:14px;padding:14px 18px;align-items:flex-start}
+/* 급여계산기 */
+.pay2{flex:1;overflow:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
+.phero{display:flex;gap:28px;align-items:center;background:linear-gradient(135deg,#1b64da,#3182f6 60%,#4f9bff);color:#fff;border-radius:20px;padding:24px 28px;box-shadow:0 10px 28px rgba(49,130,246,.28)}
+.ph-l{flex:none;min-width:260px}.ph-l small{display:block;font-size:13px;opacity:.85;font-weight:600}.ph-l b{display:block;font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 4px;font-variant-numeric:tabular-nums}.ph-l span{font-size:13px;opacity:.9}
+.ph-r{flex:1;min-width:0}.pbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.22)}.pbar i{display:block;height:100%}
+.plg{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px}.plg span{display:flex;align-items:center;gap:6px;white-space:nowrap}.plg i{width:10px;height:10px;border-radius:3px;display:inline-block}.plg b{font-weight:800}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.ptile{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px rgba(25,31,40,.05);display:flex;flex-direction:column;gap:4px}
+.ptile small{font-size:13px;color:#4e5968;font-weight:700;display:flex;align-items:center;gap:6px}.ptile b{font-size:24px;font-weight:900;color:#191f28;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.ptile>span{font-size:12px;color:#8b95a1}
+.prt{font-style:normal;font-size:11.5px;font-weight:800;color:#3182f6;background:#e8f3ff;border-radius:6px;padding:2px 7px}.prt:empty{display:none}
+.ptile .won input{font-size:20px;font-weight:800;border-radius:10px;padding:6px 10px;height:40px}
+.pteam{margin-top:6px;display:flex;flex-direction:column;gap:2px}.pteam div{display:flex;justify-content:space-between;font-size:13px;color:#4e5968}.pteam div b{font-size:13px;font-weight:700;color:#333d4b}
+.pnext{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.pnext:empty{display:none}
+.pnx{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
+.pnx .t{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;color:#191f28}.pnx .t span{font-size:12.5px;color:#8b95a1;font-weight:600}
+.pnx .g{height:10px;border-radius:99px;background:#f2f4f6;margin:10px 0 8px;overflow:hidden}.pnx .g i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3182f6,#4f9bff)}
+.pnx .d{font-size:13px;color:#4e5968}.pnx .d b{color:#f04452;font-weight:800}.pnx .d em{font-style:normal;color:#3182f6;font-weight:800}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media (max-width:900px){.pgrid{grid-template-columns:1fr}.phero{flex-direction:column;align-items:stretch}}
+.pbox2{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:18px 20px;box-shadow:0 4px 14px rgba(25,31,40,.05)}.pbox2 h3{margin:0 0 8px;font-size:16px;color:#191f28}.pbox2 h3 small{font-size:12.5px;color:#8b95a1;font-weight:500;margin-left:4px}
+.pbox2 .pl .k{display:flex;align-items:flex-start;gap:8px;flex-direction:row}.pbox2 .pl .k i{width:10px;height:10px;border-radius:3px;margin-top:5px;flex:none}.pbox2 .pl .k small{display:block}
+.pbox2 .prule table{border-radius:8px}
 .pcol{flex:1;min-width:0}
 .pbox{background:#fff;border:1px solid #e5e8eb;border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .pbox h3{margin:0 0 10px;font-size:15px;color:var(--brown)}.pbox h3 small,.pbox label small{font-weight:400;color:#8b95a1;font-size:12px}
@@ -1620,20 +1641,19 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
   <button class="b" id="pGo">매출 불러오기</button>
   <div class="status" id="pStatus">인트라넷 매출관리(개인매출기준)의 실매출액(수납액 − 환불액)을 순매출로 계산합니다.</div>
 </div>
-<div class="pay">
-  <div class="pcol">
-    <div class="pbox"><h3>내 매출 <small id="pMe"></small></h3>
-      <div class="pl"><span class="k">오프라인 순매출<small id="pOffD">수납 − 환불</small></span><span class="v" id="pOff">-</span></div>
-      <div class="pl"><span class="k">따즈아 매출</span><span class="v" id="pDz">-</span></div>
-      <label>개인광고자 매출 <small>(타지점에 내 이름으로 개인바이럴 유입 → 매출 · 직접 입력)</small></label><div class="won"><input id="pAd" inputmode="numeric" placeholder="0"><span>원</span></div>
-    </div>
-    <div class="pbox" id="pTeamBox"><h3>팀원 순매출 <small id="pTeamNm">(팀장 수수료용 · 내 매출 제외)</small></h3>
-      <div id="pTeam"><div class="empty" style="padding:6px 0">매출을 불러오면 표시됩니다.</div></div>
-    </div>
+<div class="pay2">
+  <div class="phero" id="pHero"><div class="ph-l"><small id="pHeroLb">예상 급여 (세전 · 기본급 없음)</small><b id="pHeroV">-</b><span id="pHeroS">매출을 불러오면 계산됩니다.</span></div>
+    <div class="ph-r"><div class="pbar" id="pBar"></div><div class="plg" id="pLg"></div></div></div>
+  <div class="ptiles">
+    <div class="ptile"><small>오프라인 순매출 <i class="prt" id="pRtO"></i></small><b id="pOff">-</b><span id="pOffD">수납 − 환불</span></div>
+    <div class="ptile"><small>따즈아 매출 <i class="prt" id="pRtD"></i></small><b id="pDz">-</b><span>요율은 오프라인 순매출 구간 기준</span></div>
+    <div class="ptile in"><small>개인광고자 매출 <i class="prt">5%</i></small><div class="won"><input id="pAd" inputmode="numeric" placeholder="0"><span>원</span></div><span>타지점에 내 이름으로 개인바이럴 유입된 매출 · 직접 입력</span></div>
+    <div class="ptile" id="pTeamBox"><small>팀원 순매출 <i class="prt" id="pRtT"></i></small><b id="pTeamSum">-</b><span id="pTeamNm">팀장 수수료용 · 내 매출 제외</span><div id="pTeam" class="pteam"></div></div>
   </div>
-  <div class="pcol">
-    <div class="pbox res"><h3>예상 월급 <small>(세전 · 기본급 없음)</small></h3><div id="pRes"></div></div>
-    <div class="pbox"><h3>적용 기준</h3><div id="pRule" class="prule"></div></div>
+  <div class="pnext" id="pNext"></div>
+  <div class="pgrid">
+    <div class="pbox2"><h3>수수료 내역 <small id="pMe"></small></h3><div id="pRes"></div></div>
+    <div class="pbox2"><h3>적용 기준 <small>내 구간은 주황색</small></h3><div id="pRule" class="prule"></div></div>
   </div>
 </div>
 </div><!-- /pgPay -->
@@ -2701,12 +2721,17 @@ function payCalc(){ const LEAD=isLeader(); const off=PD?PD.off:0, dz=PD?PD.dz:0,
   const rO=rateOf(OFF_R,off), rD=rateOf(DZ_R,off), teamTot=off+tm, rT=rateOf(TEAM_R,teamTot);
   const cO=off*rO/100, cD=dz*rD/100, cA=ad*AD_RATE/100, cT=tm*rT/100, tot=cO+cD+cA+cT;
   $('pOff').textContent=PD?comma(off)+'원':'-'; $('pDz').textContent=PD?comma(dz)+'원':'-';
-  $('pRes').innerHTML=`
-   <div class="pl"><span class="k">오프라인 수수료<small>${comma(off)}원 × ${rO}%</small></span><span class="v">${comma(cO)}원</span></div>
-   <div class="pl"><span class="k">따즈아 수수료<small>${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)</small></span><span class="v">${comma(cD)}원</span></div>
-   <div class="pl"><span class="k">개인광고자 수수료<small>${comma(ad)}원 × ${AD_RATE}%</small></span><span class="v">${comma(cA)}원</span></div>
-   ${LEAD?`<div class="pl"><span class="k">팀장 수수료<small>팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급</small></span><span class="v">${comma(cT)}원</span></div>`:''}
-   <div class="pl tot"><span class="k">합계 (세전)</span><span class="v">${comma(tot)}원</span></div>`;
+  $('pRtO').textContent=PD?rO+'%':''; $('pRtD').textContent=PD?rD+'%':''; $('pRtT').textContent=PD&&LEAD?rT+'%':''; if($('pTeamSum')) $('pTeamSum').textContent=PD&&LEAD?comma(tm)+'원':'-';
+  const IT=[['오프라인 수수료','#ffd84d',cO,`${comma(off)}원 × ${rO}%`],['따즈아 수수료','#7ee2b8',cD,`${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)`],['개인광고자 수수료','#ffb4c8',cA,`${comma(ad)}원 × ${AD_RATE}%`]].concat(LEAD?[['팀장 수수료','#c9b6ff',cT,`팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급`]]:[]);
+  $('pHeroV').textContent=PD?comma(tot)+'원':'-';
+  if(PD){ const [f,t]=perKey().split('|'); const e=new Date(t); $('pHeroLb').textContent=`${e.getFullYear()}년 ${e.getMonth()+1}월 영업월 예상 급여 (세전 · 기본급 없음)`; $('pHeroS').textContent=`${f} ~ ${t} 매출 기준`; }
+  $('pBar').innerHTML=tot>0?IT.filter(x=>x[2]>0).map(x=>`<i style="width:${x[2]/tot*100}%;background:${x[1]}" title="${x[0]} ${comma(x[2])}원"></i>`).join(''):'';
+  $('pLg').innerHTML=IT.map(x=>`<span><i style="background:${x[1]}"></i>${x[0].replace(' 수수료','')} <b>${comma(x[2])}원</b></span>`).join('');
+  $('pRes').innerHTML=IT.map(x=>`<div class="pl"><span class="k"><i style="background:${x[1]}"></i><span>${x[0]}<small>${x[3]}</small></span></span><span class="v">${comma(x[2])}원</span></div>`).join('')+`<div class="pl tot"><span class="k">합계 (세전)</span><span class="v">${comma(tot)}원</span></div>`;
+  // 다음 요율 구간까지 남은 매출
+  const nx=(tbl,won,lab)=>{ let lo=0; for(const [lt,r] of tbl){ if(won<lt*MAN){ const nr=(tbl[tbl.indexOf(tbl.find(x=>x[0]===lt))+1]||[])[1]; if(lt===Infinity||nr==null) return `<div class="pnx"><div class="t">${lab}<span>현재 ${r}% · 최고 구간</span></div><div class="g"><i style="width:100%"></i></div><div class="d">가장 높은 요율 구간입니다.</div></div>`;
+        const pct=Math.max(0,Math.min(100,(won-lo*MAN)/((lt-lo)*MAN)*100)); return `<div class="pnx"><div class="t">${lab}<span>현재 ${r}% → 다음 ${nr}%</span></div><div class="g"><i style="width:${pct}%"></i></div><div class="d">${comma(lt)}만원까지 <b>${comma(lt*MAN-won)}원</b> 남음 · 넘으면 요율 <em>${nr}%</em></div></div>`; } lo=lt; } return ''; };
+  $('pNext').innerHTML=PD?nx(OFF_R,off,'오프라인 다음 요율까지')+(LEAD?nx(TEAM_R,teamTot,'팀장 다음 요율까지 (팀 순매출)'):''):'';
   $('pRule').innerHTML='<b>오프라인 (내 순매출)</b>'+rtab(OFF_R,off,'순매출')+'<b>따즈아 (내 오프라인 순매출 기준)</b>'+rtab(DZ_R,off,'오프라인 순매출')+(LEAD?'<b>팀장 (팀 순매출, 따즈아 제외)</b>'+rtab(TEAM_R,teamTot,'팀 순매출'):'')+`<b>개인광고자</b> ${AD_RATE}% 고정`; }
 const pSt=(t,err)=>{$('pStatus').textContent=t;$('pStatus').className='status'+(err?' err':'');};
 async function payPeriods(){ if(PERS.length) return;
@@ -2732,8 +2757,8 @@ async function payLoadRemote(){ const me=ME(); if(!me.no) return pSt('로그인 
       team=(emps||[]).filter(e=>String(e.employee_seq)!==me.no).map(e=>{ const r=rows.find(x=>String(x.sales_man_seq)===String(e.employee_seq)); return {n:e.employee_name,v:r?+r.real_amount||0:0}; }); }
     PD={off:mine?+mine.real_amount||0:0,dz:mine?+mine.goodjob_amt||0:0,pay:mine?+mine.payed_amount||0:0,ret:mine?+mine.return_amount_all||0:0,team,teamName:tm?tm.name:''};
     $('pMe').textContent=`(${me.name})`; $('pOffD').textContent=`수납 ${comma(PD.pay)}원 − 환불 ${comma(PD.ret)}원`;
-    $('pTeamNm').textContent=tm?`(${tm.name} · 팀장 수수료용 · 내 매출 제외)`:'(팀을 찾지 못했습니다)';
-    $('pTeam').innerHTML=team.length?team.map(m=>`<div class="pl"><span class="k">${esc(m.n)}</span><span class="v">${comma(m.v)}원</span></div>`).join(''):'<div class="empty" style="padding:6px 0">팀원이 없습니다.</div>';
+    $('pTeamNm').textContent=tm?`${tm.name} · 팀장 수수료용 · 내 매출 제외`:'팀을 찾지 못했습니다';
+    $('pTeam').innerHTML=team.length?team.map(m=>`<div><span>${esc(String(m.n).replace(/\d+$/,''))}</span><b>${comma(m.v)}원</b></div>`).join(''):'<div><span>팀원이 없습니다.</span></div>';
     const ad=(payAll()[perKey()]||{}).ad||0; $('pAd').value=ad?comma(ad):'';
     payCalc(); const t=new Date(); pSt(`${from} ~ ${to} 매출을 불러왔습니다 (${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준).`);
   }catch(e){ pSt('불러오기 실패: '+e.message,true); }
