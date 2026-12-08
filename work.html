@@ -3580,7 +3580,6 @@ async function openGen(o,mode){
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
         <div><label class="lb">상담결과</label><select id="gRes" class="sel">${Object.keys(RESMAP).filter(n=>!G_EXCL.includes(n)||n==='관심없음'||n==='상담예정').map(n=>`<option${n===o.res?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
         <div><label class="lb">다음컨택일</label><input type="date" id="gDate" class="sel"></div>
-        <label class="ck" style="margin:18px 0 0!important"><input type="checkbox" id="gSub"${o.mine?'':' checked'}> 서브담당자에 나(${esc(ME().name)}) 지정</label>
       </div>
       <textarea id="gMemo" placeholder="통화 내용을 적어 주세요."></textarea>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="b ok" id="gSave">상담일지 저장</button><span class="msg" id="gMsg"></span></div></div>
@@ -3694,14 +3693,14 @@ const DB_KEYS=["inquiry_no","asis_db_no","site_code","place_no","manager_no","na
 function ME(){try{const u=JSON.parse(P.localStorage.getItem('user')||'{}');return {name:(u.name||'').trim(),no:String(u.employeeNo||'')};}catch(e){return {name:'',no:''};}}
 let GPEND=null;
 function gAsk(o){
-  const res=$('gRes').value, date=$('gDate').value, memo=$('gMemo').value.trim(), sub=$('gSub').checked;
+  const res=$('gRes').value, date=$('gDate').value, memo=$('gMemo').value.trim(), sub=false;   // 서브담당자 지정은 하지 않음
   const m=t=>{$('gMsg').className='msg warn';$('gMsg').textContent=t;};
   if(!RESMAP[res]) return m('상담결과를 골라 주세요.');
   if(!date) return m('다음컨택일을 넣어 주세요. (날짜가 없으면 권한 포기로 봅니다)');
   if(!memo) return m('상담 내용을 적어 주세요.');
   if(!ME().no) return m('로그인 정보를 읽지 못했습니다. 인트라넷에 다시 로그인해 주세요.');
   GPEND={o,res,code:RESMAP[res],date,memo,sub};
-  $('gcInfo').innerHTML=`문의자: <b>${esc(o.name)}</b> (${esc(o.phone)})<br>상담결과: <b>${esc(res)}</b> · 다음컨택일: <b>${esc(date)}</b><br>${sub?`서브담당자: ${o.sub&&o.sub.replace(/\d+$/,'')!==ME().name?`<b>${esc(o.sub)}</b> → `:''}<b>${esc(ME().name)}</b> 로 지정`:'서브담당자 변경 없음'}`;
+  $('gcInfo').innerHTML=`문의자: <b>${esc(o.name)}</b> (${esc(o.phone)})<br>상담결과: <b>${esc(res)}</b> · 다음컨택일: <b>${esc(date)}</b>`;
   $('gcText').value=memo; $('gConfirm').classList.add('show');
 }
 $('gcNo').onclick=()=>$('gConfirm').classList.remove('show');
