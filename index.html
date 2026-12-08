@@ -118,6 +118,12 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .quote small{display:block;margin-top:6px;font-size:12.5px;color:#8b95a1}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .dseg{margin:0 0 14px}
+.dpop{position:fixed;inset:0;z-index:9999;background:rgba(10,14,22,.72);display:grid;place-items:center;padding:20px;animation:dpf .2s ease}
+@keyframes dpf{from{opacity:0}to{opacity:1}}
+.dpop-b{width:min(760px,100%);background:#191f28;color:#fff;border-radius:24px;padding:40px 44px 30px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.dpop-d{font-size:14px;font-weight:700;color:#ffd84d;letter-spacing:.2px}.dpop-b p{font-size:clamp(26px,3.4vw,40px);font-weight:900;line-height:1.4;margin:16px 0 12px;word-break:keep-all}
+.dpop-n{font-size:14px;color:#8b95a1;text-align:right}.dpop-a{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}
+.dpop-a .btn{font-size:15px;padding:12px 22px}.dpop-a .btn.ghost{background:transparent;color:#b0b8c1;border:1px solid #4e5968}
 .dtog{position:relative;display:grid;grid-template-columns:1fr 1fr;width:240px;background:#e9edf3;border-radius:999px;padding:4px;margin:0 0 14px;user-select:none}
 .dtog i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(25,31,40,.15);transition:transform .2s ease}.dtog.br i{transform:translateX(100%)}
 .dtog button{position:relative;z-index:1;border:0;background:transparent;padding:10px 0;font-weight:800;font-size:14.5px;color:#6b7684;cursor:pointer;border-radius:999px;outline:none}.dtog button[aria-selected="true"]{color:var(--blue)}.dtog button:focus-visible{box-shadow:0 0 0 2px var(--blue)}
@@ -655,7 +661,7 @@ async function onAuth(u){
     if(!mid)throw new Error('팀원으로 등록되지 않은 계정입니다.');
     me=mid;await subscribe();
     if(!S.members[me]||S.members[me].active===false)throw new Error('사용할 수 없는 계정입니다.');
-    enterApp();
+    enterApp();setTimeout(dayPop,400);
   }catch(e){me=null;$('loginErr').textContent=e.message;try{await auth.signOut()}catch(_){}showLogin()}
 }
 function showLogin(){$('boot').classList.add('hidden');$('app').classList.add('hidden');$('login').classList.remove('hidden');$('loginBtn').disabled=false;$('loginBtn').textContent='로그인'}
@@ -1065,6 +1071,19 @@ function drawHeadLine(){const el=$('hLine');if(!el)return;const A=hlAll(),i=Math
   olds.forEach(o=>{o.style.transform='translateY(-100%)';setTimeout(()=>o.remove(),650)});nw.style.transform='translateY(0)'}
 document.addEventListener('visibilitychange',()=>{const el=$('hLine');if(!el||document.hidden)return;const L=[...el.querySelectorAll('.ht')];L.slice(0,-1).forEach(o=>o.remove());if(L.length)L[L.length-1].style.transform='translateY(0)'});
 setInterval(drawHeadLine,2000);document.addEventListener('DOMContentLoaded',drawHeadLine);setTimeout(drawHeadLine,0);
+// ══ 로그인 팝업: 경력멘토·팀장에게만, 매일 새 멘트 · [오늘 안 보기] 누르면 그날은 안 뜸 ══
+const HARD=['경력멘토 달았으면 핑계는 씨발 집에 두고 와라. 숫자로만 말해.','내가 안 팔면 옆 팀이 판다. 그 매출 존나 안 돌아온다.','상담 잡아놓고 놓치는 건 실력 문제가 아니라 정신머리 문제다.','전화 피하는 건 학생이 아니라 너다. 쫄지 마.',
+ 'DB 없다고 징징대지 마라. 구DB도 못 살리면서 새 DB 달라는 거 개소리다.','오늘 0원이면 오늘 하루 그냥 날린 거다.','경력은 시간이 주는 게 아니다. 매출이 주는 거다. 착각하지 마.','고민하는 학생 앞에서 같이 고민하고 앉아 있으면 그날 끝이다. 길을 정해줘.',
+ '환불 났으면 남 탓하지 마라. 상담할 때 이미 개판 난 거다.','1등 할 생각 없으면 경력멘토 자리 비켜라.','마감 일주일 남았다고 설렁설렁할 거면 씨발 처음부터 하지 마.','팀 매출 깎아먹는 놈은 팀 아니다.',
+ '신입보다 못하면 그건 경력이 아니라 존나 쪽팔린 거다.','기세 없는 상담은 안내 방송이다. 우리 안내원 아니다.','오늘 할 컨택 내일로 미루는 순간, 그 학생은 딴 학원 간다. 정신 차려.'];
+function dayPop(){try{const m=S.members[me]||{};if(!/팀장|경력/.test(m.role||''))return;   // 신입멘토(멘토)에게는 안 보임
+  const t=todayStr(),k='kg_daypop_'+me;if(store.get(k)===t||$('dayPop'))return;
+  const n=Math.floor((new Date(t)-new Date('2026-01-01'))/864e5),q=HARD[((n%HARD.length)+HARD.length)%HARD.length];
+  const el=document.createElement('div');el.id='dayPop';el.className='dpop';
+  el.innerHTML=`<div class="dpop-b"><div class="dpop-d">${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]}) · 오늘의 한마디</div><p>${esc(q)}</p><div class="dpop-n">— 이기건 팀장</div>
+    <div class="dpop-a"><button class="btn ghost" id="dpNo">오늘 안 보기</button><button class="btn" id="dpOk">확인</button></div></div>`;
+  document.body.appendChild(el);const close=()=>el.remove();
+  $('dpOk').onclick=close;$('dpNo').onclick=()=>{store.set(k,t);close()};el.onclick=e=>{if(e.target===el)close()};}catch(e){}}
 function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 // ══ 대시보드 · 지점 탭: 결산기준(그 달 1일~말일) 강남 전체 매출 + 우리 팀 기여도 · 영업기준은 참조 ══
 let brMonth=null; const BRM={}, BRM_ING={};
@@ -1102,7 +1121,7 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
       <div class="card brref"><h3>영업기준 <span class="muted">참조</span></h3>${sl?`<div class="brref-p">${esc(rp.name)} · ${fmtDate(sl.f)} ~ ${fmtDate(sl.t)}</div>
         <div class="brref-g"><div><span>매출</span><b>${won(sl.pay)}</b></div><div><span>환불</span><b>${won(sl.ret)}</b></div><div><span>순매출</span><b>${won(sl.pay-sl.ret)}</b></div><div><span>환불율</span><b>${pct(sl.ret,sl.pay)}</b></div></div>`:`<div class="muted" style="padding:10px 0">${rp?'불러오는 중…':'해당 영업월이 없습니다.'}</div>`}</div></div>
     <p class="muted" style="font-size:12px;margin:6px 2px 0">인트라넷 매출관리(개인매출기준) 강남 전체 · 매출 = 수납액 합, 환불 = 환불액 합, 순매출 = 매출 − 환불 (사업부 마감보고와 같은 계산) · ${new Date(X.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준</p>`}
-  v.innerHTML=`<div class="quote"><span class="qk">오늘의 한마디</span><p>${esc(Q[0])}</p>${Q[1]?`<small>— ${esc(Q[1])}</small>`:''}</div>
+  v.innerHTML=`
     ${dashTabsH()}
     <div class="bar"><div class="left"><div class="pnav brnav"><button id="bmPrev">‹</button><div class="ptitle">${+yy}년 ${+mm}월 결산${cur?'<small>이번 달</small>':''}</div><button id="bmNext"${cur?' disabled':''}>›</button></div>
       <button class="btn ghost sm" id="bmRe">새로고침</button></div></div>${body}`;
@@ -1126,7 +1145,7 @@ RENDER.dashboard=function(v){
   const Q=todayQuote();
   setTimeout(()=>{ const b=document.getElementById('dIntra'); if(b) b.onclick=()=>window.KGW.open(); },0);
   v.innerHTML=`
-  <div class="quote"><span class="qk">오늘의 한마디</span><p>${esc(Q[0])}</p>${Q[1]?`<small>— ${esc(Q[1])}</small>`:''}</div>
+  
   ${dashTabsH()}
   <div class="bar">
     <div class="left">
