@@ -540,9 +540,9 @@ const PAGES=[
   {id:'work',icon:'🗂️',title:'DB'},
   {id:'fee',icon:'📋',title:'매출 · 견적서',sub:true},
   {id:'manage',icon:'🎓',title:'관리'},
-  {id:'mentor',icon:'👥',title:'멘토 · 5팀'},
-  {id:'daily',icon:'👥',title:'멘토 · 보고',sub:true},
-  {id:'pay',icon:'👥',title:'멘토 · 월급',sub:true},
+  {id:'mentor',icon:'👥',title:'멘토 · 나의 팀'},
+  {id:'daily',icon:'👥',title:'멘토 · 업무보고',sub:true},
+  {id:'pay',icon:'👥',title:'멘토 · 급여계산기',sub:true},
   {id:'admin',icon:'⚙️',title:'관리',admin:true}
 ];
 const RENDER={};
@@ -651,7 +651,7 @@ async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash
 const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
 let admOpen=false,wkOpen=false,slOpen=false,workTab='pgCt';
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서']];
-const MT_TABS=[['mentor','5팀'],['daily','보고'],['pay','월급']];let mtOpen=false;
+const MT_TABS=[['mentor','나의 팀'],['daily','업무보고'],['pay','급여계산기']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
 let mgOpen=false;
