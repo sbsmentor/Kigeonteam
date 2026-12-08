@@ -1543,7 +1543,7 @@ function renderViral(v,tabH,d){
     <p class="muted" style="margin:-4px 0 12px;font-size:12px">[불러오기]를 누를 때만 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [작성]으로 넣어 주세요.</p>
     ${virLoading&&virLoading.d===d?`<div class="vload"><i></i>${esc(virLoading.t)}<small>블로그·유튜브·지식인을 읽어 오는 데 사람당 몇 초씩 걸립니다</small></div>`:''}
     <div class="repgrid vwrap${virLoading&&virLoading.d===d?' busy':''}"><div>${sec('blog','블로그')}${sec('sns','SNS')}${sec('kin','지식인')}</div>
-      <div class="card"><h3>미리보기${amAdmin()?'<button class="btn sm" id="virCopy" style="margin-left:auto">📋 바이럴방 보고</button>':''}</h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
+      <div class="card"><h3>미리보기<button class="btn sm" id="virCopy" style="margin-left:auto">📋 바이럴방 보고</button></h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);virManual=null;route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);virManual=null;route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
