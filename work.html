@@ -2721,8 +2721,9 @@ const rateOf=(tbl,won)=>{ for(const [lt,r] of tbl) if(won<lt*MAN) return r; retu
 const PAYK='kn_pay_v2', TEAMK='kn_myteam_v1';
 const payAll=()=>{try{return JSON.parse(P.localStorage.getItem(PAYK)||'{}')}catch(e){return {}}};
 const num=v=>+(String(v||'').replace(/[^\d-]/g,''))||0;
-// 원 단위 반올림 없이 표시 (요율 계산의 부동소수 오차만 정리 — 요율이 소수 한 자리라 결과는 소수 셋째 자리 이내)
-const comma=n=>(Math.round((+n||0)*1e4)/1e4).toLocaleString('ko-KR',{maximumFractionDigits:4});
+// 원 미만 소수점은 버림 (요율 계산의 부동소수 오차 정리 후)
+const wonCut=n=>Math.floor(Math.round((+n||0)*1e4)/1e4);
+const comma=n=>wonCut(n).toLocaleString('ko-KR');
 let PERS=[], PD=null;   // PD: {off,dz,me,team:[{n,v}],teamName,per}
 const perKey=()=>$('pPer').value;
 function rtab(tbl,won,unitTxt){ const hitR=rateOf(tbl,won); let lo=0;
@@ -2732,7 +2733,7 @@ const isLeader=()=>{ try{ const u=JSON.parse(P.localStorage.getItem('user')||'{}
 function payCalc(){ const LEAD=isLeader(); const off=PD?PD.off:0, dz=PD?PD.dz:0, ad=num($('pAd').value);
   const tm=LEAD&&PD?PD.team.reduce((a,m)=>a+m.v,0):0; $('pTeamBox').style.display=LEAD?'':'none';
   const rO=rateOf(OFF_R,off), rD=rateOf(DZ_R,off), teamTot=off+tm, rT=rateOf(TEAM_R,teamTot);
-  const cO=off*rO/100, cD=dz*rD/100, cA=ad*AD_RATE/100, cT=tm*rT/100, tot=cO+cD+cA+cT;
+  const cO=wonCut(off*rO/100), cD=wonCut(dz*rD/100), cA=wonCut(ad*AD_RATE/100), cT=wonCut(tm*rT/100), tot=cO+cD+cA+cT;   // 항목별 원 미만 버림 → 합계는 표시된 항목의 합
   $('pOff').textContent=PD?comma(off)+'원':'-'; $('pDz').textContent=PD?comma(dz)+'원':'-';
   $('pRtO').textContent=PD?rO+'%':''; $('pRtD').textContent=PD?rD+'%':''; $('pRtT').textContent=PD&&LEAD?rT+'%':''; if($('pTeamSum')) $('pTeamSum').textContent=PD&&LEAD?comma(tm)+'원':'-';
   const IT=[['오프라인 수수료','#ffd84d',cO,`${comma(off)}원 × ${rO}%`],['따즈아 수수료','#7ee2b8',cD,`${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)`],['개인광고자 수수료','#ffb4c8',cA,`${comma(ad)}원 × ${AD_RATE}%`]].concat(LEAD?[['팀장 수수료','#c9b6ff',cT,`팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급`]]:[]);
