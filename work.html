@@ -2959,6 +2959,9 @@ $('cGo').onclick=()=>{ const q=$('cQ').value.trim();
   else { CMODE='who'; if(CF==='all') CF='st'; cLoad({who:CWHO}); } };
 $('cQ').addEventListener('keydown',e=>{ if(e.key==='Enter') $('cGo').click(); });
 $('cRe').onclick=()=>{ $('cQ').value=''; $('cFr').value='2007-01-01'; $('cTo').value=ymd(new Date()); CMODE='who'; CF='st'; document.querySelectorAll('#cWho button').forEach(b=>b.classList.toggle('on',b.dataset.w===CWHO)); cLoad({who:CWHO}); };
+// Tab 키 → 담당 나 → 팀원 → 팀 전체 순서로 넘김 (Shift+Tab 거꾸로) · 입력칸에 있을 때는 원래대로 다음 칸 (영업 캘린더 내/팀 캘린더와 같은 방식)
+window.cWhoStep=d=>{ if(CLOADING||$('pgCall').hidden) return; const B=[...document.querySelectorAll('#cWho button')]; if(!B.length) return; const i=B.findIndex(b=>b.classList.contains('on')); const n=B[i<0?0:(i+d+B.length)%B.length]; if(n) n.click(); };
+document.addEventListener('keydown',e=>{ if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||$('pgCall').hidden) return; const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; e.preventDefault(); cWhoStep(e.shiftKey?-1:1); });
 $('cWho').onclick=e=>{ const b=e.target.closest('button'); if(!b||CLOADING) return; CWHO=b.dataset.w; CMODE='who'; if(CF==='all') CF='st'; $('cQ').value='';
   document.querySelectorAll('#cWho button').forEach(x=>x.classList.toggle('on',x===b));
   if(CSC[CWHO]){ CS=CSC[CWHO]; CSEL=null; $('cPvW').classList.remove('open'); drawCall(); const V=CS.filter(s=>!hLoad().has(String(s.no))); cSt(`${CWHO==='me'?'내':CWHO==='team'?'팀 전체':CWHO} 담당 학생 ${V.length}명 · 오늘 연락 ${V.filter(isDue).length}명 (다시 불러오려면 검색)`); }
