@@ -2658,6 +2658,70 @@ function jnPop(s,k){ const J=JN[k]; const w=window.open('','jn_'+s.no+'_'+k,'wid
 }
 // 인트라넷 수강생 화면 주소 (tab1 수강생정보=원서 · tab2 수강정보)
 const KLK=(s,t)=>`https://kegone.koreagroupware.com/sv/c01/c010201?studentNo=${s.no}&site=02&placeNo=6&activeTab=${t}&applicationNo=${s.app||''}`;
+// ── 수강생 정보 새 탭: 인트라넷 수강생 화면처럼 6개 탭 (보기 전용) ──
+// 자료: kegone 수강생 화면이 쓰는 조회 (sv/c01/c0102/…, 출석은 sv/c01/c010235/attend-by-class)
+const STU_TABS=[['t1','학생정보'],['t2','수강정보'],['t3','입금정보'],['t4','교재/교보재/재료비'],['t5','온라인강좌'],['t6','출석관리']];
+const wonS=v=>(v==null||v==='')?'':(isNaN(+v)?esc(v):(+v).toLocaleString());
+const lst=d=>Array.isArray(d)?d:((d&&(d.list||d.rows))||[]);
+function stuPop(s){
+  const w=window.open('','stu_'+s.no); if(!w){ cSt('팝업이 막혔습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.',1); return; }
+  const base={studentNo:String(s.no),site:'02',placeNo:'6',isRegister:false,onlineApplicationNo:String(s.app||''),studentName:s.name,enrollment_no:1};
+  w.document.open(); w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수강생 정보 - ${esc(s.name)}</title><style>
+  *{box-sizing:border-box}body{margin:0;font-family:'Malgun Gothic','Dotum',sans-serif;font-size:12.5px;color:#333;background:#f4f6f9}
+  .hd{display:flex;align-items:center;gap:0;background:#fff;border-bottom:1px solid #d9dee5;padding:0 16px;position:sticky;top:0;z-index:5}
+  .hd h1{font-size:15px;margin:0 22px 0 0;padding:14px 0;white-space:nowrap}
+  .tb{border:0;border-left:1px solid #e3e7ec;background:#fff;padding:14px 16px;font:inherit;font-size:13px;color:#555;cursor:pointer}.tb:last-of-type{border-right:1px solid #e3e7ec}
+  .tb.on{background:#eff5ff;color:#1f3a7a;font-weight:700;box-shadow:inset 0 -3px 0 #1f3a7a}
+  .sp{flex:1}.jb{border:1px solid #cfd6df;background:#f7f9fc;border-radius:3px;padding:5px 9px;margin-left:4px;font:inherit;font-size:12px;cursor:pointer}.jb:hover{background:#e9eef6}
+  .bd{padding:14px 16px}.sec{background:#fff;border:1px solid #d9dee5;margin-bottom:14px}.sec h3{margin:0;padding:9px 12px;font-size:13px;border-bottom:1px solid #d9dee5;background:#fafbfd}
+  table{border-collapse:collapse;width:100%}th,td{border:1px solid #dfe3e8;padding:7px 9px;text-align:left;vertical-align:middle}
+  .kv th{background:#f3f5f8;width:120px;font-weight:700;white-space:nowrap}.kv td{min-width:120px}
+  .gr th{background:#eff5ff;text-align:center;white-space:nowrap;font-weight:700}.gr td{text-align:center;white-space:nowrap}.gr td.r{text-align:right}.gr td.l{text-align:left}
+  .gw{overflow:auto}.e{padding:28px;text-align:center;color:#8b95a1;background:#fff;border:1px solid #d9dee5}.er{color:#e53935}
+  .O{color:#2b8a3e;font-weight:700}.X{color:#e53935;font-weight:700}.L{color:#e8590c;font-weight:700}.M{color:#9aa6b4}
+  .ro{font-size:11.5px;color:#8b95a1;margin:0 0 10px}</style></head><body>
+  <div class="hd"><h1>수강생 정보 - ${esc(s.name)}</h1>${STU_TABS.map(([k,l],i)=>`<button class="tb${i?'':' on'}" data-t="${k}">${l}</button>`).join('')}<span class="sp"></span>
+  <button class="jb" data-j="1">학사일지</button><button class="jb" data-j="3">교육일지</button><button class="jb" data-j="4">개강일지</button><button class="jb" data-j="2">환불일지</button></div>
+  <div class="bd" id="bd"><div class="e">불러오는 중…</div></div></body></html>`); w.document.close(); w.focus();
+  const D=w.document, put=h=>{ D.getElementById('bd').innerHTML='<p class="ro">보기 전용입니다. 수정은 인트라넷에서 해 주세요.</p>'+h; };
+  const kv=(rows,cols=3)=>{ let h='<table class="kv">'; for(let i=0;i<rows.length;i+=cols){ h+='<tr>'+rows.slice(i,i+cols).map(([k,v])=>`<th>${k}</th><td>${v==null||v===''?'':v}</td>`).join('')+'</tr>'; } return h+'</table>'; };
+  const grid=(L,cols)=>L.length?`<div class="gw"><table class="gr"><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${L.map(r=>`<tr>${cols.map(c=>{ const v=c[1](r); return `<td class="${c[2]||''}">${v==null?'':v}</td>`; }).join('')}</tr>`).join('')}</table></div>`:'<div class="e">자료가 없습니다.</div>';
+  const t=v=>esc(dec(v==null?'':String(v)));
+  let ENO=1, ST=null;
+  const load={
+    async t1(){ const r=lst(await post('sv/c01/c0102/searchStudent/list',base))[0]; if(!r) return '<div class="e">학생 정보를 찾지 못했습니다.</div>'; ST=r; ENO=r.enrollment_no||1;
+      return `<div class="sec"><h3>기본정보</h3>${kv([['성명(전자원서번호)',`${t(r.student_name)} (${t(r.application_no)})`],['연락처(휴대전화)',t(r.smart_phone)],['이메일',t(r.student_email)],['생년월일',`${t(r.birthday)}${r.current_age!=null?` (만 ${t(r.current_age)}세)`:''}`],['주소',`${t(r.zip_code)} ${t(r.address)} ${t(r.detailed_address)}`],['성별',t(r.sex_name)],['내/외국인',`${t(r.foreign_name)} ${t(r.foreign_country_name)}`],['대리인(연락처)',t(r.parent_smart_phone)],['거주지역',t(r.detailed_area)]])}</div>
+        <div class="sec"><h3>멘토정보</h3>${kv([['담당멘토',`${t(r.employee_name)} ${t(r.mentor_smart_phone)}`],['서브멘토',t(r.employee_sub_name)],['광고자',t(r.advertiser_name)],['추천인',t(r.referrer_student_name)],['추천인 연락처',t(r.referrer_student_phone)],['등록자',t(r.manager_name)],['등록일',t(r.reg_date)]])}</div>
+        <div class="sec"><h3>수강정보</h3>${kv([['과정',t(r.course_name)],['학적상태',t(r.is2_student_status_name)],['취업대상자',t(r.job_seeker_yn_name)],['취업서류',t(r.application_document_yn_name)],['국비대상',t(r.employee_study_type_name)],['내일배움카드',t(r.government_card_yn_name)],['자부담금',t(r.self_payment_yn_name)],['학과',t(r.department_name)],['원 수강료',wonS(r.original_class_fee)]])}</div>
+        <div class="sec"><h3>부가정보</h3>${kv([['출신학교',t(r.alma_mater)],['전공',t(r.major)],['학년(상태)',`${t(r.grade)} ${t(r.graduate_name)}`],['직장명',t(r.company_name)],['부서',t(r.dept_name)],['직위',t(r.position)],['성격',t(r.personality_type_name)],['성향',t(r.tendency_type_name)],['열정',t(r.passion_type_name)],['수강신청',t(r.course_application_item_name)],['취업희망',t(r.employment_interest_yn_name)],['디자인전공유무',t(r.design_major_name)],['그래픽프로그램사용유무',t(r.graphics_software_usage_name)]])}</div>`; },
+    async t2(){ const L=lst(await post('sv/c01/c0102/searchCoursesInfo/list',{...base,enrollment_no:'',weekend_yn:''}));
+      return `<div class="sec"><h3>수강정보 (${L.length}과목)</h3>${grid(L,[['No',r=>t(r.no)],['수강상태',r=>t(r.enrollment_status_name)],['배정상태',r=>t(r.display_assignment_status_name||r.assignment_status_name)],['과목유형',r=>t(r.subject_type_name)],['과목',r=>t(r.subject_name),'l'],['평일/주말',r=>r.grid_weekend_yn==='Y'?'주말':r.grid_weekend_yn==='N'?'평일':''],['요일',r=>t(r.class_day_type_name)],['시간',r=>r.start_time?`${t(r.start_time)}~${t(r.end_time)}`:''],['강의실',r=>t(r.classroom_name)],['강사',r=>t(r.instructor_name)],['개강일',r=>t(r.start_date)],['종강일',r=>t(r.end_date)],['수강료',r=>wonS(r.ss_class_fee),'r'],['무료',r=>r.free_class_yn==='Y'?'무료':''],['재수강',r=>r.retake_yn==='Y'?'재수강':''],['멘토',r=>t(r.mentor_name)],['등록일',r=>t(String(r.reg_date||'').slice(0,10))]])}</div>`; },
+    async t3(){ const P={...base,enrollment_no:ENO}; const L=lst(await post('sv/c01/c0102/searchC010212PaymentGrid2Info/list',P));
+      const tot=L.reduce((a,r)=>({pay:a.pay+(+r.net_payment_amount||0),rf:a.rf+(+r.refund_amount||0)}),{pay:0,rf:0}), last=L[L.length-1]||{};
+      return `<div class="sec"><h3>입금 요약</h3>${kv([['총 수강료',wonS(s.total)],['수납액',wonS(s.paid)],['잔액',wonS(s.balance)],['입금 합계(내역)',wonS(tot.pay)],['환불 합계(내역)',wonS(tot.rf)]])}</div>
+        <div class="sec"><h3>입금내역 (${L.length}건)</h3>${grid(L,[['No',r=>t(r.no)],['입금일',r=>t(r.reg_date)],['구분',r=>t(r.division_name)],['결제수단',r=>t(r.payment_type_name)],['카드사',r=>t(r.card_company_name)],['결제사',r=>t(r.pg_vender_type_name)],['총 금액',r=>wonS(r.total_amount),'r'],['할인',r=>wonS(r.discount_amount),'r'],['입금액',r=>wonS(r.net_payment_amount),'r'],['카드',r=>wonS(r.card_amount),'r'],['현금',r=>wonS(r.cash_amount),'r'],['온라인',r=>wonS(r.online_amount),'r'],['잔액',r=>wonS(r.balance),'r'],['환불',r=>wonS(r.refund_amount),'r'],['환불구분',r=>t(r.refund_type_name)]])}</div>`; },
+    async t4(){ const L=lst(await post('sv/c01/c0102/searchMaterialInfo/list',{...base,enrollment_no:ENO,materialGroup:'MATERIAL'}));
+      if(!L.length) return '<div class="e">교재/교보재/재료비 내역이 없습니다.</div>';
+      const keys=Object.keys(L[0]).filter(k=>/name|amount|date|qty|count|price|status/.test(k)&&!/_no$|code/.test(k));
+      return `<div class="sec"><h3>교재/교보재/재료비 (${L.length}건)</h3>${grid(L,keys.map(k=>[k,r=>/amount|price/.test(k)?wonS(r[k]):t(r[k]),/amount|price/.test(k)?'r':'']))}</div>`; },
+    async t5(){ const L=lst(await post('sv/c01/c0102/searchOnlineClassInfo/list',{...base,enrollment_no:ENO}));
+      return `<div class="sec"><h3>온라인강좌 (${L.length}건)</h3>${grid(L,[['No',r=>t(r.no)],['구분',r=>t(r.online_lecture_type_name)],['강좌명',r=>t(r.lecture_name),'l'],['등록일',r=>t(String(r.reg_date||'').slice(0,10))],['강좌 금액',r=>wonS(r.lecture_price),'r'],['결제액',r=>wonS(r.payment_amount),'r'],['입금액',r=>wonS(r.paid_amount),'r'],['환불',r=>wonS(r.refund_amount),'r'],['결제 메모',r=>t(r.remark)],['학생코드',r=>t(r.student_code)]])}</div>`; },
+    async t6(){ const b={site_code:'02',place_no:6,student_no:s.no}; const C=lst(await post('sv/c01/c010235/attend-by-class/classes',{...b,include_past_classes:true}))
+        .sort((x,y)=>String(y.class_start_date||'').localeCompare(String(x.class_start_date||'')));
+      if(!C.length) return '<div class="e">출석 자료가 없습니다.</div>';
+      let h=''; const today=ymd(new Date());
+      for(const c of C){ const r=await post('sv/c01/c010235/attend-by-class/days',{...b,class_time_no:c.class_time_no}); const A={}; ((r&&r.attends)||[]).forEach(a=>A[a.class_time_dtl_no]=a);
+        const days=((r&&r.days)||[]).filter(d=>d.lecture_date<=today||A[d.class_time_dtl_no]); const cnt={O:0,X:0,L:0,M:0};
+        const cells=days.map(d=>{ const a=A[d.class_time_dtl_no], k=!a?'M':a.attendance_type==='O'?'O':a.attendance_type==='X'?'X':a.attendance_type==='M'?'M':'L'; cnt[k]++; return `<td><div style="font-size:11px;color:#8b95a1">${d.lecture_date.slice(5).replace('-','/')}</div><span class="${k}">${k==='M'?'·':esc(a?a.attendance_type:'')}</span></td>`; }).join('');
+        const tot=cnt.O+cnt.X+cnt.L;
+        h+=`<div class="sec"><h3>${t(c.subject_name)} · ${t(c.class_start_date)} ~ ${t(c.class_end_date)} · ${t(c.class_start_time)} · ${t(String(c.instructor_name||'').replace(/[0-9]+/g,''))} <span style="font-weight:400;color:#555">— 출석 ${cnt.O} · 지각·조퇴 ${cnt.L} · 결석 ${cnt.X} · 미체크 ${cnt.M}${tot?` · 출석률 ${Math.round((cnt.O+cnt.L)/tot*100)}%`:''}</span></h3>${days.length?`<div class="gw"><table class="gr"><tr>${cells}</tr></table></div>`:'<div class="e">수업일이 없습니다.</div>'}</div>`; }
+      return h; } };
+  const show=async k=>{ D.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t===k)); D.getElementById('bd').innerHTML='<div class="e">불러오는 중…</div>';
+    try{ STOP=false; if(k!=='t1'&&!ST){ try{ await load.t1(); }catch(_){} } put(await load[k]()); }catch(e){ put(`<div class="e er">불러오기 실패: ${esc(e.message||e)}</div>`); } };
+  D.querySelectorAll('.tb').forEach(b=>b.onclick=()=>show(b.dataset.t));
+  D.querySelectorAll('.jb').forEach(b=>b.onclick=()=>jnPop(s,b.dataset.j));
+  show('t1');
+}
 function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
@@ -2680,7 +2744,7 @@ function drawCall(){
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
       <td class="ap"><a class="ilk" href="${KLK(s,'tab1')}" target="_blank" title="원서(수강생정보) 새 탭">${esc(s.app||'-')}</a></td>
-      <td>${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="${KLK(s,'tab2')}" target="_blank" title="수강정보 새 탭">${esc(s.name)}</a></td>
+      <td>${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 새 탭">${esc(s.name)}</a></td>
       ${CMODE==='search'||CWHO!=='me'?`<td>${esc(s.mentor||'-')}</td>`:''}<td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
       <td>${esc(s.status||'-')}</td><td>${esc(ageOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
       <td class="rt">${(s.total||0).toLocaleString()}</td><td class="rt">${(s.paid||0).toLocaleString()}</td><td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
@@ -2688,7 +2752,8 @@ function drawCall(){
   if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
 $('cChips').onclick=e=>{const f=e.target.dataset.f; if(f){CF=f; drawCall();}};
-$('cList').onclick=async e=>{ const jn=e.target.closest('[data-jn]'); if(jn){ const tr=jn.closest('tr[data-no]'), st=tr&&CS.find(x=>String(x.no)===tr.dataset.no); if(st) jnPop(st,jn.dataset.jn); return; }
+$('cList').onclick=async e=>{ const sl=e.target.closest('[data-stu]'); if(sl){ e.preventDefault(); const st=CS.find(x=>String(x.no)===sl.dataset.stu); if(st) stuPop(st); return; }
+  const jn=e.target.closest('[data-jn]'); if(jn){ const tr=jn.closest('tr[data-no]'), st=tr&&CS.find(x=>String(x.no)===tr.dataset.no); if(st) jnPop(st,jn.dataset.jn); return; }
   if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
   };   // 줄을 눌러도 창은 열지 않음 (원서·성명은 인트라넷 새 탭, 일지 수는 일지 창)
 const cPvClose=()=>{ $('cPvW').classList.remove('open'); CSEL=null; drawCall(); };
