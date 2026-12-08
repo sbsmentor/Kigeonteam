@@ -1010,13 +1010,14 @@ function hlAll(){if(HL_ALL)return HL_ALL;const L=HEAD_LINES.slice();QUOTES.filte
 let hlCv=null;function hlW(t){hlCv=hlCv||document.createElement('canvas').getContext('2d');hlCv.font='700 17px '+getComputedStyle(document.body).fontFamily;return Math.ceil(hlCv.measureText(t).width-0.2*t.length)+64}   // 화면에 안 보일 때도 폭을 정확히
 function drawHeadLine(){const el=$('hLine');if(!el)return;const A=hlAll(),i=Math.floor(Date.now()/3e4)%A.length;if(el.dataset.i===String(i))return;   // 30초마다
   el.dataset.i=i;const txt=A[i];el.title=txt;
-  const old=el.querySelector('.ht'),nw=document.createElement('span');nw.className='ht';nw.textContent=txt;
+  const olds=[...el.querySelectorAll('.ht')],nw=document.createElement('span');nw.className='ht';nw.textContent=txt;
   if(!el.style.width)el.style.width=Math.max(...hlAll().map(hlW))+'px';   // 타원 폭 = 가장 긴 문구 폭으로 고정 (바뀔 때 들썩이지 않게)
-  if(!old){el.appendChild(nw);el.classList.add('on');return}
-  // 전광판처럼: 새 문구가 아래에서 올라오고 예전 문구는 위로 빠짐
+  // 탭이 백그라운드이거나 처음이면 애니메이션 없이 바로 바꿈 (크롬이 타이머를 늦춰 예전 문구가 안 지워지고 겹치던 문제)
+  if(!olds.length||document.hidden){olds.forEach(o=>o.remove());el.appendChild(nw);el.classList.add('on');return}
+  // 전광판처럼: 새 문구가 아래에서 올라오고 예전 문구(남아 있는 것 전부)는 위로 빠짐
   nw.style.transition='none';nw.style.transform='translateY(100%)';el.appendChild(nw);void nw.offsetWidth;nw.style.transition='';
-  old.style.transform='translateY(-100%)';nw.style.transform='translateY(0)';
-  setTimeout(()=>old.remove(),650)}
+  olds.forEach(o=>{o.style.transform='translateY(-100%)';setTimeout(()=>o.remove(),650)});nw.style.transform='translateY(0)'}
+document.addEventListener('visibilitychange',()=>{const el=$('hLine');if(!el||document.hidden)return;const L=[...el.querySelectorAll('.ht')];L.slice(0,-1).forEach(o=>o.remove());if(L.length)L[L.length-1].style.transform='translateY(0)'});
 setInterval(drawHeadLine,2000);document.addEventListener('DOMContentLoaded',drawHeadLine);setTimeout(drawHeadLine,0);
 function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 RENDER.dashboard=function(v){
