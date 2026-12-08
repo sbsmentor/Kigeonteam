@@ -714,6 +714,34 @@ th{color:#4e5968}
 html.only .alm{display:none!important}
 body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;border:0;z-index:30}body>.tabs .tb,body>.tabs .sp{display:none!important}.kgwst{position:fixed;bottom:16px;right:16px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .kgwst{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:8px;white-space:nowrap}.kgwst.on{color:#1f9d55;background:#e8f7ee}.kgwst.off{color:#f04452;background:#fff0f1;cursor:pointer;border:1px solid #f04452}
+
+@media (max-width:760px){
+  body{font-size:14px}
+  .top,:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl,#pgPdb,#pgSub)>.top{margin:10px 10px 0!important;padding:14px!important;gap:10px!important;border-radius:14px}
+  .top>div{max-width:100%}.top input[type=date]{min-width:0}.top .b{min-height:44px}
+  .top .status{font-size:12.5px!important}
+  .main{flex-direction:column!important}:is(#pgGen,#pgCt)>.main{margin:10px!important}
+  .list{width:auto!important;max-width:none!important}
+  .pvw{position:fixed!important;inset:0!important;width:100%!important;border-left:0!important;z-index:60}.pvw .pv{padding:14px 14px 30px!important}.pvx{top:10px!important;right:10px!important;width:40px;height:40px;font-size:18px}
+  a.tel{color:#1b64da;font-weight:800;text-decoration:none}
+  .idbw{overflow:visible!important}.idb{min-width:0!important;display:block}.idb thead{display:none}.idb tbody{display:block}
+  .idb tr{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:12px 14px;margin-bottom:8px;border:1px solid #e5e8eb;border-radius:14px;background:#fff}
+  .idb tr.pick{border-color:#3182f6;background:#f5f9ff}
+  .idb td{border:0!important;padding:0!important;text-align:left!important;background:none!important;white-space:normal!important;max-width:none!important}
+  .idb td:nth-child(1){display:none}.idb td:nth-child(2){grid-column:1;font-size:15px}.idb td:nth-child(3){grid-column:2;text-align:right!important;color:#1b64da}
+  .idb td:nth-child(4){grid-column:1/3;font-size:14px}.idb td:nth-child(5){grid-column:1/3;color:#4e5968;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+  .idb td:nth-child(n+6){grid-column:1/3;font-size:12px;color:#6b7684}.idb td:nth-child(n+10){display:none}
+  .idb td:nth-child(6):before{content:'등록 '}.idb td:nth-child(7):before{content:'메인 '}.idb td:nth-child(8):before{content:'서브 '}.idb td:nth-child(9):before{content:'다음컨택 '}
+  .itb{min-width:0!important;display:block}.itb thead{display:none}.itb tbody{display:block}
+  .itb tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:12px 14px;margin-bottom:8px;border:1px solid #e5e8eb;border-radius:14px;background:#fff}
+  .itb td{border:0!important;padding:0!important;background:none!important;text-align:left!important;white-space:normal!important}
+  .itb td:first-child{grid-row:1;grid-column:1}.itb .c-nm{grid-row:1;grid-column:2;font-size:15px}.itb .c-tag{grid-row:1;grid-column:3}
+  .itb .c-cs,.itb .c-ph,.itb .c-last,.itb .c-mn{grid-column:1/4}.itb .c-cs{color:#4e5968;font-size:12.5px}.itb .c-ph{font-size:14px}.itb .c-last{font-size:12.5px}.itb .c-last:before{content:'마지막 학사일지 ';color:#8b95a1}
+  .itb .c-st,.itb .c-age,.itb .c-reg,.itb .c-ap,.itb .c-mt,.itb .c-n{display:none}
+  .itb .c-mn{font-size:12px;color:#6b7684}.itb .c-mn:before{content:attr(data-l)' ';color:#8b95a1}
+  #pgPdb .sl-wrap{padding:10px}#pgSub .sbw{margin:10px}
+  .chips{overflow-x:auto;flex-wrap:nowrap!important}.chip{flex:none}
+}
 </style></head><body>
 <div class="tabs"><button class="tb" data-tab="pgCal">일정</button><button class="tb" data-tab="pgCall">수강생관리</button><button class="tb" data-tab="pgTt">시간표</button><button class="tb" data-tab="pgOpen">개강안내</button><button class="tb" data-tab="pgAs">배정</button><button class="tb" data-tab="pgMv">일자변경</button><button class="tb" data-tab="pgGen">DB생성</button><button class="tb" data-tab="pgCt">컨택</button><button class="tb" data-tab="pgSub">서브멘토</button><button class="tb" data-tab="pgSl">매출현황</button><button class="tb" data-tab="pgPl">매출계획</button><button class="tb" data-tab="pgPdb">개인DB</button><button class="tb" data-tab="pgPay">월급</button><button class="tb" data-tab="pgSp">수강계획</button><span class="sp"></span><span id="kgwSt" class="kgwst"></span></div>
 <div class="page" id="pgOpen" hidden>
@@ -1966,7 +1994,7 @@ const monOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.se
 const termNow=()=>{ const t=ymd(new Date()); let i=TERMS.findIndex(x=>x[1]<=t&&t<=x[2]); if(i<0) i=TERMS.findIndex(x=>x[1]>t); return i<0?TERMS.length-1:i; };
 let TT_TI=termNow();
 const ttRange=()=>{ const t=TERMS[TT_TI]; return [new Date(t[1]+'T00:00'),new Date(t[2]+'T00:00')]; };
-let TT_DAY=[0,6].includes(new Date().getDay())?'we':'wd', TT_WK=null, TT_RAW=null, TT_RANGE='', TT_V='grid', TT_D='all', TT_SEL=null, TT_SORT='start';
+let TT_DAY=[0,6].includes(new Date().getDay())?'we':'wd', TT_WK=null, TT_RAW=null, TT_RANGE='', TT_V=window.innerWidth<=760?'list':'grid', TT_D='all', TT_SEL=null, TT_SORT='start';
 const ttName=c=>dec(c.subject_short_name).trim();
 const ttTeacher=c=>dec(c.teacher_name||'').replace(/[0-9]+/g,'').trim();
 const ttRoom=c=>dec(c.classroom_name||'').trim();
@@ -3167,11 +3195,11 @@ function drawCall(){
     const lastTd=s.err?`<span class="due" title="${esc(s.err)}">확인 실패</span>`:s.limit==null?'<span class="dim">-</span>':s.last==null?(s.checked?'<span class="due">없음</span>':'<span class="dim">확인 중</span>'):`${fmtD(s.last)} <span class="${dd>=s.limit?'due':'dim'}">(${dd===0?'오늘':dd+'일 전'})</span>`;
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
-      <td class="ap"><a class="ilk" href="#" data-app="${s.no}" title="전자원서 보기">${esc(s.app||'-')}</a></td>
-      <td>${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 새 탭">${esc(s.name)}</a></td>
-      ${CMODE==='search'||CWHO!=='me'?`<td>${esc(s.mentor||'-')}</td>`:''}<td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
-      <td>${esc(s.status||'-')}</td><td>${esc(ageOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
-      <td class="rt">${(s.total||0).toLocaleString()}</td><td class="rt">${(s.paid||0).toLocaleString()}</td><td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
+      <td class="ap c-ap"><a class="ilk" href="#" data-app="${s.no}" title="전자원서 보기">${esc(s.app||'-')}</a></td>
+      <td class="c-nm">${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 새 탭">${esc(s.name)}</a></td>
+      ${CMODE==='search'||CWHO!=='me'?`<td class="c-mt">${esc(s.mentor||'-')}</td>`:''}<td class="c-cs">${esc(s.course||'-')}</td><td class="c-n" data-l="학사">${nc(s.cnt,'1')}</td><td class="c-n" data-l="개강">${nc(s.ocnt,'4')}</td><td class="c-n" data-l="환불">${nc(s.rcnt,'2')}</td><td class="c-n" data-l="교육">${nc(s.ecnt,'3')}</td>
+      <td class="c-st">${esc(s.status||'-')}</td><td class="c-age">${esc(ageOf(s))}</td><td class="c-ph">${s.phone?`<a class="tel" href="tel:${esc(String(s.phone).replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a>`:'-'}</td><td class="c-reg">${esc(reg(s.reg))}</td>
+      <td class="rt c-mn" data-l="총">${(s.total||0).toLocaleString()}</td><td class="rt c-mn" data-l="수납">${(s.paid||0).toLocaleString()}</td><td class="rt c-mn" data-l="잔액">${s.balance?s.balance.toLocaleString():'0'}</td><td class="c-last">${lastTd}</td><td class="c-tag">${tag}</td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty">해당하는 학생이 없습니다.</div>';
   if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
@@ -3730,7 +3758,7 @@ function drawCt(){
   if(!TS.length){ if(!$('tList').querySelector('.empty')) $('tList').innerHTML='<div class="empty">해당 기간에 내 DB가 없습니다.</div>'; return; }
   const T=v=>esc(dec(v==null?'':String(v))), nm=v=>esc(dec(String(v||'')).replace(/\d+$/,'').trim());
   $('tList').innerHTML=`<div class="idbw"><table class="idb"><thead><tr><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>메인</th><th>서브</th><th>다음컨택일</th><th>결과메모</th><th>출처</th></tr></thead><tbody>${L.map((o,i)=>`<tr class="r${TSEL&&tKey(TSEL.x)===tKey(o.x)?' pick':''}" data-k="${esc(tKey(o.x))}">
-    <td class="c">${i+1}</td><td class="nm"><b>${esc(o.name)}</b><small>(${T(o.x.inquiry_no)})</small></td><td class="c"><b>${esc(o.res)}</b></td><td class="c">${esc(o.phone)}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
+    <td class="c">${i+1}</td><td class="nm"><b>${esc(o.name)}</b><small>(${T(o.x.inquiry_no)})</small></td><td class="c"><b>${esc(o.res)}</b></td><td class="c c-ph">${o.phone?`<a class="tel" href="tel:${esc(String(o.phone).replace(/[^0-9+]/g,''))}" onclick="event.stopPropagation()">${esc(o.phone)}</a>`:''}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
     <td class="c">${esc(tDt(o.reg))}</td><td class="c">${nm(o.x.mentor_name1)}</td><td class="c">${nm(o.x.mentor_name2)||'<span class="mut">-</span>'}</td><td class="c">${esc(String(o.next||'').slice(0,10))||'<span class="mut">없음</span>'}</td>
     <td class="jl"><div class="ij">${T(o.x.result_memo)||'<span class="mut">-</span>'}</div></td><td class="jl"><div class="ij">${esc(o.src)}</div></td></tr>`).join('')}</tbody></table></div>${L.length?'':'<div class="empty">찾는 DB가 없습니다.</div>'}`;
 }
