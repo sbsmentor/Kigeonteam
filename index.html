@@ -366,7 +366,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 #ckAlarm .cka-bar b{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:2px;white-space:nowrap;color:#f04452;background:#ffeeee;border-radius:999px;padding:5px 11px}#ckAlarm .cka-bar b::before{content:'';width:6px;height:6px;border-radius:50%;background:#f04452;animation:evd 1s ease-in-out infinite}
 #ckAlarm .cka-bar button{border:0;border-radius:999px;background:#191f28;color:#fff;font-weight:700;font-size:13px;padding:7px 14px;cursor:pointer;white-space:nowrap}
 /* 일정 알림: 1시간·30분·10분 전 (소리 없이 · 토스풍 카드) */
-#evAlm{position:fixed;top:70px;right:20px;z-index:9997;display:flex;flex-direction:column;gap:10px;width:340px;max-width:calc(100vw - 24px)}
+#evAlm{position:fixed;bottom:24px;right:20px;z-index:9997;display:flex;flex-direction:column;gap:10px;width:340px;max-width:calc(100vw - 24px)}
 .eva{position:relative;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-radius:20px;padding:16px 18px 14px;box-shadow:0 8px 32px rgba(0,27,55,.14),0 1px 3px rgba(0,27,55,.06);overflow:hidden;animation:evin .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes evin{from{transform:translateY(-10px) scale(.98);opacity:0}}
 .eva .evtop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -381,7 +381,8 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .eva .eva-act button{border:0;border-radius:10px;font-weight:700;font-size:13px;padding:8px 13px;cursor:pointer;background:#f2f4f6;color:#4e5968}
 .eva .eva-act button.ok{background:#191f28;color:#fff;padding:8px 16px}
 .eva .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--ac);opacity:.85}
-@media (max-width:760px){#evAlm{top:auto;bottom:14px;right:12px;left:12px;width:auto}}
+@media (max-width:760px){#evAlm{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:12px;left:12px;width:auto}}
+#evAlm .eva{animation:evUp .35s cubic-bezier(.2,.9,.3,1.2)}@keyframes evUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 #ckAlarm .cka-bar small{font-weight:600;opacity:.75}
 .cki small{font-size:11px;color:var(--sub);font-weight:500}
 .ckp{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff1e6;color:#d9480f;margin-left:6px}.vbbox{padding:12px 0;border-bottom:1px solid var(--line)}.vbh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.vbh b{font-size:15px}.vbh .muted{font-size:12px}.vbh .vbres{margin-left:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1965,13 +1966,13 @@ function preOff(){if(!me||(S.members[me]||{}).role==='팀장')return;const n=new
   const onIt=curPage==='daily'&&repDate===tm&&repTab==='am';
   if(!seen&&!onIt&&$('modal').classList.contains('hidden')){try{localStorage.setItem(flag,'1')}catch(e){}
     repDate=tm;repWho=me;repTab='am';location.hash='daily';toast(`내일(${md(tm)}) ${k}입니다. 내일 출근보고를 지금 저장해 주세요.`)}}
-// ── 일정 알람: 내 일정(팀장은 팀 캘린더 전체 일정, 시간 있는 것) 시작 1시간 · 30분 · 10분 전 · 확인 누를 때까지 화면에 남음 (소리 없이) ──
+// ── 일정 알람: 내 일정(팀장은 팀 캘린더 전체 일정, 시간 있는 것) 시작 1시간 전부터 오른쪽 아래에 뜸 · 확인 누르면 그 일정은 다시 안 뜸 ──
 const EVA_T=[60,30,10],EVA_COL={60:['#3182f6','#e8f3ff'],30:['#f59f00','#fff6e0'],10:['#f04452','#ffeeee']};
 const evaAck=d=>{try{return JSON.parse(localStorage.getItem('team5_evalm_'+d)||'{}')}catch(e){return {}}};
 let evaBlink=null;
 function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ack=evaAck(t),show=[];
   evList(amAdmin()?'team':'me',t,t).forEach(([id,e,pid])=>{if(e.done||!/^\d{1,2}:\d{2}$/.test(e.time||''))return;const [h,m]=e.time.split(':').map(Number),left=h*60+m-nm;if(left<=0||left>60)return;
-    const th=Math.min(...EVA_T.filter(x=>left<=x)),k=`${id}|${e.time}|${th}`;if(ack[k])return;show.push({id,e,pid,left,th,k})});
+    const th=Math.min(...EVA_T.filter(x=>left<=x)),k=`${id}|${e.time}`;if(ack[k])return;   // 확인 누르면 그 일정은 다시 안 뜸show.push({id,e,pid,left,th,k})});
   let box=$('evAlm');
   if(!show.length){if(box)box.remove();if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}
   if(!box){box=document.createElement('div');box.id='evAlm';document.body.appendChild(box)}
