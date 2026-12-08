@@ -773,14 +773,14 @@ async function importIntraSales(prog){
     const rows=((sl&&sl.rows)||[]).filter(y=>seq2mid[String(y.sales_man_seq)]);
     rows.filter(y=>+y.return_amount>0).forEach(y=>{const mid=seq2mid[String(y.sales_man_seq)],d=String(y.reg_dates||'').slice(0,10),nm=decH(y.student_name).trim(),a=+y.return_amount;
       if(!d||dup(mid,'환불',nm)){skipped++;return}
-      put(`rf|${d}|${y.sales_man_seq}|${nm}|${a}`,{date:d,time:'',type:'환불',name:nm,memo:'인트라넷 환불'+(y.code_name?' · '+decH(y.code_name):''),owner:mid,cs:{refund:a}})});
+      put(`rf|${d}|${y.sales_man_seq}|${nm}|${a}`,{date:d,time:'',type:'환불',name:nm,memo:y.code_name?decH(y.code_name):'',owner:mid,cs:{refund:a}})});
     const days=[...new Set(rows.filter(y=>+y.payed_amount>0).map(y=>String(y.reg_dates).slice(0,10)))].filter(Boolean).sort();
     let di=0;for(const day of days){prog(`${p.name||pid} 학생별 수납 ${++di}/${days.length}일`);
       const dd=await intraPost('op/sl/sl0a03/dailydetail/day',Object.assign({date:day},base));
       ((dd&&dd.payments&&dd.payments.rows)||[]).filter(z=>seq2mid[String(z.sales_man_seq)]&&+z.payed_amount>0).forEach((z,zi)=>{
         const mid=seq2mid[String(z.sales_man_seq)],nm=decH(z.student_name).trim(),a=+z.payed_amount,isAdd=+z.add_no>1,ls=decH(z.student_lesson_name||'');
         if(dup(mid,isAdd?'추가':'신규',nm)){skipped++;return}
-        put(`${isAdd?'ad':'nw'}|${day}|${z.sales_man_seq}|${nm}|${a}|${zi}`,{date:day,time:'',type:isAdd?'추가':'상담',name:nm,memo:'인트라넷 수납'+(ls?' · '+ls:''),owner:mid,cs:{visit:'방문',result:'완납',amount:a,paid:a}})})}
+        put(`${isAdd?'ad':'nw'}|${day}|${z.sales_man_seq}|${nm}|${a}|${zi}`,{date:day,time:'',type:isAdd?'추가':'상담',name:nm,memo:ls,owner:mid,cs:{visit:'방문',result:'완납',amount:a,paid:a}})})}
     if(Object.keys(u).length)await db.ref(ROOT).update(u)}
   return {added,skipped}}
 // 팀장 계정에서 인트라넷이 연결되면 딱 한 번 자동으로 불러와 저장 (intraImp/doneAt 이 있으면 다시 안 함)
