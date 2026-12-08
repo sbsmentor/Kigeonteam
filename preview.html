@@ -652,6 +652,7 @@ function route(){
   if(page.id==='dashboard'&&curPage!=='dashboard')dashPid=null;
   if((page.id==='calendar'||page.id==='consult'||page.id==='plan')&&curPage!==page.id&&S.periods&&Object.keys(S.periods).length)selPeriod=defaultPeriod();   // 캘린더·매출 리스트도 들어올 때마다 오늘 기준 영업월   // 대시보드로 들어올 때마다 오늘 기준 영업월
   curPage=page.id;
+  if(['dashboard','consult','salesst','plan'].includes(page.id)&&window.KGW&&window.KGW.auto) window.KGW.auto();
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
   buildMenu();
   $('pageTitle').textContent=page.icon+' '+page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):page.id==='work'?' · '+((WORK_TABS.find(t=>t[0]===workTab)||[])[1]||''):'');
@@ -705,7 +706,8 @@ function autoSales(pid){
 // 이번 영업월(11/18~)부터는 인트라넷 매출관리(개인매출기준) 숫자를 그대로 씀: 신규수납액·추가수납액·환불액
 const INTRA_FROM='2026-11-18', INTRA={}, INTRA_ING={}, INTRA_FAIL={};
 async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
-  if(!p||p.start<INTRA_FROM||!K||!K.ready||INTRA_ING[pid]) return;
+  if(!p||p.start<INTRA_FROM||!K||INTRA_ING[pid]) return;
+  if(!K.ready) K.auto();
   if(!force&&INTRA[pid]&&Date.now()-INTRA[pid].at<5*60000) return;
   if(!force&&INTRA_FAIL[pid]&&Date.now()-INTRA_FAIL[pid]<60000) return;
   INTRA_ING[pid]=1;
@@ -909,7 +911,7 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
   <div class="card">
-    <h3>개인별 매출 ${needIntra&&!(window.KGW&&window.KGW.ready)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결해서 새로 불러오기</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
+    <h3>개인별 매출 ${needIntra&&!(window.KGW&&window.KGW.ready)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
     <div class="tbl-wrap dashtbl"><table class="t">
       <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th></tr></thead>
       <tbody>
@@ -1712,7 +1714,8 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
     return new Promise((res,rej)=>{this.pend[id]={res,rej};try{this.win.postMessage({t:'kgw-req',id,url,opt:o},KG_ORIGIN)}catch(e){delete this.pend[id];rej(new Error('인트라넷 창에 연결할 수 없습니다'));return}
       setTimeout(()=>{if(this.pend[id]){delete this.pend[id];rej(new Error('인트라넷 응답이 없습니다'))}},90000)})}};
 window.addEventListener('message',e=>{if(e.origin!==KG_ORIGIN)return;const d=e.data||{},K=window.KGW;
-  if(d.t==='kgw-ready'){K.win=e.source;K.ready=true;K._asked=0;K._user=d.user||'{}';
+  if(d.t==='kgw-ready'){if(K.ready&&K.win===e.source&&!K.win.closed)return;   // 확장 프로그램이 몇 초마다 보내는 신호 — 이미 연결돼 있으면 무시
+    K.win=e.source;K.ready=true;K._asked=0;K._user=d.user||'{}';
     // 인트라넷 쪽에 저장돼 있던 업무일지 설정을 처음 한 번 가져옴 (사이트에 없는 것만)
     K._store=d.store||{};K.imp();
     const q=K.q;K.q=[];q.forEach(r=>r());K.emit();
@@ -1760,7 +1763,16 @@ async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inq
   finally{inqBusy=false;if(curPage==='calendar')route()}}
 window.addEventListener('kgw',()=>{if(window.KGW.ready&&Date.now()-inqAt>60000)inqSync()});
 setInterval(()=>{if(window.KGW.ready)inqSync()},30*60000);
-if(window.opener)window.KGW.hello(window.opener);   // 인트라넷의 [업무 연결]로 열린 창이면 바로 연결
+if(window.opener)window.KGW.hello(window.opener);
+// 자동 연결: 확장 프로그램이 있으면 열려 있는 인트라넷 창('kgw')을 찾아 연결하고, 없으면 새로 엶
+// (브라우저가 팝업을 막으면 아무 일도 안 일어남 → 사이트 팝업을 '항상 허용'하면 완전히 자동)
+window.KGW.auto=function(){ const K=this; if(!K.ext()||K.ready||K._autoTried) return; K._autoTried=1;
+  let w=null; try{ w=window.open('','kgw'); }catch(e){} if(!w) return;
+  try{ if(w.location.href==='about:blank') w.location.href=KG_ORIGIN+'/'; }catch(e){}   // 다른 주소(=인트라넷)면 이미 열린 창
+  K.win=w; K.hello(w); setTimeout(()=>K.hello(w),1500); };
+setTimeout(()=>{ if(window.me||typeof me!=='undefined') window.KGW.auto(); },2500);
+// 대시보드·매출계획을 보고 있으면 5분마다 인트라넷 매출 새로 불러옴
+setInterval(()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } },5*60000);   // 인트라넷의 [업무 연결]로 열린 창이면 바로 연결
 RENDER.fee=function(){const f=$('estF');if(f.dataset.on)return;f.dataset.on='1';
   f.onload=()=>{try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
     if(mi){mi.value=m.name||'';mi.dispatchEvent(new Event('input'))}if(ph){ph.value=m.phone||PHONES[m.name]||ph.value;ph.dispatchEvent(new Event('input'))}}catch(e){}};

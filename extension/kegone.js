@@ -30,5 +30,10 @@
     document.body.appendChild(m); setTimeout(() => m.remove(), 4000);
   };
   tryReady();
-  const iv = setInterval(() => { if (sent || !op || op.closed) { clearInterval(iv); return; } tryReady(); }, 1000);
+  // 사이트를 새로고침해도 다시 연결되도록 몇 초마다 '연결됨' 신호를 다시 보냄 (사이트는 이미 연결돼 있으면 무시)
+  setInterval(() => {
+    if (!op || op.closed) return;
+    if (!sent) { tryReady(); return; }
+    if (localStorage.getItem('accessToken')) { try { op.postMessage(hi(), O); } catch (x) {} }
+  }, 3000);
 })();
