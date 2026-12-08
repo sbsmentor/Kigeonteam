@@ -1579,13 +1579,14 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
 </div><!-- /pgCall -->
 <div class="page" id="pgGen" hidden>
 <div class="top">
-  <div><label>조회 범위</label><div class="me">최근 2년 문의DB</div></div>
+  <div><label>조회 범위 <small>DB등록일</small></label><div style="display:flex;gap:6px;align-items:center"><input type="date" id="gFrom"><span>~</span><input type="date" id="gTo"></div>
+    <div class="gpre" style="display:flex;gap:4px;margin-top:6px"><button class="chip" data-gm="1">1개월</button><button class="chip" data-gm="3">3개월</button><button class="chip" data-gm="6">6개월</button><button class="chip" data-gm="12">1년</button><button class="chip" data-gm="24">2년</button></div></div>
   <div><label>미연결로 볼 단어 (쉼표로 구분)</label><input id="gWords" style="width:230px" value="부재, 일자변경, 카톡 남김"></div>
   <button class="b" id="gGo">조회</button>
   <div class="status" id="gStatus">조회를 누르면 오늘 생성(컨택) 가능한 문의DB를 정리합니다.</div>
 </div>
 <div class="main ctab">
-  <div class="list"><div class="chips" id="gChips"></div><div id="gList"><div class="empty">조회를 눌러 주세요.<br>2년 치 문의DB를 나눠서 불러오느라 1분 정도 걸립니다.</div></div></div>
+  <div class="list"><div class="chips" id="gChips"></div><div id="gList"><div class="empty">조회 범위를 정하고 조회를 눌러 주세요.<br>범위가 길수록 오래 걸립니다 (2년이면 1분 정도).</div></div></div>
   <div class="pvw" id="gPvW"><button class="pvx" id="gPvX" title="닫기 (Esc)">✕</button><div class="pv" id="gPv"></div></div>
 </div>
 </div><!-- /pgGen -->
@@ -3510,7 +3511,9 @@ $('gGo').onclick=async()=>{
   try{
     let me=''; try{me=(JSON.parse(P.localStorage.getItem('user')||'{}').name||'').trim();}catch(e){}
     gSt('퇴사자 명단 확인 중…'); await gRetired();
-    const t=new Date(), from=`${t.getFullYear()-2}-${pad(t.getMonth()+1)}-${pad(t.getDate())} 00:00:00`, to=`${ymd(t)} 23:59:59`;
+    const gf=$('gFrom').value, gt=$('gTo').value; if(!gf||!gt||gf>gt){ gSt('조회 범위를 확인해 주세요.',1); return; }
+    try{P.localStorage.setItem('kn_gen_range_v1',JSON.stringify({gf,gt,m:GRM}))}catch(e){}
+    const from=`${gf} 00:00:00`, to=`${gt} 23:59:59`;
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:from,endDate:to,domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     let page=1, n=0; const cand=[], chk=[];
     while(true){
@@ -3536,7 +3539,7 @@ $('gGo').onclick=async()=>{
       done(o,sum); if(k%5===0) drawGen();
     }
     gcSave(gc);
-    drawGen(); gSt(`최근 2년 문의DB ${n}건 중 오늘 생성 가능 ${GS.filter(o=>!o.mine).length}건 · 내 권한 ${GS.filter(o=>o.mine).length}건`);
+    drawGen(); gSt(`${gf} ~ ${gt} 등록 문의DB ${n}건 중 오늘 생성 가능 ${GS.filter(o=>!o.mine).length}건 · 내 권한 ${GS.filter(o=>o.mine).length}건`);
   }catch(e){gSt('조회 실패: '+(e.message||e),1);}
   finally{b.disabled=false;}
 };
@@ -3554,6 +3557,11 @@ function drawGen(){
       <td class="c">${ymdDot(o.next)||'<span class="mut">없음</span>'}</td><td class="c">${T(o.mgr)}</td><td class="jl"><div class="ij">${esc(o.why)}</div></td></tr>`).join('')}
     </tbody></table></div>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
 }
+// 조회 범위: 인트라넷처럼 등록일 기간 직접 지정 + 빠른 버튼 (마지막 선택은 이 PC에 기억, 기본 3개월)
+let GRM=3; const gRange=m=>{ GRM=m; const t=new Date(), f=new Date(t); f.setMonth(f.getMonth()-m); $('gFrom').value=ymd(f); $('gTo').value=ymd(t); document.querySelectorAll('[data-gm]').forEach(b=>b.classList.toggle('on',+b.dataset.gm===m)); };
+document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>gRange(+b.dataset.gm));
+['gFrom','gTo'].forEach(k=>$(k).addEventListener('change',()=>{GRM=0; document.querySelectorAll('[data-gm]').forEach(b=>b.classList.remove('on'));}));
+(()=>{ let r=null; try{r=JSON.parse(P.localStorage.getItem('kn_gen_range_v1')||'null')}catch(e){} if(r&&r.m) gRange(r.m); else if(r&&r.gf){ $('gFrom').value=r.gf; $('gTo').value=r.gt; GRM=0; } else gRange(3); })();
 $('gChips').onclick=e=>{const f=e.target.dataset.f; if(f){GF=f; drawGen();}};
 $('gList').onclick=e=>{const el=e.target.closest('tr[data-i]'); if(!el) return; const o=GS[+el.dataset.i]; if(!o) return; GSEL=o; drawGen(); $('gPvW').classList.add('open'); openGen(o,'gen');};
 $('gPvX').onclick=()=>{$('gPvW').classList.remove('open'); GSEL=null; drawGen();};
