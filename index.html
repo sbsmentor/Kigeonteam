@@ -122,6 +122,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .hm{display:flex;flex-direction:column;gap:16px}
 .hm-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;background:linear-gradient(135deg,#191f28 0%,#1b3a73 60%,#3182f6 100%);color:#fff;border-radius:22px;padding:28px 32px;box-shadow:0 12px 30px rgba(27,58,115,.28)}
 .hm-hl small,.hm-hr small{font-size:13px;color:#c9d6ee;font-weight:600}.hm-hl small b{color:#ffd84d}.hm-hl h2{margin:8px 0 10px;font-size:28px;line-height:1.35;font-weight:900;letter-spacing:-.5px}
+.hm-q{font-size:.8em;font-weight:800;line-height:1.4;word-break:keep-all}.hm-qs{font-size:12px;opacity:.7;margin:-4px 0 6px}
 .hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:34px;font-weight:900;letter-spacing:-1px;margin:4px 0 10px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
 .hm-bar{height:10px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-bottom:8px}.hm-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84d,#ffb020);border-radius:8px}
 .hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -1218,7 +1219,7 @@ RENDER.home=function(v){
   v.innerHTML=`<div class="hm">
     <div class="hm-hero">
       <div class="hm-hl"><small>${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]})${dleft!=null?` · 마감까지 <b>${dleft}일</b>`:''}</small>
-        <h2>${esc(m.name||'')} ${esc(m.role||'')}님,<br>오늘도 기세로 갑니다.</h2>
+        <h2>${esc(m.name||'')} ${esc(m.role||'')}님,<br><span class="hm-q">${esc(todayQuote()[0])}</span></h2>${todayQuote()[1]?`<div class="hm-qs">— ${esc(todayQuote()[1])}</div>`:''}
         <div class="hm-hs">오늘 일정 <b>${ev.length}건</b> · 남은 <b>${left}건</b></div></div>
       <div class="hm-hr"><small>${p?esc(p.name)+' ':''}내 순매출</small><b>${won(net)}<em>원</em></b>
         <div class="hm-bar"><i style="width:${Math.min(100,rate)}%"></i></div>
