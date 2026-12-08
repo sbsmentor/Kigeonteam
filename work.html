@@ -473,6 +473,32 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#3182f6!import
 .lb{color:#8b95a1}.me{color:#191f28}
 th{color:#4e5968}
 .chip{border-color:#e5e8eb;color:#4e5968}.chip.on{background:#191f28;border-color:#191f28;color:#fff}
+/* ── 배정 · DB넘기기 · DB생성 · 컨택: 사이트(대시보드·영업캘린더) 디자인 ── */
+:is(#pgAs,#pgMv,#pgGen,#pgCt){background:#f2f4f6}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top{margin:16px 18px 0;background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:18px 20px;gap:14px 12px;align-items:flex-end}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top label{font-size:13px;color:#4e5968;font-weight:700;margin-bottom:7px;letter-spacing:-.2px}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top :is(input,select,.psel){height:44px;font-size:15px!important;font-weight:500;padding:0 14px;border-radius:12px;border:1px solid #d1d6db;background:#fff;color:#191f28;min-width:0}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top input[type=date]{width:170px}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top input::placeholder{color:#b0b8c1;font-weight:400}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top .b{height:44px;padding:0 20px;font-size:15px;border-radius:12px}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top .me{font-size:15px;font-weight:700;padding:11px 0;color:#191f28}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top .status{flex-basis:100%;order:99;font-size:13.5px;color:#4e5968;background:#f9fafb;border-radius:10px;padding:11px 14px;margin:2px 0 0;line-height:1.6}
+:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top .status.err{color:#d6402b;background:#fff4f4}
+:is(#pgAs,#pgMv,#pgGen,#pgCt) .chip{height:36px;padding:0 15px;font-size:13.5px;font-weight:700;border-radius:999px;background:#fff;border:1px solid #e5e8eb;color:#4e5968}
+:is(#pgAs,#pgMv,#pgGen,#pgCt) .chip.on{background:#191f28;border-color:#191f28;color:#fff}
+:is(#pgAs,#pgMv)>div:not(.top){padding:14px 18px 24px!important}
+:is(#asList,#mvList)>.slt,:is(#asList,#mvList)>div>.slt{background:#fff;border:1px solid #e5e8eb;border-radius:16px;border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:0 4px 14px rgba(25,31,40,.05);font-size:14px}
+:is(#asList,#mvList) .slt th{background:#f9fafb;color:#4e5968;font-size:13px;font-weight:700;padding:12px 12px;border-bottom:1px solid #e5e8eb}
+:is(#asList,#mvList) .slt td{padding:12px 12px;border-bottom:1px solid #f2f4f6}
+:is(#asList,#mvList) .slt tr:last-child td{border-bottom:0}
+:is(#asList,#mvList) .empty,:is(#gList,#tList) .empty{background:#fff;border:1px dashed #d1d6db;border-radius:16px;padding:36px 20px;color:#8b95a1;font-size:14px;line-height:1.7}
+:is(#pgGen,#pgCt)>.main{margin:14px 18px 18px;gap:14px;min-height:0}
+:is(#pgGen,#pgCt) .list{background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:14px;width:420px}
+:is(#pgGen,#pgCt) .pv{background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:20px 22px}
+:is(#pgGen,#pgCt) .st{border-radius:12px;padding:13px 14px;border:1px solid #e5e8eb}.st:hover{border-color:#b9cbe0}
+:is(#pgGen,#pgCt) .st .nm{font-size:16px}:is(#pgGen,#pgCt) .st .nm small{font-size:12.5px}
+:is(#pgGen,#pgCt) .st .ld,:is(#pgGen,#pgCt) .st .c{font-size:13px}
+:is(#pgGen,#pgCt) .st.sel{border:2px solid #3182f6;padding:12px 13px;background:#f5f9ff}
 .selbar{border-color:#e5e8eb;border-radius:12px}
 html.only .alm{display:none!important}
 body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;border:0;z-index:30}body>.tabs .tb,body>.tabs .sp{display:none!important}.kgwst{position:fixed;bottom:16px;right:16px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.08)}
