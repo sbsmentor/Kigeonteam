@@ -1713,7 +1713,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
   const ev=repEvents(d,who),[tot,fix]=expSum(ev);
   if(kind==='am'){
     L.push(`[${nm} 출근보고] ${md(d)}(${w})`,'');
-    if(ps){const rem=Math.max(0,ps.tg-ps.net),days=ps.left+1;L.push('■ 영업월 현황',`목표 ${fmtMan(man(ps.tg))} / 순매출 ${fmtMan(man(ps.net))} (${ps.tg?(ps.net/ps.tg*100).toFixed(1):'0'}%)`,`마감 D-${days} (오늘 포함) · 남은 ${fmtMan(man(rem))} → 하루 필요 ${fmtMan(man(rem/days))}`,'')}
+    if(ps){const rem=Math.max(0,ps.tg-ps.net),days=ps.left+1;L.push('■ 영업월 현황',`목표 ${fmtMan(man(ps.tg))} / 순매출 ${fmtMan(man(ps.net))} (${ps.tg?(ps.net/ps.tg*100).toFixed(1):'0'}%)`,`마감 D-${days} · 남은 ${fmtMan(man(rem))} → 하루 필요 ${fmtMan(man(rem/days))}`,'')}
     L.push('■ 금일 예정 (추가·상담·회수)');ev.length?ev.forEach(([,e])=>L.push(expLine(e))):L.push('없음');
     L.push(`총 가망 ${fmtMan(tot)} / 확정 ${fmtMan(fix)}`,'');
     if(mids.length)L.push('■ 목표');mids.forEach(m=>{const g=(dy[m]||{}).goal||{};L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${g.contact||0} · 생성 ${g.gen||0} → 상담확보 ${g.made||0}`)});
