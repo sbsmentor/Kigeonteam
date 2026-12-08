@@ -290,7 +290,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
   <div class="grp"><h3>기본 정보</h3>
     <div class="row"><div><label>제목</label><input id="ctitle" value="수강료 비교"></div><div><label>학생 이름</label><input id="cname"></div></div>
     <label>과정명 (선택)</label><input id="ccourse">
-    <label>기간 한정 혜택 문구 <span style="font-weight:400;color:var(--sub)">(지원기간이 있는 지원내역이 있을 때 표시)</span></label><input id="cpromo" value="">
+    <label>특별지원 띠 문구 <span style="font-weight:400;color:var(--sub)">(지원내역이 있으면 오른쪽에 최대 할인 혜택 금액만 표시)</span></label><input id="cpromo" value="" placeholder="선착순 특별지원">
   </div>
   <div class="grp"><h3>견적 불러오기 <span style="font-size:11.5px;color:var(--sub);font-weight:400">고른 순서대로 표시</span></h3><div id="pickList"></div></div>
   <button class="btn hidebtn" id="cImg">이미지로 복사</button>
@@ -503,14 +503,9 @@ const eun=w=>{const c=String(w).trim().slice(-1).charCodeAt(0); if(c>=0xAC00&&c<
 function untilTxt(u){const m=String(u||'').match(/^\d{4}-(\d{2})-(\d{2})$/); return m?`~${+m[1]}.${+m[2]}까지`:'';}
 function md(u){const m=String(u||'').match(/^\d{4}-(\d{2})-(\d{2})$/); return m?`${+m[1]}/${+m[2]}`:'';}
 function promo(C){
-  // 같은 마감일끼리 견적별 지원금 합계 → 견적마다 다르면 범위로 표시
-  const by={};
-  C.forEach(x=>{const t={}; x.c.sups.forEach(s=>{if(md(s.until)) t[s.until]=(t[s.until]||0)+s.amt;}); Object.entries(t).forEach(([u,a])=>(by[u]=by[u]||[]).push(a));});
-  const ds=Object.keys(by).sort().reverse(); if(!ds.length) return '';
-  const amt=a=>{const lo=Math.min(...a),hi=Math.max(...a); return lo===hi?`${man(lo)}만원`:`${man(lo)}~${man(hi)}만원`;};
-  const mx=Math.max(...ds.flatMap(u=>by[u]));   // 최대 할인 = 마감일 있는 지원금 중 가장 큰 견적 금액
-  return `<div class="promo"><div class="pl0"><span class="chip">${md(ds[0])} 한정</span><b>${esc($('cpromo').value.trim()||'기간 한정 수강료지원')}</b>
-    <span class="pl">${ds.map(u=>`${md(u)} 이전 등록 시 ${amt(by[u])}`).join(' <i>/</i> ')}</span></div>
+  // 선착순 특별지원 띠: 날짜·범위 없이 '최대 할인 혜택 ○○만원'만 (견적별 지원금 합계 중 가장 큰 금액)
+  const tot=C.map(x=>x.c.sups.reduce((a,s)=>a+(+s.amt||0),0)), mx=tot.length?Math.max(...tot):0; if(!mx) return '';
+  return `<div class="promo"><div class="pl0"><b>${esc($('cpromo').value.trim()||'선착순 특별지원')}</b></div>
     <div class="pmax"><small>최대 할인 혜택</small><b>${man(mx)}만원</b></div></div>`;
 }
 function card(q,c,best){
