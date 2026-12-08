@@ -1720,7 +1720,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
       $('kgwNo').onclick=closeModal;$('kgwOpen').onclick=()=>{this.win=window.open(KG_ORIGIN+'/','kgw');closeModal()};return}
     openModal(`<h3>인트라넷 연결</h3><p style="font-size:14px;line-height:1.7;color:var(--sub2);margin:10px 0">업무 메뉴는 회사 PC에서 <b>인트라넷 창</b>을 거쳐 자료를 가져옵니다.</p>
     <ol style="font-size:14px;line-height:1.8;padding-left:20px;margin-bottom:14px"><li>처음 한 번만: 아래 <b>[업무 연결]</b> 버튼을 북마크바로 끌어다 놓으세요.</li><li><b>[인트라넷 열기]</b>를 누르고 로그인하세요.</li><li>열린 인트라넷 창에서 북마크바의 <b>[업무 연결]</b>을 누르세요.</li></ol>
-    <p style="font-size:12.5px;color:var(--sub2);margin:0 0 12px">북마크 없이 쓰려면: <a href="kgw-extension.zip" download>자동 연결 크롬 확장 받기 (2.0)</a> → 압축 풀기 → 크롬 주소창에 chrome://extensions → 오른쪽 위 '개발자 모드' 켜기 → '압축해제된 확장 프로그램을 로드합니다' → 푼 폴더 선택</p>
+    <p style="font-size:12.5px;color:var(--sub2);margin:0 0 12px">북마크 없이 쓰려면: <a href="kgw-extension.zip" download>자동 연결 크롬 확장 받기 (2.1)</a> → 압축 풀기 → 크롬 주소창에 chrome://extensions → 오른쪽 위 '개발자 모드' 켜기 → '압축해제된 확장 프로그램을 로드합니다' → 푼 폴더 선택</p>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><a class="btn ghost" id="kgwBm" href="#" style="text-decoration:none;cursor:grab">🔗 업무 연결</a><span class="muted" style="font-size:12.5px">← 북마크바로 끌어다 놓기</span></div>
     <div class="row-actions"><button class="btn" id="kgwOpen">인트라넷 열기</button><button class="btn ghost" id="kgwNo">닫기</button></div>`,'kgw');
     $('kgwBm').setAttribute('href',KGW_BM);$('kgwBm').onclick=e=>{e.preventDefault();toast('북마크바로 끌어다 놓아 주세요.')};

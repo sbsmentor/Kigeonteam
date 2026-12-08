@@ -8,7 +8,7 @@
   window.name = 'kgw';
   // 로그인 정보를 확장 프로그램에 저장 → 사이트가 인트라넷 창 없이도 자료를 가져올 수 있게 (이 PC 안에만 저장)
   const save = () => { const tk = localStorage.getItem('accessToken'); if (!tk) return; try { chrome.storage.local.set({ token: tk, user: localStorage.getItem('user'), store: st(), at: Date.now() }); } catch (x) {} };
-  save(); setInterval(save, 30000);
+  save(); setTimeout(save, 2000); setTimeout(save, 5000); setInterval(save, 30000);
   addEventListener('message', async e => {
     if (e.origin !== O) return;
     const d = e.data || {};
