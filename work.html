@@ -1630,10 +1630,9 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
 <div class="page" id="pgSub" hidden>
 <div class="top" style="display:flex;flex-wrap:wrap">
   <div><label>다음컨택일</label><input type="date" id="sbDay"></div>
-  <div><label>출처에 들어간 글자 (비우면 전체)</label><input id="sbSrc" style="width:170px" value="AGF2026"></div>
   <div><label>서브로 넣을 멘토</label><input id="sbWho" style="width:120px" value="김동혁"></div>
   <button class="b" id="sbGo">조회</button><button class="b ok" id="sbRun" disabled>서브멘토 넣기</button>
-  <div class="status" id="sbSt">다음컨택일과 출처로 내 DB(내가 메인 또는 서브)를 찾아, 체크한 건에 서브멘토를 한 번에 넣습니다. 인트라넷 문의DB 저장과 같은 방식입니다.</div>
+  <div class="status" id="sbSt">다음컨택일로 내 DB(내가 메인 또는 서브)를 찾아, 체크한 건에 서브멘토를 한 번에 넣습니다. 인트라넷 문의DB 저장과 같은 방식입니다.</div>
 </div>
 <div class="sbw" id="sbList"><div class="empty">조회를 눌러 주세요.</div></div>
 </div><!-- /pgSub -->
@@ -2818,7 +2817,7 @@ async function dbLoad(){ if(DBBUSY) return; const me=ME();
   }catch(e){ $('dbSt').textContent='문의DB 불러오기 실패: '+e.message; $('dbSt').className='status err'; }
   finally{ DBBUSY=false; $('dbGo').disabled=false; } }
 document.querySelector('.tb[data-tab=pgPdb]').addEventListener('click',()=>{ dbInit(); });
-// ══════════ 서브멘토 넣기: 다음컨택일·출처로 고른 내 DB에 서브멘토를 한 번에 (인트라넷 '문의DB 저장'과 같은 setInqDbInfo, 상담메모 없이 · 2026-12-08 실제 요청 확인) ══════════
+// ══════════ 서브멘토 넣기: 다음컨택일로 고른 내 DB에 서브멘토를 한 번에 (인트라넷 '문의DB 저장'과 같은 setInqDbInfo, 상담메모 없이 · 2026-12-08 실제 요청 확인) ══════════
 let SB=[], SBWHO=null;
 $('sbDay').value=ymd(new Date());
 const sbNm=n=>dec(n||'').replace(/\d+$/,'').trim();
@@ -2829,16 +2828,16 @@ function sbDraw(){ const n=SB.filter(o=>o.ck&&!o.ok).length; $('sbRun').disabled
 $('sbList').addEventListener('change',e=>{ const i=e.target.dataset.i; if(i==null) return; SB[+i].ck=e.target.checked; sbDraw(); });
 async function sbFindWho(name){ const d=await post('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:name,page:1,length:10,searchType:'mentor'});
   const L=((d&&d.list)||[]).filter(x=>x.employee_name===name); if(L.length!==1) throw new Error(L.length?`'${name}' 멘토가 ${L.length}명 검색됩니다.`:`'${name}' 멘토를 찾지 못했습니다.`); return {no:L[0].employee_no,name:L[0].employee_name,dept:L[0].dept_name||''}; }
-$('sbGo').onclick=async()=>{ const day=$('sbDay').value, src=$('sbSrc').value.trim(), who=$('sbWho').value.trim(), me=ME();
+$('sbGo').onclick=async()=>{ const day=$('sbDay').value, who=$('sbWho').value.trim(), me=ME();
   if(!day) return sbSt('다음컨택일을 골라 주세요.',1); if(!who) return sbSt('서브로 넣을 멘토 이름을 넣어 주세요.',1); if(!me.no) return sbSt('인트라넷 로그인 정보를 읽지 못했습니다. 인트라넷에 다시 로그인해 주세요.',1);
   const b=$('sbGo'); b.disabled=true; STOP=false; STOP_WHY=''; SB=[]; SBWHO=null; sbDraw();
   try{ sbSt(`${who} 멘토 확인 중…`); SBWHO=await sbFindWho(who);
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:ymd(new Date(Date.now()+864e5)),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:me.name,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[]; for(let page=1;page<=20;page++){ sbSt(`내 문의DB 불러오는 중… ${L.length}건`); const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); if(x.length<500) break; }
-    SB=L.filter(x=>String(x.counsel_datetime||'').slice(0,10)===day&&(!src||dec(x.source_text||'').includes(src))&&(sbNm(x.mentor_name1)===me.name||sbNm(x.mentor_name2)===me.name))
+    SB=L.filter(x=>String(x.counsel_datetime||'').slice(0,10)===day&&(sbNm(x.mentor_name1)===me.name||sbNm(x.mentor_name2)===me.name))
       .map(x=>{ const sub=sbNm(x.mentor_name2); return {x,name:dec(x.name||''),sub,ck:(!sub||sub===me.name)&&sub!==SBWHO.name,ok:sub===SBWHO.name}; });
     const already=SB.filter(o=>o.ok).length, other=SB.filter(o=>!o.ok&&o.sub&&o.sub!==me.name).length;
-    sbDraw(); sbSt(`다음컨택일 ${day}${src?` · 출처 '${src}'`:''} · 내 DB ${SB.length}건${already?` · 이미 ${SBWHO.name} 서브 ${already}건`:''}${other?` · 다른 서브가 있는 ${other}건은 체크를 뺐습니다`:''} · 서브로 넣을 멘토: ${SBWHO.name}${SBWHO.dept?' ('+SBWHO.dept+')':''}`);
+    sbDraw(); sbSt(`다음컨택일 ${day} · 내 DB ${SB.length}건${already?` · 이미 ${SBWHO.name} 서브 ${already}건`:''}${other?` · 다른 서브가 있는 ${other}건은 체크를 뺐습니다`:''} · 서브로 넣을 멘토: ${SBWHO.name}${SBWHO.dept?' ('+SBWHO.dept+')':''}`);
   }catch(e){ sbSt('조회 실패: '+(e.message||e),1); }
   finally{ b.disabled=false; } };
 $('sbRun').onclick=async()=>{ const me=ME(), W=SBWHO, sel=SB.filter(o=>o.ck&&!o.ok); if(!W||!sel.length) return;
