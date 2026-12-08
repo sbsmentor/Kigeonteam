@@ -2730,6 +2730,8 @@ function jnPop(s,k){ const J=JN[k]; const w=window.open('','jn_'+s.no+'_'+k,'wid
     }catch(e){ msg('저장 실패: '+(e.message||e),'er'); } finally{ b.disabled=false; } };
 }
 // 인트라넷 수강생 화면 주소 (tab1 수강생정보=원서 · tab2 수강정보)
+// 원서번호 → 인트라넷 전자원서 화면 (txtStudentSeq = 수강생 번호)
+const APLK=s=>`http://game.koreagroupware.com/app/if/if_student_reg/pop/if_student_digital_application.asp?txtStudentSeq=${s.no}&SiteCode=02&PlaceSeq=6`;
 const KLK=(s,t)=>`https://kegone.koreagroupware.com/sv/c01/c010201?studentNo=${s.no}&site=02&placeNo=6&activeTab=${t}&applicationNo=${s.app||''}`;
 // ── 수강생 정보 새 탭: 인트라넷 수강생 화면처럼 6개 탭 (보기 전용) ──
 // 자료: kegone 수강생 화면이 쓰는 조회 (sv/c01/c0102/…, 출석은 sv/c01/c010235/attend-by-class)
@@ -2818,7 +2820,7 @@ function drawCall(){
     const lastTd=s.err?`<span class="due" title="${esc(s.err)}">확인 실패</span>`:s.limit==null?'<span class="dim">-</span>':s.last==null?(s.checked?'<span class="due">없음</span>':'<span class="dim">확인 중</span>'):`${fmtD(s.last)} <span class="${dd>=s.limit?'due':'dim'}">(${dd===0?'오늘':dd+'일 전'})</span>`;
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
-      <td class="ap"><a class="ilk" href="${KLK(s,'tab1')}" target="_blank" title="원서(수강생정보) 새 탭">${esc(s.app||'-')}</a></td>
+      <td class="ap"><a class="ilk" href="${APLK(s)}" target="_blank" title="전자원서 새 탭">${esc(s.app||'-')}</a></td>
       <td>${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 새 탭">${esc(s.name)}</a></td>
       ${CMODE==='search'||CWHO!=='me'?`<td>${esc(s.mentor||'-')}</td>`:''}<td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
       <td>${esc(s.status||'-')}</td><td>${esc(ageOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
