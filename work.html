@@ -434,7 +434,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgCt .mdt td{padding:8px 6px;border-bottom:1px solid #f2f4f6;text-align:center;vertical-align:middle;color:#333d4b}#pgCt .mdt td.l{text-align:left}
 #pgCt .mdt tr.r{cursor:pointer}#pgCt .mdt tr.r:hover td{background:#f5f9ff}#pgCt .mdt tr.r.sel td{background:#e8f1ff}
 #pgCt .mdt .nm{font-weight:800;color:#1b64da}#pgCt .mdt .rl{display:block;font-size:11px;color:#8b95a1;font-weight:600}#pgCt .mdt .src{max-width:170px;font-size:12px;color:#4e5968;word-break:break-all}
-#pgCt .mfrm{border:1px solid #e5e8eb;border-radius:12px;overflow:hidden;margin-bottom:12px}#pgCt .mfh{background:#1e3a7b;color:#fff;font-weight:800;text-align:center;padding:10px;font-size:14.5px}
+#pgCt .mfrm{border:1px solid #e5e8eb;border-radius:12px;overflow:hidden;margin-bottom:12px}#pgCt .mfh{background:#1e3a7b;color:#fff;font-weight:800;text-align:center;padding:10px;font-size:14.5px;cursor:pointer;list-style:none;user-select:none}#pgCt .mfh::-webkit-details-marker{display:none}#pgCt .mfh::after{content:'';display:inline-block;width:6px;height:6px;border:solid #fff;border-width:0 2px 2px 0;margin-left:9px;vertical-align:3px;transform:rotate(45deg);transition:transform .15s}#pgCt details.mfrm[open] .mfh::after{transform:rotate(-135deg);vertical-align:-1px}
 #pgCt .mfr{display:flex;border-top:1px solid #e5e8eb}#pgCt .mfh+.mfr{border-top:0}#pgCt .mfl{width:92px;flex:none;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:800;color:#333d4b;background:#f9fafb}
 #pgCt .mfv{flex:1;min-width:0;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap}#pgCt .mfv .sel{height:38px}#pgCt .mfv #tRm{flex:1;min-width:150px}
 #pgCt .mfv textarea{width:100%;height:190px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
@@ -3685,16 +3685,15 @@ async function openMy(o){
   const k=tKey(o.x), dr=tdLoad()[k]||{}, names=[...new Set([...CT_ORDER,...Object.keys(RESMAP)])].filter(n=>RESMAP[n]);
   $('tPv').innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
     <div class="sub"><b style="font-size:16px;color:var(--brown)">${esc(o.phone)}</b> · ${esc(o.role)} · ${esc(o.subj)} · 등록 ${esc(tDt(o.reg))} · 다음컨택 <b style="color:#d63b2f">${esc(String(o.next||'').slice(0,10))||'없음'}</b>${o.src?`<br>${esc(o.src)}`:''}</div>
-    <div class="mfrm"><div class="mfh">메모작성</div>
+    <details class="mfrm"><summary class="mfh">메모작성</summary>
       <div class="mfr"><div class="mfl">컨택결과</div><div class="mfv"><select id="tRes" class="sel"><option value="">상담결과선택</option>${names.map(n=>`<option${(dr.res||'')===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
         <input type="date" id="tDate" class="sel" value="${esc(dr.date||'')}"><input id="tRm" class="sel" placeholder="결과메모" value="${esc(dr.rm||'')}"></div></div>
-      <div class="mfr"><div class="mfl">정보파악</div><div class="mfv"><textarea id="tInfo" placeholder="Claude에서 받은 정보파악을 붙여넣으세요.">${esc(dr.info||'')}</textarea></div></div>
-      <div class="mfr"><div class="mfl">상담전략</div><div class="mfv"><textarea id="tPlan" placeholder="Claude에서 받은 상담전략을 붙여넣으세요.">${esc(dr.plan||'')}</textarea></div></div>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><button class="b ok" id="tSave">저장</button><span class="msg" id="tMsg">정보파악·상담전략은 인트라넷에 상담메모 두 건으로 따로 저장됩니다.</span></div>
+      <div class="mfr"><div class="mfl">컨택내용</div><div class="mfv"><textarea id="tText" style="height:300px">${esc(dr.text!=null?dr.text:[dr.info,dr.plan].filter(Boolean).join('\n\n'))}</textarea></div></div>
+    </details>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><button class="b ok" id="tSave">저장</button><span class="msg" id="tMsg"></span></div>
     <div class="box"><h3>상담일지</h3><div id="tMemos"><div class="empty" style="padding:10px">불러오는 중…</div></div></div></div>`;
-  const keep=()=>tdSet(k,($('tRes').value||$('tDate').value||$('tRm').value||$('tInfo').value||$('tPlan').value)?{res:$('tRes').value,date:$('tDate').value,rm:$('tRm').value,info:$('tInfo').value,plan:$('tPlan').value}:null);
-  ['tRes','tDate','tRm','tInfo','tPlan'].forEach(id=>$(id).addEventListener('input',keep));
+  const keep=()=>tdSet(k,($('tRes').value||$('tDate').value||$('tRm').value||$('tText').value)?{res:$('tRes').value,date:$('tDate').value,rm:$('tRm').value,text:$('tText').value}:null);
+  ['tRes','tDate','tRm','tText'].forEach(id=>$(id).addEventListener('input',keep));
   $('tRes').onchange=()=>{ $('tRm').placeholder=$('tRes').value==='상담예정'?'상담시간 (예: 14:00)':'결과메모'; keep(); }; $('tRes').onchange();
   $('tSave').onclick=()=>saveMy(o);
   try{ const f=await gDetailFull(o.x); o.memos=f.memos; if(TSEL!==o) return; $('tMemos').innerHTML=f.memos.length?f.memos.map(memoHtml).join(''):'<div class="empty" style="padding:10px">상담일지가 없습니다.</div>'; }
@@ -3703,23 +3702,23 @@ async function openMy(o){
 async function saveMy(o){
   const msg=(c,t)=>{$('tMsg').className='msg '+c;$('tMsg').textContent=t;};
   const res=$('tRes').value, code=RESMAP[res], date=$('tDate').value, rm=$('tRm').value.trim(), me=ME();
-  const parts=[['정보파악',$('tInfo').value.trim()],['상담전략',$('tPlan').value.trim()]].filter(p=>p[1]);
+  const txt=$('tText').value.trim();
   if(!code) return msg('warn','컨택결과를 골라 주세요.');
   if(!date) return msg('warn','날짜(다음컨택일)를 넣어 주세요.');
-  if(!parts.length) return msg('warn','정보파악이나 상담전략을 붙여넣어 주세요.');
+  if(!txt) return msg('warn','컨택내용을 적어 주세요.');
   if(!me.no) return msg('warn','로그인 정보를 읽지 못했습니다. 인트라넷에 다시 로그인해 주세요.');
   const tm=/^\d{1,2}:\d{2}$/.test(rm)?rm.padStart(5,'0'):'';
   if(res==='상담예정'&&!tm) return msg('warn','상담예정은 결과메모에 상담시간을 14:00처럼 넣어 주세요.');
-  if(!P.confirm(`${o.name} · ${res} · ${date}${rm?' · '+rm:''}\n${parts.map(p=>p[0]).join(', ')}을(를) 인트라넷 상담메모 ${parts.length}건으로 저장합니다.\n(저장 후 수정할 수 없습니다)`)) return;
+  if(!P.confirm(`${o.name} · ${res} · ${date}${rm?' · '+rm:''}\n컨택내용을 인트라넷 상담메모로 저장합니다.\n(저장 후 수정할 수 없습니다)`)) return;
   const b=$('tSave'); b.disabled=true; STOP=false; STOP_WHY=''; let ok=0;
   try{ const before=(await gDetailFull(o.x)).memos.length, x=o.x;
-    for(const [lab,txt] of parts){ msg('', `${lab} 저장 중…`);
+    { msg('', '저장 중…');
       const body={inquiry_no:x.inquiry_no,asis_db_no:x.asis_db_no,site_code:x.site_code,place_no:x.place_no,counsel_result:code,result_memo:rm,reservation_datetime:date+' '+(tm?tm+':00':'00:00:00'),memo_write_datetime:date,counsel_hour_minute:tm?tm.replace(':',''):null,counsel_content:'',counsel_memo:txt,mentor_no:me.no,reg_emp_no:me.no,mod_emp_no:me.no};
-      const d=await post('st/a02/save/setInqDbConsOnlyInfo',body); if(d&&d.status&&d.status!=='OK') throw new Error(d.msg||lab+' 저장 실패'); ok++; }
+      const d=await post('st/a02/save/setInqDbConsOnlyInfo',body); if(d&&d.status&&d.status!=='OK') throw new Error(d.msg||'저장 실패'); ok++; }
     const after=await gDetailFull(o.x); o.memos=after.memos;
-    if(after.memos.length>=before+ok){ tdSet(tKey(o.x),null); o.res=res; o.next=date; drawCt(); if(TSEL===o){ $('tInfo').value=''; $('tPlan').value=''; $('tMemos').innerHTML=after.memos.map(memoHtml).join(''); } msg('ok',`${parts.map(p=>p[0]).join('·')} ${ok}건을 저장했고 인트라넷에서 확인했습니다.`); }
-    else msg('warn',`저장 요청은 ${ok}건 완료됐지만 인트라넷 상담일지에서 확인되지 않았습니다. 인트라넷에서 직접 확인해 주세요.`);
-  }catch(e){ msg('warn',`${ok?ok+'건 저장 후 ':''}저장 실패: ${e.message||e}`); }
+    if(after.memos.length>=before+ok){ tdSet(tKey(o.x),null); o.res=res; o.next=date; drawCt(); if(TSEL===o){ $('tText').value=''; $('tMemos').innerHTML=after.memos.map(memoHtml).join(''); } msg('ok','컨택내용을 저장했고 인트라넷에서 확인했습니다.'); }
+    else msg('warn',`저장 요청은 완료됐지만 인트라넷 상담일지에서 확인되지 않았습니다. 인트라넷에서 직접 확인해 주세요.`);
+  }catch(e){ msg('warn',`저장 실패: ${e.message||e}`); }
   finally{ b.disabled=false; }
 }
 const ctBadge=()=>{};
