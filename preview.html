@@ -47,7 +47,7 @@ input,select{font-family:inherit;font-size:14px}
 #app{display:flex;min-height:100vh}
 nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-direction:column}
 :root{--hd:76px}   /* 헤더 높이 = 왼쪽 로고 칸 높이 */
-.brand{height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;flex:none}
+.brand{height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;flex:none}
 .brand{position:relative}
 body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:34px;border-radius:9px;color:#4e5968;cursor:pointer;margin-left:-6px;margin-right:4px}#menuBtn:hover{background:#f2f4f6}
 .brand .blogo{display:block;height:21px;width:auto;max-width:none;flex:none}   /* 비율 그대로 (늘이거나 누르지 않음) */
@@ -1163,7 +1163,7 @@ const hmNm=n=>String(n||'').replace(/\d+$/,'').trim();
 async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(window.KGW&&window.KGW.ready))return;if(HM.nct&&HM.nct.d===t&&Date.now()-HM.nct.at<5*60000)return;HM.ing.nct=1;
   try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
-    const n=L.filter(x=>String(x.counsel_datetime||'').slice(0,10)===t&&(hmNm(x.mentor_name1)===nm||hmNm(x.mentor_name2)===nm)).length;
+    const n=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}).length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
     HM.nct={d:t,n,at:Date.now()};try{R(`daily/${t}/${me}/hm/nct`).set(n).catch(()=>{})}catch(_){}}
   catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
 async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&window.KGW.ready))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
@@ -1199,7 +1199,7 @@ RENDER.home=function(v){
     </div>
     <div class="hm-k">
       <button class="hm-kc" data-go="calendar">${ic('📅','#3182f6')}<div><small>오늘 일정</small><b>${ev.length}<em>건</em></b><span>남은 ${left}건</span></div></button>
-      <button class="hm-kc" data-go="work:pgCt">${ic('📞','#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>내 DB 기준</span></div></button>
+      <button class="hm-kc" data-go="work:pgCt">${ic('📞','#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>오늘 내 권한 DB</span></div></button>
       <button class="hm-kc" data-go="manage:pgCall">${ic('🎓','#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${due&&due.n?'red':''}">${due?due.n+'<em>명</em>':'—'}</b><span>${due?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
       <button class="hm-kc" data-go="daily">${ic('📝','#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>
     </div>
