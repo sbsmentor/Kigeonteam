@@ -1500,7 +1500,7 @@ function refCells(e){const c=e.cs||{};return `<span>${csPill('환불','r')}</spa
 function colCells(e,ci){const c=e.cs||{},from=ci?`${md(ci.o.date)} ${esc(ci.o.type)}${ci.oc.result?' '+esc(ci.oc.result):''}`:'';
   const left=c.left!=null?c.left:ci&&ci.due!=null?Math.max(0,ci.due-(c.got||0)):null;   // 그 회수 때 남은 잔액 (저장 시점 기록)
   if(c.collect==='완납')return `<span>${csPill('완납','g')}</span><span class="resl">${csPill('회수 완료 '+won(c.got||0),'g')}</span><span class="r num">${won(c.got||0)}</span>`;
-  if(c.collect==='COD유지')return `<span>${csPill('COD','b')}</span><span class="resl">${csPill('COD 유지','b')}${left!=null?`<span class="muted">잔액 ${won(left)}</span>`:''}</span><span class="r num"><span class="muted">—</span></span>`;
+  if(c.collect==='COD유지')return `<span>${csPill('COD','b')}</span><span class="resl">${c.got?csPill('회수 '+won(c.got),'b'):csPill('COD 유지','b')}${left!=null?`<span class="muted">잔액 ${won(left)}</span>`:''}</span><span class="r num">${c.got?won(c.got):'<span class="muted">—</span>'}</span>`;
   if(c.collect==='환불')return `<span>${csPill('환불','r')}</span><span class="resl">${csPill('환불','r')}</span><span class="r num"><span class="muted">—</span></span>`;
   return `<span>${csPill('예정','n')}</span><span class="resl">${ci&&ci.due!=null?csPill('회수 예정 '+won(ci.due),'n'):csPill('회수 예정','n')}<span class="muted">${from}</span></span><span class="r num"><span class="muted">${ci&&ci.due!=null?won(ci.due):'—'}</span></span>`}
 function visitPill(cs){return cs.visit==='방문'?csPill('방문','g'):cs.visit==='취소'?csPill('취소','r'):csPill('예정','n')}
@@ -2050,7 +2050,7 @@ RENDER.consult=function(v){
         ${(()=>{const ci=isCol(e)?colInfo(e):null,ph=e.phone||(ci&&ci.o.phone)||'';
           const phc=`<span class="num">${ph?`<a class="tel" href="tel:${esc(ph.replace(/\D/g,''))}" onclick="event.stopPropagation()">${esc(ph)}</a>`:'<span class="muted">—</span>'}</span>`;
           if(e.type==='환불')return phc+refCells(e);
-          if(!isCol(e))return phc+`<span>${visitPill(c)}</span><span>${resultPill(c)}</span><span class="r num">${c.amount?won(c.amount):'—'}</span>`;
+          if(!isCol(e)&&!(e.type==='회수'&&c.collect))return phc+`<span>${visitPill(c)}</span><span>${resultPill(c)}</span><span class="r num">${c.amount?won(c.amount):'—'}</span>`;
           return phc+colCells(e,ci)})()}
         <span class="c">${amAdmin()?`<button class="okb${c.ok?' on':''}" data-ok="${id}">${c.ok?'✓ 확인':'확인'}</button>`:(c.ok?'<span class="cpill g">✓ 확인</span>':'<span class="muted">대기</span>')}</span>
       </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):csView==='day'?`<div class="empty">오늘(${md(tdy)}) 일정이 없습니다.<br><b>영업월로 보기</b>를 누르면 이 영업월 전체가 나옵니다.</div>`:'<div class="empty">이 영업월에 추가·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
