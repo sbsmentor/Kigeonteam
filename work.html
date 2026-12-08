@@ -390,7 +390,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgMv .mvall{margin-left:auto;align-self:center;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#333d4b;cursor:pointer;background:#fff;border:1px solid #e5e8eb;border-radius:999px;padding:9px 16px}
 #pgMv .mvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
 #pgMv .mvc{display:block;background:#fff;border:1px solid #e5e8eb;border-radius:16px;padding:14px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
-#pgMv .mvc:hover{border-color:#c9d6e8}#pgMv .mvc.ck{border-color:#3182f6;box-shadow:0 0 0 3px rgba(49,130,246,.10)}
+#pgMv .mvc:hover{border-color:#c9d6e8}#pgMv .mvc.pick{border-color:#3182f6;box-shadow:0 0 0 3px rgba(49,130,246,.10)}
 #pgMv .mvc.ok{opacity:.6}#pgMv .mvc.er{border-color:#f04452}
 #pgMv .mvch{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#pgMv .mvch input{width:18px;height:18px;accent-color:#3182f6;margin:0 2px 0 0}
 #pgMv .mvch .nm{font-size:16px;font-weight:800;color:#191f28;margin-right:2px}
@@ -2386,15 +2386,15 @@ function mvDraw(){ const to=$('mvTo').value;
   const jlOne=(j,k)=>`<div class="mvj${k?' sub':''}"><div class="mvjh"><span class="mvjr">${esc(dec(j.result_name||'')||'일지')}</span><b>${mvDt(j.reg_date)}</b><span>${esc(dec(j.mentor_name||''))}</span>${j.reservation_datetime?`<span class="nx">다음 ${esc(String(j.reservation_datetime).replace(/ 00:00(:00)?$/,'').slice(5,16))}</span>`:''}</div>${(j.counsel_memo||j.counsel_content)?`<i class="mvjm" title="눌러서 펼치기/접기">${esc(mvBr([j.counsel_memo,j.counsel_content].filter(Boolean).join('\n')))}</i>`:''}</div>`;
   const sel=MV.filter(o=>o.ck&&!o.ok).length, okN=MV.filter(o=>o.ok).length;
   $('mvList').innerHTML=`<div class="mvsum"><div><small>대상 DB</small><b>${MV.length}</b></div><div class="on"><small>넘길 DB</small><b>${sel}</b></div><div><small>넘김 완료</small><b>${okN}</b></div><label class="mvall"><input type="checkbox" id="mvAll" ${MV.every(o=>o.ck||o.ok)?'checked':''}> 전체 선택</label></div>
-  <div class="mvgrid">${MV.map((o,i)=>`<label class="mvc${o.ck&&!o.ok?' ck':''}${o.ok?' ok':''}${o.err?' er':''}"><div class="mvch"><input type="checkbox" data-i="${i}" ${o.ck?'checked':''} ${o.ok?'disabled':''}><span class="nm">${esc(o.name)}</span><span class="pill r">${esc(o.role)}</span>${o.rn?`<span class="pill">${esc(o.rn)}</span>`:''}<span class="dp">${esc(o.dept||'')}</span></div>
+  <div class="mvgrid">${MV.map((o,i)=>`<div data-ci="${i}" class="mvc${o.ck&&!o.ok?' pick':''}${o.ok?' ok':''}${o.err?' er':''}"><div class="mvch"><input type="checkbox" data-i="${i}" ${o.ck?'checked':''} ${o.ok?'disabled':''}><span class="nm">${esc(o.name)}</span><span class="pill r">${esc(o.role)}</span>${o.rn?`<span class="pill">${esc(o.rn)}</span>`:''}<span class="dp">${esc(o.dept||'')}</span></div>
     <div class="mvmeta">현재 ${o.cur} · 수정 ${mvDt(o.x.mod_date)}</div>
     <div class="mvjl">${o.jl===undefined?'<span class="mut">일지 불러오는 중…</span>':o.jl===null?'<span class="bad">일지 불러오기 실패</span>':o.jl.length?jlOne(o.jl[0],0)+(o.jl.length>1?`<details><summary>이전 일지 ${o.jl.length-1}개</summary>${o.jl.slice(1).map(j=>jlOne(j,1)).join('')}</details>`:''):'<span class="mut">일지 없음</span>'}</div>
-    ${o.ok?`<div class="mvres ok">✔ ${esc(o.okTo)}로 넘김</div>`:o.err?`<div class="mvres er">실패: ${esc(o.err)}</div>`:''}</label>`).join('')}</div>`;
+    ${o.ok?`<div class="mvres ok">✔ ${esc(o.okTo)}로 넘김</div>`:o.err?`<div class="mvres er">실패: ${esc(o.err)}</div>`:''}</div>`).join('')}</div>`;
   const n=MV.filter(o=>o.ck&&!o.ok).length; $('mvGo').disabled=!n||!to; $('mvGo').textContent=n?`DB 넘기기 (${n}건 → ${to?mvLab(to):'?'})`:'DB 넘기기';
   $('mvAll').onchange=e=>{ MV.forEach(o=>{ if(!o.ok) o.ck=e.target.checked; }); mvDraw(); };
   $('mvList').querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{ MV[+c.dataset.i].ck=c.checked; mvDraw(); });
-  $('mvList').querySelectorAll('.mvjm').forEach(e=>{ if(e.scrollHeight>e.clientHeight+2) e.classList.add('long'); e.onclick=ev=>{ ev.preventDefault(); e.classList.toggle('open'); }; });
-  $('mvList').querySelectorAll('summary').forEach(e=>e.onclick=ev=>{ ev.preventDefault(); const d=e.closest('details'); d.open=!d.open; }); }
+  $('mvList').querySelectorAll('.mvjm').forEach(e=>{ if(e.scrollHeight>e.clientHeight+2) e.classList.add('long'); e.onclick=()=>e.classList.toggle('open'); });
+  $('mvList').querySelectorAll('.mvc[data-ci]').forEach(c=>c.onclick=ev=>{ if(ev.target.closest('input,summary,details,.mvjm')) return; const o=MV[+c.dataset.ci]; if(!o||o.ok) return; o.ck=!o.ck; mvDraw(); }); }
 let MVLOADED=false, MVTOK=0;
 // 긴 상담메모: 원래 줄바꿈 살리고 ■ · *항목 · → 앞에서 줄바꿈
 const mvBr=t=>dec(String(t||'')).replace(/<br\s*\/?>/gi,'\n').replace(/\r/g,'').replace(/\s*(■|\[[^\]\n]{1,10}\]|\*\*|\*(?=[^\s*]))/g,'\n$1').replace(/\s+(→)\s*/g,'\n$1 ').replace(/\n{2,}/g,'\n').trim();
