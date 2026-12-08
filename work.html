@@ -464,6 +464,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#3182f6!import
 th{color:#4e5968}
 .chip{border-color:#e5e8eb;color:#4e5968}.chip.on{background:#191f28;border-color:#191f28;color:#fff}
 .selbar{border-color:#e5e8eb;border-radius:12px}
+html.only .alm{display:none!important}
 body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;border:0;z-index:30}body>.tabs .tb,body>.tabs .sp{display:none!important}.kgwst{position:fixed;bottom:16px;right:16px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .kgwst{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:8px;white-space:nowrap}.kgwst.on{color:#1f9d55;background:#e8f7ee}.kgwst.off{color:#f04452;background:#fff0f1;cursor:pointer;border:1px solid #f04452}
 </style></head><body>
@@ -1443,7 +1444,10 @@ const today=new Date();
   $('oTerm').value=String(i); const set=()=>{ const x=TERMS[+$('oTerm').value]; $('from').value=x[1]; $('to').value=x[2]; }; set(); $('oTerm').onchange=set; })();
 
 /* ---------- 인트라넷 조회 (읽기 전용) ---------- */
-const KGW=window.parent.KGW;
+// ?only=pgSp: 견적서 안의 '수강계획'으로 열림 → 인트라넷 조회는 하지 않음(연결 창도 띄우지 않음)
+const ONLY=new URLSearchParams(location.search).get('only');
+const KGW=ONLY?{ready:false,fetch:()=>Promise.reject(new Error('견적서 화면에서는 인트라넷을 조회하지 않습니다')),me:()=>window.top.KGW?window.top.KGW.me():'x',user:()=>window.top.KGW?window.top.KGW.user():'{}',open(){}}:window.parent.KGW;
+const KWIN=ONLY?window.top:window.parent;
 // 이 화면의 저장값은 사이트에 로그인한 사람별로 따로 (같은 PC를 써도 섞이지 않게)
 const LSP=()=>'kgw_'+KGW.me()+'_';
 const P={
@@ -2564,7 +2568,7 @@ $('cWho').onclick=e=>{ const b=e.target.closest('button'); if(!b||CLOADING) retu
 let CAUTO=false;
 function cAuto(){ if(CAUTO||!KGW||!KGW.ready||$('pgCall').hidden) return; CAUTO=true; $('cTo').value=$('cTo').value||ymd(new Date()); cLoad({who:'me'}); }
 $('cTo').value=ymd(new Date());
-window.parent.addEventListener('kgw',()=>setTimeout(cAuto,300));
+KWIN.addEventListener('kgw',()=>setTimeout(cAuto,300));
 document.querySelector('.tb[data-tab=pgCall]').addEventListener('click',()=>setTimeout(cAuto,0));
 setTimeout(cAuto,1200);
 const days=s=>s.last==null?null:Math.round((TODAY0-d0(s.last))/DAY);
@@ -2780,7 +2784,7 @@ function discoFind(teacher,start,days){ const t=dsNm(teacher), h=String(start||'
 
 /* ---------- 수강계획 = 학습 플랜 (참고 양식: 학습플랜 PDF 4장 — 학습 플랜 · 주요 일정 · 주간 시간표 · 수강료 안내) ---------- */
 const SPK='sbs_fee_quotes_v1', PNK='kn_plan2_v1';
-function spQuotes(){ const L=[]; try{ const w=$('estF').contentWindow; if(w&&w.state&&w.state.subs&&w.state.subs.some(x=>x.name)) L.push({id:'__cur',title:'(지금 작성 중인 견적서)',info:{name:(w.document.getElementById('name')||{}).value||'',mentor:(w.document.getElementById('mentor')||{}).value||''},subs:JSON.parse(JSON.stringify(w.state.subs)),sups:JSON.parse(JSON.stringify(w.state.sups||[]))}); }catch(e){}
+function spQuotes(){ const L=[]; try{ const w=(ONLY&&window.parent.state)?window.parent:$('estF').contentWindow; if(w&&w.state&&w.state.subs&&w.state.subs.some(x=>x.name)) L.push({id:'__cur',title:'(지금 작성 중인 견적서)',info:{name:(w.document.getElementById('name')||{}).value||'',mentor:(w.document.getElementById('mentor')||{}).value||''},subs:JSON.parse(JSON.stringify(w.state.subs)),sups:JSON.parse(JSON.stringify(w.state.sups||[]))}); }catch(e){}
   try{ JSON.parse(localStorage.getItem(SPK)||'[]').forEach(q=>L.push(q)); }catch(e){} return L; }
 const spWk=d=>/[월화수목금]/.test(d||'')?'평일':(/[토일]/.test(d||'')?'주말':'평일');
 const spTime=t=>{ const m=String(t||'').match(/(\d{1,2})(?::(\d{2}))?\s*[~\-–]\s*(\d{1,2})(?::(\d{2}))?/); if(!m) return String(t||''); const f=(h,mi)=>`${String(+h).padStart(2,'0')}:${mi||'00'}`; return `${f(m[1],m[2])} ~ ${f(m[3],m[4])}`; };
@@ -3231,5 +3235,7 @@ $('gcYes').onclick=async()=>{
 document.querySelector('.tb[data-tab=pgCal]').click();   // 시작 탭: 일정
 
 // 인트라넷 연결 상태
-(function(){const el=document.getElementById('kgwSt');const d=()=>{const on=KGW&&KGW.ready;el.className='kgwst '+(on?'on':'off');el.textContent=on?'● 인트라넷 연결됨':'○ 인트라넷 연결 안 됨 · 눌러서 연결';el.onclick=on?null:()=>KGW.open()};d();window.parent.addEventListener('kgw',d)})();
+(function(){const el=document.getElementById('kgwSt');const d=()=>{const on=KGW&&KGW.ready;el.className='kgwst '+(on?'on':'off');el.textContent=on?'● 인트라넷 연결됨':'○ 인트라넷 연결 안 됨 · 눌러서 연결';el.onclick=on?null:()=>KGW.open()};d();KWIN.addEventListener('kgw',d)})();
+
+if(ONLY){ document.documentElement.classList.add('only'); const b=document.querySelector('.tb[data-tab="'+ONLY+'"]'); if(b) b.click(); const st=document.getElementById('kgwSt'); if(st) st.remove(); window.spInit=spInit; }
 </script></body></html>

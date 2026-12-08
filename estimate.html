@@ -161,6 +161,7 @@ table.t tr.sum td{background:var(--sky);font-weight:800;font-size:13.5px;color:v
 
 /* 동의서 */
 body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
+#vP{display:none}body.tab-p #vP{display:block}body.tab-p #vQ,body.tab-p #vC,body.tab-p #vA,body.tab-p .tbtns{display:none!important}#spF{border:0;width:100%;height:calc(100vh - var(--tabh,56px));display:block}
 .apaper{width:210mm;min-height:281mm;background:#fff;padding:12mm 16mm 8mm;box-shadow:0 4px 18px rgba(0,0,0,.08);color:#1c2b3c;font-weight:500;display:flex;flex-direction:column}
 .apaper .ahd{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:2px solid var(--navy)}
 .apaper .lg{height:15mm!important;width:auto!important;max-width:none!important;object-fit:contain;display:block;margin:0}
@@ -232,8 +233,9 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 #csheet.pr:not(.prl):not(.prp) .mc-key .big{font-size:22px}#csheet.pr:not(.prl):not(.prp) .mc-key,#csheet.pr:not(.prl):not(.prp) .mc-d,#csheet.pr:not(.prl):not(.prp) .mc-h{padding-left:11px!important;padding-right:11px!important}
 #csheet.pr:not(.prl) .promo .pl0{flex:1}#csheet.pr:not(.prl) .promo{flex-wrap:nowrap}
 </style></head><body class="tab-q">
-<div class="tabs"><button data-tab="q" class="on">① 견적서 작성</button><button data-tab="c">② 비교표</button><button data-tab="a">③ 동의서</button>
+<div class="tabs"><button data-tab="q" class="on">① 견적서 작성</button><button data-tab="c">② 비교표</button><button data-tab="a">③ 동의서</button><button data-tab="p">④ 수강계획</button>
   <span class="tbtns"><button class="tb" id="tImg">이미지 복사</button><button class="tb" id="tPrint">인쇄 · PDF 저장</button></span></div>
+<div id="vP"><iframe id="spF" title="수강계획"></iframe></div>
 <div id="vQ"><div class="wrap">
 <div class="panel">
   <h2>수강료 견적서 만들기</h2>
@@ -317,6 +319,7 @@ const fmtD=v=>{if(!v) return ''; const [y,m,d]=v.split('-'); return `${y}.${m}.$
 
 const state={subs:[{key:'',name:'',cnt:1,start:'',day:'',time:'',fee:'',free:0}],sups:[
   {name:'',note:'',amt:''}],books:[]};
+window.state=state;   // 견적서 안의 수강계획이 지금 작성 중인 견적을 읽음
 const BOOK_PLANS=['1년 프리패스','2년 프리패스','3년 프리패스','평생권'];
 
 function optHtml(sel){
@@ -425,6 +428,7 @@ $('savedList').addEventListener('click',e=>{
 
 /* ================= 탭 ================= */
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.dataset.tab; if(!t) return;
+  if(t==='p'){const f=document.getElementById('spF');if(!f.dataset.on){f.dataset.on='1';f.src='work.html?only=pgSp&v='+Date.now()}else{try{f.contentWindow.spInit()}catch(_){}}}
   document.body.className='tab-'+t; setPage(); document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   if(t==='c'){drawPick(); drawCompare();}
   if(t==='a'){agreeAuto();}});
