@@ -2539,6 +2539,8 @@ let CPICK=new Set();
 function barHtml(n,total,o){ const u=o.unit||'명'; return `<label><input type="checkbox" id="${o.id}All"${total&&n===total?' checked':''}>전체 선택</label><span class="cnt"><b>${n}</b>${u} 선택</span><span class="sp2"></span>
   <button class="act${o.restore?' rs':''}" id="${o.id}Act"${n?'':' disabled'}>${o.restore?'선택 복원':'선택 삭제'}</button>`; }
 // 생년월일: 인트라넷이 주는 값 그대로 (숫자 8자리면 인트라넷 목록처럼 YYMMDD)
+// 나이: 출생연도가 있으면 한국나이(올해 − 출생연도 + 1), 없으면 인트라넷이 주는 만 나이
+const ageOf=s=>{ const y=+String(s.by||'').slice(0,4); if(y>1900&&y<=new Date().getFullYear()) return (new Date().getFullYear()-y+1)+'세'; return s.age!=null&&s.age!==''?'만 '+s.age+'세':'-'; };
 const bdOf=s=>{ const v=String(s.bd||'').trim(); if(!v) return '-'; const d=v.replace(/[^0-9*]/g,''); return d.length===8?d.slice(2):v; };
 // 학사·개강·환불·교육 일지 → 새 창 (인트라넷 학사일지 창처럼: 위에 메모작성, 아래 목록) · 저장은 kegone 인트라넷에 바로
 // 면담결과는 일지마다 '기타'로 고정 (인트라넷 코드 SY012: 학사 11 · 환불 15 · 교육 20 · 개강 26)
@@ -2615,15 +2617,15 @@ function drawCall(){
       cSt(restore?`${n}명을 목록에 다시 보이게 했습니다.`:`${n}명을 목록에서 숨겼습니다. (이 PC 목록에서만 숨김 · 인트라넷 정보는 그대로)`); }; }
   const reg=v=>{ if(v==null||v==='') return '-'; const n=+v; return (!isNaN(n)&&n>1e11)?fmtD(n).replace(/\./g,'-'):String(v).slice(0,10); };
   const nc=(v,k)=>`<span class="${v?'n':'n0'} jn" data-jn="${k}" title="새 창으로 보기">${v}</span>`;
-  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th><th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>생년월일</th><th>연락처</th><th>등록일</th><th>잔액</th><th>남은 과목</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
+  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th><th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>나이</th><th>연락처</th><th>등록일</th><th>잔액</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
     const lastTd=s.err?`<span class="due" title="${esc(s.err)}">확인 실패</span>`:s.limit==null?'<span class="dim">-</span>':s.last==null?(s.checked?'<span class="due">없음</span>':'<span class="dim">확인 중</span>'):`${fmtD(s.last)} <span class="${dd>=s.limit?'due':'dim'}">(${dd===0?'오늘':dd+'일 전'})</span>`;
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
       <td class="ap">${esc(s.app||'-')}</td>
       <td>${s.status==='신규'?'<span class="sin">신</span>':''}<span class="nm">${esc(s.name)}</span>${H.has(String(s.no))?'<span class="bd g">숨김</span>':''}</td>
       <td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
-      <td>${esc(s.status||'-')}</td><td>${esc(bdOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
-      <td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${s.rem}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
+      <td>${esc(s.status||'-')}</td><td>${esc(ageOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
+      <td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty">해당하는 학생이 없습니다.</div>';
   if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
