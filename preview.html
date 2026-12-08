@@ -1776,12 +1776,14 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
   hello(w){try{w&&w.postMessage({t:'kgw-hello'},KG_ORIGIN)}catch(e){}},
   wait(){if(this.ready&&(this.mode==='x'||(this.win&&!this.win.closed)))return Promise.resolve();if(this.ready){this.ready=false;this.emit()}if(!this._asked){this._asked=1;this.open()}return new Promise(r=>this.q.push(r))},
   async fetch(url,opt){opt=opt||{};await this.wait();
+    // 업무 화면(iframe)에서 만든 FormData·파일은 다른 창 것이라 instanceof로는 못 알아봄 → 종류 이름으로 확인
+    const tag=x=>Object.prototype.toString.call(x),isFD=x=>tag(x)==='[object FormData]',isBlob=x=>tag(x)==='[object Blob]'||tag(x)==='[object File]';
     if(this.mode==='x'){ const id=++this.seq,o={method:opt.method||'GET',headers:opt.headers||{}};
-      if(opt.body instanceof FormData){o.fd=[];for(const [k,v] of opt.body.entries()){ if(v instanceof Blob) o.fd.push({k,blob:1,text:await v.text(),type:v.type,name:v.name}); else o.fd.push({k,v:String(v)}); }}else if(opt.body!=null)o.body=opt.body;
+      if(isFD(opt.body)){o.fd=[];for(const [k,v] of opt.body.entries()){ if(isBlob(v)) o.fd.push({k,blob:1,text:await v.text(),type:v.type,name:v.name}); else o.fd.push({k,v:String(v)}); }}else if(opt.body!=null)o.body=opt.body;
       return new Promise((res,rej)=>{this.pend[id]={res,rej};window.postMessage({t:'kgwx-req',id,url,opt:o},location.origin);
         setTimeout(()=>{if(this.pend[id]){delete this.pend[id];rej(new Error('인트라넷 응답이 없습니다'))}},90000)}); }
     const id=++this.seq,o={method:opt.method||'GET',headers:opt.headers||{}};
-    if(opt.body instanceof FormData){o.fd=[];opt.body.forEach((v,k)=>o.fd.push(v instanceof File?[k,v,v.name]:[k,v]))}else if(opt.body!=null)o.body=opt.body;
+    if(isFD(opt.body)){o.fd=[];opt.body.forEach((v,k)=>o.fd.push(isBlob(v)?[k,v,v.name]:[k,v]))}else if(opt.body!=null)o.body=opt.body;
     return new Promise((res,rej)=>{this.pend[id]={res,rej};try{this.win.postMessage({t:'kgw-req',id,url,opt:o},KG_ORIGIN)}catch(e){delete this.pend[id];rej(new Error('인트라넷 창에 연결할 수 없습니다'));return}
       setTimeout(()=>{if(this.pend[id]){delete this.pend[id];rej(new Error('인트라넷 응답이 없습니다'))}},90000)})}};
 window.addEventListener('message',e=>{if(e.source===window&&e.origin===location.origin){const d=e.data||{},K=window.KGW;
