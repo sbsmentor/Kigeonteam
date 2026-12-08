@@ -406,7 +406,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgMv .mut{color:#8b95a1;font-size:12.5px}#pgMv .bad{color:#f04452;font-size:12.5px}
 #pgMv .mvres{margin:10px 0 0 27px;font-size:13px;font-weight:800}#pgMv .mvres.ok{color:#16a974}#pgMv .mvres.er{color:#f04452}
 /* ── DB생성 (그룹 색 띠 카드) ── */
-#pgGen .list{width:440px}
+#pgGen .list{width:auto}
 #pgCt .list{width:640px;overflow:auto}
 #pgCt .mdt{width:100%;border-collapse:collapse;font-size:13px}#pgCt .mdt th{position:sticky;top:-14px;background:#f9fafb;color:#4e5968;font-weight:700;padding:8px 6px;border-bottom:1px solid #e5e8eb;white-space:nowrap;text-align:center;z-index:1}
 #pgCt .mdt td{padding:8px 6px;border-bottom:1px solid #f2f4f6;text-align:center;vertical-align:middle;color:#333d4b}#pgCt .mdt td.l{text-align:left}
@@ -430,22 +430,24 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgGen .gmeta span+span:before{content:'·';margin-right:10px;color:#d1d6db}
 @media (max-width:760px){#pgMv .mvgrid{grid-template-columns:1fr}#pgMv .mvroute{flex-wrap:wrap}#pgMv .mvbtns{margin-left:0}#pgGen .list{width:auto}}
 
-/* DB넘기기: 인트라넷 DB목록 같은 표 */
+/* 일자변경·DB생성: 인트라넷 DB목록 같은 표 */
 #pgMv .mvbar{display:flex;gap:18px;align-items:center;font-size:14px;color:#4e5968;margin:0 0 10px 2px}#pgMv .mvbar b{color:#191f28;font-size:16px}#pgMv .mvbar b.on{color:#3182f6}
-#pgMv .idbw{background:#fff;border:1px solid #e3e6ea;border-radius:12px;overflow:auto}
-#pgMv .idb{width:100%;border-collapse:collapse;font-size:13px;color:#333;min-width:1200px}
-#pgMv .idb th{position:sticky;top:0;background:#f5f7fa;color:#333;font-weight:700;padding:10px 8px;border-bottom:1px solid #dfe3e8;border-right:1px solid #eceff2;white-space:nowrap;text-align:center;z-index:1}
-#pgMv .idb td{padding:8px 8px;border-bottom:1px solid #eceff2;border-right:1px solid #f2f4f6;vertical-align:middle}
-#pgMv .idb td.c{text-align:center;white-space:nowrap}
-#pgMv .idb tr{cursor:pointer}#pgMv .idb tbody tr:hover td{background:#f8fbff}#pgMv .idb tr.pick td{background:#f3f8ff}#pgMv .idb tr.ok td{opacity:.55}
-#pgMv .idb td.nm{white-space:nowrap;text-align:center}#pgMv .idb td.nm b{color:#2f5bd8;font-weight:700}#pgMv .idb td.nm small{color:#8b95a1;margin-left:3px;font-size:11.5px}
-#pgMv .idb td.sj{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pgMv .idb td.jl{min-width:360px;max-width:520px;font-size:12.5px;line-height:1.5}
-#pgMv .idb .ij{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgMv .idb .ij.more{display:none}#pgMv .idb td.jl.open .ij{white-space:normal}#pgMv .idb td.jl.open .ij.more{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed #e5e8eb}
-#pgMv .idb .ir{font-weight:700;color:#4e5968}#pgMv .idb .inx{color:#3182f6;font-weight:600}#pgMv .idb .im{color:#555}
-#pgMv .idb .imore{font-size:12px;color:#3182f6;font-weight:700;text-decoration:none}
-#pgMv .idb .okt{color:#16a974}#pgMv .idb .mut{color:#8b95a1}#pgMv .idb .bad{color:#f04452}
-#pgMv .idb input[type=checkbox]{width:16px;height:16px;accent-color:#3182f6}
+#pgMv .idbw,#pgGen .idbw{background:#fff;border:1px solid #e3e6ea;border-radius:12px;overflow:auto}
+#pgMv .idb,#pgGen .idb{width:100%;border-collapse:collapse;font-size:13px;color:#333;min-width:1200px}
+#pgMv .idb th,#pgGen .idb th{position:sticky;top:0;background:#f5f7fa;color:#333;font-weight:700;padding:10px 8px;border-bottom:1px solid #dfe3e8;border-right:1px solid #eceff2;white-space:nowrap;text-align:center;z-index:1}
+#pgMv .idb td,#pgGen .idb td{padding:8px 8px;border-bottom:1px solid #eceff2;border-right:1px solid #f2f4f6;vertical-align:middle}
+#pgMv .idb td.c,#pgGen .idb td.c{text-align:center;white-space:nowrap}
+#pgMv .idb tr,#pgGen .idb tr{cursor:pointer}#pgMv .idb tbody tr:hover td,#pgGen .idb tbody tr:hover td{background:#f8fbff}#pgMv .idb tr.pick td,#pgGen .idb tr.pick td{background:#f3f8ff}#pgMv .idb tr.ok td,#pgGen .idb tr.ok td{opacity:.55}
+#pgMv .idb td.nm,#pgGen .idb td.nm{white-space:nowrap;text-align:center}#pgMv .idb td.nm b,#pgGen .idb td.nm b{color:#2f5bd8;font-weight:700}#pgMv .idb td.nm small,#pgGen .idb td.nm small{color:#8b95a1;margin-left:3px;font-size:11.5px}
+#pgMv .idb td.sj,#pgGen .idb td.sj{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pgMv .idb td.jl,#pgGen .idb td.jl{min-width:360px;max-width:520px;font-size:12.5px;line-height:1.5}
+#pgMv .idb .ij,#pgGen .idb .ij{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgMv .idb .ij.more,#pgGen .idb .ij.more{display:none}#pgMv .idb td.jl.open .ij,#pgGen .idb td.jl.open .ij{white-space:normal}#pgMv .idb td.jl.open .ij.more,#pgGen .idb td.jl.open .ij.more{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed #e5e8eb}
+#pgMv .idb .ir,#pgGen .idb .ir{font-weight:700;color:#4e5968}#pgMv .idb .inx,#pgGen .idb .inx{color:#3182f6;font-weight:600}#pgMv .idb .im,#pgGen .idb .im{color:#555}
+#pgMv .idb .imore,#pgGen .idb .imore{font-size:12px;color:#3182f6;font-weight:700;text-decoration:none}
+#pgMv .idb .okt,#pgGen .idb .okt{color:#16a974}#pgMv .idb .mut,#pgGen .idb .mut{color:#8b95a1}#pgMv .idb .bad,#pgGen .idb .bad{color:#f04452}
+#pgMv .idb input[type=checkbox],#pgGen .idb input[type=checkbox]{width:16px;height:16px;accent-color:#3182f6}
+#pgGen .idb{min-width:1250px}#pgGen .idb td.jl{min-width:260px;white-space:normal}#pgGen .idb td.jl .ij{white-space:normal}#pgGen .chips{top:-12px}
+#pgGen .gtg{display:inline-block;font-size:12px;font-weight:800;color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,#fff);border-radius:6px;padding:2px 8px}
 </style><style id="pnCss">.pnw{display:flex;flex-direction:column;gap:22px;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1b2533}
 .pnpg{width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;padding:14mm 13mm 12mm;box-shadow:0 4px 20px rgba(20,40,70,.12)}
 .pnhd{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:2px solid #1b2533;margin-bottom:16px}
@@ -688,7 +690,7 @@ html.only .alm{display:none!important}
 body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;border:0;z-index:30}body>.tabs .tb,body>.tabs .sp{display:none!important}.kgwst{position:fixed;bottom:16px;right:16px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .kgwst{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:8px;white-space:nowrap}.kgwst.on{color:#1f9d55;background:#e8f7ee}.kgwst.off{color:#f04452;background:#fff0f1;cursor:pointer;border:1px solid #f04452}
 </style></head><body>
-<div class="tabs"><button class="tb" data-tab="pgCal">일정</button><button class="tb" data-tab="pgCall">수강생관리</button><button class="tb" data-tab="pgTt">시간표</button><button class="tb" data-tab="pgOpen">개강안내</button><button class="tb" data-tab="pgAs">배정</button><button class="tb" data-tab="pgMv">DB넘기기</button><button class="tb" data-tab="pgGen">DB생성</button><button class="tb" data-tab="pgCt">컨택</button><button class="tb" data-tab="pgSl">매출현황</button><button class="tb" data-tab="pgPl">매출계획</button><button class="tb" data-tab="pgPdb">개인DB</button><button class="tb" data-tab="pgPay">월급</button><button class="tb" data-tab="pgSp">수강계획</button><span class="sp"></span><span id="kgwSt" class="kgwst"></span></div>
+<div class="tabs"><button class="tb" data-tab="pgCal">일정</button><button class="tb" data-tab="pgCall">수강생관리</button><button class="tb" data-tab="pgTt">시간표</button><button class="tb" data-tab="pgOpen">개강안내</button><button class="tb" data-tab="pgAs">배정</button><button class="tb" data-tab="pgMv">일자변경</button><button class="tb" data-tab="pgGen">DB생성</button><button class="tb" data-tab="pgCt">컨택</button><button class="tb" data-tab="pgSl">매출현황</button><button class="tb" data-tab="pgPl">매출계획</button><button class="tb" data-tab="pgPdb">개인DB</button><button class="tb" data-tab="pgPay">월급</button><button class="tb" data-tab="pgSp">수강계획</button><span class="sp"></span><span id="kgwSt" class="kgwst"></span></div>
 <div class="page" id="pgOpen" hidden>
 <div class="top">
   
@@ -810,7 +812,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
   <div class="mvroute"><div class="mvd"><label>넘길 날짜 <small>재컨텍 날짜</small></label><input type="date" id="mvFrom"></div>
     <div class="mvarr" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12h13m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="mvd to"><label>새 날짜 <small>주말 제외</small></label><input type="date" id="mvTo"></div></div>
-  <div class="mvbtns"><button class="b sec" id="mvLoad">조회</button><button class="b" id="mvGo" disabled>DB 넘기기</button></div>
+  <div class="mvbtns"><button class="b sec" id="mvLoad">조회</button><button class="b" id="mvGo" disabled>일자변경</button></div>
   <div class="status" id="mvSt">왼쪽 날짜인 <b>내 DB 전부</b>(상담구분 상관없음)를 상담구분은 그대로 · 상담메모 <b>일자변경</b>으로 새 날짜에 다시 등록합니다. 내가 메인이고 서브가 다른 사람인 DB는 넘기지 않습니다.</div>
 </div>
 <div style="padding:14px 18px"><div id="mvList"><div class="empty">날짜를 고르고 조회를 누르세요.</div></div></div>
@@ -1582,9 +1584,9 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
   <button class="b" id="gGo">조회</button>
   <div class="status" id="gStatus">조회를 누르면 오늘 생성(컨택) 가능한 문의DB를 정리합니다.</div>
 </div>
-<div class="main">
+<div class="main ctab">
   <div class="list"><div class="chips" id="gChips"></div><div id="gList"><div class="empty">조회를 눌러 주세요.<br>2년 치 문의DB를 나눠서 불러오느라 1분 정도 걸립니다.</div></div></div>
-  <div class="pv" id="gPv"><div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div></div>
+  <div class="pvw" id="gPvW"><button class="pvx" id="gPvX" title="닫기 (Esc)">✕</button><div class="pv" id="gPv"></div></div>
 </div>
 </div><!-- /pgGen -->
 <div class="page" id="pgCt" hidden>
@@ -2495,14 +2497,14 @@ function mvDraw(){ const to=$('mvTo').value;
   const jl1=o=>{ if(o.jl===undefined) return '<span class="mut">불러오는 중…</span>'; if(o.jl===null) return '<span class="bad">불러오기 실패</span>'; if(!o.jl.length) return '<span class="mut">일지 없음</span>';
     return o.jl.map((j,k)=>`<div class="ij${k?' more':''}"><b>${mvDt(j.reg_date)}</b> <span class="ir">${T(j.result_name)}</span> ${T(j.mentor_name)}${j.reservation_datetime?` <span class="inx">다음 ${esc(String(j.reservation_datetime).replace(/ 00:00(:00)?$/,'').slice(5,16))}</span>`:''}${(j.counsel_memo||j.counsel_content)?` · <span class="im">${esc(mvBr([j.counsel_memo,j.counsel_content].filter(Boolean).join(' ')).replace(/\n/g,' '))}</span>`:''}</div>`).join('')+(o.jl.length>1?`<a class="imore" href="#">이전 일지 ${o.jl.length-1}개</a>`:''); };
   const sel=MV.filter(o=>o.ck&&!o.ok).length, okN=MV.filter(o=>o.ok).length;
-  $('mvList').innerHTML=`<div class="mvbar"><span>대상 <b>${MV.length}</b>건</span><span>넘길 DB <b class="on">${sel}</b>건</span><span>넘김 완료 <b>${okN}</b>건</span></div>
+  $('mvList').innerHTML=`<div class="mvbar"><span>대상 <b>${MV.length}</b>건</span><span>변경할 DB <b class="on">${sel}</b>건</span><span>변경 완료 <b>${okN}</b>건</span></div>
   <div class="idbw"><table class="idb"><thead><tr><th style="width:34px"><input type="checkbox" id="mvAll" ${MV.every(o=>o.ck||o.ok)?'checked':''}></th><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>담당</th><th>현재 날짜</th><th>최근 일지</th><th>결과</th></tr></thead><tbody>
   ${MV.map((o,i)=>{const x=o.x; return `<tr class="${o.ok?'ok':''}${o.ck&&!o.ok?' pick':''}" data-ci="${i}"><td><input type="checkbox" data-i="${i}" ${o.ck?'checked':''} ${o.ok?'disabled':''}></td><td class="c">${i+1}</td>
     <td class="nm"><b>${esc(o.name)}</b><small>(${T(x.inquiry_no)})</small></td><td class="c">${T(o.rn)}</td><td class="c">${T(x.cellphone)}</td><td class="sj" title="${T(x.subject||o.dept)}">${T(x.subject||o.dept)}</td>
     <td class="c">${dDay(x.reg_date||x.request_day)}</td><td class="c">${esc(o.role)}</td><td class="c">${o.cur}</td><td class="jl">${jl1(o)}</td>
     <td class="c">${o.ok?`<b class="okt">✔ ${esc(o.okTo)}</b>`:o.err?`<b class="bad">실패: ${esc(o.err)}</b>`:''}</td></tr>`;}).join('')}
   </tbody></table></div>`;
-  const n=MV.filter(o=>o.ck&&!o.ok).length; $('mvGo').disabled=!n||!to; $('mvGo').textContent=n?`DB 넘기기 (${n}건 → ${to?mvLab(to):'?'})`:'DB 넘기기';
+  const n=MV.filter(o=>o.ck&&!o.ok).length; $('mvGo').disabled=!n||!to; $('mvGo').textContent=n?`일자변경 (${n}건 → ${to?mvLab(to):'?'})`:'일자변경';
   $('mvAll').onchange=e=>{ MV.forEach(o=>{ if(!o.ok) o.ck=e.target.checked; }); mvDraw(); };
   $('mvList').querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{ MV[+c.dataset.i].ck=c.checked; mvDraw(); });
   $('mvList').querySelectorAll('.mvjm').forEach(e=>{ if(e.scrollHeight>e.clientHeight+2) e.classList.add('long'); e.onclick=()=>e.classList.toggle('open'); });
@@ -3544,12 +3546,18 @@ function drawGen(){
   $('gChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${GF===k?' on':''}" data-f="${k}">${l} ${GS.filter(f).length}</button>`).join('');
   const L=GS.filter(F[GF][1]).sort((a,b)=>b.reg-a.reg);
   const GC={'전화안받음':'#8b95a1','재컨텍요망':'#3182f6','상담완료':'#16a974','기타':'#8b5cf6','날짜':'#f59f00','내권한':'#191f28'};
-  $('gList').innerHTML=L.length?L.map((o,i)=>`<div class="st gst${GSEL===o?' sel':''}" data-i="${GS.indexOf(o)}" style="--gc:${GC[o.grp]||'#8b95a1'}"><div class="r1"><span class="nm">${esc(o.name)}</span><span class="tag">${esc(o.res)}</span></div>
-    ${o.phone?`<div class="gph">${esc(o.phone)}</div>`:''}<div class="gwhy">${esc(o.why)}</div>
-    <div class="gmeta"><span>다음컨택 <b>${ymdDot(o.next)||'없음'}</b></span><span>${o.sub?`서브 <b>${esc(o.sub)}</b> · 메인 ${esc(o.m1)}`:`메인 <b>${esc(o.m1)}</b>`}</span>${o.mgr?`<span>${esc(o.mgr)}</span>`:''}${o.subj?`<span>${esc(o.subj)}</span>`:''}</div></div>`).join(''):'<div class="empty">해당하는 DB가 없습니다.</div>';
+  const T=v=>esc(dec(v==null?'':String(v)));
+  $('gList').innerHTML=L.length?`<div class="idbw"><table class="idb"><thead><tr><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>메인</th><th>서브</th><th>다음컨택일</th><th>담당메모</th><th>생성 사유</th></tr></thead><tbody>
+    ${L.map((o,i)=>`<tr class="${GSEL===o?'pick':''}" data-i="${GS.indexOf(o)}"><td class="c">${i+1}</td><td class="nm"><b>${esc(o.name)}</b><small>(${T(o.x.inquiry_no)})</small></td>
+      <td class="c"><span class="gtg" style="--gc:${GC[o.grp]||'#8b95a1'}">${esc(o.res)}</span></td><td class="c">${esc(o.phone||'')}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
+      <td class="c">${o.reg?ymdDot(o.reg)||fmtD(o.reg):''}</td><td class="c">${esc(String(o.m1||'').replace(/\d+$/,''))}</td><td class="c">${esc(String(o.sub||'').replace(/\d+$/,''))||'<span class="mut">-</span>'}</td>
+      <td class="c">${ymdDot(o.next)||'<span class="mut">없음</span>'}</td><td class="c">${T(o.mgr)}</td><td class="jl"><div class="ij">${esc(o.why)}</div></td></tr>`).join('')}
+    </tbody></table></div>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
 }
 $('gChips').onclick=e=>{const f=e.target.dataset.f; if(f){GF=f; drawGen();}};
-$('gList').onclick=e=>{const el=e.target.closest('.st'); if(!el) return; const o=GS[+el.dataset.i]; if(!o) return; GSEL=o; drawGen(); openGen(o,'gen');};
+$('gList').onclick=e=>{const el=e.target.closest('tr[data-i]'); if(!el) return; const o=GS[+el.dataset.i]; if(!o) return; GSEL=o; drawGen(); $('gPvW').classList.add('open'); openGen(o,'gen');};
+$('gPvX').onclick=()=>{$('gPvW').classList.remove('open'); GSEL=null; drawGen();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('gPvW').classList.contains('open')){$('gPvX').click();}});
 // 상담일지 한 건: 상담일시(= 다음컨택일)와 등록일시를 함께 표시
 const ymdDot=v=>{const t=dd0(v); return t==null?'':fmtD(t);};
 const brNL=t=>String(t||'').replace(/<br\s*\/?>/gi,'\n');   // 일지에 저장된 <br> → 줄바꿈
