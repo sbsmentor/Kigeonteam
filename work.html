@@ -111,6 +111,16 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .tt-side .kv{display:grid;grid-template-columns:72px 1fr;gap:6px 8px;font-size:13px;margin:12px 0}.tt-side .kv span{color:#8b95a1}
 .tt-side table{width:100%;border-collapse:collapse;font-size:12.5px}.tt-side th,.tt-side td{border-bottom:1px solid #eef2f7;padding:6px 4px;text-align:left}.tt-side th{color:#8b95a1;font-weight:700}
 .tt-side tr.me td{background:#fff4ea;font-weight:700}
+.itt-wrap{padding:0 18px 20px}
+.itt{border-collapse:collapse;table-layout:fixed;font-family:'Malgun Gothic','Dotum',sans-serif;font-size:12px;color:#454545;background:#fff}
+.itt th,.itt td{border:1px solid #c9d3e0;text-align:center;vertical-align:middle;padding:0}
+.itt thead th{position:sticky;z-index:3;background:#eff5ff;font-weight:700;color:#333;height:34px;font-size:13px}
+.itt thead tr:nth-child(1) th{top:0}.itt thead tr:nth-child(2) th{top:34px}.itt thead tr:nth-child(3) th{top:68px}
+.itt tbody th{position:sticky;left:0;z-index:2;background:#eff5ff;font-weight:700;color:#555;height:26px;vertical-align:top;padding-top:3px;font-size:11.5px}
+.itt tbody tr.hr th,.itt tbody tr.hr td{border-top:1px solid #8a9bb0}
+.itt td.itc{cursor:pointer;border-bottom:1px solid #333}.itt td.itc:hover{filter:brightness(.96)}.itt td.itc.sel{outline:3px solid var(--accent);outline-offset:-3px}
+.itt .td_box{list-style:none;margin:0;padding:6px 4px;line-height:1.55}.itt .td_box li{border-bottom:1px dotted #cfd8cf;padding:1px 0}.itt .td_box li:last-child{border-bottom:0}
+.itt .td_box li.sn{font-size:13.5px;padding-bottom:3px}.itt .nwk{font-size:10px;font-weight:800;color:#fff;background:#3182f6;border-radius:3px;padding:0 4px}.itt .altk{font-size:10px;font-weight:800;color:#7c4ddb}
 .tt-days{display:flex;gap:6px;padding:8px 18px 0;background:#fff;flex-wrap:wrap;align-items:stretch}
 .tt-days .ttsep{width:1px;background:var(--line);margin:4px 6px}
 .cc .alt{font-style:normal;font-size:10px;font-weight:800;color:#7c4ddb;background:#f3edff;border-radius:4px;padding:1px 4px;margin-left:4px}
@@ -530,7 +540,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
   <div class="seg" id="ttDay"><button class="on" data-d="all">전체</button><button data-d="wd">평일</button><button data-d="we">주말</button></div>
   <input id="ttQ" placeholder="과목·강사·강의실 검색" class="ttq">
   <label class="ck"><input type="checkbox" id="ttSeat"> 자리 있는 반만</label>
-  <button class="b sec sm" id="ttXls">엑셀로 저장</button>
+  <button class="b sec sm" id="ttXls">엑셀</button>
   <span class="sp"></span>
   <div class="status" id="ttStatus"></div>
 </div>
@@ -1726,6 +1736,53 @@ function ttCard(c,ws,we,noRoom,alt){ const k=ttCat(ttName(c)), cp=ttCap(c), isNe
    <div class="t1"><span>${esc(ttName(c))}${isNew?'<em class="nw">개강</em>':''}${alt?'<em class="alt">격주</em>':''}</span></div>
    <div class="t2">${noRoom===2?`<b class="pt">${ttPat(c)}</b> `:''}${c.start_time}~${c.end_time}${noRoom?'':' · '+esc(ttRoom(c))} · ${esc(ttTeacher(c))}</div>
    <div class="cap"><div class="cbar"><i style="width:${cp.pct}%"></i></div><b>${cp.txt}</b></div></div>`; }
+// 인트라넷 강의시간표처럼: 강의실(같은 시간대 요일이 다른 반은 칸을 나눔: A-1-1, A-1-2) × 30분 줄
+let TT_SHOWN=null;
+const ttDays=c=>new Set(String(c.class_day_type||'').split(/[\/,]/).map(Number).filter(Boolean));
+const ttSeq=c=>String(c.class_day_type||'').split('/').map(p=>p.split(',').map(n=>DOW[(+n-1+7)%7]).join('')).join('');   // 2주 표기: 월수금월수
+function ttTableHtml(cs,ws,we,DN){
+  const mins=t=>{const [h,m]=String(t).split(':').map(Number); return h*60+m;};
+  const H0=Math.min(...cs.map(c=>Math.floor(mins(c.start_time)/30)*30),600), H1=Math.max(...cs.map(c=>Math.ceil(mins(c.end_time)/30)*30),1320), NS=(H1-H0)/30;
+  const rooms=[...new Set(cs.map(c=>ttRoom(c)))].sort((a,b)=>{const v=x=>/비대면/.test(x)?1:0; return v(a)-v(b)||a.localeCompare(b,'ko',{numeric:true});});
+  const cols=[];   // {room, sub, list}
+  for(const r of rooms){ const rc=cs.filter(c=>ttRoom(c)===r).sort((a,b)=>ttSeq(a).localeCompare(ttSeq(b))||a.start_time.localeCompare(b.start_time));
+    const lanes=[]; rc.forEach(c=>{ const D=ttDays(c), s0=mins(c.start_time), e0=mins(c.end_time);
+      let k=lanes.findIndex(l=>l.every(o=>{ const ov=s0<mins(o.end_time)&&mins(o.start_time)<e0; const dd=[...D].some(d=>ttDays(o).has(d)); return !(ov&&dd); }));
+      if(k<0){ k=lanes.length; lanes.push([]); } lanes[k].push(c); });
+    lanes.forEach((l,i)=>cols.push({room:r,sub:`${r}-${i+1}`,list:l})); }
+  const st=c=>{ const cp=ttCap(c); return cp.cls==='over'?'#ff4d4d':cp.cls==='full'?'#2929a3':'#cc9900'; };
+  const gov=c=>/^\((국|계)/.test(ttName(c))||c.government_support_yn==='Y';
+  const cell=(c,rs)=>{ const cp=ttCap(c), isNew=c.start_date>=ymd(ws)&&c.start_date<=ymd(we);
+    return `<td rowspan="${rs}" class="itc${TT_SEL===c.class_time_no?' sel':''}" data-n="${c.class_time_no}" style="background-color:${gov(c)?'#f0f0f0':'#e6ffe6'}"><ul class="td_box">
+      <li class="sn"><font color="${st(c)}"><b>${esc(ttName(c))}</b></font>${isNew?' <span class="nwk">개강</span>':''}</li>
+      <li>정원 : ${cp.m}</li><li class="bj" style="font-weight:bold;color:#cc9900">배정:${cp.n}</li>
+      <li>${esc(dec(c.teacher_name||''))}</li><li>${esc(ttSeq(c))}${DN&&dayAlt(c,DN)?' <span class="altk">격주</span>':''}</li>
+      <li>${c.start_time}~${c.end_time}</li><li>개:${c.start_date}</li><li>종:${c.end_date}</li></ul></td>`; };
+  const cap=l=>Math.max(...l.map(c=>+c.general_time_capacity||0));
+  let h=`<table class="itt" summary="강의시간표"><colgroup><col width="70">${cols.map(()=>'<col width="140">').join('')}</colgroup><thead>`;
+  h+=`<tr><th>강의실</th>${rooms.map(r=>`<th colspan="${cols.filter(x=>x.room===r).length}">${esc(r)}</th>`).join('')}</tr>`;
+  h+=`<tr><th></th>${cols.map(x=>`<th>${esc(x.sub)}</th>`).join('')}</tr>`;
+  h+=`<tr><th>정원</th>${cols.map(x=>`<th>${cap(x.list)}</th>`).join('')}</tr></thead><tbody>`;
+  const start=cols.map(x=>{ const m={}; x.list.forEach(c=>{ const i=Math.max(0,Math.floor((mins(c.start_time)-H0)/30)); m[i]=c; }); return m; }), skip=cols.map(()=>0);
+  for(let i=0;i<NS;i++){ const t=H0+i*30; h+=`<tr${t%60===0?' class="hr"':''}><th>${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</th>`;
+    cols.forEach((x,j)=>{ if(skip[j]>0){ skip[j]--; return; } const c=start[j][i];
+      if(c){ const rs=Math.max(1,Math.min(NS-i,Math.ceil((mins(c.end_time)-H0)/30)-i)); skip[j]=rs-1; h+=cell(c,rs); } else h+='<td></td>'; });
+    h+='</tr>'; }
+  return h+'</tbody></table>'; }
+// 엑셀: 인트라넷 [엑셀]과 같은 방식 — 지금 화면에 보이는 시간표 표를 그대로 .xls(엑셀에서 열리는 표)로 저장
+function ttSaveXls(){ if(!TT_SHOWN||!TT_SHOWN.cs.length){ $('ttStatus').textContent='조회된 시간표가 없습니다.'; $('ttStatus').className='status err'; return; }
+  if(TT_V!=='grid'){ $('ttStatus').textContent='강의장별 보기에서 저장할 수 있습니다.'; $('ttStatus').className='status err'; return; }
+  const {cs,label,ws,we}=TT_SHOWN, T=TERMS[TT_TI];
+  const html=`<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><style>
+table,img,fieldset{border:0}table{border-collapse:collapse}ul,li{list-style:none outside none;margin:0;padding:0}
+table{color:#454545;font-family:"맑은 고딕",Dotum,Gulim,sans-serif;font-size:12px}
+th,td{mso-style-parent:style0;font-size:9.0pt;text-align:center;border-top:none;border-right:.5pt solid black;border-bottom:.5pt solid black;border-left:none;mso-pattern:auto none;white-space:normal;vertical-align:middle}
+th{background:#eff5ff}</style></head><body>
+<table><tr><td colspan="6" style="border:0;text-align:left;font-size:12pt;font-weight:bold">[게임강남] 강의시간표 · ${+T[0].slice(5)}월 강의 (${ymd(ws)} ~ ${ymd(we)}) · ${label}</td></tr></table>
+${ttTableHtml(cs,ws,we,/^d\d$/.test(TT_DAY)?+TT_DAY.slice(1):0).replace(/<ul class="td_box">/g,'').replace(/<\/ul>/g,'').replace(/<li[^>]*>/g,'').replace(/<\/li>/g,'<br style="mso-data-placement:same-cell;">')}</body></html>`;
+  const blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`[게임강남]강의시간표_${+T[0].slice(5)}월_${label}.xls`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
+  $('ttStatus').textContent='엑셀 파일을 저장했습니다 (다운로드 폴더)'; $('ttStatus').className='status'; }
 function ttDraw(){ const [ws,we]=ttRange(); const today=ymd(new Date()), T=TERMS[TT_TI];
   $('ttWk').textContent=`${+T[0].slice(5)}월 강의${T[0].slice(0,4)!==String(new Date().getFullYear())?` (${T[0].slice(2,4)}년)`:''}`;
   $('ttWk2').textContent=`${T[1].slice(5).replace('-','/')} ~ ${T[2].slice(5).replace('-','/')}${TT_TI===termNow()?' · 진행 중':''}`;
@@ -1740,21 +1797,10 @@ function ttDraw(){ const [ws,we]=ttRange(); const today=ymd(new Date()), T=TERMS
   $('ttDays').innerHTML=TT_V==='grid'?[['wd','평일'],['we','주말']].map(([k,l])=>`<button data-i="${k}" class="${TT_DAY===k?'on':''}">${l}<small>${L.filter(c=>isWE(c)===(k==='we')).length}반</small></button>`).join(''):'';
   $('ttDay').style.display=TT_V==='grid'?'none':'';
   if(TT_V==='grid'){
-    const H0=8, H1=22, span=(H1-H0)*60, mm=t=>{const [h,m]=t.split(':').map(Number); return h*60+m-H0*60;};
     const DN=/^d\d$/.test(TT_DAY)?+TT_DAY.slice(1):0;
     const cs=DN?L.filter(c=>dayHas(c,DN)):L.filter(c=>isWE(c)===(TT_DAY==='we'));
-    const rooms=[...new Set((TT_RAW||[]).filter(c=>c.start_date<=ymd(we)&&c.end_date>=ymd(ws)).map(c=>ttRoom(c)))].sort((a,b)=>{const v=x=>/비대면/.test(x)?1:0; return v(a)-v(b)||a.localeCompare(b,'ko',{numeric:true});});
-    const nowM=(DN?DN===todayN:(TT_DAY==='we')===[0,6].includes(new Date().getDay()))&&today>=ymd(ws)&&today<=ymd(we)?(new Date().getHours()*60+new Date().getMinutes()-H0*60):-1, HH=DN?64:58, TH=(H1-H0)*HH;
-    const RC={}, NL={}; for(const r of rooms){ const rc=cs.filter(c=>ttRoom(c)===r).sort((a,b)=>(a.start_time+a.class_day_type).localeCompare(b.start_time+b.class_day_type));
-      const lanes=[]; rc.forEach(c=>{ let k=lanes.findIndex(e=>e<=mm(c.start_time)); if(k<0){k=lanes.length;lanes.push(0);} lanes[k]=mm(c.end_time); c._lane=k; }); RC[r]=rc; NL[r]=Math.max(1,lanes.length); }
-    const LW=DN?170:150, gtc='62px '+rooms.map(r=>RC[r].length?`minmax(${NL[r]*LW}px,${NL[r]}fr)`:'minmax(90px,.6fr)').join(' ');
-    let h=`<div class="vg"><div class="vh" style="grid-template-columns:${gtc}"><div class="vc0"></div>`+rooms.map(r=>{ const rc=cs.filter(c=>ttRoom(c)===r); const used=rc.reduce((a,c)=>a+mm(c.end_time)-mm(c.start_time),0); return `<div class="vrn">${esc(r)}<small>${rc.length?`${rc.length}반`:'비어 있음'}</small></div>`; }).join('')+`</div>
-      <div class="vb" style="grid-template-columns:${gtc}"><div class="vax" style="height:${TH}px">${[...Array(H1-H0)].map((_,i)=>`<span style="top:${i*HH}px">${String(H0+i).padStart(2,'0')}:00</span>`).join('')}</div>`;
-    for(const r of rooms){ const rc=RC[r], nL=NL[r];
-      h+=`<div class="vcol${nowM>=0&&nowM<=span?' now':''}" style="height:${TH}px;--hh:${HH}px;--now:${nowM/span*TH}px">`+rc.map(c=>{ const t=Math.max(0,mm(c.start_time))/60*HH, hgt=(Math.min(span,mm(c.end_time))-Math.max(0,mm(c.start_time)))/60*HH;
-        return ttCard(c,ws,we,2,DN&&dayAlt(c,DN)).replace('class="cc ',DN?'class="cc big ':'class="cc ').replace('style="--c:',`style="--top:${t+2}px;--h:${hgt-4}px;--l:calc(${c._lane/nL*100}% + 3px);--w:calc(${100/nL}% - 6px);--c:`); }).join('')+`</div>`; }
-    h+='</div></div>';
-    $('ttBody').innerHTML=rooms.length?h:'<div class="empty">조건에 맞는 반이 없습니다.</div>';
+    TT_SHOWN={cs,label:DN?'일월화수목금토'[DN-1]+'요일':TT_DAY==='we'?'주말':'평일',ws,we};
+    $('ttBody').innerHTML=cs.length?`<div class="itt-wrap">${ttTableHtml(cs,ws,we,DN)}</div>`:'<div class="empty">조건에 맞는 반이 없습니다.</div>';
   } else {
     const key={start:c=>c.start_date+c.start_time,time:c=>(c.weekend_yn==='Y'?'1':'0')+c.start_time+c.class_day_type,room:c=>ttRoom(c),seat:c=>String(1000-((+c.general_time_capacity||0)-(+c.counts||0))).padStart(5,'0')}[TT_SORT];
     const grp={}; L.forEach(c=>{const k=ttCat(ttName(c)).l; (grp[k]=grp[k]||[]).push(c);});
@@ -1790,6 +1836,7 @@ $('ttBody').addEventListener('click',e=>{ const th=e.target.closest('th[data-s]'
 $('ttPrev').onclick=()=>{ if(TT_TI>0){ TT_TI--; ttLoad(); } };
 $('ttNext').onclick=()=>{ if(TT_TI<TERMS.length-1){ TT_TI++; ttLoad(); } };
 $('ttToday').onclick=()=>{ TT_TI=termNow(); ttLoad(); };
+$('ttBody').addEventListener('click',e=>{ const td=e.target.closest('td.itc[data-n]'); if(td) ttOpen(+td.dataset.n||td.dataset.n); });
 $('ttDays').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_DAY=b.dataset.i; ttDraw(); };
 $('ttView').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_V=b.dataset.v; [...$('ttView').children].forEach(x=>x.classList.toggle('on',x===b)); ttDraw(); };
 $('ttDay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_D=b.dataset.d; [...$('ttDay').children].forEach(x=>x.classList.toggle('on',x===b)); ttDraw(); };
@@ -2358,39 +2405,6 @@ function ttLayout(kind,L,ws,we){ const H0=8, mm=t=>{const [h,m]=t.split(':').map
   const RC={}, NL={}; for(const r of rooms){ const rc=cs.filter(c=>ttRoom(c)===r).sort((a,b)=>(a.start_time+a.class_day_type).localeCompare(b.start_time+b.class_day_type)); const lanes=[];
     rc.forEach(c=>{ let k=lanes.findIndex(e=>e<=mm(c.start_time)); if(k<0){k=lanes.length;lanes.push(0);} lanes[k]=mm(c.end_time); c._lane=k; }); RC[r]=rc; NL[r]=Math.max(1,lanes.length); }
   return {rooms,RC,NL,mm,cs}; }
-async function ttSaveXls(){ const b=$('ttXls'); if(!TT_RAW) return; b.disabled=true; b.textContent='만드는 중…';
-  try{ const X=await ttLoadXlsLib(); const [ws,we]=ttRange();
-    const wb=new X.Workbook(); const L=ttFilt(), now=new Date(), H0=8, H1=22, SL=30, NS=(H1-H0)*60/SL;
-    const thin={style:'thin',color:{argb:'FFD9E2EC'}}, line={top:thin,left:thin,bottom:thin,right:thin};
-    for(const [kind,label] of [['wd','평일'],['we','주말']]){
-      const {rooms,RC,NL,mm,cs}=ttLayout(kind,L,ws,we); const sh=wb.addWorksheet(label,{views:[{state:'frozen',xSplit:1,ySplit:3}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
-      sh.getCell(1,1).value=`게임강남 강의장별 시간표 (${label}) · ${ymd(ws)} ~ ${ymd(we)} · 반 ${cs.length}개 · ${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} 기준`;
-      sh.getCell(1,1).font={name:'맑은 고딕',bold:true,size:14,color:{argb:'FF1F3A5F'}}; sh.getRow(1).height=26;
-      sh.getColumn(1).width=8; let col=2; const start={};
-      for(const r of rooms){ const n=RC[r].length?NL[r]:1; start[r]=col;
-        for(let k=0;k<n;k++) sh.getColumn(col+k).width=RC[r].length?22:9;
-        if(n>1) sh.mergeCells(2,col,2,col+n-1); if(n>1) sh.mergeCells(3,col,3,col+n-1);
-        const h=sh.getCell(2,col); h.value=r; h.font={name:'맑은 고딕',bold:true,size:12,color:{argb:'FF1F3A5F'}};
-        const h2=sh.getCell(3,col); h2.value=RC[r].length?`${RC[r].length}반`:'비어 있음'; h2.font={name:'맑은 고딕',size:9,color:{argb:'FF6B7A8C'}};
-        for(let k=0;k<n;k++) for(const rr of [2,3]){ const c=sh.getCell(rr,col+k); c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEEF3F9'}}; c.alignment={horizontal:'center',vertical:'middle'}; c.border=line; }
-        col+=n; }
-      const last=col-1; sh.getCell(2,1).value='시간'; sh.mergeCells(2,1,3,1); const tc=sh.getCell(2,1); tc.font={name:'맑은 고딕',bold:true}; tc.alignment={horizontal:'center',vertical:'middle'}; tc.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEEF3F9'}}; tc.border=line;
-      for(let i=0;i<NS;i++){ const row=4+i, m=H0*60+i*SL, rw=sh.getRow(row); rw.height=17;
-        const t=sh.getCell(row,1); t.value=m%60===0?`${String(m/60).padStart(2,'0')}:00`:''; t.font={name:'맑은 고딕',bold:true,size:9,color:{argb:'FF6B7A8C'}}; t.alignment={horizontal:'right',vertical:'top'}; t.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF3F7FB'}};
-        for(let c=2;c<=last;c++){ const ce=sh.getCell(row,c); ce.border={left:thin,right:thin,top:m%60===0?thin:undefined}; } }
-      for(const r of rooms) for(const c of RC[r]){ const k=ttCat(ttName(c)), cp=ttCap(c);
-        const r0=4+Math.max(0,Math.floor(mm(c.start_time)/SL)), r1=3+Math.min(NS,Math.ceil(mm(c.end_time)/SL)), cc=start[r]+c._lane;
-        if(r1>r0) sh.mergeCells(r0,cc,r1,cc); const ce=sh.getCell(r0,cc);
-        const isNew=c.start_date>=ymd(ws)&&c.start_date<=ymd(we);
-        ce.value={richText:[{text:ttName(c)+(isNew?' [개강]':'')+'\n',font:{name:'맑은 고딕',bold:true,size:10,color:{argb:'FF1F2B3A'}}},{text:`${ttPat(c)} ${c.start_time}~${c.end_time}\n`,font:{name:'맑은 고딕',bold:true,size:9,color:{argb:'FF1F3A5F'}}},{text:`${ttTeacher(c)} · ${c.start_date.slice(5).replace('-','/')}~${c.end_date.slice(5).replace('-','/')}\n`,font:{name:'맑은 고딕',size:9,color:{argb:'FF4B5A6C'}}},{text:cp.txt,font:{name:'맑은 고딕',bold:true,size:9,color:{argb:cp.cls==='open'?'FF16A974':cp.cls==='over'?'FFD63B2F':'FF7A8899'}}}]};
-        ce.alignment={vertical:'top',horizontal:'left',wrapText:true}; ce.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+hex2(k.c,.18)}};
-        const bc={style:'thin',color:{argb:'FF'+hex2(k.c,.6)}}; ce.border={top:bc,bottom:bc,right:bc,left:{style:'thick',color:{argb:'FF'+k.c.slice(1).toUpperCase()}}}; }
-    }
-    const buf=await wb.xlsx.writeBuffer(); const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`게임강남_강의장시간표_${ymd(ws)}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
-    $('ttStatus').textContent='엑셀 파일을 저장했습니다 (다운로드 폴더)'; $('ttStatus').className='status';
-  }catch(e){ $('ttStatus').textContent=e.message||String(e); $('ttStatus').className='status err'; }
-  finally{ b.disabled=false; b.textContent='엑셀로 저장'; } }
 $('ttXls').onclick=ttSaveXls;
 
 /* ---------- 월급 계산 (순매출 기준) ---------- */
