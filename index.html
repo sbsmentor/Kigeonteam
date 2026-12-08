@@ -1488,7 +1488,7 @@ const CS_TYPES={'상담':1,'재상담':1,'추가':1,'회수':1,'면담':1,'환�
 const CS_GROUPS=[['all','전체'],['new','신규'],['추가','추가'],['회수','회수'],['환불','환불']];
 const CS_LIST=t=>CS_TYPES[t]&&t!=='면담';   // 매출 리스트에는 면담을 넣지 않음 (매출과 무관 · 캘린더에는 그대로)
 const csGroupOf=e=>e.type==='상담'||e.type==='재상담'?'new':e.type;
-let csType='all';
+let csType='all',csView='day';   // 매출 리스트 목록: 오늘만(기본) / 영업월 전체 — 위 숫자는 항상 영업월 기준
 function csRows(pid){
   ensureCal(pid);
   return Object.entries(S.cal[pid]||{}).filter(([,e])=>CS_LIST(e.type)&&(csWho==='all'||e.owner===csWho)&&(csType==='all'||csGroupOf(e)===csType))
@@ -2023,23 +2023,25 @@ RENDER.consult=function(v){
   const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   const who=[['all','팀 전체'],...membersIn(selPeriod).map(([id,m])=>[id,m.name])];
   const reasons=rows.filter(([,e])=>(e.cs||{}).result==='미등록'||(e.cs||{}).visit==='취소');
+  const tdy=todayStr(),LR=csView==='day'?rows.filter(([,e])=>e.date===tdy):rows;
   v.innerHTML=`
   <div class="calbar">
     <div class="l">
       <div class="pnav"><button id="pPrev" aria-label="이전 영업월"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="pNext" aria-label="다음 영업월"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div>
       <div class="seg">${who.map(([k,n])=>`<button class="${csWho===k?'on':''}" data-who="${k}">${esc(n)}</button>`).join('')}</div>
       <div class="seg">${CS_GROUPS.map(([k,n])=>`<button class="${csType===k?'on':''}" data-ctype="${k}">${n}</button>`).join('')}</div>
+      <div class="seg"><button class="${csView==='day'?'on':''}" data-cview="day">오늘 ${md(tdy)}</button><button class="${csView==='period'?'on':''}" data-cview="period">영업월로 보기</button></div>
     </div>
   </div>
   <div class="kpis">
-    <div class="kpi"><div class="k">전체</div><div class="v num">${K.n}건</div><div class="s">팀장 확인 ${K.ok} / ${K.n}</div></div>
+    <div class="kpi"><div class="k">전체 <small style="font-weight:500;color:var(--sub)">영업월</small></div><div class="v num">${K.n}건</div><div class="s">팀장 확인 ${K.ok} / ${K.n}</div></div>
     <div class="kpi"><div class="k">내방률 <small style="font-weight:500;color:var(--sub)">신규</small></div><div class="v num">${pc(K.vis,K.vis+K.can)}</div><div class="s">방문 ${K.vis} · 취소 ${K.can}</div></div>
     <div class="kpi best"><div class="k">등록률 <small style="font-weight:500;color:#dbe8ff">신규</small></div><div class="v num">${pc(K.full+K.cod,K.vis)}</div><div class="s">완납 ${K.full} · COD ${K.cod} · 미등록 ${K.no}</div></div>
     <div class="kpi"><div class="k">평균 수강료</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">신규 완납·COD ${K.amtN}건 기준</div></div>
   </div>
   <div class="card" style="padding:0;overflow:hidden">
     <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>전화번호</span><span>방문</span><span>결과</span><span class="r">수강료 · 회수</span><span class="c">팀장 확인</span></div>
-    ${loading?'<div class="empty">불러오는 중…</div>':rows.length?rows.map(([id,e,pid],ri)=>{const c=e.cs||{},m=S.members[e.owner]||{};const dh=ri===0||rows[ri-1][1].date!==e.date;const dn=rows.filter(x=>x[1].date===e.date).length;return `${dh?`<div class="csd${e.date===todayStr()?' today':''}">${md(e.date)} (${DOWK[dowOf(e.date)]})${e.date===todayStr()?' · 오늘':''}<span>${dn}건</span></div>`:''}
+    ${loading?'<div class="empty">불러오는 중…</div>':LR.length?LR.map(([id,e,pid],ri)=>{const c=e.cs||{},m=S.members[e.owner]||{};const dh=ri===0||LR[ri-1][1].date!==e.date;const dn=LR.filter(x=>x[1].date===e.date).length;return `${dh?`<div class="csd${e.date===todayStr()?' today':''}">${md(e.date)} (${DOWK[dowOf(e.date)]})${e.date===todayStr()?' · 오늘':''}<span>${dn}건</span></div>`:''}
       <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}" data-cs="${id}">
         <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
         <span class="own"><span class="ownb" style="background:${memCol(e.owner)[0]};color:${memCol(e.owner)[1]}">${esc(m.name||'')}</span></span>
@@ -2050,7 +2052,7 @@ RENDER.consult=function(v){
           if(!isCol(e))return phc+`<span>${visitPill(c)}</span><span>${resultPill(c)}</span><span class="r num">${c.amount?won(c.amount):'—'}</span>`;
           return phc+colCells(e,ci)})()}
         <span class="c">${amAdmin()?`<button class="okb${c.ok?' on':''}" data-ok="${id}">${c.ok?'✓ 확인':'확인'}</button>`:(c.ok?'<span class="cpill g">✓ 확인</span>':'<span class="muted">대기</span>')}</span>
-      </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):'<div class="empty">이 영업월에 추가·면담·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
+      </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):csView==='day'?`<div class="empty">오늘(${md(tdy)}) 일정이 없습니다.<br><b>영업월로 보기</b>를 누르면 이 영업월 전체가 나옵니다.</div>`:'<div class="empty">이 영업월에 추가·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
   </div>
   <div class="card"><h3>미등록·취소 사유 <span class="muted">${reasons.length}건</span></h3>
     ${reasons.length?reasons.map(([id,e])=>{const c=e.cs||{};return `<div class="rsn"><span class="num muted">${md(e.date)}</span><b>${esc(e.name||'')}</b><span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>${c.result==='미등록'?csPill('미등록','r'):csPill('취소','r')}<span>${c.reason?esc(c.reason):'<span class="muted">사유 미입력</span>'}</span></div>`}).join(''):'<div class="muted">아직 없습니다.</div>'}
@@ -2058,6 +2060,7 @@ RENDER.consult=function(v){
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
   v.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{csWho=b.dataset.who;csOpen=null;route()});
   v.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{csType=b.dataset.ctype;csOpen=null;route()});
+  v.querySelectorAll('[data-cview]').forEach(b=>b.onclick=()=>{csView=b.dataset.cview;csOpen=null;route()});
   v.querySelectorAll('.csr[data-cs]').forEach(el=>el.onclick=()=>{const id=el.dataset.cs;if(csOpen===id)return;csOpen=id;csDraft=null;route()});   // 열린 줄은 눌러도 안 닫힘 (닫기 버튼으로만)
   v.querySelectorAll('[data-ct]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openContact(pid,b.dataset.ct)});
   v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const e=(S.cal[pid]||{})[b.dataset.ok];if(!e||!amAdmin())return;const ok=!(e.cs||{}).ok;
