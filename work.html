@@ -112,15 +112,15 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .tt-side table{width:100%;border-collapse:collapse;font-size:12.5px}.tt-side th,.tt-side td{border-bottom:1px solid #eef2f7;padding:6px 4px;text-align:left}.tt-side th{color:#8b95a1;font-weight:700}
 .tt-side tr.me td{background:#fff4ea;font-weight:700}
 .itt-wrap{padding:0 18px 20px}
-.itt{border-collapse:collapse;table-layout:fixed;font-family:'Malgun Gothic','Dotum',sans-serif;font-size:12px;color:#454545;background:#fff}
+.itt{border-collapse:collapse;table-layout:auto;font-family:'Malgun Gothic','Dotum',sans-serif;font-size:13px;color:#454545;background:#fff}
 .itt th,.itt td{border:1px solid #c9d3e0;text-align:center;vertical-align:middle;padding:0}
-.itt thead th{position:sticky;z-index:3;background:#eff5ff;font-weight:700;color:#333;height:34px;font-size:13px}
+.itt thead th{position:sticky;z-index:3;background:#eff5ff;font-weight:700;color:#333;height:34px;font-size:14px;min-width:180px;padding:0 8px;white-space:nowrap}.itt thead th:first-child{min-width:70px}
 .itt thead tr:nth-child(1) th{top:0}.itt thead tr:nth-child(2) th{top:34px}.itt thead tr:nth-child(3) th{top:68px}
-.itt tbody th{position:sticky;left:0;z-index:2;background:#eff5ff;font-weight:700;color:#555;height:26px;vertical-align:top;padding-top:3px;font-size:11.5px}
+.itt tbody th{position:sticky;left:0;z-index:2;background:#eff5ff;font-weight:700;color:#555;height:30px;vertical-align:top;padding:3px 6px 0;font-size:12.5px;white-space:nowrap}
 .itt tbody tr.hr th,.itt tbody tr.hr td{border-top:1px solid #8a9bb0}
 .itt td.itc{cursor:pointer;border-bottom:1px solid #333}.itt td.itc:hover{filter:brightness(.96)}.itt td.itc.sel{outline:3px solid var(--accent);outline-offset:-3px}
-.itt .td_box{list-style:none;margin:0;padding:6px 4px;line-height:1.55}.itt .td_box li{border-bottom:1px dotted #cfd8cf;padding:1px 0}.itt .td_box li:last-child{border-bottom:0}
-.itt .td_box li.sn{font-size:13.5px;padding-bottom:3px}.itt .nwk{font-size:10px;font-weight:800;color:#fff;background:#3182f6;border-radius:3px;padding:0 4px}.itt .altk{font-size:10px;font-weight:800;color:#7c4ddb}
+.itt .td_box{list-style:none;margin:0;padding:7px 8px;line-height:1.6}.itt .td_box li{border-bottom:1px dotted #cfd8cf;padding:1px 0;white-space:nowrap}.itt .td_box li:last-child{border-bottom:0}
+.itt .td_box li.sn{font-size:15px;padding-bottom:3px}.itt .nwk{font-size:10px;font-weight:800;color:#fff;background:#3182f6;border-radius:3px;padding:0 4px}.itt .altk{font-size:10px;font-weight:800;color:#7c4ddb}
 .tt-days{display:flex;gap:6px;padding:8px 18px 0;background:#fff;flex-wrap:wrap;align-items:stretch}
 .tt-days .ttsep{width:1px;background:var(--line);margin:4px 6px}
 .cc .alt{font-style:normal;font-size:10px;font-weight:800;color:#7c4ddb;background:#f3edff;border-radius:4px;padding:1px 4px;margin-left:4px}
@@ -1759,7 +1759,7 @@ function ttTableHtml(cs,ws,we,DN){
       <li>${esc(dec(c.teacher_name||''))}</li><li>${esc(ttSeq(c))}${DN&&dayAlt(c,DN)?' <span class="altk">격주</span>':''}</li>
       <li>${c.start_time}~${c.end_time}</li><li>개:${c.start_date}</li><li>종:${c.end_date}</li></ul></td>`; };
   const cap=l=>Math.max(...l.map(c=>+c.general_time_capacity||0));
-  let h=`<table class="itt" summary="강의시간표"><colgroup><col width="70">${cols.map(()=>'<col width="140">').join('')}</colgroup><thead>`;
+  let h=`<table class="itt" summary="강의시간표"><colgroup><col width="70">${cols.map(()=>'<col width="180">').join('')}</colgroup><thead>`;
   h+=`<tr><th>강의실</th>${rooms.map(r=>`<th colspan="${cols.filter(x=>x.room===r).length}">${esc(r)}</th>`).join('')}</tr>`;
   h+=`<tr><th></th>${cols.map(x=>`<th>${esc(x.sub)}</th>`).join('')}</tr>`;
   h+=`<tr><th>정원</th>${cols.map(x=>`<th>${cap(x.list)}</th>`).join('')}</tr></thead><tbody>`;
