@@ -684,6 +684,9 @@ function buildMenu(){
   const ma=$('mAdm');if(ma)ma.onclick=e=>{e.preventDefault();e.stopPropagation();admOpen=!(admOpen||curPage==='admin');if(!admOpen&&curPage==='admin')admOpen=false;
     const sub=ma.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);ma.querySelector('.car').textContent=show?'▴':'▾';admOpen=show};
   $('menu').querySelectorAll('[data-atab]').forEach(a=>a.onclick=e=>{e.preventDefault();adminTab=a.dataset.atab;admOpen=true;if(location.hash!=='#admin')location.hash='admin';else route();$('nav').classList.remove('open')});
+  // 마우스를 올려도 브라우저 아래에 주소(https://…#daily)가 뜨지 않게 href를 빼고 클릭으로 이동
+  $('menu').querySelectorAll('a[href]').forEach(x=>{const h=x.getAttribute('href');x.removeAttribute('href');x.style.cursor='pointer';
+    if(!x.onclick)x.onclick=e=>{e.preventDefault();$('nav').classList.remove('open');if(location.hash!==h)location.hash=h;else route()}});
   updateBadges();
   if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'&&a.id!=='mMg'&&a.id!=='mMt'));
 }
