@@ -696,7 +696,7 @@ function autoSales(pid){
   const out={},add=(mid,k,v)=>{if(!v)return;out[mid]=out[mid]||{nw:0,ad:0,rf:0};out[mid][k]+=v};
   const all=[];for(const k in S.cal)for(const id in (S.cal[k]||{}))all.push([k,id,S.cal[k][id]]);
   const colGot={};all.forEach(([,id,e])=>{if(isCol(e)&&e.cs&&e.cs.got){const o=colOrigin(e);if(o)colGot[o[0]]=(colGot[o[0]]||0)+e.cs.got}});
-  all.forEach(([k,id,e])=>{if(k!==pid)return;const c=e.cs||{},kind=e.type==='추가'?'ad':'nw';
+  all.forEach(([k,id,e])=>{if(k!==pid||e.intra)return;const c=e.cs||{},kind=e.type==='추가'?'ad':'nw';
     if(e.type==='환불'){add(e.owner,'rf',c.refund||0);return}
     if(isCol(e)){if(c.got){const o=colOrigin(e);add(e.owner,o&&o[2].type==='추가'?'ad':'nw',c.got)}return}
     if(e.type!=='상담'&&e.type!=='재상담'&&e.type!=='추가')return;
@@ -718,6 +718,43 @@ async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
   catch(e){ INTRA_FAIL[pid]=Date.now(); }
   finally{ delete INTRA_ING[pid]; if(curPage==='dashboard'||curPage==='plan') rerender(); } }
 window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } });
+// ── 인트라넷 매출관리 → 매출 리스트 (6월 영업월부터, 팀원별 학생 건) ──
+//  신규·추가: 그날의 일별 상세 수납(add_no 1 = 신규, 2 이상 = 추가) / 환불: 수강생기준조회 환불액
+//  가져온 건은 e.intra 표시 → 대시보드 합산에는 안 들어감(이전 영업월은 직접 입력값, 11/18~는 인트라넷 숫자 사용)
+const IMP_FROM='2026-06-12';
+const decH=x=>{const t=document.createElement('textarea');t.innerHTML=x||'';return t.value};
+async function intraPost(path,body){const r=await window.KGW.fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');return j.data}
+async function importIntraSales(prog){
+  const K=window.KGW;if(!K)throw new Error('인트라넷 연결 기능이 없습니다');if(!K.ready){K.auto&&K.auto();await K.wait()}
+  const today=todayStr(),ps=sortedPeriods().filter(([,p])=>p.end>=IMP_FROM&&p.start<=today);let added=0,skipped=0;
+  for(const [pid,p] of ps){
+    await new Promise(res=>{ensureCal(pid);const t0=Date.now(),w=()=>S.cal[pid]!=null||Date.now()-t0>15000?res():setTimeout(w,200);w()});
+    const from=p.start<IMP_FROM?IMP_FROM:p.start,to=p.end>today?today:p.end,base={siteCode:'02',placeSeq:6,selManKind:'1'};
+    prog(`${p.name||pid} 직원 목록`);
+    const pl=await intraPost('op/sl/sl0a03/person/list',Object.assign({fromDate:from,toDate:to,partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null},base));
+    const seq2mid={};((pl&&pl.rows)||[]).forEach(x=>{const n=decH(x.employee_name).replace(/\d+$/,'').trim();const hit=membersIn(pid).find(([,m])=>String(m.name||'').trim()===n);if(hit)seq2mid[String(x.sales_man_seq)]=hit[0]});
+    if(!Object.keys(seq2mid).length)continue;
+    const cal=S.cal[pid]||{},have=new Set(Object.values(cal).filter(e=>e.intra).map(e=>e.intra));
+    const manual=Object.values(cal).filter(e=>!e.intra);
+    const dup=(mid,grp,name)=>manual.some(e=>e.owner===mid&&String(e.name||'').replace(/\s/g,'')===name.replace(/\s/g,'')&&(grp==='환불'?e.type==='환불':grp==='추가'?e.type==='추가':(e.type==='상담'||e.type==='재상담'))&&(grp==='환불'||['완납','COD'].includes((e.cs||{}).result)));
+    const u={},now=Date.now();let n=0;
+    const put=(key,o)=>{if(have.has(key)){skipped++;return}have.add(key);o.intra=key;o.updatedAt=now+(n++);o.done=true;o.doneAt=now;u[`cal/${pid}/${R('cal/'+pid).push().key}`]=o;added++};
+    prog(`${p.name||pid} 수강생 목록`);
+    const sl=await intraPost('op/sl/sl0a03/student/list',Object.assign({fromDate:from,toDate:to,partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null},base));
+    const rows=((sl&&sl.rows)||[]).filter(y=>seq2mid[String(y.sales_man_seq)]);
+    rows.filter(y=>+y.return_amount>0).forEach(y=>{const mid=seq2mid[String(y.sales_man_seq)],d=String(y.reg_dates||'').slice(0,10),nm=decH(y.student_name).trim(),a=+y.return_amount;
+      if(!d||dup(mid,'환불',nm)){skipped++;return}
+      put(`rf|${d}|${y.sales_man_seq}|${nm}|${a}`,{date:d,time:'',type:'환불',name:nm,memo:'인트라넷 환불'+(y.code_name?' · '+decH(y.code_name):''),owner:mid,cs:{refund:a}})});
+    const days=[...new Set(rows.filter(y=>+y.payed_amount>0).map(y=>String(y.reg_dates).slice(0,10)))].filter(Boolean).sort();
+    let di=0;for(const day of days){prog(`${p.name||pid} 학생별 수납 ${++di}/${days.length}일`);
+      const dd=await intraPost('op/sl/sl0a03/dailydetail/day',Object.assign({date:day},base));
+      ((dd&&dd.payments&&dd.payments.rows)||[]).filter(z=>seq2mid[String(z.sales_man_seq)]&&+z.payed_amount>0).forEach((z,zi)=>{
+        const mid=seq2mid[String(z.sales_man_seq)],nm=decH(z.student_name).trim(),a=+z.payed_amount,isAdd=+z.add_no>1,ls=decH(z.student_lesson_name||'');
+        if(dup(mid,isAdd?'추가':'신규',nm)){skipped++;return}
+        put(`${isAdd?'ad':'nw'}|${day}|${z.sales_man_seq}|${nm}|${a}|${zi}`,{date:day,time:'',type:isAdd?'추가':'상담',name:nm,memo:'인트라넷 수납'+(ls?' · '+ls:''),owner:mid,cs:{visit:'방문',result:'완납',amount:a,paid:a}})})}
+    if(Object.keys(u).length)await db.ref(ROOT).update(u)}
+  return {added,skipped}}
 const ymd0=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const intraOf=pid=>{ const a=INTRA[pid], b=(S.intraSales||{})[pid]; if(a&&b) return a.at>=b.at?a:b; return a||b||null; };
 function periodRows(pid){
@@ -1877,6 +1914,7 @@ RENDER.consult=function(v){
       <div class="pnav"><button id="pPrev" aria-label="이전 영업월"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="pNext" aria-label="다음 영업월"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div>
       <div class="seg">${who.map(([k,n])=>`<button class="${csWho===k?'on':''}" data-who="${k}">${esc(n)}</button>`).join('')}</div>
       <div class="seg">${CS_GROUPS.map(([k,n])=>`<button class="${csType===k?'on':''}" data-ctype="${k}">${n}</button>`).join('')}</div>
+      ${amAdmin()?'<button class="btn ghost sm" id="csImp">📥 인트라넷 매출 불러오기 (6월~)</button>':''}
     </div>
   </div>
   <div class="kpis">
@@ -1903,6 +1941,9 @@ RENDER.consult=function(v){
   <div class="card"><h3>미등록·취소 사유 <span class="muted">${reasons.length}건</span></h3>
     ${reasons.length?reasons.map(([id,e])=>{const c=e.cs||{};return `<div class="rsn"><span class="num muted">${md(e.date)}</span><b>${esc(e.name||'')}</b><span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>${c.result==='미등록'?csPill('미등록','r'):csPill('취소','r')}<span>${c.reason?esc(c.reason):'<span class="muted">사유 미입력</span>'}</span></div>`}).join(''):'<div class="muted">아직 없습니다.</div>'}
   </div>`;
+  if($('csImp'))$('csImp').onclick=async()=>{const b=$('csImp');b.disabled=true;const set=t=>{b.textContent='⏳ '+t};
+    try{const r=await importIntraSales(set);toast(`인트라넷 매출 ${r.added}건을 넣었습니다.${r.skipped?` (이미 있는 ${r.skipped}건은 건너뜀)`:''}`)}catch(er){toast('불러오지 못했습니다: '+er.message)}
+    b.disabled=false;b.textContent='📥 인트라넷 매출 불러오기 (6월~)';route()};
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
   v.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{csWho=b.dataset.who;csOpen=null;route()});
   v.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{csType=b.dataset.ctype;csOpen=null;route()});
