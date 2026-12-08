@@ -668,7 +668,7 @@ function buildMenu(){
     if(p.id!=='work'){h+=link(p);return}
     // 업무: 드롭다운 (예전 업무일지 탭 + 견적서)
     const op=wkOpen||curPage==='work';
-    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">🗂️ DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')}</div>`});
+    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">🗂️ DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.filter(([k])=>k!=='pgSub'||(S.members[me]||{}).name==='이기건').map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')}</div>`});
   if(amAdmin()){const op=admOpen||curPage==='admin';
     h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">⚙️ 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
   $('menu').innerHTML=h;
@@ -697,7 +697,7 @@ function route(){
   if(page.id==='dashboard'&&curPage!=='dashboard')dashPid=null;
   if((page.id==='calendar'||page.id==='consult'||page.id==='plan')&&curPage!==page.id&&S.periods&&Object.keys(S.periods).length)selPeriod=defaultPeriod();   // 캘린더·매출 리스트도 들어올 때마다 오늘 기준 영업월   // 대시보드로 들어올 때마다 오늘 기준 영업월
   curPage=page.id;
-  if(page.id==='work'&&!WORK_TABS.some(t=>t[0]===workTab))workTab='pgCt';
+  if(page.id==='work'&&(!WORK_TABS.some(t=>t[0]===workTab)||(workTab==='pgSub'&&(S.members[me]||{}).name!=='이기건')))workTab='pgCt';   // 서브멘토는 이기건 팀장만
   if(page.id==='pay')workTab='pgPay';
   if(page.id==='manage'&&!MG_TABS.some(t=>t[0]===workTab))workTab='pgCall';
   if(['dashboard','consult','salesst','plan'].includes(page.id)&&window.KGW&&window.KGW.auto) window.KGW.auto();
