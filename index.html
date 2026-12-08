@@ -1973,6 +1973,9 @@ RENDER.plan=function(v){
   const row=periodRows(pid).find(r=>r.id===who),c=row?row.c:{nw:0,ad:0,rf:0,total:0,net:0},goal=row?row.target:0;
   const L=Object.entries(S.cal[pid]||{}).filter(([,e])=>e.owner===who&&PL_TYPES[e.type]).map(([id,e])=>{const x=expOf(e);
     return {id,e,amt:(+x.amt||0)*10000,pct:x.pct===''||x.pct==null?null:+x.pct,done:plSettled(e),got:plGot(e)}});
+  // 지난 일정은 결과가 완납·COD·미등록(회수는 회수 결과)인 것만 남김 — 결과 없는 지난 일정(취소·노쇼·미입력)은 계획에서 뺌
+  const tdy=todayStr(),keepPast=o=>isCol(o.e)?o.done:['완납','COD','미등록'].includes((o.e.cs||{}).result);
+  L.splice(0,L.length,...L.filter(o=>o.e.date>=tdy?true:keepPast(o)));
   const open=L.filter(o=>!o.done).sort((a,b)=>(a.e.date+(a.e.time||'99'))<(b.e.date+(b.e.time||'99'))?-1:1),dn=L.filter(o=>o.done).sort((a,b)=>(a.e.date+(a.e.time||''))>(b.e.date+(b.e.time||''))?-1:1);
   const potAll=open.reduce((a,o)=>a+o.amt,0),fix=open.filter(o=>o.pct>=100).reduce((a,o)=>a+o.amt,0),exp=open.reduce((a,o)=>a+o.amt*((o.pct||0)/100),0);
   const tot=c.net+exp,gap=goal?goal-tot:null,pa=goal?Math.max(0,Math.min(100,c.net/goal*100)):0,pb=goal?Math.max(0,Math.min(100-pa,exp/goal*100)):0;
