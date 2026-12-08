@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "5팀 영업관리 인트라넷 자동 연결",
+  "version": "1.0",
+  "description": "5팀 영업관리 사이트에서 인트라넷(kegone)을 열면 북마크 없이 업무 메뉴와 자동으로 연결합니다.",
+  "content_scripts": [
+    {"matches": ["https://kegone.koreagroupware.com/*"], "js": ["kegone.js"], "run_at": "document_idle"},
+    {"matches": ["https://sbsmentor.github.io/Kigeonteam/*", "https://sbsmentor.github.io/kigeonteam/*"], "js": ["site.js"], "run_at": "document_start"}
+  ]
+}
