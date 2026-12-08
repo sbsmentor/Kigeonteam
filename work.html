@@ -2968,7 +2968,18 @@ async function cRaw(who){ const r=cRange(), me=ME();
   if(who==='team'){ let all=await fetchList({...r,mine:true,lab:'내 담당 학생'}); for(const n of CTEAM||[]) all=all.concat((await fetchList({...r,type:'EMP',q:n,lab:n+' 담당 학생'})).filter(x=>dec(x.mentor_name||'').trim()===n)); return all; }
   return (await fetchList({...r,type:'EMP',q:who,lab:who+' 담당 학생'})).filter(x=>dec(x.mentor_name||'').trim()===who); }
 // 목록 불러오기 → 전화번호 → 학사일지(오늘 연락 판단)
-async function cLoad(spec){ if(CLOADING) return; CLOADING=true; const bs=[$('cGo'),$('cRe')]; bs.forEach(b=>b.disabled=true); STOP=false; STOP_WHY='';
+const stuSlim=list=>list.map(s=>{const o={};for(const k in s){if(k==='notes')continue;o[k]=s[k];}return o;});
+async function cLoadSnap(who){ if(!(KWIN.snapLoad)){ cSt('이 기기에서는 저장본을 읽을 수 없습니다.',1); return; }
+  cSt('저장본 불러오는 중…'); const s=await KWIN.snapLoad('stu_'+who);
+  if(!s||!s.data||!Array.isArray(s.data.list)){ cSt('집에서 볼 저장본이 없습니다. 회사에서 수강생관리를 한 번 연 뒤 다시 보세요.',1); return; }
+  CS=s.data.list; CSEL=null; $('cPvW').classList.remove('open'); CSC[who]=CS;
+  if(!$('cWho').children.length){ const me=ME(); $('cWho').innerHTML=`<button data-w="me" class="on">${esc(me.name||'나')}</button>`; }
+  drawCall(); const V=CS.filter(s2=>!hLoad().has(String(s2.no)));
+  cSt(`저장본 · ${who==='me'?'내':who} 담당 학생 ${V.length}명 · 오늘 연락 ${V.filter(isDue).length}명 · ${KWIN.snapAgo(s.at)} 저장 · 읽기 전용`); }
+async function cLoad(spec){ if(CLOADING) return;
+  if(!KGW.ready&&!spec.search){ return cLoadSnap(spec.who||'me'); }
+  if(!KGW.ready&&spec.search){ cSt('집에서는 검색이 안 됩니다. 저장해 둔 내 담당 학생만 볼 수 있습니다.',1); return; }
+  CLOADING=true; const bs=[$('cGo'),$('cRe')]; bs.forEach(b=>b.disabled=true); STOP=false; STOP_WHY='';
   try{
     await cTeam();
     const raw=spec.search?await fetchList({...cRange(),type:spec.type,q:spec.q,max:1000,lab:'검색 결과'}):await cRaw(spec.who);
@@ -2986,6 +2997,7 @@ async function cLoad(spec){ if(CLOADING) return; CLOADING=true; const bs=[$('cGo
       k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall(); }
     drawCall(); const H=hLoad(), V=CS.filter(s=>!H.has(String(s.no)));
     if(!spec.search&&spec.who==='me'){ try{ P.localStorage.setItem('kn_home_due',JSON.stringify({d:ymd(new Date()),who:ME().name,n:V.filter(isDue).length,at:Date.now()})); }catch(_){} }   // 홈 '오늘 연락할 수강생'
+    if(!spec.search){ try{ if(KWIN.snapSave) KWIN.snapSave('stu_'+spec.who,{list:stuSlim(CS)}); }catch(_){} }
     cSt(spec.search?`검색 결과 ${CS.length}명`:`${spec.who==='me'?'내':spec.who==='team'?'팀 전체':spec.who} 담당 학생 ${V.length}명${H.size?` (종강으로 옮김 ${CS.length-V.length}명)`:''} · 오늘 연락 ${V.filter(isDue).length}명`);
   }catch(e){ cSt('불러오기 실패: '+(e.message||e),1); }
   finally{ CLOADING=false; bs.forEach(b=>b.disabled=false); } }
@@ -3006,8 +3018,9 @@ let CAUTO=false;
 function cAuto(){ if(CAUTO||!KGW||!KGW.ready||$('pgCall').hidden) return; CAUTO=true; $('cTo').value=$('cTo').value||ymd(new Date()); cLoad({who:'me'}); }
 $('cTo').value=ymd(new Date());
 KWIN.addEventListener('kgw',()=>setTimeout(cAuto,300));
-document.querySelector('.tb[data-tab=pgCall]').addEventListener('click',()=>setTimeout(cAuto,0));
-setTimeout(cAuto,1200);
+document.querySelector('.tb[data-tab=pgCall]').addEventListener('click',()=>setTimeout(()=>{ if(KGW.ready) cAuto(); else if(!CS.length) cLoadSnap('me'); },0));
+document.querySelector('.tb[data-tab=pgCt]').addEventListener('click',()=>{ if(!KGW.ready) setTimeout(()=>{ if(!TS.length) ctLoadSnap(); },0); });
+setTimeout(()=>{ if(KGW.ready) cAuto(); else if(!$('pgCall').hidden&&!CS.length) cLoadSnap('me'); },1200);
 const days=s=>s.last==null?null:Math.round((TODAY0-d0(s.last))/DAY);
 const isDue=s=>s.limit!=null&&s.checked&&!s.err&&(s.last==null||days(s)>=s.limit);
 const fmtD=t=>{const d=new Date(t);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;};
@@ -3763,7 +3776,15 @@ function drawCt(){
     <td class="jl"><div class="ij">${T(o.x.result_memo)||'<span class="mut">-</span>'}</div></td><td class="jl"><div class="ij">${esc(o.src)}</div></td></tr>`).join('')}</tbody></table></div>${L.length?'':'<div class="empty">찾는 DB가 없습니다.</div>'}`;
 }
 $('tQ').oninput=drawCt;
+const ctSlim=o=>({name:o.name,phone:o.phone,res:o.res,subj:o.subj,reg:o.reg,next:o.next,src:o.src,role:o.role,x:{inquiry_no:o.x.inquiry_no,asis_db_no:o.x.asis_db_no,mentor_name1:o.x.mentor_name1,mentor_name2:o.x.mentor_name2,result_memo:o.x.result_memo}});
+async function ctLoadSnap(){ const st=(t,e)=>{$('tStatus').textContent=t;$('tStatus').className='status'+(e?' err':'');};
+  if(!(KWIN.snapLoad)) return st('이 기기에서는 저장본을 읽을 수 없습니다.',1);
+  st('저장본 불러오는 중…'); const s=await KWIN.snapLoad('ct');
+  if(!s||!s.data||!Array.isArray(s.data.ts)||!s.data.ts.length) return st('집에서 볼 저장본이 없습니다. 회사에서 한 번 조회해 주세요.',1);
+  TS=s.data.ts; TSEL=null; $('tPvW').classList.remove('open'); $('tPv').innerHTML=''; drawCt();
+  st(`저장본 · 내 DB ${TS.length}건 · ${KWIN.snapAgo(s.at)} 저장 · 읽기 전용`); }
 $('tGo').onclick=async()=>{ const from=$('tFrom').value,to=$('tTo').value,me=ME(); const st=(t,e)=>{$('tStatus').textContent=t;$('tStatus').className='status'+(e?' err':'');};
+  if(!KGW.ready) return ctLoadSnap();
   if(!from||!to||from>to) return st('기간을 확인해 주세요.',1);
   if(!me.name) return st('인트라넷 로그인 정보를 읽지 못했습니다. 인트라넷에 다시 로그인해 주세요.',1);
   const b=$('tGo'); b.disabled=true; STOP=false; STOP_WHY=''; st('내 문의DB 불러오는 중…');
@@ -3773,6 +3794,7 @@ $('tGo').onclick=async()=>{ const from=$('tFrom').value,to=$('tTo').value,me=ME(
       return {x,name:dec(x.name||''),phone:x.cellphone||'',res:dec(x.result_name||''),subj:dec(x.subject||''),reg:x.reg_date,next:x.counsel_datetime||'',src:dec(x.source_text||''),role:tRole(x,me.name)}; }).sort((a,b)=>(+b.reg||0)-(+a.reg||0));
     TSEL=null; $('tPvW').classList.remove('open'); $('tPv').innerHTML='';
     drawCt(); st(`${from} ~ ${to} 등록 · 내 DB ${TS.length}건 (내가 메인 또는 서브)`);
+    try{ if(KWIN.snapSave) KWIN.snapSave('ct',{from,to,ts:TS.map(ctSlim)}); }catch(_){}
   }catch(e){ st('불러오기 실패: '+(e.message||e),1); }
   finally{ b.disabled=false; } };
 $('tList').onclick=e=>{ const tr=e.target.closest('tr.r'); if(!tr) return; const o=TS.find(o=>tKey(o.x)===tr.dataset.k); if(!o) return; TSEL=o; drawCt(); $('tPvW').classList.add('open'); openMy(o); };
@@ -3798,6 +3820,7 @@ async function openMy(o){
 }
 async function saveMy(o){
   const msg=(c,t)=>{$('tMsg').className='msg '+c;$('tMsg').textContent=t;};
+  if(!KGW.ready) return msg('warn','집에서는 저장할 수 없습니다 (읽기 전용). 회사에서 인트라넷에 연결한 뒤 저장해 주세요.');
   const res=$('tRes').value, code=RESMAP[res], date=$('tDate').value, rm=$('tRm').value.trim(), me=ME();
   const txt=$('tText').value.trim();
   if(!code) return msg('warn','컨택결과를 골라 주세요.');

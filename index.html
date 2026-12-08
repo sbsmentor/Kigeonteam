@@ -1209,7 +1209,8 @@ RENDER.home=function(v){
   const row=pid?(periodRows(pid).find(r=>r.id===me)):null,net=row?row.c.net:0,tg=row?row.target:0,rate=tg>0?net/tg*100:0;
   const dleft=p?Math.round((new Date(p.end)-new Date(t))/864e5):null;
   const rp=(ok,l)=>`<span class="hm-rp${ok?' ok':''}">${ok?'✓ ':''}${l}</span>`;
-  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':'인트라넷 연결 시');
+  const savedHm=((((S.daily||{})[t]||{})[me]||{}).hm)||{};   // 회사에서 저장돼 있던 오늘 값 (집에서 읽기용)
+  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':(savedHm.nct!=null?savedHm.nct+'건':'인트라넷 연결 시'));
   const pdb=HM.pdb&&HM.pdb.d===t&&!HM.pdb.err?HM.pdb.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':'—');
   const lead=amAdmin();
   const team=lead?membersOn(t).filter(([id])=>id!==me):[];
@@ -1226,7 +1227,7 @@ RENDER.home=function(v){
     <div class="hm-k">
       <button class="hm-kc" data-go="calendar">${ic('📅','#3182f6')}<div><small>오늘 일정</small><b>${ev.length}<em>건</em></b><span>남은 ${left}건</span></div></button>
       <button class="hm-kc" data-go="work:pgCt">${ic('📞','#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>오늘 내 권한 DB</span></div></button>
-      <button class="hm-kc" data-go="manage:pgCall">${ic('🎓','#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${due&&due.n?'red':''}">${due?due.n+'<em>명</em>':'—'}</b><span>${due?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
+      <button class="hm-kc" data-go="manage:pgCall">${ic('🎓','#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${(due?due.n:savedHm.due)?'red':''}">${due?due.n+'<em>명</em>':(savedHm.due!=null?savedHm.due+'<em>명</em>':'—')}</b><span>${(due||savedHm.due!=null)?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
       <button class="hm-kc" data-go="daily">${ic('📝','#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>
     </div>
     <div class="hm-r2">
@@ -2339,6 +2340,13 @@ window.KGW.auto=function(){ const K=this; if(K.x()){ if(!K.ready) kgwxHello(); r
 setTimeout(()=>{ if(window.me||typeof me!=='undefined') window.KGW.auto(); },2500);
 // 대시보드·매출계획을 보고 있으면 5분마다 인트라넷 매출 새로 불러옴
 setInterval(()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } },5*60000);   // 인트라넷의 [업무 연결]로 열린 창이면 바로 연결
+
+// ── 집에서 보기(스냅샷): 회사에서 연결됐을 때 자료를 사이트에 저장해 두고, 집에서는 그 저장본을 읽음 ──
+// 인트라넷이 안 열리는 집에서도 내 DB·수강생·콜리스트를 보게 함 (읽기 전용)
+window.snapSave=function(key,data){ try{ if(!db||!me) return; db.ref(ROOT+'/snap/'+me+'/'+key).set({at:Date.now(),data:JSON.stringify(data)}); }catch(e){} };
+window.snapLoad=async function(key){ try{ if(!db||!me) return null; const s=await db.ref(ROOT+'/snap/'+me+'/'+key).get(); const v=s.val(); if(!v) return null; return {at:v.at||0,data:JSON.parse(v.data)}; }catch(e){ return null; } };
+window.snapAgo=function(at){ if(!at) return ''; const m=Math.round((Date.now()-at)/60000); if(m<1)return '방금'; if(m<60)return m+'분 전'; const h=Math.round(m/60); if(h<24)return h+'시간 전'; const d=new Date(at); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+window.kgwOn=()=>!!(window.KGW&&window.KGW.ready);
 function estGo(){}
 RENDER.fee=function(){const f=$('estF');if(f.dataset.on){estGo();return}f.dataset.on='1';
   f.onload=()=>{estGo();try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
