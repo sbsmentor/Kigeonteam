@@ -1832,11 +1832,40 @@ async function ttOpen(no){ const c=(TT_RAW||[]).find(x=>x.class_time_no==no); if
       st.map(s=>{const mn=dec(s.mentor_name||'').replace(/[0-9]+/g,'').trim(); return `<tr class="${isMine(s)?'me':''}"><td>${esc(dec(s.student_name))}<span class="okc" data-ok="${s.student_no}"></span></td><td>${esc(s.enrollment_status_nm||'')}</td><td>${esc(mn)}</td><td>${(s.start_date||'').slice(5).replace('-','/')}~${(s.end_date||'').slice(5).replace('-','/')}</td></tr>`;}).join('')+'</table>':'<div class="empty" style="padding:8px 0">배정된 수강생이 없습니다.</div>';
     ttNoteMarks(c,st.filter(isMine));
   }catch(e){ if(TT_SEL===c.class_time_no){ $('ttStu').textContent='명단을 불러오지 못했습니다: '+e.message; $('ttStu').className='status err'; } } }
-$('ttBody').addEventListener('click',e=>{ const th=e.target.closest('th[data-s]'); if(th){ TT_SORT=th.dataset.s; ttDraw(); return; } const el=e.target.closest('[data-n]'); if(el) ttOpen(el.dataset.n); });
+$('ttBody').addEventListener('click',e=>{ const th=e.target.closest('th[data-s]'); if(th){ TT_SORT=th.dataset.s; ttDraw(); return; } const el=e.target.closest('[data-n]'); if(el&&!el.classList.contains('itc')) ttOpen(el.dataset.n); });
 $('ttPrev').onclick=()=>{ if(TT_TI>0){ TT_TI--; ttLoad(); } };
 $('ttNext').onclick=()=>{ if(TT_TI<TERMS.length-1){ TT_TI++; ttLoad(); } };
 $('ttToday').onclick=()=>{ TT_TI=termNow(); ttLoad(); };
-$('ttBody').addEventListener('click',e=>{ const td=e.target.closest('td.itc[data-n]'); if(td) ttOpen(+td.dataset.n||td.dataset.n); });
+$('ttBody').addEventListener('click',e=>{ const td=e.target.closest('td.itc[data-n]'); if(!td) return; const c=(TT_RAW||[]).find(x=>String(x.class_time_no)===td.dataset.n); if(c) ttRoster(c); });
+// 시간표 반 → 수강생명단 새 탭 (인트라넷 강의시간표의 수강생명단처럼)
+let COURSES=null;
+async function courseMap(){ if(COURSES) return COURSES; COURSES={}; try{ const d=await post('sv/c01/c0102/getCourseNoList/list',{site:'02',placeNo:'6'}); lst(d).forEach(x=>{ const k=x.courseno??x.code, v=x.coursename??x.codename; if(k!=null) COURSES[k]=dec(v||''); }); }catch(e){} return COURSES; }
+function ttRoster(c){
+  const w=window.open('','roster_'+c.class_time_no); if(!w){ $('ttStatus').textContent='팝업이 막혔습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.'; $('ttStatus').className='status err'; return; }
+  w.document.open(); w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수강생명단 - ${esc(ttName(c))}</title><style>
+  *{box-sizing:border-box}body{margin:0;font-family:'Malgun Gothic','Dotum',sans-serif;font-size:12.5px;color:#333;background:#fff}
+  .hd{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #d9dee5;flex-wrap:wrap}.hd h1{font-size:15px;margin:0}
+  .inf{border:1px solid #cfd6df;padding:5px 12px;font-size:12.5px}.inf b{margin-left:10px}.inf b:first-child{margin-left:0}
+  .bd{padding:12px 16px;overflow:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #dfe3e8;padding:8px 7px;text-align:center;white-space:nowrap}
+  th{background:#eff5ff;font-weight:700}.n{color:#1f3aa0;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.n0{color:#1f3aa0}
+  .nm{color:#1a237e;font-weight:800;cursor:pointer}.nm:hover{text-decoration:underline}tr.me td{background:#fff8ec}.e{padding:28px;text-align:center;color:#8b95a1}.er{color:#e53935}
+  .sum{font-size:12.5px;color:#4e5968;margin:0 0 8px}</style></head><body>
+  <div class="hd"><h1>수강생명단</h1><div class="inf"><b>과목 :</b> ${esc(ttName(c))} <b>개강일 :</b> ${c.start_date} <b>시간 :</b> ${c.start_time}~${c.end_time} <b>요일 :</b> ${esc(ttSeq(c))} <b>강의실 :</b> ${esc(ttRoom(c))} <b>강사명 :</b> ${esc(dec(c.teacher_name||''))}</div></div>
+  <div class="bd" id="bd"><div class="e">불러오는 중…</div></div></body></html>`); w.document.close(); w.focus();
+  const D=w.document, bd=()=>D.getElementById('bd'), me=ME().name;
+  (async()=>{ try{ STOP=false;
+      const d=await post('op/b08/b0801/classtime/stu/list',{siteCode:'02',place:6,classTimeNo:c.class_time_no,originalClassTimeNo:c.original_class_time_no,subjectType:c.subject_type,hideExamWait:true});
+      const L=lst(d).filter(x=>x.refund_yn!=='Y'), CM=await courseMap();
+      const S=L.map(x=>({no:x.student_no,app:x.application_no,name:dec(x.student_name||''),status:x.enrollment_status_nm||'',course:CM[x.course_no]||'',subj:dec(x.assigned_subject_name||''),
+        mentor:dec(x.mentor_name||'').replace(/[0-9]+/g,'').trim(),age:x.age,phone:x.smart_phone_masked||'',cnt:+x.academic_journal_count||0,ocnt:+x.opening_journal_count||0,rcnt:+x.refund_journal_count||0,ecnt:+x.education_journal_count||0,jcnt:+x.job_journal_count||0,
+        done:String(x.complete_dates||'').slice(0,16),asg:x.assignment_date?(()=>{const t=new Date(+x.assignment_date);return isNaN(t)?String(x.assignment_date):`${ymd(t)} ${pad(t.getHours())}:${pad(t.getMinutes())}`;})():'',mine:x.my_student_yn==='Y',notes:{}}));
+      try{ const u=await post('sv/c01/student-contact/unmask',{students:S.map(s=>({siteCode:'02',studentNo:s.no})),targets:['phone']}); lst(u).forEach(r=>{ const o=S.find(s=>String(s.no)===String(r.student_no)); if(o&&r.smart_phone) o.phone=r.smart_phone; }); }catch(e){}
+      const nc=(s,v,k)=>k?`<span class="${v?'n':'n0'}" data-jn="${k}" data-s="${s.no}">${v}</span>`:`<span class="n0">${v}</span>`;
+      const mine=S.filter(s=>s.mine||s.mentor===me).length;
+      bd().innerHTML=S.length?`<p class="sum">${S.length}명${mine?` · 내 담당 ${mine}명`:''} · 이름을 누르면 수강생 정보, 일지 수를 누르면 일지 창이 열립니다.</p><table><tr><th>NO</th><th>성명</th><th>원서번호</th><th>학사<br>일지</th><th>개강<br>일지</th><th>환불<br>일지</th><th>교육<br>일지</th><th>취업<br>일지</th><th>나이</th><th>연락처</th><th>담당자</th><th>과정명</th><th>과목명</th><th>상태</th><th>완납일</th><th>수강배정일</th></tr>${S.map((s,i)=>`<tr class="${s.mine||s.mentor===me?'me':''}"><td>${i+1}</td><td><span class="nm" data-stu="${s.no}">${esc(s.name)}</span></td><td>${esc(s.app||'')}</td><td>${nc(s,s.cnt,'1')}</td><td>${nc(s,s.ocnt,'4')}</td><td>${nc(s,s.rcnt,'2')}</td><td>${nc(s,s.ecnt,'3')}</td><td>${nc(s,s.jcnt,'')}</td><td>${s.age??''}</td><td>${esc(s.phone)}</td><td>${esc(s.mentor)}</td><td>${esc(s.course)}</td><td>${esc(s.subj)}</td><td>${esc(s.status)}</td><td>${esc(s.done)}</td><td>${esc(s.asg)}</td></tr>`).join('')}</table>`:'<div class="e">배정된 수강생이 없습니다.</div>';
+      D.getElementById('bd').onclick=ev=>{ const a=ev.target.closest('[data-stu]'), j=ev.target.closest('[data-jn]'); const s=S.find(x=>String(x.no)===String((a||j||{}).dataset&&((a||j).dataset.stu||(a||j).dataset.s))); if(!s) return; if(a) stuPop(s); else jnPop(s,j.dataset.jn); };
+    }catch(e){ bd().innerHTML=`<div class="e er">명단을 불러오지 못했습니다: ${esc(e.message||e)}</div>`; } })();
+}
 $('ttDays').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_DAY=b.dataset.i; ttDraw(); };
 $('ttView').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_V=b.dataset.v; [...$('ttView').children].forEach(x=>x.classList.toggle('on',x===b)); ttDraw(); };
 $('ttDay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_D=b.dataset.d; [...$('ttDay').children].forEach(x=>x.classList.toggle('on',x===b)); ttDraw(); };
