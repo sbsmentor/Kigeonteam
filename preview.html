@@ -393,7 +393,7 @@ header h2 .mbadge{margin-left:8px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--sub2)}
 .chip.on{background:#191f28;border-color:#191f28;color:#fff}.chip:disabled{opacity:.6;cursor:default}
 .csf .inp{height:36px;flex:1;min-width:120px}
-.rsn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f2f4f6;font-size:13px}
+.rsn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f2f4f6;font-size:13px}.rsn.can{cursor:pointer;border-radius:8px;margin:0 -8px;padding:8px}.rsn.can:hover{background:#f5f9ff}.rsn .red{margin-left:auto;color:#b0b8c1;font-size:13px}.rsn.can:hover .red{color:var(--blue)}
 @media (max-width:820px){.csr.h{display:none}}
 .drw-bg{position:fixed;inset:0;background:rgba(15,20,35,.35);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s}
 .drw{position:fixed;top:50%;left:50%;width:520px;max-width:94vw;max-height:84vh;background:#f2f4f6;z-index:46;border-radius:18px;overflow:hidden;transform:translate(-50%,-48%) scale(.97);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .2s ease;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(25,31,40,.28)}   /* 가운데 창 */
@@ -2055,12 +2055,13 @@ RENDER.consult=function(v){
       </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):csView==='day'?`<div class="empty">오늘(${md(tdy)}) 일정이 없습니다.<br><b>영업월로 보기</b>를 누르면 이 영업월 전체가 나옵니다.</div>`:'<div class="empty">이 영업월에 추가·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
   </div>
   <div class="card"><h3>미등록·취소 사유 <span class="muted">${reasons.length}건</span></h3>
-    ${reasons.length?reasons.map(([id,e])=>{const c=e.cs||{};return `<div class="rsn"><span class="num muted">${md(e.date)}</span><b>${esc(e.name||'')}</b><span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>${c.result==='미등록'?csPill('미등록','r'):csPill('취소','r')}<span>${c.reason?esc(c.reason):'<span class="muted">사유 미입력</span>'}</span></div>`}).join(''):'<div class="muted">아직 없습니다.</div>'}
+    ${reasons.length?reasons.map(([id,e,rp])=>{const c=e.cs||{},ed=canEdit(e);return `<div class="rsn${ed?' can':''}"${ed?` data-rsn="${id}" data-pid="${rp}" title="눌러서 사유 쓰기"`:''}><span class="num muted">${md(e.date)}</span><b>${esc(e.name||'')}</b><span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>${c.result==='미등록'?csPill('미등록','r'):csPill('취소','r')}<span class="rtx">${c.reason?esc(c.reason):'<span class="muted">사유 미입력</span>'}</span>${ed?'<span class="red">✎</span>':''}</div>`}).join(''):'<div class="muted">아직 없습니다.</div>'}
   </div>`;
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
   v.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{csWho=b.dataset.who;csOpen=null;route()});
   v.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{csType=b.dataset.ctype;csOpen=null;route()});
   v.querySelectorAll('[data-cview]').forEach(b=>b.onclick=()=>{csView=b.dataset.cview;csOpen=null;route()});
+  v.querySelectorAll('[data-rsn]').forEach(el=>el.onclick=()=>openReason(el.dataset.pid,el.dataset.rsn));
   v.querySelectorAll('.csr[data-cs]').forEach(el=>el.onclick=()=>{const id=el.dataset.cs;if(csOpen===id)return;csOpen=id;csDraft=null;route()});   // 열린 줄은 눌러도 안 닫힘 (닫기 버튼으로만)
   v.querySelectorAll('[data-ct]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openContact(pid,b.dataset.ct)});
   v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const e=(S.cal[pid]||{})[b.dataset.ok];if(!e||!amAdmin())return;const ok=!(e.cs||{}).ok;
@@ -2208,6 +2209,18 @@ async function saveCs(pid,id,e,d){
   want.forEach(([,w])=>ensureCal(periodOf(w.date)));
 }
 
+// ── 미등록·취소 사유 쓰기 ──
+function openReason(pid,id){
+  const e=(S.cal[pid]||{})[id];if(!e||!canEdit(e))return;const c=e.cs||{},k=c.result==='미등록'?'미등록':'취소';
+  openModal(`<h1 style="font-size:18px">${k} 사유</h1><p class="sub">${esc(e.name||'')} · ${md(e.date)} ${esc(e.time||'')} · ${esc((S.members[e.owner]||{}).name||'')}</p>
+    <textarea class="inp ta" id="rsText" rows="5" placeholder="예: 부모님 반대, 비용 부담, 다른 학원 등록">${esc(c.reason||'')}</textarea>
+    <div class="err" id="rsErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">저장</button></div>`,'mid');
+  const ta=$('rsText');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+  $('mCancel').onclick=closeModal;
+  const save=async()=>{const t=$('rsText').value.trim();try{await R(`cal/${pid}/${id}/cs/reason`).set(t||null);await R(`cal/${pid}/${id}/updatedAt`).set(Date.now());closeModal();toast(t?'사유를 저장했습니다.':'사유를 지웠습니다.')}catch(er){$('rsErr').textContent='저장하지 못했습니다: '+er.message}};
+  $('mSave').onclick=save;ta.onkeydown=ev=>{if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey))save()};
+}
 // ── 컨택 (정보파악 양식) ──
 const CT_FIELDS=[
  ['who','*본인확인 및 문의여부 체크',2],
