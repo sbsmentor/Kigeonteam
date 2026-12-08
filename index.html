@@ -56,6 +56,8 @@ body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
+.mt1{padding:0}.mt1h{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line)}.mt1h .mph{width:60px;height:80px;border-radius:10px;object-fit:cover;margin:0;flex:none}.mt1h div small{display:block;font-size:12px;color:#3182f6;font-weight:700}.mt1h div b{font-size:20px}.mt1h .btn{margin-left:auto}
+.mt1t{min-width:0!important}.mt1t th{width:120px}.mt1t td{text-align:left!important;white-space:normal!important;max-width:none!important}
 .mtab{padding:0}.mtab .tblwrap{overflow-x:auto}.mit{border-collapse:collapse;width:100%;min-width:560px}
 .mit th,.mit td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:center;font-size:13.5px;white-space:nowrap}
 .mit tr>th:first-child{width:96px;text-align:left;color:var(--sub2);font-weight:700;background:#f8f9fb}
@@ -1442,11 +1444,12 @@ function phoneInput(el){el.addEventListener('input',()=>{const p=el.selectionSta
 // 영업 캘린더에서 Tab 키 → 내 캘린더 ↔ 팀 캘린더
 // 보고에서 Tab 키 → 출근보고 → 퇴근보고 → 바이럴 보고 (→ 받은 보고: 팀장만) 순서로 넘김, Shift+Tab은 거꾸로
 const repTabs=()=>[['am','출근보고'],['pm','퇴근보고'],['viral','바이럴 보고'],...(((S.members||{})[me]||{}).name==='이기건'?[['close','사업부 마감보고']]:[]),...(amAdmin()?[['inbox','받은 보고']]:[])];   // 사업부 마감보고는 이기건 팀장만
-document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!me||!(['calendar','daily','consult','dashboard','fee'].includes(curPage)||(curPage==='manage'&&['pgCall','pgTt'].includes(workTab))))return;
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!me||!(['calendar','daily','consult','dashboard','fee','mentor'].includes(curPage)||(curPage==='manage'&&['pgCall','pgTt'].includes(workTab))))return;
   if(!$('modal').classList.contains('hidden')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;
   if(curPage==='consult'&&csOpen)return;
   e.preventDefault();
-  if(curPage==='dashboard'){dashTab=dashTab==='br'?'team':'br';route();return}   // 대시보드: 우리 팀 ↔ 지점
+  if(curPage==='dashboard'){dashTab=dashTab==='br'?'team':'br';route();return}
+  if(curPage==='mentor'){const B=[...document.querySelectorAll('[data-mtw]')].map(b=>b.dataset.mtw);if(B.length){const i=Math.max(0,B.indexOf(mtWho));mtWho=B[(i+(e.shiftKey?-1:1)+B.length)%B.length];route()}return}   // 나의 팀: 한 명씩   // 대시보드: 우리 팀 ↔ 지점
   if(curPage==='fee'){try{$('estF').contentWindow.estTabStep(e.shiftKey?-1:1)}catch(_){}return}
   if(curPage==='manage'){try{const w=$('workF').contentWindow;if(workTab==='pgTt')w.ttDayStep();else w.cWhoStep(e.shiftKey?-1:1)}catch(_){}return}   // 시간표: 평일 ↔ 주말   // 수강생관리: 나 → 팀원 → 팀 전체   // 견적서: ① → ② → ③ → ④
   if(curPage==='daily'){const T=repTabs().map(x=>x[0]),i=T.indexOf(repTab);repTab=T[(i+(e.shiftKey?-1:1)+T.length)%T.length];route();return}
@@ -2484,16 +2487,21 @@ const miOf=m=>({...(MI_DEF[m.name]||{}),...(m.info||{})});
 const miHref=u=>/^https?:\/\//i.test(u)?u:'https://'+u;
 const kinHref=k=>{if(!k)return '';const u=(String(k).match(/[?&]u=([^&#]+)/)||[])[1];return u?'https://kin.naver.com/userinfo/answerList.naver?u='+u:(/^https?:/.test(k)?k:'https://kin.naver.com/userinfo/answerList.naver?u='+encodeURIComponent(k))};
 const miShow=u=>String(u).replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,'');
+let mtWho=null;
 RENDER.mentor=function(v){
   const isLead=m=>/팀장/.test(m.role||''),all=membersOn(todayStr()),list=[...all.filter(([,m])=>isLead(m)),...all.filter(([,m])=>!isLead(m))];
   const cell=(f,m)=>{const x=miOf(m),val=x[f]||'';
     if(f==='kinName'){const h=kinHref(m.kin);const t=val||(h?'지식인':'');return t?(h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)):''}
     if(!val)return '';if(MI_LINK.includes(f))return String(val).split(/[\s,]+/).filter(Boolean).map(u=>`<a href="${esc(miHref(u))}" target="_blank" rel="noopener">${esc(miShow(u))}</a>`).join('<br>');return esc(val)};
   const can=id=>amAdmin()||id===me;
-  v.innerHTML=`<div class="card mtab"><div class="tblwrap"><table class="mit">
-    <tr class="nm"><th>담당자</th>${list.map(([id,m])=>`<th class="${id===me?'me':''}">${miOf(m).photo?`<img class="mph" src="${esc(miOf(m).photo)}" alt="">`:`<div class="mph none">${esc((m.name||'').slice(-2))}</div>`}<small>${esc(isLead(m)?'팀장':'멘토')}</small>${esc(m.name)}${can(id)?`<button class="mied" data-mied="${id}" title="수정">✎</button>`:''}</th>`).join('')}</tr>
-    ${MI_F.map(([f,t])=>`<tr><th>${t}</th>${list.map(([,m])=>`<td>${cell(f,m)}</td>`).join('')}</tr>`).join('')}
-  </table></div></div>`;
+  // 한 명씩: 이름 버튼(영업 캘린더 내/팀 캘린더와 같은 모양) · 누르거나 Tab 키로 다음 사람
+  if(!mtWho||!list.some(([id])=>id===mtWho))mtWho=(list.find(([id])=>id===me)||list[0]||[])[0];
+  const cur=list.find(([id])=>id===mtWho);
+  v.innerHTML=`<div class="seg" style="margin-bottom:14px">${list.map(([id,m])=>`<button class="${id===mtWho?'on':''}" data-mtw="${id}">${esc(m.name)}</button>`).join('')}</div>
+  ${cur?(([id,m])=>`<div class="card mtab mt1"><div class="mt1h">${miOf(m).photo?`<img class="mph" src="${esc(miOf(m).photo)}" alt="">`:`<div class="mph none">${esc((m.name||'').slice(-2))}</div>`}
+      <div><small>${esc(isLead(m)?'팀장':'멘토')}</small><b>${esc(m.name)}</b></div>${can(id)?`<button class="btn ghost sm" data-mied="${id}">✎ 수정</button>`:''}</div>
+    <table class="mit mt1t">${MI_F.map(([f,t])=>`<tr><th>${t}</th><td>${cell(f,m)||'<span class="muted">-</span>'}</td></tr>`).join('')}</table></div>`)(cur):'<div class="card"><div class="empty">팀원이 없습니다.</div></div>'}`;
+  v.querySelectorAll('[data-mtw]').forEach(b=>b.onclick=()=>{mtWho=b.dataset.mtw;route()});
   v.querySelectorAll('[data-mied]').forEach(b=>b.onclick=()=>{const id=b.dataset.mied,m=S.members[id],x=miOf(m);
     let photo=x.photo||'';
     openModal(`<h3>${esc(m.name)} 정보 수정</h3><div class="miph"><div id="miPv"></div><div class="miphb"><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">사진 고르기<input type="file" id="miFile" accept="image/*" hidden></label><button class="btn ghost sm" id="miRm" type="button">사진 빼기</button></div></div><div class="mied-g">${MI_F.map(([f,t])=>(MI_LINK.includes(f)?`<label>${t}</label><div class="mimul" data-mf="${f}">${(String(x[f]||'').split(/[\s,]+/).filter(Boolean).concat(x[f]?[]:['']).map(u=>`<input class="inp" value="${esc(u)}">`).join(''))}</div>`:`<label>${t}${f==='kinName'?' (표시 이름)':''}</label><input class="inp" data-mf="${f}" value="${esc(x[f]||'')}">`)).join('')}</div>
