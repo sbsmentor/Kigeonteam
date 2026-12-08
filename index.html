@@ -848,7 +848,7 @@ async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
     // 지점(강남 전체) 영업기준 합계(참조용): 영업월 전체 행의 수납액·환불액 합 — 사업부 마감보고와 같은 계산
     const sumR=L=>({pay:L.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:L.reduce((a,x)=>a+(+x.return_amount_all||0),0)});
     const t0=todayStr(), br={sl:{f:p.start,t:(p.start<=t0&&t0<=p.end)?t0:p.end,...sumR((j.data&&j.data.rows)||[])}};
-    INTRA[pid]={at:Date.now(),by,br}; try{ R('intraSales/'+pid).set(INTRA[pid]).catch(()=>{}); }catch(_){} }
+    INTRA[pid]={at:r.fromSnap||Date.now(),by,br}; if(!r.fromSnap) try{ R('intraSales/'+pid).set(INTRA[pid]).catch(()=>{}); }catch(_){} }
   catch(e){ INTRA_FAIL[pid]=Date.now(); }
   finally{ delete INTRA_ING[pid]; if(curPage==='dashboard'||curPage==='plan') rerender(); } }
 window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } });
@@ -860,7 +860,7 @@ const decH=x=>{const t=document.createElement('textarea');t.innerHTML=x||'';retu
 async function intraPost(path,body){const r=await window.KGW.fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');return j.data}
 async function importIntraSales(prog){
-  const K=window.KGW;if(!K)throw new Error('인트라넷 연결 기능이 없습니다');if(!K.ready){K.auto&&K.auto();await K.wait()}
+  const K=window.KGW;if(!K)throw new Error('인트라넷 연결 기능이 없습니다');if(!K.ready&&!apiOffline()){K.auto&&K.auto();await K.wait()}
   const today=todayStr(),ps=sortedPeriods().filter(([,p])=>p.end>=IMP_FROM&&p.start<=today);let added=0,skipped=0;
   for(const [pid,p] of ps){
     await new Promise(res=>{ensureCal(pid);const t0=Date.now(),w=()=>S.cal[pid]!=null||Date.now()-t0>15000?res():setTimeout(w,200);w()});
@@ -1172,8 +1172,8 @@ async function brmLoad(ym,force){const K=window.KGW;if(!K||BRM_ING[ym])return;if
     const r=await K.fetch('/api/op/sl/sl0a03/person/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:f,toDate:t,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
     const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');
     const L=(j.data&&j.data.rows)||[],by={};L.forEach(x=>{const n=String(x.employee_name||'').replace(/\d+$/,'').trim();if(n)by[n]={pay:(by[n]?by[n].pay:0)+(+x.payed_amount||0),ret:(by[n]?by[n].ret:0)+(+x.return_amount_all||0)}});
-    BRM[ym]={at:Date.now(),f,t,pay:L.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:L.reduce((a,x)=>a+(+x.return_amount_all||0),0),by};
-    try{R('intraSales/br_'+ym).set(BRM[ym]).catch(()=>{})}catch(_){}}
+    BRM[ym]={at:r.fromSnap||Date.now(),f,t,pay:L.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:L.reduce((a,x)=>a+(+x.return_amount_all||0),0),by};
+    if(!r.fromSnap)try{R('intraSales/br_'+ym).set(BRM[ym]).catch(()=>{})}catch(_){}}
   catch(e){BRM[ym]=Object.assign({},BRM[ym]||{},{err:e.message})}
   finally{delete BRM_ING[ym];if(curPage==='dashboard'&&dashTab==='br')rerender()}}
 const dashTabsH=()=>`<div class="seg dseg"><button class="${dashTab==='team'?'on':''}" data-dtab="team">우리 팀</button><button class="${dashTab==='br'?'on':''}" data-dtab="br">지점</button></div>`;
@@ -1206,13 +1206,13 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
 // ══════════ 홈 (로고 누르면 · 첫 화면) — 각자 오늘 할 일 · 내 숫자 · 바로가기 · (팀장) 팀원 오늘 현황 ══════════
 const HM={nct:null,pdb:null,ing:{}};
 const hmNm=n=>String(n||'').replace(/\d+$/,'').trim();
-async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(window.KGW&&window.KGW.ready))return;if(HM.nct&&HM.nct.d===t&&Date.now()-HM.nct.at<5*60000)return;HM.ing.nct=1;
+async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.nct&&HM.nct.d===t&&Date.now()-HM.nct.at<5*60000)return;HM.ing.nct=1;
   try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
     const n=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}).length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
-    HM.nct={d:t,n,at:Date.now()};try{R(`daily/${t}/${me}/hm/nct`).set(n).catch(()=>{})}catch(_){}}
+    HM.nct={d:t,n,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm/nct`).set(n).catch(()=>{})}catch(_){}}
   catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
-async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&window.KGW.ready))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
+async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
   try{const g=await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02',placeNo:'',domainGrpNo:'',domainGubun:'',url:''});const D=new Map();((g&&g.list)||[]).forEach(x=>{if(hmNm(x.user_name)===nm&&!D.has(x.domain_no))D.set(x.domain_no,x.url)});
     const seen=new Set(),from=t.slice(0,8)+'01';
     for(const [no,url] of D){const d=await intraPost('st/a02/search/getInqDbList',{siteCode:'02',placeNo:'',dateType:'01',startDate:from+' 00:00:00',endDate:t+' 23:59:59',domainGrpNo:'',domainGubun:'',domainNo:no,domain:url,dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,excludeLongProspect:null,userSiteCode:'02',ownSiteCrossPlace:'',page:1,length:500,skipCount:'Y'});((d&&d.list)||[]).forEach(r=>seen.add(r.inquiry_no+'_'+r.asis_db_no))}
@@ -1693,7 +1693,7 @@ const JL={};   // inq번호 → {at,list}
 async function inqJournals(e,force){
   const K=window.KGW,no=String(e.inq||'');if(!no)return null;
   const c=JL[no];if(c&&!force&&Date.now()-c.at<300000)return c.list;
-  if(!K.ready)throw new Error('인트라넷에 연결되면 볼 수 있습니다 (회사 PC · 자동연결)');
+  if(!K.ready&&!apiOffline())throw new Error('인트라넷에 연결되면 볼 수 있습니다 (회사 PC · 자동연결)');
   const tryA=[...new Set([String(e.inqA||''),'1','2'].filter(Boolean))];let last='';
   for(const a of tryA){const r=await K.fetch('/api/st/a02/search/getInqDbDtlInfo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inquiry_no:+no,asis_db_no:+a,site_code:'02',place_no:6})});
     let j=null;try{j=await r.json()}catch(x){}
@@ -2246,6 +2246,15 @@ const KGW_BM=`javascript:(()=>{const O='${location.origin}';if(!/kegone\\.koreag
 const KGW_BM_M=`javascript:(()=>{const O='${location.origin}',U=O+'${location.pathname}?m=kg#home';if(!/kegone\\.koreagroupware\\.com$/.test(location.hostname)){alert('인트라넷(kegone) 화면에서 눌러 주세요.');return}if(!localStorage.getItem('accessToken')){alert('인트라넷에 먼저 로그인한 뒤 다시 눌러 주세요.');return}const st=()=>{const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^kn_/.test(k))s[k]=localStorage.getItem(k)}return s};const hi=()=>({t:'kgw-ready',user:localStorage.getItem('user'),store:st()});if(!window.__kgwOn){window.__kgwOn=1;addEventListener('message',async e=>{if(e.origin!==O)return;const d=e.data||{};if(d.t==='kgw-hello'){e.source.postMessage(hi(),O);return}if(d.t!=='kgw-req'||!/^\\/api\\//.test(d.url))return;const o=d.opt||{},h=Object.assign({},o.headers||{},{Authorization:'Bearer '+(localStorage.getItem('accessToken')||'')});let b=o.body;if(o.fd){b=new FormData();o.fd.forEach(x=>x[2]?b.append(x[0],x[1],x[2]):b.append(x[0],x[1]))}try{const r=await fetch(d.url,{method:o.method||'GET',headers:h,body:b});e.source.postMessage({t:'kgw-res',id:d.id,status:r.status,body:await r.text()},O)}catch(x){e.source.postMessage({t:'kgw-res',id:d.id,status:0,err:String(x)},O)}})}let v=document.querySelector('meta[name=viewport]');if(!v){v=document.createElement('meta');v.name='viewport';document.head.appendChild(v)}v.content='width=device-width,initial-scale=1,viewport-fit=cover';if(!document.getElementById('__kgwF')){const f=document.createElement('iframe');f.id='__kgwF';f.src=U;f.allow='clipboard-write; clipboard-read';f.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100%;border:0;margin:0;z-index:2147483647;background:#fff';document.body.appendChild(f);document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden'}})()`;
 const KG_FRAMED=(()=>{try{return new URLSearchParams(location.search).get('m')==='kg'&&window.parent!==window}catch(e){return false}})();
 const KG_MOB=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820;
+// 저장해도 되는 '조회' 요청만 (저장·수정·연락처 열람은 저장 안 함)
+const apiReadable=(u,m)=>{u=String(u);if(/\/save\/|unmask|class-assignments\/general/i.test(u))return false;if(/visit-journals/.test(u))return m==='GET';return m==='GET'||m==='POST'};
+const apiNorm=b=>String(b||'').replace(/\d{4}-?\d{2}-?\d{2}/g,'D');   // 날짜만 다른 같은 조회는 마지막 저장본으로
+const apiKey=(u,b)=>{let h=2166136261;const x=String(u)+'|'+String(b);for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return 'a'+(h>>>0).toString(36)+x.length.toString(36)};
+const apiOffline=()=>{const K=window.KGW;return !!K&&!K.ready&&((KG_MOB()&&!K.ext())||K.xNoLogin)};
+const API_MEM={};
+async function apiGet(k){if(!k||!db||!me)return null;if(API_MEM[k])return API_MEM[k];try{const v=(await db.ref(ROOT+'/snap/'+me+'/api/'+k).get()).val();if(v&&v.b){API_MEM[k]=v;return v}}catch(e){}return null}
+function apiPut(k1,k2,u,t){try{if(!db||!me||!t||t.length>3e6)return;const now=Date.now(),o=API_MEM[k1];if(o&&o.b===t&&now-o.at<10*60000)return;   // 같은 내용은 10분에 한 번만
+  const v={at:now,u:String(u).slice(0,120),b:t};API_MEM[k1]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k1).set(v).catch(()=>{});if(k2&&k2!==k1){API_MEM[k2]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k2).set(v).catch(()=>{})}}catch(e){}}
 window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
   me:()=>me||'x',user(){return this._user||'{}'},
   emit(){window.dispatchEvent(new Event('kgw'))},
@@ -2268,7 +2277,18 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
     $('kgwNo').onclick=closeModal;$('kgwOpen').onclick=()=>{this.win=window.open(KG_ORIGIN+'/','kgw');closeModal()}},
   hello(w){try{w&&w.postMessage({t:'kgw-hello'},KG_ORIGIN)}catch(e){}},
   wait(){if(!KG_FRAMED&&KG_MOB()&&!this.ext()&&!this.ready){if(!this._asked){this._asked=1;this.open()}return Promise.reject(new Error('휴대폰에서는 인트라넷에 연결하지 않습니다 (회사 PC에서 해 주세요)'))}if(this.ready&&(this.mode==='x'||(this.win&&!this.win.closed)))return Promise.resolve();if(this.ready){this.ready=false;this.emit()}if(!this._asked){this._asked=1;this.open()}return new Promise(r=>this.q.push(r))},
-  async fetch(url,opt){opt=opt||{};await this.wait();
+  // ── 인트라넷 응답 저장(휴대폰·집에서 보기): 회사에서 불러온 조회 결과를 사이트에 저장, 연결이 없으면 저장본으로 답함 ──
+  async fetch(url,opt){opt=opt||{};const meth=(opt.method||'GET').toUpperCase(),bd=typeof opt.body==='string'?opt.body:(opt.body==null?'':null);
+    const ok=bd!==null&&apiReadable(url,meth),k1=ok?apiKey(url,bd):null,k2=ok?apiKey(url,apiNorm(bd)):null;
+    if(!this.ready&&apiOffline()){
+      if(!ok)throw new Error('휴대폰·집에서는 저장·수정할 수 없습니다 (회사 PC에서 해 주세요)');
+      const sv=(await apiGet(k1))||(await apiGet(k2));
+      if(sv){window.__apiSnapAt=sv.at;return {status:200,ok:true,fromSnap:sv.at,text:async()=>sv.b,json:async()=>JSON.parse(sv.b)}}
+      throw new Error('저장된 자료가 없습니다. 회사 PC에서 이 화면을 한 번 열면 저장됩니다.');}
+    const r=await this._fetch(url,opt);
+    if(ok&&r&&r.status===200){const t=await r.text();apiPut(k1,k2,url,t);return {status:r.status,ok:true,text:async()=>t,json:async()=>JSON.parse(t)}}
+    return r},
+  async _fetch(url,opt){opt=opt||{};await this.wait();
     // 업무 화면(iframe)에서 만든 FormData·파일은 다른 창 것이라 instanceof로는 못 알아봄 → 종류 이름으로 확인
     const tag=x=>Object.prototype.toString.call(x),isFD=x=>tag(x)==='[object FormData]',isBlob=x=>tag(x)==='[object Blob]'||tag(x)==='[object File]';
     if(this.mode==='x'){ const id=++this.seq,o={method:opt.method||'GET',headers:opt.headers||{}};
@@ -2368,7 +2388,7 @@ setInterval(()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPa
 window.snapSave=function(key,data){ try{ if(!db||!me) return; db.ref(ROOT+'/snap/'+me+'/'+key).set({at:Date.now(),data:JSON.stringify(data)}); }catch(e){} };
 window.snapLoad=async function(key){ try{ if(!db||!me) return null; const s=await db.ref(ROOT+'/snap/'+me+'/'+key).get(); const v=s.val(); if(!v) return null; return {at:v.at||0,data:JSON.parse(v.data)}; }catch(e){ return null; } };
 window.snapAgo=function(at){ if(!at) return ''; const m=Math.round((Date.now()-at)/60000); if(m<1)return '방금'; if(m<60)return m+'분 전'; const h=Math.round(m/60); if(h<24)return h+'시간 전'; const d=new Date(at); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
-window.kgwOn=()=>!!(window.KGW&&window.KGW.ready);
+window.kgwOn=()=>!!(window.KGW&&window.KGW.ready);window.apiOffline=apiOffline;
 function estGo(){}
 RENDER.fee=function(){const f=$('estF');if(f.dataset.on){estGo();return}f.dataset.on='1';
   f.onload=()=>{estGo();try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');

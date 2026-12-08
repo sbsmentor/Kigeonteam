@@ -1763,7 +1763,8 @@ function get(path){return req('GET',path);}
 function req(method,path,body,form){
   const run=async()=>{
     if(STOP) throw new Error('중지됨 — '+STOP_WHY);
-    const wait=lastReq+GAP-Date.now(); if(wait>0) await sleep(wait); lastReq=Date.now();
+    const offl=!KGW.ready&&KWIN.apiOffline&&KWIN.apiOffline();   // 휴대폰·집: 저장본에서 읽으니 간격 없이 바로
+    if(!offl){ const wait=lastReq+GAP-Date.now(); if(wait>0) await sleep(wait); lastReq=Date.now(); }
     const tok=P.localStorage.getItem('accessToken')||'';
     const opt={method,headers:{'Authorization':'Bearer '+tok}};
     if(method==='GET'){} else if(form) opt.body=form; else {opt.headers['Content-Type']='application/json'; opt.body=JSON.stringify(body);}
@@ -3905,7 +3906,7 @@ $('gcYes').onclick=async()=>{
 document.querySelector('.tb[data-tab=pgCal]').click();   // 시작 탭: 일정
 
 // 인트라넷 연결 상태
-(function(){const el=document.getElementById('kgwSt');const d=()=>{const on=KGW&&KGW.ready;el.className='kgwst '+(on?'on':'off');el.textContent=on?'● 인트라넷 연결됨':'○ 인트라넷 연결 안 됨 · 눌러서 연결';el.onclick=on?null:()=>KGW.open()};d();KWIN.addEventListener('kgw',d)})();
+(function(){const el=document.getElementById('kgwSt');const d=()=>{const on=KGW&&KGW.ready;el.className='kgwst '+(on?'on':'off');const off=!on&&KWIN.apiOffline&&KWIN.apiOffline();el.textContent=on?'● 인트라넷 연결됨':off?'○ 저장본 보기 (회사에서 불러온 자료 · 읽기 전용)':'○ 인트라넷 연결 안 됨 · 눌러서 연결';el.onclick=on||off?null:()=>KGW.open()};d();KWIN.addEventListener('kgw',d)})();
 
 if(ONLY){ document.documentElement.classList.add('only'); const b=document.querySelector('.tb[data-tab="'+ONLY+'"]'); if(b) b.click(); const st=document.getElementById('kgwSt'); if(st) st.remove(); window.spInit=spInit; }
 </script></body></html>
