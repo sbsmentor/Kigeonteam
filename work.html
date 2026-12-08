@@ -239,7 +239,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .itb{border-collapse:collapse;width:100%;min-width:1180px;font-size:12.5px;color:#333}
 .itb th{position:sticky;top:-12px;z-index:1;background:#f3f5f8;border:1px solid #dde2e8;padding:9px 6px;font-weight:700;color:#333;white-space:nowrap;text-align:center}
 .itb td{border:1px solid #e6e9ee;padding:8px 6px;text-align:center;white-space:nowrap;background:#fff}
-.itb tr[data-no]{cursor:pointer}.itb tr[data-no]:hover td{background:#f5f9ff}
+.itb tr[data-no]{cursor:default}.itb a.ilk{text-decoration:none;color:inherit}.itb a.ilk:hover{text-decoration:underline}.itb tr[data-no]:hover td{background:#f5f9ff}
 .itb tr.cur td{background:#fff4e8}
 .itb .ck{width:15px;height:15px;margin:0;vertical-align:middle;cursor:pointer}
 .itb .ap{color:#2b3aa0;font-weight:800}
@@ -2530,7 +2530,7 @@ async function lastNote(no,ext){
   return (d&&d.list)||[];
 }
 const toS=x=>({no:x.student_no,app:x.application_no,name:dec(x.student_name),status:x.student_status_name||'',limit:classify(x),
-  rem:+x.remaining_subject_count||0,remNames:dec(x.remaining_subject_names||''),balance:+x.balance||0,course:dec(x.course_name||''),dept:dec(x.department_name||''),reg:x.reg_date||'',
+  rem:+x.remaining_subject_count||0,remNames:dec(x.remaining_subject_names||''),balance:+x.balance||0,total:+x.total_amount||0,paid:+x.paid_amount||0,course:dec(x.course_name||''),dept:dec(x.department_name||''),reg:x.reg_date||'',
   cnt:+x.academic_journal_count||0,ecnt:+x.education_journal_count||0,ocnt:+x.opening_journal_count||0,rcnt:+x.refund_journal_count||0,last:null,notes:{},checked:false,phone:x.smart_phone_masked||'',
   by:String(x.birthday_masked||'').slice(0,4),bd:String(x.birthday_masked||''),age:x.age,todayNote:x.today_note_yn==='Y',unpaid:x.unpaid_flag_yn==='Y',stage:x.student_stage||'',mentor:dec(x.mentor_name||'')});
 // 담당: 나 · 팀원 · 팀 전체 (팀원은 인트라넷 매출관리의 내 팀 명단)
@@ -2656,6 +2656,8 @@ function jnPop(s,k){ const J=JN[k]; const w=window.open('','jn_'+s.no+'_'+k,'wid
       else msg('저장 요청은 끝났지만 목록에서 확인되지 않았습니다. 인트라넷에서 직접 확인해 주세요.','er');
     }catch(e){ msg('저장 실패: '+(e.message||e),'er'); } finally{ b.disabled=false; } };
 }
+// 인트라넷 수강생 화면 주소 (tab1 수강생정보=원서 · tab2 수강정보)
+const KLK=(s,t)=>`https://kegone.koreagroupware.com/sv/c01/c010201?studentNo=${s.no}&site=02&placeNo=6&activeTab=${t}&applicationNo=${s.app||''}`;
 function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
@@ -2673,22 +2675,22 @@ function drawCall(){
       cSt(restore?`${n}명을 종강에서 뺐습니다. (수료 학생은 그대로 종강에 남습니다)`:`${n}명을 종강으로 옮겼습니다. (이 PC 목록에서만 · 인트라넷 정보는 그대로)`); }; }
   const reg=v=>{ if(v==null||v==='') return '-'; const n=+v; return (!isNaN(n)&&n>1e11)?fmtD(n).replace(/\./g,'-'):String(v).slice(0,10); };
   const nc=(v,k)=>`<span class="${v?'n':'n0'} jn" data-jn="${k}" title="새 창으로 보기">${v}</span>`;
-  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th>${CMODE==='search'||CWHO!=='me'?'<th>담당</th>':''}<th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>나이</th><th>연락처</th><th>등록일</th><th>잔액</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
+  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th>${CMODE==='search'||CWHO!=='me'?'<th>담당</th>':''}<th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>나이</th><th>연락처</th><th>등록일</th><th>총 수강료</th><th>수납액</th><th>잔액</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
     const lastTd=s.err?`<span class="due" title="${esc(s.err)}">확인 실패</span>`:s.limit==null?'<span class="dim">-</span>':s.last==null?(s.checked?'<span class="due">없음</span>':'<span class="dim">확인 중</span>'):`${fmtD(s.last)} <span class="${dd>=s.limit?'due':'dim'}">(${dd===0?'오늘':dd+'일 전'})</span>`;
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
-      <td class="ap">${esc(s.app||'-')}</td>
-      <td>${s.status==='신규'?'<span class="sin">신</span>':''}<span class="nm">${esc(s.name)}</span></td>
+      <td class="ap"><a class="ilk" href="${KLK(s,'tab1')}" target="_blank" title="원서(수강생정보) 새 탭">${esc(s.app||'-')}</a></td>
+      <td>${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="${KLK(s,'tab2')}" target="_blank" title="수강정보 새 탭">${esc(s.name)}</a></td>
       ${CMODE==='search'||CWHO!=='me'?`<td>${esc(s.mentor||'-')}</td>`:''}<td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
       <td>${esc(s.status||'-')}</td><td>${esc(ageOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
-      <td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
+      <td class="rt">${(s.total||0).toLocaleString()}</td><td class="rt">${(s.paid||0).toLocaleString()}</td><td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty">해당하는 학생이 없습니다.</div>';
   if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
 $('cChips').onclick=e=>{const f=e.target.dataset.f; if(f){CF=f; drawCall();}};
 $('cList').onclick=async e=>{ const jn=e.target.closest('[data-jn]'); if(jn){ const tr=jn.closest('tr[data-no]'), st=tr&&CS.find(x=>String(x.no)===tr.dataset.no); if(st) jnPop(st,jn.dataset.jn); return; }
   if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
-  const el=e.target.closest('tr[data-no]'); if(!el) return; const s=CS.find(x=>String(x.no)===el.dataset.no); if(!s) return; CSEL=s; drawCall(); $('cPvW').classList.add('open'); $('cPv').scrollTop=0; await openCall(s);};
+  };   // 줄을 눌러도 창은 열지 않음 (원서·성명은 인트라넷 새 탭, 일지 수는 일지 창)
 const cPvClose=()=>{ $('cPvW').classList.remove('open'); CSEL=null; drawCall(); };
 $('cPvX').onclick=cPvClose;
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('cPvW').classList.contains('open')&&!document.querySelector('.show')) cPvClose(); });
@@ -2707,7 +2709,7 @@ async function attRecent(no){ if(ATT[no]) return ATT[no]; const b={site_code:'02
 async function openCall(s){
   JSEL='1';
   const ago=t=>{ if(!t) return ''; const d=Math.floor((Date.now()-t)/864e5); return d<=0?'오늘':`${d}일 전`; };
-  const LK=t=>`/sv/c01/c010201?studentNo=${s.no}&site=02&placeNo=6&activeTab=${t}&applicationNo=${s.app||''}`;
+  const LK=t=>`https://kegone.koreagroupware.com/sv/c01/c010201?studentNo=${s.no}&site=02&placeNo=6&activeTab=${t}&applicationNo=${s.app||''}`;
   const mg=!!mgGet()[s.no];
   $('cPv').innerHTML=`<div class="cd"><div class="sc"><div>
       <h2>${esc(s.name)}</h2>
