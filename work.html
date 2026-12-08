@@ -407,7 +407,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgMv .mvres{margin:10px 0 0 27px;font-size:13px;font-weight:800}#pgMv .mvres.ok{color:#16a974}#pgMv .mvres.er{color:#f04452}
 /* ── DB생성 (그룹 색 띠 카드) ── */
 #pgGen .list{width:auto}
-#pgCt .list{width:640px;overflow:auto}
+#pgCt .list{width:auto;overflow:auto}
 #pgCt .mdt{width:100%;border-collapse:collapse;font-size:13px}#pgCt .mdt th{position:sticky;top:-14px;background:#f9fafb;color:#4e5968;font-weight:700;padding:8px 6px;border-bottom:1px solid #e5e8eb;white-space:nowrap;text-align:center;z-index:1}
 #pgCt .mdt td{padding:8px 6px;border-bottom:1px solid #f2f4f6;text-align:center;vertical-align:middle;color:#333d4b}#pgCt .mdt td.l{text-align:left}
 #pgCt .mdt tr.r{cursor:pointer}#pgCt .mdt tr.r:hover td{background:#f5f9ff}#pgCt .mdt tr.r.sel td{background:#e8f1ff}
@@ -430,23 +430,23 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgGen .gmeta span+span:before{content:'·';margin-right:10px;color:#d1d6db}
 @media (max-width:760px){#pgMv .mvgrid{grid-template-columns:1fr}#pgMv .mvroute{flex-wrap:wrap}#pgMv .mvbtns{margin-left:0}#pgGen .list{width:auto}}
 
-/* 일자변경·DB생성: 인트라넷 DB목록 같은 표 */
+/* 일자변경·DB생성·컨택: 인트라넷 DB목록 같은 표 */
 #pgMv .mvbar{display:flex;gap:18px;align-items:center;font-size:14px;color:#4e5968;margin:0 0 10px 2px}#pgMv .mvbar b{color:#191f28;font-size:16px}#pgMv .mvbar b.on{color:#3182f6}
-#pgMv .idbw,#pgGen .idbw{background:#fff;border:1px solid #e3e6ea;border-radius:12px;overflow:auto}
-#pgMv .idb,#pgGen .idb{width:100%;border-collapse:collapse;font-size:13px;color:#333;min-width:1200px}
-#pgMv .idb th,#pgGen .idb th{position:sticky;top:0;background:#f5f7fa;color:#333;font-weight:700;padding:10px 8px;border-bottom:1px solid #dfe3e8;border-right:1px solid #eceff2;white-space:nowrap;text-align:center;z-index:1}
-#pgMv .idb td,#pgGen .idb td{padding:8px 8px;border-bottom:1px solid #eceff2;border-right:1px solid #f2f4f6;vertical-align:middle}
-#pgMv .idb td.c,#pgGen .idb td.c{text-align:center;white-space:nowrap}
-#pgMv .idb tr,#pgGen .idb tr{cursor:pointer}#pgMv .idb tbody tr:hover td,#pgGen .idb tbody tr:hover td{background:#f8fbff}#pgMv .idb tr.pick td,#pgGen .idb tr.pick td{background:#f3f8ff}#pgMv .idb tr.ok td,#pgGen .idb tr.ok td{opacity:.55}
-#pgMv .idb td.nm,#pgGen .idb td.nm{white-space:nowrap;text-align:center}#pgMv .idb td.nm b,#pgGen .idb td.nm b{color:#2f5bd8;font-weight:700}#pgMv .idb td.nm small,#pgGen .idb td.nm small{color:#8b95a1;margin-left:3px;font-size:11.5px}
-#pgMv .idb td.sj,#pgGen .idb td.sj{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pgMv .idb td.jl,#pgGen .idb td.jl{min-width:360px;max-width:520px;font-size:12.5px;line-height:1.5}
-#pgMv .idb .ij,#pgGen .idb .ij{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgMv .idb .ij.more,#pgGen .idb .ij.more{display:none}#pgMv .idb td.jl.open .ij,#pgGen .idb td.jl.open .ij{white-space:normal}#pgMv .idb td.jl.open .ij.more,#pgGen .idb td.jl.open .ij.more{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed #e5e8eb}
-#pgMv .idb .ir,#pgGen .idb .ir{font-weight:700;color:#4e5968}#pgMv .idb .inx,#pgGen .idb .inx{color:#3182f6;font-weight:600}#pgMv .idb .im,#pgGen .idb .im{color:#555}
-#pgMv .idb .imore,#pgGen .idb .imore{font-size:12px;color:#3182f6;font-weight:700;text-decoration:none}
-#pgMv .idb .okt,#pgGen .idb .okt{color:#16a974}#pgMv .idb .mut,#pgGen .idb .mut{color:#8b95a1}#pgMv .idb .bad,#pgGen .idb .bad{color:#f04452}
-#pgMv .idb input[type=checkbox],#pgGen .idb input[type=checkbox]{width:16px;height:16px;accent-color:#3182f6}
-#pgGen .idb{min-width:1250px}#pgGen .idb td.jl{min-width:260px;white-space:normal}#pgGen .idb td.jl .ij{white-space:normal}#pgGen .chips{top:-12px}
+#pgMv .idbw,#pgGen .idbw,#pgCt .idbw{background:#fff;border:1px solid #e3e6ea;border-radius:12px;overflow:auto}
+#pgMv .idb,#pgGen .idb,#pgCt .idb{width:100%;border-collapse:collapse;font-size:13px;color:#333;min-width:1200px}
+#pgMv .idb th,#pgGen .idb th,#pgCt .idb th{position:sticky;top:0;background:#f5f7fa;color:#333;font-weight:700;padding:10px 8px;border-bottom:1px solid #dfe3e8;border-right:1px solid #eceff2;white-space:nowrap;text-align:center;z-index:1}
+#pgMv .idb td,#pgGen .idb td,#pgCt .idb td{padding:8px 8px;border-bottom:1px solid #eceff2;border-right:1px solid #f2f4f6;vertical-align:middle}
+#pgMv .idb td.c,#pgGen .idb td.c,#pgCt .idb td.c{text-align:center;white-space:nowrap}
+#pgMv .idb tr,#pgGen .idb tr,#pgCt .idb tr{cursor:pointer}#pgMv .idb tbody tr:hover td,#pgGen .idb tbody tr:hover td,#pgCt .idb tbody tr:hover td{background:#f8fbff}#pgMv .idb tr.pick td,#pgGen .idb tr.pick td,#pgCt .idb tr.pick td{background:#f3f8ff}#pgMv .idb tr.ok td,#pgGen .idb tr.ok td,#pgCt .idb tr.ok td{opacity:.55}
+#pgMv .idb td.nm,#pgGen .idb td.nm,#pgCt .idb td.nm{white-space:nowrap;text-align:center}#pgMv .idb td.nm b,#pgGen .idb td.nm b,#pgCt .idb td.nm b{color:#2f5bd8;font-weight:700}#pgMv .idb td.nm small,#pgGen .idb td.nm small,#pgCt .idb td.nm small{color:#8b95a1;margin-left:3px;font-size:11.5px}
+#pgMv .idb td.sj,#pgGen .idb td.sj,#pgCt .idb td.sj{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pgMv .idb td.jl,#pgGen .idb td.jl,#pgCt .idb td.jl{min-width:360px;max-width:520px;font-size:12.5px;line-height:1.5}
+#pgMv .idb .ij,#pgGen .idb .ij,#pgCt .idb .ij{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgMv .idb .ij.more,#pgGen .idb .ij.more,#pgCt .idb .ij.more{display:none}#pgMv .idb td.jl.open .ij,#pgGen .idb td.jl.open .ij,#pgCt .idb td.jl.open .ij{white-space:normal}#pgMv .idb td.jl.open .ij.more,#pgGen .idb td.jl.open .ij.more,#pgCt .idb td.jl.open .ij.more{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed #e5e8eb}
+#pgMv .idb .ir,#pgGen .idb .ir,#pgCt .idb .ir{font-weight:700;color:#4e5968}#pgMv .idb .inx,#pgGen .idb .inx,#pgCt .idb .inx{color:#3182f6;font-weight:600}#pgMv .idb .im,#pgGen .idb .im,#pgCt .idb .im{color:#555}
+#pgMv .idb .imore,#pgGen .idb .imore,#pgCt .idb .imore{font-size:12px;color:#3182f6;font-weight:700;text-decoration:none}
+#pgMv .idb .okt,#pgGen .idb .okt,#pgCt .idb .okt{color:#16a974}#pgMv .idb .mut,#pgGen .idb .mut,#pgCt .idb .mut{color:#8b95a1}#pgMv .idb .bad,#pgGen .idb .bad,#pgCt .idb .bad{color:#f04452}
+#pgMv .idb input[type=checkbox],#pgGen .idb input[type=checkbox],#pgCt .idb input[type=checkbox]{width:16px;height:16px;accent-color:#3182f6}
+#pgGen .idb,#pgCt .idb{min-width:1250px}#pgGen .idb td.jl,#pgCt .idb td.jl{min-width:220px;white-space:normal}#pgGen .idb td.jl .ij,#pgCt .idb td.jl .ij{white-space:normal}#pgGen .chips{top:-12px}
 #pgGen .gtg{display:inline-block;font-size:12px;font-weight:800;color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,#fff);border-radius:6px;padding:2px 8px}
 </style><style id="pnCss">.pnw{display:flex;flex-direction:column;gap:22px;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1b2533}
 .pnpg{width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;padding:14mm 13mm 12mm;box-shadow:0 4px 20px rgba(20,40,70,.12)}
@@ -1596,9 +1596,9 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
   <button class="b" id="tGo">조회</button>
   <div class="status" id="tStatus">기간을 고르고 조회를 누르면 내가 메인·서브인 문의DB가 나옵니다.</div>
 </div>
-<div class="main">
+<div class="main ctab">
   <div class="list"><div id="tList"><div class="empty">조회를 눌러 주세요.</div></div></div>
-  <div class="pv" id="tPv"><div class="empty">왼쪽에서 DB를 누르면 메모작성 화면이 나옵니다.</div></div>
+  <div class="pvw" id="tPvW"><button class="pvx" id="tPvX" title="닫기 (Esc)">✕</button><div class="pv" id="tPv"></div></div>
 </div>
 </div><!-- /pgCt -->
 <div class="page" id="pgPdb" hidden>
@@ -3567,7 +3567,7 @@ function memoHtml(m){const txt=brNL(dec(m.counsel_memo||m.counsel_content||''));
 const SUBJ_KW=[[/웹소설/,'웹소설'],[/웹툰/,'웹툰'],[/이모티콘/,'이모티콘'],[/원화/,'게임원화'],[/일러스트/,'일러스트'],[/아트웍|아트워크/,'아트웍'],[/3D|그래픽|모델링/,'게임그래픽'],[/기획/,'게임기획'],[/QA|큐에이/i,'게임QA'],[/AI\s*개발|AI개발|AI/,'AI개발'],[/프로그래밍|유니티|언리얼|개발/,'게임프로그래밍']];
 function shortSubj(subj,dept){ const t=String(subj||''); let best=null; for(const [re,l] of SUBJ_KW){ const m=t.match(re); if(m&&(best==null||m.index<best[0])) best=[m.index,l]; } if(best) return best[1]; const d=String(dept||'').trim(); if(d) return d; return t.split(/[,/]/)[0].replace(/\(.*$/,'').trim(); }
 async function openGen(o,mode){
-  const pv=mode==='ct'?'tPv':'gPv', other=mode==='ct'?'gPv':'tPv';
+  const pv=mode==='ct'?'tPv':'gPv', other=mode==='ct'?'gPv':'tPv'; if($(pv+'W')) $(pv+'W').classList.add('open');
   $(other).innerHTML='<div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div>';   // 같은 id가 두 곳에 생기지 않게
   const inCt=ctLoad().some(c=>ctKey(c)===ctKey(o));
   $(pv).innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
@@ -3625,9 +3625,11 @@ function drawCt(){
   const q=($('tQ').value||'').replace(/[\s-]/g,'').toLowerCase();
   const L=TS.filter(o=>!q||(o.name+o.phone.replace(/-/g,'')).toLowerCase().includes(q));
   if(!TS.length){ if(!$('tList').querySelector('.empty')) $('tList').innerHTML='<div class="empty">해당 기간에 내 DB가 없습니다.</div>'; return; }
-  $('tList').innerHTML=`<table class="mdt"><tr><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일</th><th>다음컨택</th><th>출처</th></tr>${L.map(o=>`<tr class="r${TSEL&&tKey(TSEL.x)===tKey(o.x)?' sel':''}" data-k="${esc(tKey(o.x))}">
-    <td><span class="nm">${esc(o.name)}</span><span class="rl">${esc(o.role)}</span></td><td>${esc(o.res)}</td><td style="white-space:nowrap">${esc(o.phone)}</td><td class="l">${esc(o.subj)}</td>
-    <td style="white-space:nowrap">${esc(tDt(o.reg).slice(0,10))}<span class="rl">${esc(tDt(o.reg).slice(11))}</span></td><td style="white-space:nowrap">${esc(String(o.next||'').slice(0,10))}</td><td class="l src">${esc(o.src)}</td></tr>`).join('')}</table>${L.length?'':'<div class="empty">찾는 DB가 없습니다.</div>'}`;
+  const T=v=>esc(dec(v==null?'':String(v))), nm=v=>esc(dec(String(v||'')).replace(/\d+$/,'').trim());
+  $('tList').innerHTML=`<div class="idbw"><table class="idb"><thead><tr><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>메인</th><th>서브</th><th>다음컨택일</th><th>결과메모</th><th>출처</th></tr></thead><tbody>${L.map((o,i)=>`<tr class="r${TSEL&&tKey(TSEL.x)===tKey(o.x)?' pick':''}" data-k="${esc(tKey(o.x))}">
+    <td class="c">${i+1}</td><td class="nm"><b>${esc(o.name)}</b><small>(${T(o.x.inquiry_no)})</small></td><td class="c"><b>${esc(o.res)}</b></td><td class="c">${esc(o.phone)}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
+    <td class="c">${esc(tDt(o.reg))}</td><td class="c">${nm(o.x.mentor_name1)}</td><td class="c">${nm(o.x.mentor_name2)||'<span class="mut">-</span>'}</td><td class="c">${esc(String(o.next||'').slice(0,10))||'<span class="mut">없음</span>'}</td>
+    <td class="jl"><div class="ij">${T(o.x.result_memo)||'<span class="mut">-</span>'}</div></td><td class="jl"><div class="ij">${esc(o.src)}</div></td></tr>`).join('')}</tbody></table></div>${L.length?'':'<div class="empty">찾는 DB가 없습니다.</div>'}`;
 }
 $('tQ').oninput=drawCt;
 $('tGo').onclick=async()=>{ const from=$('tFrom').value,to=$('tTo').value,me=ME(); const st=(t,e)=>{$('tStatus').textContent=t;$('tStatus').className='status'+(e?' err':'');};
@@ -3638,11 +3640,13 @@ $('tGo').onclick=async()=>{ const from=$('tFrom').value,to=$('tTo').value,me=ME(
     const L=[]; for(let page=1;page<=20;page++){ const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); st(`내 문의DB 불러오는 중… ${L.length}건`); if(x.length<500) break; }
     TS=L.filter(x=>tNm(x.mentor_name1)===me.name||tNm(x.mentor_name2)===me.name).map(x=>{ if(x.result!=null&&x.result_name) RESMAP[dec(x.result_name)]=String(x.result);
       return {x,name:dec(x.name||''),phone:x.cellphone||'',res:dec(x.result_name||''),subj:dec(x.subject||''),reg:x.reg_date,next:x.counsel_datetime||'',src:dec(x.source_text||''),role:tRole(x,me.name)}; }).sort((a,b)=>(+b.reg||0)-(+a.reg||0));
-    TSEL=null; $('tPv').innerHTML='<div class="empty">왼쪽에서 DB를 누르면 메모작성 화면이 나옵니다.</div>';
+    TSEL=null; $('tPvW').classList.remove('open'); $('tPv').innerHTML='';
     drawCt(); st(`${from} ~ ${to} 등록 · 내 DB ${TS.length}건 (내가 메인 또는 서브)`);
   }catch(e){ st('불러오기 실패: '+(e.message||e),1); }
   finally{ b.disabled=false; } };
-$('tList').onclick=e=>{ const tr=e.target.closest('tr.r'); if(!tr) return; const o=TS.find(o=>tKey(o.x)===tr.dataset.k); if(!o) return; TSEL=o; drawCt(); openMy(o); };
+$('tList').onclick=e=>{ const tr=e.target.closest('tr.r'); if(!tr) return; const o=TS.find(o=>tKey(o.x)===tr.dataset.k); if(!o) return; TSEL=o; drawCt(); $('tPvW').classList.add('open'); openMy(o); };
+$('tPvX').onclick=()=>{ $('tPvW').classList.remove('open'); TSEL=null; drawCt(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('tPvW').classList.contains('open')) $('tPvX').click(); });
 async function openMy(o){
   const k=tKey(o.x), dr=tdLoad()[k]||{}, names=[...new Set([...CT_ORDER,...Object.keys(RESMAP)])].filter(n=>RESMAP[n]);
   $('tPv').innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
