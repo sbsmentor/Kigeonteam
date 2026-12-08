@@ -114,6 +114,12 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .quote p{font-size:16.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px}
 .quote small{display:block;margin-top:6px;font-size:12.5px;color:#8b95a1}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.plbar{height:10px;border-radius:99px;background:#eef1f5;overflow:hidden;display:flex;margin-top:10px}.plbar i{display:block;height:100%}.plbar .a{background:#3182f6}.plbar .b{background:#9cc6ff}
+.plr{display:grid;grid-template-columns:62px 60px minmax(0,1fr) 96px 120px 64px 120px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px;cursor:pointer}
+.plr:hover{background:#f8fafc}.plr.h{cursor:default;background:#f9fafb;font-size:12px;color:var(--sub);font-weight:700}.plr.h:hover{background:#f9fafb}
+.plr .r{text-align:right}.plr.dn{color:#8b95a1}.plr.dn b{color:#8b95a1}.plsec{padding:10px 16px;font-size:13px;font-weight:800;background:#fff;border-bottom:1px solid var(--line)}.plsec span{font-weight:600;color:var(--sub);margin-left:6px}
+.plpct{font-weight:800}.plpct.hi{color:#e8590c}
+@media(max-width:760px){.plr{grid-template-columns:52px minmax(0,1fr) auto;font-size:12.5px}.plr .mh{display:none}}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
 .kpi.best{background:var(--grad);border:0;color:#fff;box-shadow:0 10px 26px rgba(49,130,246,.25)}
 .kpi.best .k,.kpi.best .s{color:rgba(255,255,255,.85)}
@@ -499,6 +505,8 @@ const PAGES=[
   {id:'dashboard',icon:'📊',title:'대시보드'},
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
   {id:'consult',icon:'📋',title:'매출 리스트'},
+  {id:'salesst',icon:'📋',title:'매출 리스트 · 매출현황',sub:true},
+  {id:'plan',icon:'📋',title:'매출 리스트 · 매출계획',sub:true},
   {id:'work',icon:'💼',title:'업무'},
   {id:'fee',icon:'💼',title:'업무 · 견적서',sub:true},
   {id:'daily',icon:'📝',title:'보고'},
@@ -608,12 +616,15 @@ async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash
 
 // ── 메뉴·라우팅 ──
 const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
-let admOpen=false,wkOpen=false,workTab='pgCall';
-const WORK_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgOpen','개강안내'],['pgAs','배정'],['pgMv','DB넘기기'],['pgGen','DB생성'],['pgCt','컨택'],['pgSl','매출현황'],['pgPl','매출계획'],['pgSp','수강계획'],['pgPay','월급'],['fee','견적서']];
+let admOpen=false,wkOpen=false,slOpen=false,workTab='pgCall';
+const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획']];
+const WORK_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgOpen','개강안내'],['pgAs','배정'],['pgMv','DB넘기기'],['pgGen','DB생성'],['pgCt','컨택'],['pgSp','수강계획'],['pgPay','월급'],['fee','견적서']];
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
   let h='';
   vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
+    if(p.id==='consult'){const op=slOpen||SL_TABS.some(x=>x[0]===curPage);
+      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">📋 매출 리스트<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id!=='work'){h+=link(p);return}
     // 업무: 드롭다운 (예전 업무일지 탭 + 견적서)
     const op=wkOpen||curPage==='work'||curPage==='fee';
@@ -624,24 +635,26 @@ function buildMenu(){
   const mw=$('mWork');if(mw)mw.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mw.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mw.querySelector('.car').textContent=show?'▴':'▾';wkOpen=show};
   $('menu').querySelectorAll('[data-wtab]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.wtab;wkOpen=true;$('nav').classList.remove('open');
     if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
+  const ms=$('mSl');if(ms)ms.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=ms.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);ms.querySelector('.car').textContent=show?'▴':'▾';slOpen=show};
+  $('menu').querySelectorAll('[data-sltab]').forEach(a=>a.onclick=e=>{e.preventDefault();slOpen=true;$('nav').classList.remove('open');const k=a.dataset.sltab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const ma=$('mAdm');if(ma)ma.onclick=e=>{e.preventDefault();e.stopPropagation();admOpen=!(admOpen||curPage==='admin');if(!admOpen&&curPage==='admin')admOpen=false;
     const sub=ma.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);ma.querySelector('.car').textContent=show?'▴':'▾';admOpen=show};
   $('menu').querySelectorAll('[data-atab]').forEach(a=>a.onclick=e=>{e.preventDefault();adminTab=a.dataset.atab;admOpen=true;if(location.hash!=='#admin')location.hash='admin';else route();$('nav').classList.remove('open')});
   updateBadges();
-  if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'));
+  if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'));
 }
 function route(){
   const id=(location.hash||'#'+homePage()).slice(1);
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
   if(page.id==='dashboard'&&curPage!=='dashboard')dashPid=null;
-  if((page.id==='calendar'||page.id==='consult')&&curPage!==page.id&&S.periods&&Object.keys(S.periods).length)selPeriod=defaultPeriod();   // 캘린더·매출 리스트도 들어올 때마다 오늘 기준 영업월   // 대시보드로 들어올 때마다 오늘 기준 영업월
+  if((page.id==='calendar'||page.id==='consult'||page.id==='plan')&&curPage!==page.id&&S.periods&&Object.keys(S.periods).length)selPeriod=defaultPeriod();   // 캘린더·매출 리스트도 들어올 때마다 오늘 기준 영업월   // 대시보드로 들어올 때마다 오늘 기준 영업월
   curPage=page.id;
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
   buildMenu();
   $('pageTitle').textContent=page.icon+' '+page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):page.id==='work'?' · '+((WORK_TABS.find(t=>t[0]===workTab)||[])[1]||''):'');
   document.title=page.title+' | 5팀 영업관리';
-  $('estWrap').classList.toggle('hidden',page.id!=='fee');$('workWrap').classList.toggle('hidden',page.id!=='work');$('view').classList.toggle('hidden',page.id==='fee'||page.id==='work');
+  $('estWrap').classList.toggle('hidden',page.id!=='fee');$('workWrap').classList.toggle('hidden',page.id!=='work'&&page.id!=='salesst');$('view').classList.toggle('hidden',page.id==='fee'||page.id==='work'||page.id==='salesst');
   const v=$('view'),y=window.scrollY;v.innerHTML='';
   if(RENDER[page.id])RENDER[page.id](v);
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
@@ -989,7 +1002,8 @@ function evList(view,from,to){
   const out=[];
   sortedPeriods().forEach(([pid,p])=>{if(p.end<from||p.start>to)return;ensureCal(pid);
     Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(e.date>=from&&e.date<=to&&(view==='team'?ETYPES[e.type]:e.owner===me))out.push([id,e,pid])})});
-  return out.sort((a,b)=>(a[1].date+(a[1].time||'00:00'))<(b[1].date+(b[1].time||'00:00'))?-1:1);
+  // 같은 날짜 안에서는 완료 안 한 일정 먼저, 그다음 시간순
+  return out.sort((a,b)=>a[1].date!==b[1].date?(a[1].date<b[1].date?-1:1):(!!a[1].done-!!b[1].done)||((a[1].time||'00:00')<(b[1].time||'00:00')?-1:(a[1].time||'00:00')>(b[1].time||'00:00')?1:0));
 }
 function evChip(id,e,pid){
   const c=evColor(e),who=S.members[e.owner],tip=[e.time||'시간 미정',e.name,e.type,e.memo].filter(Boolean).join(' · ');
@@ -1646,8 +1660,9 @@ RENDER.daily=function(v){
 const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};
 // ── 업무 (예전 업무일지): 인트라넷 자료는 회사 PC에 열어 둔 인트라넷 창을 거쳐서 가져옴 ──
 RENDER.work=function(){window.KGW.imp();const f=$('workF');
-  const go=()=>{try{const b=f.contentDocument.querySelector('.tb[data-tab="'+workTab+'"]');if(b&&!b.classList.contains('on'))b.click()}catch(e){}};
+  const go=()=>{try{const b=f.contentDocument.querySelector('.tb[data-tab="'+(curPage==='salesst'?'pgSl':workTab)+'"]');if(b&&!b.classList.contains('on'))b.click()}catch(e){}};
   if(f.dataset.on){go();return}f.dataset.on='1';f.onload=go;f.src='work.html?v='+Date.now()};
+RENDER.salesst=function(){RENDER.work()};   // 매출현황: 인트라넷 매출관리 기준 (업무와 같은 인트라넷 연결 사용)
 const KG_ORIGIN='https://kegone.koreagroupware.com';
 const KGW_BM=`javascript:(()=>{const O='${location.origin}';if(!/kegone\\.koreagroupware\\.com$/.test(location.hostname)){alert('인트라넷(kegone) 화면에서 눌러 주세요.');return}const st=()=>{const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^kn_/.test(k))s[k]=localStorage.getItem(k)}return s};const hi=()=>({t:'kgw-ready',user:localStorage.getItem('user'),store:st()});if(!window.__kgwOn){window.__kgwOn=1;window.name='kgw';addEventListener('message',async e=>{if(e.origin!==O)return;const d=e.data||{};if(d.t==='kgw-hello'){e.source.postMessage(hi(),O);return}if(d.t!=='kgw-req'||!/^\\/api\\//.test(d.url))return;const o=d.opt||{},h=Object.assign({},o.headers||{},{Authorization:'Bearer '+(localStorage.getItem('accessToken')||'')});let b=o.body;if(o.fd){b=new FormData();o.fd.forEach(x=>x[2]?b.append(x[0],x[1],x[2]):b.append(x[0],x[1]))}try{const r=await fetch(d.url,{method:o.method||'GET',headers:h,body:b});e.source.postMessage({t:'kgw-res',id:d.id,status:r.status,body:await r.text()},O)}catch(x){e.source.postMessage({t:'kgw-res',id:d.id,status:0,err:String(x)},O)}})}const m=document.createElement('div');m.textContent='✓ 5팀 영업관리 업무와 연결됐습니다. 이 인트라넷 창은 닫지 말고 두세요.';m.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#191f28;color:#ffd84d;padding:12px 20px;border-radius:999px;z-index:2147483647;font:700 14px sans-serif';document.body.appendChild(m);setTimeout(()=>m.remove(),4000);if(window.opener&&!window.opener.closed){try{window.opener.postMessage(hi(),O)}catch(e){}}else window.open(O+'${location.pathname}#work','kgsite')})()`;
 window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
@@ -1682,6 +1697,56 @@ RENDER.fee=function(){const f=$('estF');if(f.dataset.on)return;f.dataset.on='1';
   f.onload=()=>{try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
     if(mi){mi.value=m.name||'';mi.dispatchEvent(new Event('input'))}if(ph){ph.value=m.phone||PHONES[m.name]||ph.value;ph.dispatchEvent(new Event('input'))}}catch(e){}};
   f.src='estimate.html?v='+Date.now()};   // 매번 새로 받아서 옛날 견적서 화면이 남지 않게
+// ══════════ 매출계획 (대시보드 목표·순매출 + 영업캘린더 일정) ══════════
+let plWho=null;
+const PL_TYPES={'상담':1,'재상담':1,'추가':1,'회수':1};
+// 결과가 나온 일정: 상담·재상담·추가는 결과(완납·COD·미등록·환불), 회수는 회수 결과
+const plSettled=e=>isCol(e)?!!(e.cs||{}).collect:!!(e.cs||{}).result;
+// 결과로 들어온 돈 (대시보드 자동 합산과 같은 기준, 원)
+const plGot=e=>{const c=e.cs||{};if(isCol(e))return c.got||0;return c.result==='완납'?(c.paid||c.amount||0):(c.result==='COD'||c.result==='환불')?(c.paid||0):0};
+RENDER.plan=function(v){
+  const ps=sortedPeriods();
+  if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
+  ps.forEach(([k])=>ensureCal(k));   // 대시보드 순매출 계산에 모든 영업월 일정이 필요
+  const pid=selPeriod,p=S.periods[pid]||{},i=ps.findIndex(x=>x[0]===pid);
+  if(!plWho||!S.members[plWho]||(!amAdmin()&&plWho!==me))plWho=me;
+  const who=plWho,loading=S.cal[pid]==null;
+  const row=periodRows(pid).find(r=>r.id===who),c=row?row.c:{nw:0,ad:0,rf:0,total:0,net:0},goal=row?row.target:0;
+  const L=Object.entries(S.cal[pid]||{}).filter(([,e])=>e.owner===who&&PL_TYPES[e.type]).map(([id,e])=>{const x=expOf(e);
+    return {id,e,amt:(+x.amt||0)*10000,pct:x.pct===''||x.pct==null?null:+x.pct,done:plSettled(e),got:plGot(e)}});
+  const open=L.filter(o=>!o.done).sort((a,b)=>(a.e.date+(a.e.time||'99'))<(b.e.date+(b.e.time||'99'))?-1:1),dn=L.filter(o=>o.done).sort((a,b)=>(a.e.date+(a.e.time||''))>(b.e.date+(b.e.time||''))?-1:1);
+  const potAll=open.reduce((a,o)=>a+o.amt,0),fix=open.filter(o=>o.pct>=100).reduce((a,o)=>a+o.amt,0),exp=open.reduce((a,o)=>a+o.amt*((o.pct||0)/100),0);
+  const tot=c.net+exp,gap=goal?goal-tot:null,pa=goal?Math.max(0,Math.min(100,c.net/goal*100)):0,pb=goal?Math.max(0,Math.min(100-pa,exp/goal*100)):0;
+  const whoBtns=amAdmin()?membersIn(pid).map(([id,m])=>[id,m.name]):[];
+  const res=e=>{const cc=e.cs||{};return isCol(e)?(cc.collect||''):(cc.result||'')};
+  const line=(o)=>{const e=o.e,t=ETYPES[e.type]||ETYPES['교육'];return `<div class="plr${o.done?' dn':''}" data-pl="${o.id}">
+      <span class="num">${md(e.date)}</span><span class="num mh">${e.time?esc(e.time):'미정'}</span>
+      <span class="ell"><span class="ttag" style="background:${t[0]};color:${t[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b>${e.memo?` <span class="muted">${esc(e.memo)}</span>`:''}</span>
+      <span class="mh">${o.done?esc(res(e)):'<span class="muted">진행 중</span>'}</span>
+      <span class="r num mh">${o.done?'':(o.amt?won(o.amt)+'원':'<span class="muted">금액 없음</span>')}</span>
+      <span class="r mh">${o.done?'':o.pct==null?'<span class="muted">—</span>':`<span class="plpct${o.pct>=100?' hi':''}">${o.pct}%</span>`}</span>
+      <span class="r num">${o.done?(o.got?won(o.got)+'원':'0원'):o.amt&&o.pct!=null?won(Math.round(o.amt*o.pct/100))+'원':'—'}</span></div>`};
+  v.innerHTML=`
+  <div class="calbar"><div class="l">
+    <div class="pnav"><button id="pPrev" aria-label="이전 영업월"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="pNext" aria-label="다음 영업월"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div>
+    ${whoBtns.length>1?`<div class="seg">${whoBtns.map(([k,n])=>`<button class="${who===k?'on':''}" data-plw="${k}">${esc(n)}</button>`).join('')}</div>`:''}
+  </div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">목표 매출 (대시보드)</div><div class="v num">${goal?won(goal)+'원':'—'}</div><div class="s">${goal?(gap>0?`<b style="color:#e03131">${won(gap)}원 부족</b> (순매출 + 예상)`:`<b style="color:#2b8a3e">${won(-gap)}원 초과 예상</b>`):'관리 › 목표에서 입력'}</div></div>
+    <div class="kpi best"><div class="k">현재 순매출 (대시보드)</div><div class="v num">${won(c.net)}원</div><div class="s">신규 ${won(c.nw)} · 추가 ${won(c.ad)} · 환불 ${won(c.rf)}</div></div>
+    <div class="kpi"><div class="k">남은 가망 (영업캘린더)</div><div class="v num">${won(potAll)}원</div><div class="s">${open.length}건 · 확정(100%) ${won(fix)}원</div></div>
+    <div class="kpi"><div class="k">예상 매출 (확률 반영)</div><div class="v num">${won(Math.round(exp))}원</div><div class="s">순매출 + 예상 ${won(Math.round(tot))}원${goal?` · 목표 대비 ${Math.round(tot/goal*1000)/10}%`:''}</div>${goal?`<div class="plbar"><i class="a" style="width:${pa}%"></i><i class="b" style="width:${pb}%"></i></div>`:''}</div>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin:-6px 2px 12px">가망 금액·확률은 보고의 '금일 예정 · 가망'과 같은 기준입니다 (상담 100만원·50% 고정, 회수는 남은 잔액). 줄을 누르면 일정이 열립니다.</p>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="plr h"><span>날짜</span><span class="mh">시간</span><span>일정</span><span class="mh">결과</span><span class="r mh">가망 금액</span><span class="r mh">확률</span><span class="r">예상 · 입금</span></div>
+    ${loading?'<div class="empty">불러오는 중…</div>':L.length?`${open.length?`<div class="plsec">진행 중<span>${open.length}건 · 예상 ${won(Math.round(exp))}원</span></div>${open.map(line).join('')}`:''}${dn.length?`<div class="plsec">결과 나옴<span>${dn.length}건 · 입금 ${won(dn.reduce((a,o)=>a+o.got,0))}원</span></div>${dn.map(line).join('')}`:''}`
+      :'<div class="empty">이 영업월에 상담·재상담·추가·회수 일정이 없습니다.<br>영업캘린더에 일정을 넣으면 여기에 모입니다.</div>'}
+  </div>`;
+  $('pPrev').onclick=()=>{if(i>0){selPeriod=ps[i-1][0];route()}};$('pNext').onclick=()=>{if(i<ps.length-1){selPeriod=ps[i+1][0];route()}};
+  v.querySelectorAll('[data-plw]').forEach(b=>b.onclick=()=>{plWho=b.dataset.plw;route()});
+  v.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>openEvent(el.dataset.pl,null,pid));
+};
 RENDER.consult=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b></div>';return}
