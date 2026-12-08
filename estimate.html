@@ -432,6 +432,9 @@ document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.da
   document.body.className='tab-'+t; setPage(); document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   if(t==='c'){drawPick(); drawCompare();}
   if(t==='a'){agreeAuto();}});
+// Tab 키 → ① 견적서 작성 → ② 비교표 → ③ 동의서 → ④ 수강계획 (Shift+Tab 거꾸로) · 입력칸에 있을 때는 원래대로 다음 칸
+window.estTabStep=d=>{const B=[...document.querySelectorAll('.tabs button[data-tab]')],i=Math.max(0,B.findIndex(b=>b.classList.contains('on')));const n=B[(i+d+B.length)%B.length];if(n)n.click()};
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;e.preventDefault();estTabStep(e.shiftKey?-1:1)});
 
 
 /* ================= 동의서 (견적서 내용으로 자동 세팅) ================= */
