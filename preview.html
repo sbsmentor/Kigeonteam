@@ -118,6 +118,16 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .quote small{display:block;margin-top:6px;font-size:12.5px;color:#8b95a1}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .dseg{margin:0 0 14px}
+.hm{display:flex;flex-direction:column;gap:14px}.hm-hd small{font-size:13px;color:var(--sub2)}.hm-hd h2{margin:2px 0 0;font-size:22px}
+.hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hm-kc{text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px rgba(25,31,40,.05);font:inherit;color:inherit}
+.hm-kc:hover{border-color:#b9cbe0}.hm-kc small{font-size:12.5px;color:var(--sub2)}.hm-kc b{font-size:26px;font-weight:800}.hm-kc b.red{color:var(--red)}.hm-kc span{font-size:12.5px;color:var(--sub2)}
+.hm-rps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hm-rp{font-size:13px;font-weight:700;color:#8b95a1;background:#f2f4f6;border-radius:8px;padding:4px 10px}.hm-rp.ok{color:#16a974;background:#e7f6ee}
+.hm-r2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}.hm-ev h3,.hm-me h3,.hm-tm h3{margin:0 0 10px}
+.hm-e{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.hm-e:hover{background:#f7f9fc}.hm-e b{width:64px;flex:none}.hm-e .tg{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}.hm-e .nm{font-weight:700}.hm-e .mm{color:var(--sub2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-e.done{opacity:.45;text-decoration:line-through}.hm-me small{font-size:12.5px;color:var(--sub2)}.hm-me b.big{display:block;font-size:26px;font-weight:800;margin:2px 0 4px}.hm-pdb{margin-top:14px;font-size:13px;color:var(--sub2)}.hm-pdb b{color:var(--text)}
+.hm-go{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.hm-go button{height:58px;border:1px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.hm-go button:hover{border-color:var(--blue);color:var(--blue)}
+.hm-tr{display:grid;grid-template-columns:80px repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+@media (max-width:980px){.hm-k{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-r2{grid-template-columns:1fr}.hm-go{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-tr{grid-template-columns:1fr 1fr}}
 .dpop{position:fixed;inset:0;z-index:9999;background:rgba(10,14,22,.72);display:grid;place-items:center;padding:20px;animation:dpf .2s ease}
 @keyframes dpf{from{opacity:0}to{opacity:1}}
 .dpop-b{width:min(760px,100%);background:#191f28;color:#fff;border-radius:24px;padding:40px 44px 30px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
@@ -503,7 +513,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 
 <div id="app" class="hidden">
   <nav id="nav">
-    <div class="brand"><img class="blogo" src="logo.png" alt="SBS 아카데미게임학원"><b>5팀 영업관리</b></div>
+    <div class="brand" id="brandHome" title="홈으로" style="cursor:pointer"><img class="blogo" src="logo.png" alt="SBS 아카데미게임학원"><b>5팀 영업관리</b></div>
     <div class="menu" id="menu"></div>
 
   </nav>
@@ -559,6 +569,7 @@ const DEFAULT_PERIODS={
 
 // ── 메뉴 ──
 const PAGES=[
+  {id:'home',icon:'🏠',title:'홈',sub:true},
   {id:'dashboard',icon:'📊',title:'대시보드'},
   {id:'calendar',icon:'📅',title:'영업 캘린더'},
   {id:'consult',icon:'📋',title:'매출 · 매출 리스트'},
@@ -643,7 +654,8 @@ const rosterByName=n=>{n=String(n||'').replace(/\s+/g,'');return Object.entries(
 const AUTH_ERR={'auth/invalid-credential':'비밀번호가 맞지 않습니다.','auth/wrong-password':'비밀번호가 맞지 않습니다.','auth/invalid-login-credentials':'비밀번호가 맞지 않습니다.','auth/user-not-found':'등록되지 않은 계정입니다. 팀장에게 문의해 주세요.','auth/too-many-requests':'여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 시도해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
 let justLogin=false;
 const isMob=()=>window.innerWidth<=760;
-const homePage=()=>isMob()?'calendar':(amAdmin()?'dashboard':'calendar');   // 모바일은 누구나 영업 캘린더(오늘 날짜)부터, PC는 팀장 대시보드·팀원 캘린더   // 팀장은 대시보드, 팀원은 영업 캘린더부터
+const homePage=()=>'home';   // 첫 화면 = 홈 (로고를 눌러도 홈)
+const homePage0=()=>isMob()?'calendar':(amAdmin()?'dashboard':'calendar');   // 모바일은 누구나 영업 캘린더(오늘 날짜)부터, PC는 팀장 대시보드·팀원 캘린더   // 팀장은 대시보드, 팀원은 영업 캘린더부터
 async function doLogin(){
   const nm=$('loginName').value.trim(),pw=$('loginPw').value,hit=rosterByName(nm),r=hit&&hit[1];
   if(!nm){$('loginErr').textContent='이름을 입력해 주세요.';$('loginName').focus();return}
@@ -728,7 +740,7 @@ function route(){
   if(page.id==='work'&&(!WORK_TABS.some(t=>t[0]===workTab)||(workTab==='pgSub'&&(S.members[me]||{}).name!=='이기건')))workTab='pgCt';   // 서브멘토는 이기건 팀장만
   if(page.id==='pay')workTab='pgPay';
   if(page.id==='manage'&&!MG_TABS.some(t=>t[0]===workTab))workTab='pgCall';
-  if(['dashboard','consult','salesst','plan'].includes(page.id)&&window.KGW&&window.KGW.auto) window.KGW.auto();
+  if(['home','dashboard','consult','salesst','plan'].includes(page.id)&&window.KGW&&window.KGW.auto) window.KGW.auto();
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
   buildMenu();
   $('pageTitle').textContent=page.icon+' '+page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):page.id==='work'?' · '+((WORK_TABS.find(t=>t[0]===workTab)||[])[1]||''):page.id==='manage'?' · '+((MG_TABS.find(t=>t[0]===workTab)||[])[1]||''):'');
@@ -1132,6 +1144,64 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
       <button class="btn ghost sm" id="bmRe">새로고침</button></div></div>${body}`;
   $('bmPrev').onclick=()=>{brMonth=ymAdd(ym,-1);route()};$('bmNext').onclick=()=>{if(!cur){brMonth=ymAdd(ym,1);route()}};
   $('bmRe').onclick=()=>{brmLoad(ym,true);if(rpid)intraLoad(rpid,true)};}
+// ══════════ 홈 (로고 누르면 · 첫 화면) — 각자 오늘 할 일 · 내 숫자 · 바로가기 · (팀장) 팀원 오늘 현황 ══════════
+const HM={nct:null,pdb:null,ing:{}};
+const hmNm=n=>String(n||'').replace(/\d+$/,'').trim();
+async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(window.KGW&&window.KGW.ready))return;if(HM.nct&&HM.nct.d===t&&Date.now()-HM.nct.at<5*60000)return;HM.ing.nct=1;
+  try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
+    const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
+    const n=L.filter(x=>String(x.counsel_datetime||'').slice(0,10)===t&&(hmNm(x.mentor_name1)===nm||hmNm(x.mentor_name2)===nm)).length;
+    HM.nct={d:t,n,at:Date.now()};try{R(`daily/${t}/${me}/hm/nct`).set(n).catch(()=>{})}catch(_){}}
+  catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
+async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&window.KGW.ready))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
+  try{const g=await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02',placeNo:'',domainGrpNo:'',domainGubun:'',url:''});const D=new Map();((g&&g.list)||[]).forEach(x=>{if(hmNm(x.user_name)===nm&&!D.has(x.domain_no))D.set(x.domain_no,x.url)});
+    const seen=new Set(),from=t.slice(0,8)+'01';
+    for(const [no,url] of D){const d=await intraPost('st/a02/search/getInqDbList',{siteCode:'02',placeNo:'',dateType:'01',startDate:from+' 00:00:00',endDate:t+' 23:59:59',domainGrpNo:'',domainGubun:'',domainNo:no,domain:url,dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,excludeLongProspect:null,userSiteCode:'02',ownSiteCrossPlace:'',page:1,length:500,skipCount:'Y'});((d&&d.list)||[]).forEach(r=>seen.add(r.inquiry_no+'_'+r.asis_db_no))}
+    HM.pdb={d:t,n:seen.size,at:Date.now()}}
+  catch(e){HM.pdb=HM.pdb||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.pdb;if(curPage==='home')rerender()}}
+function hmDue(t){try{const x=JSON.parse(localStorage.getItem('kn_home_due')||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}catch(e){}return null}
+const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
+function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
+function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:!!(r.viral||virOf(t,id))}}
+RENDER.home=function(v){
+  const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
+  const due=hmDue(t);if(due){const cur=((((S.daily||{})[t]||{})[me]||{}).hm||{}).due;if(cur!==due.n)try{R(`daily/${t}/${me}/hm/due`).set(due.n).catch(()=>{})}catch(_){}}
+  const ev=hmEvents(t,me),left=ev.filter(([,e])=>!e.done).length,rep=hmRep(t,me);
+  const row=pid?(periodRows(pid).find(r=>r.id===me)):null,net=row?row.c.net:0,tg=row?row.target:0,rate=tg>0?net/tg*100:0;
+  const dleft=p?Math.round((new Date(p.end)-new Date(t))/864e5):null;
+  const rp=(ok,l)=>`<span class="hm-rp${ok?' ok':''}">${ok?'✓ ':''}${l}</span>`;
+  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':'인트라넷 연결 시');
+  const pdb=HM.pdb&&HM.pdb.d===t&&!HM.pdb.err?HM.pdb.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':'—');
+  const lead=amAdmin();
+  const team=lead?membersOn(t).filter(([id])=>id!==me):[];
+  v.innerHTML=`<div class="hm">
+    <div class="hm-hd"><div><small>${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]})${dleft!=null?` · 마감까지 ${dleft}일`:''}</small><h2>${esc(m.name||'')} ${esc(m.role||'')}님, 오늘 할 일입니다</h2></div></div>
+    <div class="hm-k">
+      <button class="hm-kc" data-go="calendar"><small>오늘 일정</small><b>${ev.length}건</b><span>남은 ${left}건</span></button>
+      <button class="hm-kc" data-go="work:pgCt"><small>오늘 다음컨택 DB</small><b>${esc(nct)}</b><span>내 DB 기준</span></button>
+      <button class="hm-kc" data-go="manage:pgCall"><small>오늘 연락할 수강생</small><b class="${due&&due.n?'red':''}">${due?due.n+'명':'—'}</b><span>${due?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></button>
+      <button class="hm-kc" data-go="daily"><small>보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></button>
+    </div>
+    <div class="hm-r2">
+      <div class="card hm-ev"><h3>오늘 일정</h3>${ev.length?ev.map(([eid,e,ep])=>{const c=ETYPES[e.type]||ETYPES['교육']||['#f2f4f6','#4e5968'];return `<div class="hm-e${e.done?' done':''}" data-hev="${eid}" data-hpid="${ep}"><b>${esc(e.time||'시간 미정')}</b><span class="tg" style="background:${c[0]};color:${c[1]}">${esc(e.type||'')}</span><span class="nm">${esc(e.name||'')}</span>${e.memo?`<span class="mm">${esc(e.memo)}</span>`:''}</div>`}).join(''):'<div class="empty" style="padding:18px 0">오늘 일정이 없습니다.</div>'}</div>
+      <div class="card hm-me"><h3>내 숫자 <span class="muted">${p?esc(p.name):''}</span></h3>
+        <small>순매출</small><b class="big">${won(net)}원</b>
+        <div class="prog"><i class="${rate>=100?'done':''}" style="width:${Math.min(100,rate)}%"></i></div>
+        <div class="muted" style="font-size:12.5px;margin-top:6px">${tg?`목표 ${won(tg)}원 · 달성 ${rate.toFixed(1)}%`:'목표 미설정'}</div>
+        <div class="hm-pdb">개인DB 유입 (이번 달) <b>${esc(pdb)}</b></div></div>
+    </div>
+    <div class="hm-go">
+      <button data-go="work:pgCt">🗂️ 내 DB</button><button data-go="manage:pgCall">🎓 수강생관리</button><button data-go="manage:pgTt">🕒 시간표</button><button data-go="fee">📄 견적서</button><button data-go="daily">📝 업무보고</button>
+    </div>
+    ${lead?`<div class="card hm-tm"><h3>팀원 오늘 현황 <span class="muted">팀장에게만 보임</span></h3>${team.length?team.map(([id,tm])=>{const E=hmEvents(t,id),L2=E.filter(([,e])=>!e.done).length,r=hmRep(t,id),h=((((S.daily||{})[t]||{})[id]||{}).hm)||{};
+        return `<div class="hm-tr"><b>${esc(tm.name)}</b><span>일정 ${E.length}건 (남은 ${L2})</span><span>다음컨택 DB ${h.nct!=null?h.nct+'건':'—'}</span><span>연락할 수강생 ${h.due!=null?h.due+'명':'—'}</span><span>${rp(r.am,'출근')}${rp(r.pm,'퇴근')}${rp(r.viral,'바이럴')}</span></div>`}).join(''):'<div class="empty">팀원이 없습니다.</div>'}
+      <div class="muted" style="font-size:12px;margin-top:8px">다음컨택 DB·연락할 수강생은 팀원이 오늘 홈이나 수강생관리를 연 뒤에 보입니다.</div></div>`:''}
+  </div>`;
+  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
+  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>openEvent(el.dataset.hev,null,el.dataset.hpid));
+};
+window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
+
 let dashTab='team';   // 대시보드 안 탭: team = 우리 팀 · br = 지점
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
@@ -1727,7 +1797,7 @@ function colInfo(e){const o=colOrigin(e);if(!o)return null;const oc=o[2].cs||{},
 // daily/{날짜}/{팀원}: {goal:{gen,old,made}, done:{gen,old,made}} · 일정 가망: cal/../exp={amt(만원),pct}
 let repTab='am',repDate=null,repWho=null;
 const dailySubs={};
-function ensureDaily(d){if(dailySubs[d]||!db)return;dailySubs[d]=1;S.daily=S.daily||{};R('daily/'+d).on('value',s=>{S.daily[d]=s.val()||{};if(curPage==='daily'||curPage==='calendar')rerender();updateBadges()})}
+function ensureDaily(d){if(dailySubs[d]||!db)return;dailySubs[d]=1;S.daily=S.daily||{};R('daily/'+d).on('value',s=>{S.daily[d]=s.val()||{};if(curPage==='daily'||curPage==='calendar'||curPage==='home')rerender();updateBadges()})}
 // ── 아침 체크리스트 (팀원만, 팀장 제외) ──
 // [키, 이름, 보고 탭(저장하면 자동 체크), 이 보고가 있으면 체크된 것으로, 마감(분)]
 const CK_ITEMS=[['db','DB컨택 준비',null,null,570],['log','영업일지 작성',null,null,575],['am','출근보고','am',null,575],['blog','블로그 작성',null,null,630],['viral','바이럴보고',null,'viral',null]];
@@ -2715,6 +2785,7 @@ $('loginForm').addEventListener('submit',e=>{e.preventDefault();doLogin()});
 {const go=()=>{if(!rosterByName($('loginName').value)){$('loginErr').textContent=$('loginName').value.trim()?'등록된 이름이 아닙니다.':'이름을 입력해 주세요.';return}$('loginErr').textContent='';$('loginPw').focus()};
   $('loginName').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(e.isComposing||e.keyCode===229)setTimeout(go,30);else go()})}   // 한글 입력 중 엔터도 한 번에
 $('logoutBtn').onclick=logout;
+$('brandHome').onclick=()=>{$('nav').classList.remove('open');if(location.hash!=='#home')location.hash='home';else route()};
 $('pwBtn').onclick=()=>{closeMore();openPw()};
 function closeMore(){$('moreMenu').classList.add('hidden');$('moreBtn').classList.remove('on')}
 $('moreBtn').onclick=e=>{e.stopPropagation();const h=$('moreMenu').classList.toggle('hidden');$('moreBtn').classList.toggle('on',!h)};

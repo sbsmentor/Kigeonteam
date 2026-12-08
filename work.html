@@ -2957,6 +2957,7 @@ async function cLoad(spec){ if(CLOADING) return; CLOADING=true; const bs=[$('cGo
       catch(e){ if(STOP) throw e; s.checked=true; s.err=e.message||'확인 실패'; }
       k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall(); }
     drawCall(); const H=hLoad(), V=CS.filter(s=>!H.has(String(s.no)));
+    if(!spec.search&&spec.who==='me'){ try{ P.localStorage.setItem('kn_home_due',JSON.stringify({d:ymd(new Date()),who:ME().name,n:V.filter(isDue).length,at:Date.now()})); }catch(_){} }   // 홈 '오늘 연락할 수강생'
     cSt(spec.search?`검색 결과 ${CS.length}명`:`${spec.who==='me'?'내':spec.who==='team'?'팀 전체':spec.who} 담당 학생 ${V.length}명${H.size?` (종강으로 옮김 ${CS.length-V.length}명)`:''} · 오늘 연락 ${V.filter(isDue).length}명`);
   }catch(e){ cSt('불러오기 실패: '+(e.message||e),1); }
   finally{ CLOADING=false; bs.forEach(b=>b.disabled=false); } }
