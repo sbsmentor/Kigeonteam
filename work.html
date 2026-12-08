@@ -1396,7 +1396,7 @@ function draw(){
       <tr><td>상담일</td><td>${fmtD($('cdate').value)}</td></tr>
       <tr><td>완납일</td><td>${fmtD($('pdate').value)}</td></tr>
     </table></div>
-  <div class="ttl"><h1>${esc($('course').value||'수강료 견적서')}</h1><span>수강료 견적서</span></div>
+  <div class="ttl"><h1>${esc($('course').value||'수강료 견적서')}</h1></div>
   <table class="t${subs.length>12?' dense2':subs.length>6?' dense':''}">
     <tr><th style="width:34%">수강과목</th><th style="width:9%">과목수</th><th style="width:15%">개강일정</th><th style="width:13%">출석일</th><th style="width:15%">수업시간</th><th style="width:14%">수강료</th></tr>
     ${subs.map(s=>`<tr><td class="l">${esc(s.name)}${s.free?'<span class="free">(무료수강)</span>':''}</td><td>1과목</td><td>${esc(s.start)}</td>${s.first?`<td rowspan="${s.span}">${esc(s.day)}</td><td rowspan="${s.span}">${esc(s.time)}</td>`:''}<td class="r">${s.fee?won(s.fee):''}</td></tr>`).join('')}
