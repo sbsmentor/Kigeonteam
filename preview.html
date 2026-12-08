@@ -1063,6 +1063,7 @@ function brCard(IN,rows){ const br=IN&&IN.br; if(!br||!br.cs||!br.sl) return '';
     <div class="brb brm"><div class="brt">우리 팀 기여도<span>결산기준 순매출</span></div><div class="brv">${bNet>0?share.toFixed(1)+'%':'—'}</div>
       <div class="prog"><i style="width:${Math.min(100,Math.max(0,share))}%"></i></div><div class="brs">팀 ${won(tNet)} / 지점 ${won(bNet)}</div>
       <div class="brl">${tm.map(x=>`<span>${esc(x.n)} <b>${won(x.net)}</b>${bNet>0?` <small>${(x.net/bNet*100).toFixed(1)}%</small>`:''}</span>`).join('')}</div></div></div></div>`; }
+let dashTab='team';   // 대시보드 안 탭: team = 우리 팀 · br = 지점
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
@@ -1086,13 +1087,14 @@ RENDER.dashboard=function(v){
       ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}
     </div>
   </div>
+  <div class="seg" style="margin-bottom:14px"><button class="${dashTab==='team'?'on':''}" data-dtab="team">우리 팀</button><button class="${dashTab==='br'?'on':''}" data-dtab="br">지점</button></div>
+  ${dashTab==='br'?(brCard(IN,rows)||`<div class="card"><div class="empty" style="padding:30px;text-align:center;color:#8b95a1">${window.KGW&&window.KGW.ready?'인트라넷 지점 매출 불러오는 중…':'인트라넷이 연결되면 지점 매출이 나옵니다 (회사 PC에서 자동연결)'}</div></div>`):`
   <div class="kpis">
     <div class="kpi"><div class="k">팀 목표매출</div><div class="v num">${teamTarget?won(teamTarget):'—'}</div><div class="s">개인 목표 합계</div></div>
     <div class="kpi best"><div class="k">팀 순매출 · 달성률</div><div class="v num">${won(T.net)}</div><div class="s">${teamTarget?'달성 '+rate.toFixed(1)+'%':'팀 목표 미설정'}</div><div class="prog"><i class="${rate>=100?'done':''}" style="width:${Math.min(rate,100)}%"></i></div></div>
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
-  ${brCard(IN,rows)}
   <div class="card">
     <h3>개인별 매출 ${needIntra&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
     <div class="tbl-wrap dashtbl"><table class="t">
@@ -1121,8 +1123,9 @@ RENDER.dashboard=function(v){
       <div class="mc tot"><div class="mch"><b>팀 합계</b>${teamTarget?`<span class="pill${T.net>=teamTarget?' g':''}">${pct(T.net,teamTarget)}</span>`:''}</div>
       <div class="mcg"><div><span>순매출</span><b>${won(T.net)}</b></div><div><span>목표</span><b>${teamTarget?won(teamTarget):'—'}</b></div><div><span>총매출</span><b>${won(T.total)}</b><small>신규 ${won(T.nw)} · 추가 ${won(T.ad)}</small></div><div><span>환불</span><b>${won(T.rf)}</b><small>환불율 ${pct(T.rf,T.total)}</small></div></div></div>
     </div>
-  </div>`;
+  </div>`}`;
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
+  v.querySelectorAll('[data-dtab]').forEach(b=>b.onclick=()=>{dashTab=b.dataset.dtab;route()});
 };
 
 function openSales(pid,mid){
