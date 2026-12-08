@@ -1,2 +1,9 @@
-// 5팀 영업관리 사이트에 "확장 프로그램 설치됨" 표시 → 사이트가 북마크 안내 없이 인트라넷을 바로 엶
-document.documentElement.dataset.kgwExt = '1';
+// 5팀 영업관리 사이트 ↔ 확장 프로그램 중계: 사이트가 보낸 인트라넷 요청을 확장 프로그램(bg.js)으로 넘기고 답을 돌려줌
+document.documentElement.dataset.kgwExt = '2';
+const send = (m) => new Promise(r => { try { chrome.runtime.sendMessage(m, x => r(x || { status: 0, err: chrome.runtime.lastError ? chrome.runtime.lastError.message : '응답 없음' })); } catch (e) { r({ status: 0, err: String(e) }); } });
+window.addEventListener('message', async e => {
+  if (e.source !== window || e.origin !== location.origin) return;
+  const d = e.data || {};
+  if (d.t === 'kgwx-hello') { const s = await send({ t: 'status' }); window.postMessage({ t: 'kgwx-status', ok: s.ok, user: s.user, store: s.store, at: s.at }, location.origin); return; }
+  if (d.t === 'kgwx-req') { const r = await send({ t: 'req', url: d.url, opt: d.opt }); window.postMessage({ t: 'kgwx-res', id: d.id, status: r.status, body: r.body, err: r.err }, location.origin); }
+});
