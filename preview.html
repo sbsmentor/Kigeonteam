@@ -2270,6 +2270,8 @@ async function saveCs(pid,id,e,d){
   }
   Object.keys(cs).forEach(k=>{if(cs[k]==null)delete cs[k]});
   u[`cal/${pid}/${id}/cs`]=Object.keys(cs).length?cs:null;
+  // 결과(완납·COD·미등록)를 넣거나 방문 취소면 영업 캘린더에서도 완료 처리
+  if((cs.result||cs.visit==='취소')&&!e.done){u[`cal/${pid}/${id}/done`]=true;u[`cal/${pid}/${id}/doneAt`]=Date.now()}
   await db.ref(ROOT).update(u);
   want.forEach(([,w])=>ensureCal(periodOf(w.date)));
 }
