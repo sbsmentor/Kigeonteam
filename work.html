@@ -480,18 +480,29 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#3182f6!import
 th{color:#4e5968}
 .chip{border-color:#e5e8eb;color:#4e5968}.chip.on{background:#191f28;border-color:#191f28;color:#fff}
 /* ── 배정 · DB넘기기 · DB생성 · 컨택: 사이트(대시보드·영업캘린더) 디자인 ── */
-:is(#pgAs,#pgMv,#pgGen,#pgCt){background:#f2f4f6}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top{margin:16px 18px 0;background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:18px 20px;gap:14px 12px;align-items:flex-end}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top label{font-size:13px;color:#4e5968;font-weight:700;margin-bottom:7px;letter-spacing:-.2px}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top :is(input,select,.psel){height:44px;font-size:15px!important;font-weight:500;padding:0 14px;border-radius:12px;border:1px solid #d1d6db;background:#fff;color:#191f28;min-width:0}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top input[type=date]{width:170px}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top input::placeholder{color:#b0b8c1;font-weight:400}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top .b{height:44px;padding:0 20px;font-size:15px;border-radius:12px}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top .me{font-size:15px;font-weight:700;padding:11px 0;color:#191f28}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top .status{flex-basis:100%;order:99;font-size:13.5px;color:#4e5968;background:#f9fafb;border-radius:10px;padding:11px 14px;margin:2px 0 0;line-height:1.6}
-:is(#pgAs,#pgMv,#pgGen,#pgCt)>.top .status.err{color:#d6402b;background:#fff4f4}
-:is(#pgAs,#pgMv,#pgGen,#pgCt) .chip{height:36px;padding:0 15px;font-size:13.5px;font-weight:700;border-radius:999px;background:#fff;border:1px solid #e5e8eb;color:#4e5968}
-:is(#pgAs,#pgMv,#pgGen,#pgCt) .chip.on{background:#191f28;border-color:#191f28;color:#fff}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl){background:#f2f4f6}
+/* 매출현황: 대시보드처럼 카드·표 */
+#pgSl .sl-wrap{padding:14px 18px 24px}
+#pgSl .sl-cards{gap:12px;margin-bottom:16px}
+#pgSl .slc{border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
+#pgSl .slc small{font-size:12.5px;color:#4e5968;margin-bottom:6px}#pgSl .slc b{font-size:25px;letter-spacing:-.5px}#pgSl .slc span{font-size:13px}
+#pgSl .slc.tot{background:linear-gradient(135deg,#3182f6,#5b5ff7);border:0}#pgSl .slc.tot small,#pgSl .slc.tot span{color:#dbe8ff}
+#pgSl .sl-cols{gap:14px}
+#pgSl .pbox{border-radius:16px;padding:18px 20px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
+#pgSl .pbox h3{font-size:16px;margin-bottom:12px}
+#pgSl .slt{font-size:14px}#pgSl .slt th{background:#f9fafb;color:#4e5968;font-size:13px;padding:10px 10px;border-bottom:1px solid #e5e8eb}#pgSl .slt td{padding:11px 10px;border-bottom:1px solid #f2f4f6}
+#pgSl .slt tfoot td{border-top:2px solid #e5e8eb;padding-top:12px}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top{margin:16px 18px 0;background:#fff;border:1px solid #e5e8eb;border-radius:16px;box-shadow:0 4px 14px rgba(25,31,40,.05);padding:18px 20px;gap:14px 12px;align-items:flex-end}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top label{font-size:13px;color:#4e5968;font-weight:700;margin-bottom:7px;letter-spacing:-.2px}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top :is(input,select,.psel){height:44px;font-size:15px!important;font-weight:500;padding:0 14px;border-radius:12px;border:1px solid #d1d6db;background:#fff;color:#191f28;min-width:0}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top input[type=date]{width:170px}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top input::placeholder{color:#b0b8c1;font-weight:400}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top .b{height:44px;padding:0 20px;font-size:15px;border-radius:12px}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top .me{font-size:15px;font-weight:700;padding:11px 0;color:#191f28}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top .status{flex-basis:100%;order:99;font-size:13.5px;color:#4e5968;background:#f9fafb;border-radius:10px;padding:11px 14px;margin:2px 0 0;line-height:1.6}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl)>.top .status.err{color:#d6402b;background:#fff4f4}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl) .chip{height:36px;padding:0 15px;font-size:13.5px;font-weight:700;border-radius:999px;background:#fff;border:1px solid #e5e8eb;color:#4e5968}
+:is(#pgAs,#pgMv,#pgGen,#pgCt,#pgSl) .chip.on{background:#191f28;border-color:#191f28;color:#fff}
 :is(#pgAs,#pgMv)>div:not(.top){padding:14px 18px 24px!important}
 :is(#asList,#mvList)>.slt,:is(#asList,#mvList)>div>.slt{background:#fff;border:1px solid #e5e8eb;border-radius:16px;border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:0 4px 14px rgba(25,31,40,.05);font-size:14px}
 :is(#asList,#mvList) .slt th{background:#f9fafb;color:#4e5968;font-size:13px;font-weight:700;padding:12px 12px;border-bottom:1px solid #e5e8eb}
@@ -1373,7 +1384,7 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
 <div class="top tt-top">
   <div><label>영업월</label><select id="sPer" class="psel"></select></div>
   <div id="sCus" style="display:none;gap:6px;align-items:flex-end"><div><label>시작일</label><input type="date" id="sF" value="2024-12-11" min="2024-12-11"></div><div><label>종료일</label><input type="date" id="sT"></div><div><label>&nbsp;</label><button class="btn" id="sGo">조회</button></div></div>
-  <div class="status">일정의 <b>상담</b>은 신규, <b>추가</b>는 추가매출 · 금액을 적고 <b>완료</b>로 저장하면 매출로, 완료 전이면 가망으로 잡힙니다 (단위: 만원)</div>
+  <div class="status">인트라넷 매출관리(개인매출기준) 숫자와 학생별 신규·추가·환불 내역입니다 (단위: 원)</div>
 </div>
 <div class="sl-wrap">
   <div class="sl-cards" id="sCards"></div>
