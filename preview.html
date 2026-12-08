@@ -1485,12 +1485,13 @@ function openDuty(d){
 //  cs={visit,result,amount,reason,colDate,colTime,colPid,recDate,recTime,recPid,ok,okAt}
 let csWho='all',csOpen=null,csDraft=null;
 const CS_TYPES={'상담':1,'재상담':1,'추가':1,'회수':1,'면담':1,'환불':1};
-const CS_GROUPS=[['all','전체'],['new','신규'],['추가','추가'],['회수','회수'],['면담','면담'],['환불','환불']];
+const CS_GROUPS=[['all','전체'],['new','신규'],['추가','추가'],['회수','회수'],['환불','환불']];
+const CS_LIST=t=>CS_TYPES[t]&&t!=='면담';   // 매출 리스트에는 면담을 넣지 않음 (매출과 무관 · 캘린더에는 그대로)
 const csGroupOf=e=>e.type==='상담'||e.type==='재상담'?'new':e.type;
 let csType='all';
 function csRows(pid){
   ensureCal(pid);
-  return Object.entries(S.cal[pid]||{}).filter(([,e])=>CS_TYPES[e.type]&&(csWho==='all'||e.owner===csWho)&&(csType==='all'||csGroupOf(e)===csType))
+  return Object.entries(S.cal[pid]||{}).filter(([,e])=>CS_LIST(e.type)&&(csWho==='all'||e.owner===csWho)&&(csType==='all'||csGroupOf(e)===csType))
     .map(([id,e])=>[id,e,pid]).sort((a,b)=>(a[1].date+(a[1].time||'99'))<(b[1].date+(b[1].time||'99'))?-1:1);
 }
 const csPill=(t,cls)=>`<span class="cpill ${cls}">${t}</span>`;
