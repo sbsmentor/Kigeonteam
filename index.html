@@ -69,7 +69,8 @@ body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:
 .mph{display:block;width:84px;height:112px;border-radius:10px;object-fit:cover;margin:4px auto 8px;border:1px solid var(--line)}.mph.none{display:flex;align-items:center;justify-content:center;background:#f2f4f6;color:#8b95a1;font-size:15px;font-weight:700}
 .miph{display:flex;align-items:center;gap:16px;margin:12px 0 4px}.miph .mph{margin:0}.miphb{display:flex;gap:6px}
 .mied-g{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;margin:12px 0}.mied-g label{font-size:13px;color:var(--sub2);font-weight:700}
-#newVer{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:200;border:0;border-radius:999px;background:#191f28;color:#ffd84d;font-weight:700;font-size:14px;padding:12px 22px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}
+#newVer b{font-size:15px;font-weight:800}#newVer small{font-size:12px;font-weight:600;color:#c9d6ee}
+#newVer{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;border:0;border-radius:16px;background:#191f28;color:#ffd84d;font-weight:700;font-size:14px;padding:10px 24px;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}
 .inqst{font-size:12.5px;color:#1f9d55;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}.inqst button{border:1px solid #1f9d55;background:#fff;color:#1f9d55;border-radius:6px;font-size:12px;font-weight:700;padding:3px 9px;font-family:inherit;cursor:pointer}
 .rmdbar,.card.rmdbar{padding:0!important;margin-bottom:12px;overflow:hidden;border:1.5px solid #3182f6}.rmdh{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:#e8f3ff;padding:12px 16px;font-family:inherit;cursor:pointer}
 .rmdh b{font-size:14.5px;color:#191f28}.rmdh em{font-style:normal;font-size:12px;color:#fff;background:#3182f6;border-radius:5px;padding:2px 7px;margin-left:4px}.rmdh span{font-size:12.5px;color:#3182f6;font-weight:700}
@@ -509,6 +510,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 
 #bnav{display:none}
 @media (max-width:820px){
+  #newVer{bottom:calc(84px + env(safe-area-inset-bottom))}   /* 아래 메뉴 위로 */
   #bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(25,31,40,.06)}
   #bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;font-weight:700;color:#8b95a1;padding:4px 0;cursor:pointer}
   #bnav button i{font-style:normal;font-size:20px;line-height:1.1}#bnav button.on{color:#3182f6}
@@ -2907,7 +2909,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
 // 새 버전이 올라오면 화면 위에 알림 → 누르면 새로고침 (열어 둔 화면이 옛날 버전으로 남지 않게)
 (()=>{let base=null;const h=t=>{let x=0;for(let i=0;i<t.length;i++)x=(x*31+t.charCodeAt(i))|0;return x};
   const chk=async()=>{try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null);if(!t)return;const k=h(t);
-    if(base===null){base=k;return}if(k!==base&&!$('newVer')){const b=document.createElement('button');b.id='newVer';b.textContent='새 버전이 있어요 · 눌러서 새로고침';b.onclick=()=>location.reload();document.body.appendChild(b)}}catch(e){}};
+    if(base===null){base=k;return}if(k!==base&&!$('newVer')){const b=document.createElement('button');b.id='newVer';b.innerHTML='<b>새 버전이 있어요</b><small>눌러서 새로고침</small>';b.onclick=()=>location.reload();document.body.appendChild(b)}}catch(e){}};
   chk();setInterval(chk,60000);addEventListener('focus',chk)})();
 $('menuBtn').onclick=()=>{if(matchMedia('(max-width:820px)').matches)$('nav').classList.toggle('open');else setNavHide(!document.body.classList.contains('navoff'))};
 // 휴대폰: 메뉴·더보기를 열면 뒤 화면이 같이 움직이지 않게 고정, 바깥(어두운 곳) 누르면 닫힘
