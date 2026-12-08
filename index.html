@@ -571,6 +571,7 @@ function subscribe(){
     });
     R('targets').on('value',s=>{S.targets=s.val()||{};rerender()});
     R('sales').on('value',s=>{S.sales=s.val()||{};rerender()});
+    R('intraSales').on('value',s=>{S.intraSales=s.val()||{};rerender()},()=>{});   // 마지막으로 불러온 인트라넷 매출 (연결 안 된 PC에서도 보이게)
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
     R('off').on('value',s=>{S.off=s.val()||{};rerender();updateBadges()});
     R('config/blogApi').on('value',s=>{blogApi=s.val()||null});
@@ -711,17 +712,19 @@ async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
   try{ const r=await K.fetch('/api/op/sl/sl0a03/person/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:p.start,toDate:p.end,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
     const j=await r.json(); if(!j||!j.errorCode||j.errorCode.code!=='OK') throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');
     const by={}; ((j.data&&j.data.rows)||[]).forEach(x=>{ const n=String(x.employee_name||'').replace(/\d+$/,'').trim(); if(n) by[n]={nw:+x.new_current_amount||0,ad:+x.add_current_amount||0,rf:+x.return_amount_all||0}; });
-    INTRA[pid]={at:Date.now(),by}; }
+    INTRA[pid]={at:Date.now(),by}; try{ R('intraSales/'+pid).set(INTRA[pid]).catch(()=>{}); }catch(_){} }
   catch(e){ INTRA_FAIL[pid]=Date.now(); }
   finally{ delete INTRA_ING[pid]; if(curPage==='dashboard'||curPage==='plan') rerender(); } }
 window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } });
+const ymd0=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const intraOf=pid=>{ const a=INTRA[pid], b=(S.intraSales||{})[pid]; if(a&&b) return a.at>=b.at?a:b; return a||b||null; };
 function periodRows(pid){
   const sales=S.sales[pid]||{},tg=(S.targets[pid]||{}).members||{};
   const ps0=(S.periods[pid]||{}).start||'9999';
   const au=autoSales(pid);
   return sortedMembers(true).filter(([id,m])=>sales[id]||tg[id]||au[id]||(leftOk(m,ps0)&&!(m.joined&&m.joined>ps0))).map(([id,m])=>{const d=sales[id]||{},a=au[id]||{nw:0,ad:0,rf:0};
-    const I=INTRA[pid]&&INTRA[pid].by[String(m.name||'').replace(/\d+$/,'').trim()];
-    if(INTRA[pid]) return {id,m,c:calc({new:I?I.nw:0,add:I?I.ad:0,refund:I?I.rf:0}),auto:a,target:toNum(tg[id]),d,intra:true};
+    const IX=intraOf(pid), I=IX&&IX.by&&IX.by[String(m.name||'').replace(/\d+$/,'').trim()];
+    if(IX) return {id,m,c:calc({new:I?I.nw:0,add:I?I.ad:0,refund:I?I.rf:0}),auto:a,target:toNum(tg[id]),d,intra:true};
     return {id,m,c:calc({new:toNum(d.new)+a.nw,add:toNum(d.add)+a.ad,refund:toNum(d.refund)+a.rf}),auto:a,target:toNum(tg[id]),d}});
 }
 
@@ -883,13 +886,14 @@ RENDER.dashboard=function(v){
   const pid=dashPid,p=S.periods[pid]||{};
   ps.forEach(([k])=>ensureCal(k));   // 매출 리스트 금액을 합산하려면 영업월 일정이 모두 필요
   intraLoad(pid);
-  const IN=INTRA[pid], useIntra=!!IN, needIntra=(S.periods[pid]||{}).start>=INTRA_FROM;
+  const IN=intraOf(pid), useIntra=!!IN, needIntra=(S.periods[pid]||{}).start>=INTRA_FROM;
   const rows=periodRows(pid);
   const T=rows.reduce((a,r)=>{a.nw+=r.c.nw;a.ad+=r.c.ad;a.rf+=r.c.rf;a.total+=r.c.total;a.net+=r.c.net;a.tg+=r.target;return a},{nw:0,ad:0,rf:0,total:0,net:0,tg:0});
   const teamTarget=T.tg;   // 팀 목표 = 개인 목표 합계
   const rate=teamTarget>0?T.net/teamTarget*100:0;
   const t=todayStr();const left=(p.start<=t&&t<=p.end)?Math.round((new Date(p.end)-new Date(t))/864e5):null;
   const Q=todayQuote();
+  setTimeout(()=>{ const b=document.getElementById('dIntra'); if(b) b.onclick=()=>window.KGW.open(); },0);
   v.innerHTML=`
   <div class="quote"><span class="qk">오늘의 한마디</span><p>${esc(Q[0])}</p>${Q[1]?`<small>— ${esc(Q[1])}</small>`:''}</div>
   <div class="bar">
@@ -905,7 +909,7 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
   <div class="card">
-    <h3>개인별 매출 <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${new Date(IN.at).getHours()}:${String(new Date(IN.at).getMinutes()).padStart(2,'0')} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
+    <h3>개인별 매출 ${needIntra&&!(window.KGW&&window.KGW.ready)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결해서 새로 불러오기</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
     <div class="tbl-wrap dashtbl"><table class="t">
       <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th></tr></thead>
       <tbody>
