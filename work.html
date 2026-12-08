@@ -2126,6 +2126,11 @@ function ttRoster(c){
     }catch(e){ if(bd()) bd().innerHTML=`<div class="e er">명단을 불러오지 못했습니다: ${esc(e.message||e)}</div>`; } })();
 }
 
+// Tab 키 → 평일 ↔ 주말 (강의장별·목록 모두) · 입력칸에 있을 때는 원래대로 다음 칸
+window.ttDayStep=()=>{ if($('pgTt').hidden||!$('ttRos').hidden) return;
+  if(TT_V==='grid'){ TT_DAY=TT_DAY==='we'?'wd':'we'; ttDraw(); return; }
+  TT_D=TT_D==='wd'?'we':'wd'; [...$('ttDay').children].forEach(x=>x.classList.toggle('on',x.dataset.d===TT_D)); ttDraw(); };
+document.addEventListener('keydown',e=>{ if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||$('pgTt').hidden) return; const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; e.preventDefault(); ttDayStep(); });
 $('ttDays').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_DAY=b.dataset.i; ttDraw(); };
 $('ttView').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_V=b.dataset.v; [...$('ttView').children].forEach(x=>x.classList.toggle('on',x===b)); ttDraw(); };
 $('ttDay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_D=b.dataset.d; [...$('ttDay').children].forEach(x=>x.classList.toggle('on',x===b)); ttDraw(); };
