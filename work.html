@@ -429,6 +429,23 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgGen .gmeta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:12px;color:#8b95a1}#pgGen .gmeta b{color:#333d4b;font-weight:700}
 #pgGen .gmeta span+span:before{content:'·';margin-right:10px;color:#d1d6db}
 @media (max-width:760px){#pgMv .mvgrid{grid-template-columns:1fr}#pgMv .mvroute{flex-wrap:wrap}#pgMv .mvbtns{margin-left:0}#pgGen .list{width:auto}}
+
+/* DB넘기기: 인트라넷 DB목록 같은 표 */
+#pgMv .mvbar{display:flex;gap:18px;align-items:center;font-size:14px;color:#4e5968;margin:0 0 10px 2px}#pgMv .mvbar b{color:#191f28;font-size:16px}#pgMv .mvbar b.on{color:#3182f6}
+#pgMv .idbw{background:#fff;border:1px solid #e3e6ea;border-radius:12px;overflow:auto}
+#pgMv .idb{width:100%;border-collapse:collapse;font-size:13px;color:#333;min-width:1200px}
+#pgMv .idb th{position:sticky;top:0;background:#f5f7fa;color:#333;font-weight:700;padding:10px 8px;border-bottom:1px solid #dfe3e8;border-right:1px solid #eceff2;white-space:nowrap;text-align:center;z-index:1}
+#pgMv .idb td{padding:8px 8px;border-bottom:1px solid #eceff2;border-right:1px solid #f2f4f6;vertical-align:middle}
+#pgMv .idb td.c{text-align:center;white-space:nowrap}
+#pgMv .idb tr{cursor:pointer}#pgMv .idb tbody tr:hover td{background:#f8fbff}#pgMv .idb tr.pick td{background:#f3f8ff}#pgMv .idb tr.ok td{opacity:.55}
+#pgMv .idb td.nm{white-space:nowrap;text-align:center}#pgMv .idb td.nm b{color:#2f5bd8;font-weight:700}#pgMv .idb td.nm small{color:#8b95a1;margin-left:3px;font-size:11.5px}
+#pgMv .idb td.sj{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pgMv .idb td.jl{min-width:360px;max-width:520px;font-size:12.5px;line-height:1.5}
+#pgMv .idb .ij{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgMv .idb .ij.more{display:none}#pgMv .idb td.jl.open .ij{white-space:normal}#pgMv .idb td.jl.open .ij.more{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed #e5e8eb}
+#pgMv .idb .ir{font-weight:700;color:#4e5968}#pgMv .idb .inx{color:#3182f6;font-weight:600}#pgMv .idb .im{color:#555}
+#pgMv .idb .imore{font-size:12px;color:#3182f6;font-weight:700;text-decoration:none}
+#pgMv .idb .okt{color:#16a974}#pgMv .idb .mut{color:#8b95a1}#pgMv .idb .bad{color:#f04452}
+#pgMv .idb input[type=checkbox]{width:16px;height:16px;accent-color:#3182f6}
 </style><style id="pnCss">.pnw{display:flex;flex-direction:column;gap:22px;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1b2533}
 .pnpg{width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;padding:14mm 13mm 12mm;box-shadow:0 4px 20px rgba(20,40,70,.12)}
 .pnhd{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:2px solid #1b2533;margin-bottom:16px}
@@ -2473,18 +2490,24 @@ $('mvFrom').onchange=()=>{ $('mvTo').value=mvNext($('mvFrom').value); MV=[]; mvD
 $('mvTo').onchange=()=>{ const v=$('mvTo').value; if(!v) return; const b=mvBiz(v); if(b!==v){ $('mvTo').value=b; $('mvSt').textContent=`주말은 넘길 수 없어서 ${mvLab(b)}로 바꿨습니다.`; } mvDraw(); };
 function mvDraw(){ const to=$('mvTo').value;
   if(!MV.length){ $('mvList').innerHTML='<div class="empty">'+($('mvFrom').value&&MVLOADED?`${mvLab($('mvFrom').value)} 날짜인 내 DB가 없습니다.`:'날짜를 고르고 조회를 누르세요.')+'</div>'; $('mvGo').disabled=true; return; }
-  const jlOne=(j,k)=>`<div class="mvj${k?' sub':''}"><div class="mvjh"><span class="mvjr">${esc(dec(j.result_name||'')||'일지')}</span><b>${mvDt(j.reg_date)}</b><span>${esc(dec(j.mentor_name||''))}</span>${j.reservation_datetime?`<span class="nx">다음 ${esc(String(j.reservation_datetime).replace(/ 00:00(:00)?$/,'').slice(5,16))}</span>`:''}</div>${(j.counsel_memo||j.counsel_content)?`<i class="mvjm" title="눌러서 펼치기/접기">${esc(mvBr([j.counsel_memo,j.counsel_content].filter(Boolean).join('\n')))}</i>`:''}</div>`;
+  const T=v=>esc(dec(v==null?'':String(v)));
+  const dDay=v=>{ if(!v) return ''; const d=new Date(typeof v==='number'||/^\d+$/.test(v)?+v:String(v).replace(' ','T')); if(isNaN(d)) return esc(String(v).slice(0,16)); const q=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${q(d.getMonth()+1)}-${q(d.getDate())} ${q(d.getHours())}:${q(d.getMinutes())}`; };
+  const jl1=o=>{ if(o.jl===undefined) return '<span class="mut">불러오는 중…</span>'; if(o.jl===null) return '<span class="bad">불러오기 실패</span>'; if(!o.jl.length) return '<span class="mut">일지 없음</span>';
+    return o.jl.map((j,k)=>`<div class="ij${k?' more':''}"><b>${mvDt(j.reg_date)}</b> <span class="ir">${T(j.result_name)}</span> ${T(j.mentor_name)}${j.reservation_datetime?` <span class="inx">다음 ${esc(String(j.reservation_datetime).replace(/ 00:00(:00)?$/,'').slice(5,16))}</span>`:''}${(j.counsel_memo||j.counsel_content)?` · <span class="im">${esc(mvBr([j.counsel_memo,j.counsel_content].filter(Boolean).join(' ')).replace(/\n/g,' '))}</span>`:''}</div>`).join('')+(o.jl.length>1?`<a class="imore" href="#">이전 일지 ${o.jl.length-1}개</a>`:''); };
   const sel=MV.filter(o=>o.ck&&!o.ok).length, okN=MV.filter(o=>o.ok).length;
-  $('mvList').innerHTML=`<div class="mvsum"><div><small>대상 DB</small><b>${MV.length}</b></div><div class="on"><small>넘길 DB</small><b>${sel}</b></div><div><small>넘김 완료</small><b>${okN}</b></div><label class="mvall"><input type="checkbox" id="mvAll" ${MV.every(o=>o.ck||o.ok)?'checked':''}> 전체 선택</label></div>
-  <div class="mvgrid">${MV.map((o,i)=>`<div data-ci="${i}" class="mvc${o.ck&&!o.ok?' pick':''}${o.ok?' ok':''}${o.err?' er':''}"><div class="mvch"><input type="checkbox" data-i="${i}" ${o.ck?'checked':''} ${o.ok?'disabled':''}><span class="nm">${esc(o.name)}</span><span class="pill r">${esc(o.role)}</span>${o.rn?`<span class="pill">${esc(o.rn)}</span>`:''}<span class="dp">${esc(o.dept||'')}</span></div>
-    <div class="mvmeta">현재 ${o.cur} · 수정 ${mvDt(o.x.mod_date)}</div>
-    <div class="mvjl">${o.jl===undefined?'<span class="mut">일지 불러오는 중…</span>':o.jl===null?'<span class="bad">일지 불러오기 실패</span>':o.jl.length?jlOne(o.jl[0],0)+(o.jl.length>1?`<details><summary>이전 일지 ${o.jl.length-1}개</summary>${o.jl.slice(1).map(j=>jlOne(j,1)).join('')}</details>`:''):'<span class="mut">일지 없음</span>'}</div>
-    ${o.ok?`<div class="mvres ok">✔ ${esc(o.okTo)}로 넘김</div>`:o.err?`<div class="mvres er">실패: ${esc(o.err)}</div>`:''}</div>`).join('')}</div>`;
+  $('mvList').innerHTML=`<div class="mvbar"><span>대상 <b>${MV.length}</b>건</span><span>넘길 DB <b class="on">${sel}</b>건</span><span>넘김 완료 <b>${okN}</b>건</span></div>
+  <div class="idbw"><table class="idb"><thead><tr><th style="width:34px"><input type="checkbox" id="mvAll" ${MV.every(o=>o.ck||o.ok)?'checked':''}></th><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>담당</th><th>현재 날짜</th><th>최근 일지</th><th>결과</th></tr></thead><tbody>
+  ${MV.map((o,i)=>{const x=o.x; return `<tr class="${o.ok?'ok':''}${o.ck&&!o.ok?' pick':''}" data-ci="${i}"><td><input type="checkbox" data-i="${i}" ${o.ck?'checked':''} ${o.ok?'disabled':''}></td><td class="c">${i+1}</td>
+    <td class="nm"><b>${esc(o.name)}</b><small>(${T(x.inquiry_no)})</small></td><td class="c">${T(o.rn)}</td><td class="c">${T(x.cellphone)}</td><td class="sj" title="${T(x.subject||o.dept)}">${T(x.subject||o.dept)}</td>
+    <td class="c">${dDay(x.reg_date||x.request_day)}</td><td class="c">${esc(o.role)}</td><td class="c">${o.cur}</td><td class="jl">${jl1(o)}</td>
+    <td class="c">${o.ok?`<b class="okt">✔ ${esc(o.okTo)}</b>`:o.err?`<b class="bad">실패: ${esc(o.err)}</b>`:''}</td></tr>`;}).join('')}
+  </tbody></table></div>`;
   const n=MV.filter(o=>o.ck&&!o.ok).length; $('mvGo').disabled=!n||!to; $('mvGo').textContent=n?`DB 넘기기 (${n}건 → ${to?mvLab(to):'?'})`:'DB 넘기기';
   $('mvAll').onchange=e=>{ MV.forEach(o=>{ if(!o.ok) o.ck=e.target.checked; }); mvDraw(); };
   $('mvList').querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{ MV[+c.dataset.i].ck=c.checked; mvDraw(); });
   $('mvList').querySelectorAll('.mvjm').forEach(e=>{ if(e.scrollHeight>e.clientHeight+2) e.classList.add('long'); e.onclick=()=>e.classList.toggle('open'); });
-  $('mvList').querySelectorAll('.mvc[data-ci]').forEach(c=>c.onclick=ev=>{ if(ev.target.closest('input,summary,details,.mvjm')) return; const o=MV[+c.dataset.ci]; if(!o||o.ok) return; o.ck=!o.ck; mvDraw(); }); }
+  $('mvList').querySelectorAll('.imore').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); const td=a.closest('td'); td.classList.toggle('open'); a.textContent=td.classList.contains('open')?'접기':`이전 일지 ${td.querySelectorAll('.ij.more').length}개`; });
+  $('mvList').querySelectorAll('tr[data-ci]').forEach(r=>r.onclick=ev=>{ if(ev.target.closest('input,a')) return; const o=MV[+r.dataset.ci]; if(!o||o.ok) return; o.ck=!o.ck; mvDraw(); }); }
 let MVLOADED=false, MVTOK=0;
 // 긴 상담메모: 원래 줄바꿈 살리고 ■ · *항목 · → 앞에서 줄바꿈
 const mvBr=t=>dec(String(t||'')).replace(/<br\s*\/?>/gi,'\n').replace(/\r/g,'').replace(/\s*(■|\[[^\]\n]{1,10}\]|\*\*|\*(?=[^\s*]))/g,'\n$1').replace(/\s+(→)\s*/g,'\n$1 ').replace(/\n{2,}/g,'\n').trim();
