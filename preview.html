@@ -1728,7 +1728,9 @@ function openEventEdit(id,date,pid){
         try{$('mSave').disabled=true;$('evErr').textContent='인트라넷 면접일지에 이미 있는지 확인하는 중…';
           const ex=await ivFind(data).catch(()=>null);   // 저장 직전 다시 확인 → 이미 있으면 새로 등록하지 않음 (중복 방지)
           if(ex){data.ivj={at:Date.now(),by:(S.members[me]||{}).name||'',found:ex.journal_no||1}}
-          else{$('evErr').textContent='인트라넷 면접일지에 등록하는 중…';await ivRegister(data);data.ivj={at:Date.now(),by:(S.members[me]||{}).name||''}}$('evErr').textContent=''}
+          else{$('evErr').textContent='인트라넷 면접일지에 등록하는 중…';
+            try{await ivRegister(data)}catch(e1){const ok=await ivFind(data).catch(()=>null);if(!ok)throw e1}   // 실패로 돌아와도 실제로 들어갔으면 성공으로 봄
+            data.ivj={at:Date.now(),by:(S.members[me]||{}).name||''}}$('evErr').textContent=''}
         catch(er){$('mSave').disabled=false;$('evErr').textContent='면접일지 등록 실패: '+er.message+' (체크를 끄면 일정만 저장됩니다)';return}}}
     try{
       if(id){const u={};u[`cal/${np}/${id}`]=data;if(np!==pid)u[`cal/${pid}/${id}`]=null;await db.ref(ROOT).update(u)}
@@ -1757,7 +1759,9 @@ async function ivRegister(d){const K=window.KGW;if(!K||!K.ready)throw new Error(
     application_division:{'멘토':'0','강사':'1','운영부':'2'}[d.ivType]||'0',interview_count:d.ivRound==='2차'?'N':'Y',interview_method:d.ivMethod==='전화'?'1':'0',memo:d.memo||'',mentor_no:u.employeeNo,reg_emp_no:u.employeeNo};
   const fd=new FormData();fd.append('param',new Blob([JSON.stringify(k)],{type:'application/json'}));
   const r=await K.fetch('/api/c13/c1301/visit-journals',{method:'POST',body:fd});let j=null;try{j=await r.json()}catch(e){}
-  const code=j&&j.errorCode&&j.errorCode.code;if(!r.ok||(code&&code!=='OK'&&code!=='SUCCESS'))throw new Error((j&&j.errorCode&&j.errorCode.message)||('응답 '+r.status));return j}
+  const code=j&&j.errorCode&&j.errorCode.code,msg=(j&&j.errorCode&&j.errorCode.message)||'';
+  if(r.ok&&(!code||code==='OK'||code==='SUCCESS'||/성공/.test(msg)))return j;   // 인트라넷이 '성공적으로 저장되었습니다'를 다른 코드로 돌려줄 때도 성공
+  throw new Error(msg||('응답 '+r.status))}
 // 당직 창: 이름 버튼을 눌러 넣고 빼기, × 지우기, ( ) 바뀐 당직자 표시. 바뀔 때마다 바로 저장
 function dutyPool(){
   const cnt={};Object.values(S.duty||{}).forEach(v=>String(v).split(/\s+/).forEach(w=>{w=dsplit(w)[1].replace(/[()]/g,'');if(w&&w!=='지원')cnt[w]=(cnt[w]||0)+1}));
