@@ -335,6 +335,15 @@ header h2 .mbadge{margin-left:8px}
 .csd.today{background:#eef5ff;color:var(--blue)}
 .ctb{border:1px solid #cfe0fb;background:#fff;color:var(--blue);border-radius:7px;font-size:11.5px;font-weight:800;padding:2px 8px;margin-left:4px}
 .ctb.on{background:var(--blue);border-color:var(--blue);color:#fff}
+/* 인트라넷 상담일지 */
+.jlw{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
+.jl{border:1px solid #e5e8eb;border-radius:12px;padding:12px 14px;background:#fff}
+.jlh{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;margin-bottom:8px}.jlh b{font-size:13.5px}
+.jlt{background:#e8f3ff;color:#1b64da;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:800}.jlt.v{background:#e3f6ec;color:#0f8a4f}
+.jlr{background:#f2f4f6;color:#333d4b;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:800}
+.jlm{color:#4e5968;font-weight:700}.jln{color:#8b95a1;font-size:12px}
+.jlb{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.6;color:#191f28}.jlb.sm{margin-top:6px;font-size:12.5px;color:#4e5968}
+.jle{padding:18px;text-align:center;color:#8b95a1;font-size:13px;border:1px dashed #e5e8eb;border-radius:12px}.jle.err{color:#e5484d}
 .qref{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 8px;margin:4px 0 8px 24px;padding:10px 12px;background:#fdf6f6;border-radius:10px}
 .qref label{display:flex;flex-direction:column;gap:3px;margin:0}.qref label span{font-size:11.5px;font-weight:700;color:var(--sub2)}.qref .inp{margin:0;width:130px}.qref label.w{flex:1 1 100%}.qref label.w .inp{width:100%}
 .qref i{font-style:normal;color:var(--sub);padding-bottom:10px}.qref b{flex:1 1 100%;font-size:14px;color:var(--red);white-space:nowrap}
@@ -1081,7 +1090,7 @@ function evList(view,from,to){
 }
 function evChip(id,e,pid){
   const c=evColor(e),who=S.members[e.owner],tip=[e.time||'시간 미정',e.name,e.type,e.memo].filter(Boolean).join(' · ');
-  return `<div class="ev${calEdit(e)?' can':''}${e.done?' done':''}" ${calEdit(e)?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc((e.done?'[완료] ':'')+tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}</div>`;
+  return `<div class="ev${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc((e.done?'[완료] ':'')+tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}</div>`;
 }
 function stepPeriod(dir){const ps=sortedPeriods().map(x=>x[0]);const i=ps.indexOf(selPeriod);const j=Math.min(ps.length-1,Math.max(0,i+dir));if(j!==i){selPeriod=ps[j];route()}}
 // ── 상담 카톡 리마인드: 내 상담·재상담 중 내일 것(하루 종일)과 오늘 아직 안 한 것 → 확인 카톡 문구, 복사하면 완료 ──
@@ -1237,7 +1246,7 @@ function renderDrawer(){
 }
 function dayInner(d,list){const t=todayStr(),du=(S.duty||{})[d];return `${du?`<div style="display:flex;margin-bottom:12px;font-size:12px">${dutyHtml(du).replace(/ title="[^"]*"/,'')}</div>`:''}${(()=>{const o=Object.entries((S.off||{})[d]||{}).filter(([id])=>S.members[id]&&(calView==='team'||id===me));
       return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px">${o.map(([id,x])=>`<span class="offc" style="--oc:${memCol(id)[1]};display:inline-block;margin:0">${esc(S.members[id].name)} ${esc(x.kind)}</span>`).join('')}<button class="offb" data-droff="${d}" style="padding:4px 10px;font-size:12px">＋ 휴무</button></div>`})()}
-    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)?' can':''}${e.done?' done':''}" ${calEdit(e)?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
+    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
       :`<div class="empty">${d===t?'오늘':'이날'} ${calView==='me'?'내':'팀'} 일정이 없습니다.</div>`}
     ${calView==='me'?`<button class="abtn" data-dadd="${d}" style="width:100%;margin-top:6px">＋ 이 날짜에 일정 추가</button>`:''}
 `}
@@ -1335,7 +1344,45 @@ function openQuick(date){
     try{await db.ref(ROOT).update(u);ensureCal(np);closeModal();toast(P.length+'건 저장했습니다.')}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
 }
+// 캘린더에서 일정을 누르면: 인트라넷 문의DB에서 불러온 상담(inq)은 상담일지 먼저, 나머지는 일정 수정
 function openEvent(id,date,pid){
+  if(id){const e=(S.cal[pid]||{})[id];if(e&&e.inq)return openJournal(pid,id)}
+  return openEventEdit(id,date,pid);
+}
+// ── 인트라넷 상담일지 (문의DB 상세의 상담일지 목록) ──
+const JL={};   // inq번호 → {at,list}
+async function inqJournals(e,force){
+  const K=window.KGW,no=String(e.inq||'');if(!no)return null;
+  const c=JL[no];if(c&&!force&&Date.now()-c.at<300000)return c.list;
+  if(!K.ready)throw new Error('인트라넷에 연결되면 볼 수 있습니다 (회사 PC · 자동연결)');
+  const tryA=[...new Set([String(e.inqA||''),'1','2'].filter(Boolean))];let last='';
+  for(const a of tryA){const r=await K.fetch('/api/st/a02/search/getInqDbDtlInfo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inquiry_no:+no,asis_db_no:+a,site_code:'02',place_no:6})});
+    let j=null;try{j=await r.json()}catch(x){}
+    if(j&&j.errorCode&&j.errorCode.code==='OK'){const ri=(j.data&&j.data.resultInfo)||{};const L=(ri.result02||[]).slice().sort((x,y)=>(+y.reg_date||0)-(+x.reg_date||0));JL[no]={at:Date.now(),list:L};return L}
+    last=(j&&j.errorCode&&j.errorCode.message)||('조회 실패 '+r.status)}
+  throw new Error(last||'조회 실패');
+}
+const jlBr=t=>inqDec(String(t||'')).replace(/<br\s*\/?>/gi,'\n').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
+const jlDt=v=>{if(!v)return '';const d=new Date(typeof v==='number'||/^\d+$/.test(v)?+v:String(v).replace(' ','T'));if(isNaN(d))return esc(String(v));const p=n=>String(n).padStart(2,'0');return `${String(d.getFullYear()).slice(2)}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function jlHtml(L){
+  if(!L.length)return '<div class="jle">인트라넷에 적힌 상담일지가 없습니다.</div>';
+  return L.map(j=>{const vis=String(j.type||'').toLowerCase()==='visit',txt=[j.counsel_memo,j.counsel_content].map(jlBr).filter(Boolean).join('\n\n'),nx=j.reservation_datetime?String(j.reservation_datetime).replace(/ 00:00(:00)?$/,'').slice(5,16):'';
+    return `<div class="jl"><div class="jlh"><b>${jlDt(j.reg_date)}</b>${vis?'<span class="jlt v">방문일지</span>':'<span class="jlt">상담일지</span>'}${j.result_name?`<span class="jlr">${esc(inqDec(j.result_name))}</span>`:''}<span class="jlm">${esc(inqDec(j.mentor_name||''))}</span>${nx?`<span class="jln">다음 ${esc(nx)}</span>`:''}</div>${txt?`<div class="jlb">${esc(txt)}</div>`:''}${j.result_memo?`<div class="jlb sm">${esc(jlBr(j.result_memo))}</div>`:''}</div>`}).join('');
+}
+async function jlFill(el,e,force){
+  if(!el)return;el.innerHTML='<div class="jle">인트라넷 상담일지 불러오는 중…</div>';
+  try{const L=await inqJournals(e,force);if(el.isConnected)el.innerHTML=jlHtml(L)}catch(er){if(el.isConnected)el.innerHTML=`<div class="jle err">${esc(er.message)}</div>`}
+}
+function openJournal(pid,id){
+  const e=(S.cal[pid]||{})[id];if(!e)return;const ed=e.owner===me||amAdmin(),who=(S.members[e.owner]||{}).name||'';
+  openModal(`<h1 style="font-size:18px">상담일지 · ${esc(e.name||'')}</h1><p class="sub">${esc(who)} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type||'')}${e.memo?' · '+esc(e.memo):''}</p>
+    <div class="jlw" id="jlBox"></div>
+    <div class="row-actions"><button class="btn ghost" id="jlRe">새로 불러오기</button><button class="btn ghost" id="mCancel">닫기</button>${ed?'<button class="btn" id="jlEdit">일정 수정</button>':''}</div>`,'wide');
+  $('mCancel').onclick=closeModal;$('jlRe').onclick=()=>jlFill($('jlBox'),e,true);
+  if($('jlEdit'))$('jlEdit').onclick=()=>openEventEdit(id,null,pid);
+  jlFill($('jlBox'),e);
+}
+function openEventEdit(id,date,pid){
   if(!id)return openQuick(date);
   const e=id?(S.cal[pid]||{})[id]:{date,time:'',type:'',name:'',memo:'',owner:me};
   if(!e)return;
@@ -1822,7 +1869,7 @@ async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inq
     L.forEach(x=>{if(String(x.result)!=='11')return;const dt=String(x.counsel_datetime||'');if(!/^\d{4}-\d{2}-\d{2}/.test(dt))return;const date=dt.slice(0,10);if(date<from||date>end)return;
       const m1=inqNm(x.mentor_name1),m2=inqNm(x.mentor_name2),who=byName[m2||m1];if(!who)return;if(!amAdmin()&&who!==me)return;
       const dept=inqDec(x.desired_department||''),subj=inqDec(x.subject||'');
-      want[String(x.inquiry_no)]={date,time:dt.slice(11,16)||'',type:'상담',name:inqDec(x.name||'').trim(),phone:x.cellphone||'',memo:[dept,subj].filter(Boolean).join(' · ')+(m2&&m1&&m2!==m1?` (메인 ${m1})`:''),owner:who,inq:String(x.inquiry_no)}});
+      want[String(x.inquiry_no)]={date,time:dt.slice(11,16)||'',type:'상담',name:inqDec(x.name||'').trim(),phone:x.cellphone||'',memo:[dept,subj].filter(Boolean).join(' · ')+(m2&&m1&&m2!==m1?` (메인 ${m1})`:''),owner:who,inq:String(x.inquiry_no),inqA:String(x.asis_db_no||1)}});
     // 관련 영업월 캘린더를 다 불러온 뒤 비교
     const pids=[...new Set([p0,...Object.values(want).map(w=>periodOf(w.date))].filter(Boolean))];pids.forEach(ensureCal);
     for(let i=0;i<40&&pids.some(pd=>S.cal[pd]==null);i++)await new Promise(r=>setTimeout(r,250));
@@ -1832,9 +1879,10 @@ async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inq
       if(!h){if((((S.members[w.owner]||{}).inqHide)||{})[no])return;
         // 이미 손으로 넣어 둔 같은 상담(같은 사람·날짜·이름)이 있으면 새로 만들지 않고 그 일정에 연결
         const same=Object.entries(S.cal[np]||{}).find(([,e])=>!e.inq&&e.owner===w.owner&&e.date===w.date&&/상담/.test(e.type||'')&&(e.name||'').replace(/\s/g,'')===w.name.replace(/\s/g,''));
-        if(same){const n={...same[1],inq:no,time:w.time||same[1].time||'',updatedAt:now};if(!n.phone&&w.phone)n.phone=w.phone;u[`cal/${np}/${same[0]}`]=n;upd++;return}
+        if(same){const n={...same[1],inq:no,inqA:w.inqA,time:w.time||same[1].time||'',updatedAt:now};if(!n.phone&&w.phone)n.phone=w.phone;u[`cal/${np}/${same[0]}`]=n;upd++;return}
         u[`cal/${np}/inq${no}`]={...w,updatedAt:now};add++;return}
-      const e=h.e;if(e.date===w.date&&(e.time||'')===w.time&&e.owner===w.owner)return;   // 바뀐 게 없으면 그대로 (직접 고친 메모·결과는 건드리지 않음)
+      const e=h.e;if(!e.inqA&&w.inqA)u[`cal/${h.pid}/${h.id}/inqA`]=w.inqA;
+      if(e.date===w.date&&(e.time||'')===w.time&&e.owner===w.owner)return;   // 바뀐 게 없으면 그대로 (직접 고친 메모·결과는 건드리지 않음)
       const n={...e,date:w.date,time:w.time,owner:w.owner,updatedAt:now};if(np!==h.pid){u[`cal/${h.pid}/${h.id}`]=null;u[`cal/${np}/${h.id}`]=n}else u[`cal/${np}/${h.id}`]=n;upd++});
     // 상담예정이 풀린 DB: 오늘 이후 · 완료 안 됨 · 결과 안 넣은 일정만 지움
     Object.entries(have).forEach(([no,h])=>{if(want[no])return;const e=h.e;if(e.date>=t&&!e.done&&!e.cs&&(amAdmin()||e.owner===me)){u[`cal/${h.pid}/${h.id}`]=null;del++}});
@@ -1921,7 +1969,7 @@ RENDER.plan=function(v){
   </div>`;
   $('pPrev').onclick=()=>{if(i>0){selPeriod=ps[i-1][0];route()}};$('pNext').onclick=()=>{if(i<ps.length-1){selPeriod=ps[i+1][0];route()}};
   v.querySelectorAll('[data-plw]').forEach(b=>b.onclick=()=>{plWho=b.dataset.plw;route()});
-  v.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>openEvent(el.dataset.pl,null,pid));
+  v.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>openEventEdit(el.dataset.pl,null,pid));
 };
 RENDER.consult=function(v){
   const ps=sortedPeriods();
@@ -1955,7 +2003,7 @@ RENDER.consult=function(v){
       <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}" data-cs="${id}">
         <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
         <span class="own"><span class="ownb" style="background:${memCol(e.owner)[0]};color:${memCol(e.owner)[1]}">${esc(m.name||'')}</span></span>
-        <span class="nm"><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}</button><div class="muted ell">${esc(e.memo||'')}${c.colDate&&!isCol(e)?` <span class="colhint">· 회수 ${md(c.colDate)}${c.colTime?' '+esc(c.colTime):''}</span>`:''}</div></span>
+        <span class="nm"><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ 컨택':'컨택'}${e.inq?' · 상담일지':''}</button><div class="muted ell">${esc(e.memo||'')}${c.colDate&&!isCol(e)?` <span class="colhint">· 회수 ${md(c.colDate)}${c.colTime?' '+esc(c.colTime):''}</span>`:''}</div></span>
         ${(()=>{const ci=isCol(e)?colInfo(e):null,ph=e.phone||(ci&&ci.o.phone)||'';
           const phc=`<span class="num">${ph?`<a class="tel" href="tel:${esc(ph.replace(/\D/g,''))}" onclick="event.stopPropagation()">${esc(ph)}</a>`:'<span class="muted">—</span>'}</span>`;
           if(e.type==='환불')return phc+refCells(e);
@@ -2139,10 +2187,11 @@ function openContact(pid,id){
   const e=(S.cal[pid]||{})[id];if(!e)return;const c=e.contact||{},own=canEdit(e);
   const text=c.text!=null?c.text:(Object.keys(c).some(k=>CT_FIELDS.find(f=>f[0]===k))?ctText(e,c):'');   // 예전 칸별 저장분은 한 덩어리 글로 보여 줌
   openModal(`<h1 style="font-size:18px">컨택 · 정보파악</h1><p class="sub">${esc(e.name||'')} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type)}${c.updatedAt?` · ${esc(c.by||'')} ${new Date(c.updatedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 저장`:''}</p>
-    <textarea class="inp ta" id="ctText" rows="22" style="font-size:13.5px"${own?'':' disabled'}>${esc(text)}</textarea>
+    ${e.inq?`<label style="margin-top:0">인트라넷 상담일지</label><div class="jlw" id="ctJl"></div><label>직접 적은 컨택 · 정보파악</label>`:''}
+    <textarea class="inp ta" id="ctText" rows="${e.inq?12:22}" style="font-size:13.5px"${own?'':' disabled'}>${esc(text)}</textarea>
     <div class="err" id="ctErr"></div>
     <div class="row-actions"><button class="btn ghost" id="ctCopy">복사</button><button class="btn ghost" id="mCancel">닫기</button>${own?'<button class="btn" id="mSave">저장</button>':''}</div>`,'wide');
-  $('ctText').focus();
+  if(e.inq)jlFill($('ctJl'),e);else $('ctText').focus();
   $('mCancel').onclick=closeModal;
   $('ctCopy').onclick=async()=>{const t=$('ctText').value;if(!t.trim()){$('ctErr').textContent='복사할 내용이 없습니다.';return}try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch(er){const ta=$('ctText');ta.disabled=false;ta.select();try{document.execCommand('copy');toast('복사했습니다.')}catch(_){$('ctErr').textContent='복사하지 못했습니다.'}ta.disabled=!own}};
   if($('mSave'))$('mSave').onclick=async()=>{const t=$('ctText').value;
