@@ -2479,7 +2479,7 @@ const TODAY0=d0(Date.now());
 const NKEY='kn_lastnote_v1';   // 학생별 {cnt:학사일지 수, last:마지막 학사일지 시각} — 일지 수가 그대로면 다시 조회하지 않음
 const loadN=()=>{try{return JSON.parse(P.localStorage.getItem(NKEY)||'{}')}catch(e){return {}}};
 const saveN=m=>{try{P.localStorage.setItem(NKEY,JSON.stringify(m));}catch(e){}};
-let CS=[], CSEL=null, CF='all';
+let CS=[], CSEL=null, CF='st';
 const cSt=(t,err)=>{$('cStatus').textContent=t;$('cStatus').className='status'+(err?' err':'');};
 function classify(x){
   const st=x.student_status_name, bal=+x.balance||0;
@@ -2523,7 +2523,7 @@ $('cGo').onclick=async()=>{
       catch(e){ if(STOP) throw e; s.checked=true; s.err=e.message||'확인 실패'; }   // 이 학생만 실패, 나머지는 계속
       k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall();
     }
-    drawCall(); { const H=hLoad(); const V=CS.filter(s=>!H.has(String(s.no))); cSt(`담당 학생 ${V.length}명${H.size?` (숨김 ${CS.length-V.length}명)`:''} · 오늘 연락 ${V.filter(isDue).length}명`); }
+    drawCall(); { const H=hLoad(); const V=CS.filter(s=>!H.has(String(s.no))); cSt(`담당 학생 ${V.length}명${H.size?` (종강으로 옮김 ${CS.length-V.length}명)`:''} · 오늘 연락 ${V.filter(isDue).length}명`); }
   }catch(e){cSt('조회 실패: '+(e.message||e),1);}
   finally{b.disabled=false;}
 };
@@ -2537,7 +2537,7 @@ const hLoad=()=>{try{return new Set(JSON.parse(P.localStorage.getItem(HKEY)||'[]
 const hSave=S=>{try{P.localStorage.setItem(HKEY,JSON.stringify([...S]));}catch(e){}};
 let CPICK=new Set();
 function barHtml(n,total,o){ const u=o.unit||'명'; return `<label><input type="checkbox" id="${o.id}All"${total&&n===total?' checked':''}>전체 선택</label><span class="cnt"><b>${n}</b>${u} 선택</span><span class="sp2"></span>
-  <button class="act${o.restore?' rs':''}" id="${o.id}Act"${n?'':' disabled'}>${o.restore?'선택 복원':'선택 삭제'}</button>`; }
+  <button class="act${o.restore?' rs':''}" id="${o.id}Act"${n?'':' disabled'}>${o.lab||(o.restore?'선택 복원':'선택 삭제')}</button>`; }
 // 생년월일: 인트라넷이 주는 값 그대로 (숫자 8자리면 인트라넷 목록처럼 YYMMDD)
 // 나이: 출생연도가 있으면 한국나이(올해 − 출생연도 + 1), 없으면 인트라넷이 주는 만 나이
 const ageOf=s=>{ const y=+String(s.by||'').slice(0,4); if(y>1900&&y<=new Date().getFullYear()) return (new Date().getFullYear()-y+1)+'세'; return s.age!=null&&s.age!==''?'만 '+s.age+'세':'-'; };
@@ -2603,18 +2603,18 @@ function jnPop(s,k){ const J=JN[k]; const w=window.open('','jn_'+s.no+'_'+k,'wid
 function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
-  const act=s=>s.status==='재학'||s.status==='신규';   // 남은 수강권은 재학·신규만
-  const F={all:['전체',vis],due:['오늘 연락',s=>vis(s)&&isDue(s)],rem13:['남은 수강권 1~3개',s=>vis(s)&&act(s)&&s.rem>=1&&s.rem<=3],rem0:['남은 수강권 0개',s=>vis(s)&&act(s)&&s.rem===0],...Object.fromEntries(sts.map(t=>['st:'+t,[t,s=>vis(s)&&s.status===t]])),...(H.size?{hid:['숨긴 학생',s=>!vis(s)]}:{})};
-  if(!F[CF]) CF='all';
+  // 재학(재학·신규 등) · 휴학 · 중퇴 · 종강(종강으로 옮긴 학생 + 수료)
+  const F={st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],end:['종강',s=>!vis(s)||s.status==='수료']};
+  if(!F[CF]) CF='st';
   $('cChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${CF===k?' on':''}" data-f="${esc(k)}">${esc(l)} ${CS.filter(f).length}</button>`).join('');
   const q=$('cQ').value.trim();
   const qn=q.replace(/\s+/g,''), qd=qn.replace(/\D/g,''), hit=s=>s.name.replace(/\s+/g,'').includes(qn)||String(s.app||'').includes(qn)||(qd.length>=3&&String(s.phone||'').replace(/\D/g,'').includes(qd));
-  const L=(q?CS.filter(hit):CS.filter(F[CF][1])).sort((a,b)=>(CF==='rem13'?a.rem-b.rem:0)||appNo(b)-appNo(a));   // 원서번호 역순(최근 원서가 위) · 수강권 필터는 적게 남은 순
+  const L=(q?CS.filter(hit):CS.filter(F[CF][1])).sort((a,b)=>appNo(b)-appNo(a));   // 원서번호 역순(최근 원서가 위)
   CPICK=new Set([...CPICK].filter(k=>L.some(s=>String(s.no)===k)));
-  $('cBar').innerHTML=L.length?barHtml(CPICK.size,L.length,{id:'c',restore:CF==='hid'}):'';
+  $('cBar').innerHTML=L.length?barHtml(CPICK.size,L.length,{id:'c',restore:CF==='end',lab:CF==='end'?'종강에서 빼기':'종강으로 옮기기'}):'';
   if(L.length){ $('cAll').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
-    $('cAct').onclick=()=>{ const restore=CF==='hid', H2=hLoad(), n=CPICK.size; CPICK.forEach(k=>restore?H2.delete(k):H2.add(k)); hSave(H2); CPICK=new Set(); if(restore&&!H2.size) CF='all'; drawCall();
-      cSt(restore?`${n}명을 목록에 다시 보이게 했습니다.`:`${n}명을 목록에서 숨겼습니다. (이 PC 목록에서만 숨김 · 인트라넷 정보는 그대로)`); }; }
+    $('cAct').onclick=()=>{ const restore=CF==='end', H2=hLoad(), n=CPICK.size; CPICK.forEach(k=>restore?H2.delete(k):H2.add(k)); hSave(H2); CPICK=new Set(); drawCall();
+      cSt(restore?`${n}명을 종강에서 뺐습니다. (수료 학생은 그대로 종강에 남습니다)`:`${n}명을 종강으로 옮겼습니다. (이 PC 목록에서만 · 인트라넷 정보는 그대로)`); }; }
   const reg=v=>{ if(v==null||v==='') return '-'; const n=+v; return (!isNaN(n)&&n>1e11)?fmtD(n).replace(/\./g,'-'):String(v).slice(0,10); };
   const nc=(v,k)=>`<span class="${v?'n':'n0'} jn" data-jn="${k}" title="새 창으로 보기">${v}</span>`;
   $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th><th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>나이</th><th>연락처</th><th>등록일</th><th>잔액</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
@@ -2622,7 +2622,7 @@ function drawCall(){
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
       <td class="ap">${esc(s.app||'-')}</td>
-      <td>${s.status==='신규'?'<span class="sin">신</span>':''}<span class="nm">${esc(s.name)}</span>${H.has(String(s.no))?'<span class="bd g">숨김</span>':''}</td>
+      <td>${s.status==='신규'?'<span class="sin">신</span>':''}<span class="nm">${esc(s.name)}</span></td>
       <td>${esc(s.course||'-')}</td><td>${nc(s.cnt,'1')}</td><td>${nc(s.ocnt,'4')}</td><td>${nc(s.rcnt,'2')}</td><td>${nc(s.ecnt,'3')}</td>
       <td>${esc(s.status||'-')}</td><td>${esc(ageOf(s))}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
       <td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
