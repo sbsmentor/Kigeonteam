@@ -948,7 +948,7 @@ RENDER.dashboard=function(v){
   <div class="quote"><span class="qk">오늘의 한마디</span><p>${esc(Q[0])}</p>${Q[1]?`<small>— ${esc(Q[1])}</small>`:''}</div>
   <div class="bar">
     <div class="left">
-      <select class="period-sel" id="pSel">${ps.slice().reverse().map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select>
+      <select class="period-sel" id="pSel">${ps.slice().reverse().filter(([id,x])=>x.start<=todayStr()||id===pid).map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select>
       ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}
     </div>
   </div>
