@@ -89,7 +89,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 @media (max-width:1100px){.hline{display:none}}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
 header{position:sticky;top:0;z-index:30;height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
-#menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}
+#menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}#menuBtn .ico{display:block;margin:auto}
 .who{display:flex;align-items:center;gap:4px;white-space:nowrap;position:relative}
 .who .me{font-size:14px;font-weight:700;margin-right:2px}
 .who .sbslogo{height:20px;width:auto;display:block;margin-right:8px}.who .org{display:flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--sub2);margin-right:6px}.who .org .gg{display:flex;align-items:center}.who .org i{display:inline-block;width:1px;height:12px;background:#c9cdd2;margin:0 8px}
@@ -134,6 +134,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .hm-kc{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(25,31,40,.05);font:inherit;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s}
 .hm-kc:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(25,31,40,.10);border-color:#c9d6ee}.hm-kc>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ico{display:inline-block;vertical-align:-3px;flex:none}#nav a .ico{margin-right:4px;opacity:.85}#pageTitle .ico{vertical-align:-3px;margin-right:2px}.hm-ic .ico{color:var(--ic)}.hm-go button i .ico{color:#3182f6}
 .hm-ic{width:48px;height:48px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--ic) 13%,#fff)}
 .hm-kc small{font-size:12.5px;color:var(--sub2);font-weight:600}.hm-kc b{font-size:28px;font-weight:900;letter-spacing:-.5px;line-height:1.15}.hm-kc b em{font-style:normal;font-size:14px;font-weight:700;margin-left:2px;color:var(--sub2)}.hm-kc b.red{color:var(--red)}.hm-kc span{font-size:12px;color:var(--sub2)}
 .hm-rps{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.hm-rp{font-size:12.5px;font-weight:800;color:#8b95a1;background:#f2f4f6;border-radius:999px;padding:4px 10px}.hm-rp.ok{color:#0f8a5f;background:#e3f7ee}
@@ -518,7 +519,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   #newVer{bottom:calc(84px + env(safe-area-inset-bottom))}   /* 아래 메뉴 위로 */
   #bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(25,31,40,.06)}
   #bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;font-weight:700;color:#8b95a1;padding:4px 0;cursor:pointer}
-  #bnav button i{font-style:normal;font-size:20px;line-height:1.1}#bnav button.on{color:#3182f6}
+  #bnav button i{font-style:normal;font-size:20px;line-height:1.1;display:grid;place-items:center;height:24px}#bnav .ico{vertical-align:0}#bnav button.on{color:#3182f6}
   #view{padding-bottom:84px!important}#workF,#estF{height:calc(100vh - var(--hd) - 64px)!important}
   .modal{align-items:flex-end;padding:0}.modal .box{max-width:none!important;width:100%;max-height:88vh;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
   .hm-hero{padding:20px;border-radius:18px;gap:14px}.hm-hl h2{font-size:21px}.hm-hr{min-width:0;width:100%;text-align:left}.hm-hr>b{font-size:26px}
@@ -565,7 +566,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   </nav>
   <main>
     <header>
-      <div style="display:flex;align-items:center;flex:none"><button id="menuBtn" aria-label="메뉴">☰</button><h2 id="pageTitle"></h2></div>
+      <div style="display:flex;align-items:center;flex:none"><button id="menuBtn" aria-label="메뉴"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2 id="pageTitle"></h2></div>
       <div class="hline" id="hLine"></div>
       <div class="who"><span class="org"><span class="gg">게임강남<i></i></span>사업부 5팀</span><span class="me" id="meName"></span>
         <button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
@@ -576,7 +577,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
     <div id="estWrap" class="hidden"><iframe id="estF" title="견적서"></iframe></div>
     <div id="workWrap" class="hidden"><iframe id="workF" title="업무" allow="clipboard-write; clipboard-read"></iframe></div>
   </main>
-  <div id="bnav" role="navigation" aria-label="아래 메뉴"><button data-bn="home"><i>🏠</i>홈</button><button data-bn="calendar"><i>📅</i>캘린더</button><button data-bn="work:pgCt"><i>🗂️</i>내 DB</button><button data-bn="daily"><i>📝</i>보고</button><button data-bn="more"><i>☰</i>더보기</button></div>
+  <div id="bnav" role="navigation" aria-label="아래 메뉴"><button data-bn="home"><i><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></i>홈</button><button data-bn="calendar"><i><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>캘린더</button><button data-bn="work:pgCt"><i><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/><path d="M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/></svg></i>내 DB</button><button data-bn="daily"><i><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i>보고</button><button data-bn="more"><i><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></i>더보기</button></div>
 </div>
 
 <div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
@@ -615,20 +616,22 @@ const DEFAULT_PERIODS={
 };
 
 // ── 메뉴 ──
+const ICN={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',won:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 9l1.6 6L10.5 10l1.9 5L14 9M6.5 11.5h11"/>',db:'<ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/><path d="M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/>',cap:'<path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5V16c0 1.3 2.7 3 6 3s6-1.7 6-3v-4.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',down:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',news:'<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>'};
+const svgI=(n,sz)=>`<svg class="ico" width="${sz||18}" height="${sz||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICN[n]||''}</svg>`;
 const PAGES=[
-  {id:'home',icon:'🏠',title:'홈'},
-  {id:'dashboard',icon:'📊',title:'대시보드'},
-  {id:'calendar',icon:'📅',title:'영업 캘린더'},
-  {id:'consult',icon:'📋',title:'매출 · 매출 리스트'},
-  {id:'salesst',icon:'📋',title:'매출 · 매출현황',sub:true},
-  {id:'plan',icon:'📋',title:'매출 · 매출계획',sub:true},
-  {id:'work',icon:'🗂️',title:'DB'},
-  {id:'fee',icon:'📋',title:'매출 · 견적서',sub:true},
-  {id:'manage',icon:'🎓',title:'관리'},
-  {id:'mentor',icon:'👥',title:'멘토 · 나의 팀'},
-  {id:'daily',icon:'👥',title:'멘토 · 업무보고',sub:true},
-  {id:'pay',icon:'👥',title:'멘토 · 급여계산기',sub:true},
-  {id:'admin',icon:'⚙️',title:'관리',admin:true}
+  {id:'home',icon:'home',title:'홈'},
+  {id:'dashboard',icon:'chart',title:'대시보드'},
+  {id:'calendar',icon:'cal',title:'영업 캘린더'},
+  {id:'consult',icon:'won',title:'매출 · 매출 리스트'},
+  {id:'salesst',icon:'won',title:'매출 · 매출현황',sub:true},
+  {id:'plan',icon:'won',title:'매출 · 매출계획',sub:true},
+  {id:'work',icon:'db',title:'DB'},
+  {id:'fee',icon:'won',title:'매출 · 견적서',sub:true},
+  {id:'manage',icon:'cap',title:'관리'},
+  {id:'mentor',icon:'users',title:'멘토 · 나의 팀'},
+  {id:'daily',icon:'users',title:'멘토 · 업무보고',sub:true},
+  {id:'pay',icon:'users',title:'멘토 · 급여계산기',sub:true},
+  {id:'admin',icon:'gear',title:'관리',admin:true}
 ];
 const RENDER={};
 
@@ -743,21 +746,21 @@ const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB']
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
 let mgOpen=false;
 function buildMenu(){
-  const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
+  const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${svgI(p.icon)} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
   let h='';
   vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
     if(p.id==='consult'){const op=slOpen||SL_TABS.some(x=>x[0]===curPage);
-      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">📋 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
+      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">${svgI('won')} 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='mentor'){const op=mtOpen||MT_TABS.some(x=>x[0]===curPage);
-      h+=`<a href="#mentor" data-id="mentor" class="mdd" id="mMt">👥 멘토<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${MT_TABS.map(([k,t])=>`<a href="#${k}" data-mttab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
+      h+=`<a href="#mentor" data-id="mentor" class="mdd" id="mMt">${svgI('users')} 멘토<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${MT_TABS.map(([k,t])=>`<a href="#${k}" data-mttab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='manage'){const op=mgOpen||curPage==='manage';
-      h+=`<a href="#manage" data-id="manage" class="mdd" id="mMg">🎓 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${MG_TABS.map(([k,t])=>`<a href="#manage" data-mtab="${k}" class="${curPage==='manage'&&workTab===k?'on':''}">${t}</a>`).join('')}</div>`;return}
+      h+=`<a href="#manage" data-id="manage" class="mdd" id="mMg">${svgI('cap')} 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${MG_TABS.map(([k,t])=>`<a href="#manage" data-mtab="${k}" class="${curPage==='manage'&&workTab===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id!=='work'){h+=link(p);return}
     // 업무: 드롭다운 (예전 업무일지 탭 + 견적서)
     const op=wkOpen||curPage==='work';
-    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">🗂️ DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.filter(([k])=>k!=='pgSub'||(S.members[me]||{}).name==='이기건').map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')}</div>`});
+    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">${svgI('db')} DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.filter(([k])=>k!=='pgSub'||(S.members[me]||{}).name==='이기건').map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')}</div>`});
   if(amAdmin()){const op=admOpen||curPage==='admin';
-    h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">⚙️ 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
+    h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">${svgI('gear')} 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
   $('menu').innerHTML=h;
   const mw=$('mWork');if(mw)mw.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mw.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mw.querySelector('.car').textContent=show?'▴':'▾';wkOpen=show};
   $('menu').querySelectorAll('[data-wtab]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.wtab;wkOpen=true;$('nav').classList.remove('open');
@@ -791,7 +794,7 @@ function route(){
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
   buildMenu();
   setTimeout(()=>{try{bnavMark()}catch(e){}},0);
-  $('pageTitle').textContent=page.icon+' '+page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):page.id==='work'?' · '+((WORK_TABS.find(t=>t[0]===workTab)||[])[1]||''):page.id==='manage'?' · '+((MG_TABS.find(t=>t[0]===workTab)||[])[1]||''):'');
+  $('pageTitle').innerHTML=svgI(page.icon,20)+' '+esc(page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):page.id==='work'?' · '+((WORK_TABS.find(t=>t[0]===workTab)||[])[1]||''):page.id==='manage'?' · '+((MG_TABS.find(t=>t[0]===workTab)||[])[1]||''):''));
   document.title=page.title+' | 5팀 영업관리';
   $('estWrap').classList.toggle('hidden',page.id!=='fee');$('workWrap').classList.toggle('hidden',page.id!=='work'&&page.id!=='manage'&&page.id!=='pay'&&page.id!=='salesst');$('view').classList.toggle('hidden',page.id==='fee'||page.id==='work'||page.id==='manage'||page.id==='pay'||page.id==='salesst');
   const v=$('view'),y=window.scrollY;v.innerHTML='';
@@ -1242,7 +1245,7 @@ let NEWS=null,newsTab='game',newsIng=false;try{const c=JSON.parse(localStorage.g
 const NEWS_TABS=[['game','게임'],['webtoon','웹툰'],['novel','웹소설']];
 function newsAgo(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));if(m<60)return m+'분 전';const h=Math.round(m/60);if(h<24)return h+'시간 전';return Math.round(h/24)+'일 전'}
 function newsHtml(){const L=NEWS&&Array.isArray(NEWS[newsTab])?NEWS[newsTab]:null;
-  return `<div class="nw-h"><h3>업계 뉴스</h3><div class="seg nw-seg">${NEWS_TABS.map(([k,n])=>`<button class="${newsTab===k?'on':''}" data-nw="${k}">${n}</button>`).join('')}</div></div>
+  return `<div class="nw-h"><h3>${svgI('news',18)} 업계 뉴스</h3><div class="seg nw-seg">${NEWS_TABS.map(([k,n])=>`<button class="${newsTab===k?'on':''}" data-nw="${k}">${n}</button>`).join('')}</div></div>
    ${L&&L.length?`<ol class="nw-l">${L.slice(0,10).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>`
    :`<div class="empty" style="padding:18px;text-align:center;color:#8b95a1">${NEWS&&NEWS.err?esc(NEWS.err):'뉴스 불러오는 중…'}</div>`}`}
 function newsBind(){const el=$('hmNews');if(!el)return;el.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;el.innerHTML=newsHtml();newsBind()})}
@@ -1275,18 +1278,18 @@ RENDER.home=function(v){
         <div class="hm-hs">${tg?`목표 ${won(tg)}원 · 달성 <b>${rate.toFixed(1)}%</b>`:'목표 미설정'}</div></div>
     </div>
     <div class="hm-k">
-      <button class="hm-kc" data-go="calendar">${ic('📅','#3182f6')}<div><small>오늘 일정</small><b>${ev.length}<em>건</em></b><span>남은 ${left}건</span></div></button>
-      <button class="hm-kc" data-go="work:pgCt">${ic('📞','#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>오늘 내 권한 DB</span></div></button>
-      <button class="hm-kc" data-go="manage:pgCall">${ic('🎓','#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${(due?due.n:savedHm.due)?'red':''}">${due?due.n+'<em>명</em>':(savedHm.due!=null?savedHm.due+'<em>명</em>':'—')}</b><span>${(due||savedHm.due!=null)?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
-      <button class="hm-kc" data-go="daily">${ic('📝','#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>
+      <button class="hm-kc" data-go="calendar">${ic(svgI('cal',24),'#3182f6')}<div><small>오늘 일정</small><b>${ev.length}<em>건</em></b><span>남은 ${left}건</span></div></button>
+      <button class="hm-kc" data-go="work:pgCt">${ic(svgI('phone',24),'#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>오늘 내 권한 DB</span></div></button>
+      <button class="hm-kc" data-go="manage:pgCall">${ic(svgI('cap',24),'#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${(due?due.n:savedHm.due)?'red':''}">${due?due.n+'<em>명</em>':(savedHm.due!=null?savedHm.due+'<em>명</em>':'—')}</b><span>${(due||savedHm.due!=null)?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
+      <button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>
     </div>
     <div class="hm-r2">
       <div class="card hm-ev"><h3>오늘 일정 <span class="muted">누르면 열림</span></h3>${ev.length?ev.map(([eid,e,ep])=>{const c=ETYPES[e.type]||ETYPES['교육']||['#f2f4f6','#4e5968'];return `<div class="hm-e${e.done?' done':''}" data-hev="${eid}" data-hpid="${ep}" style="--c:${c[1]}"><b>${esc(e.time||'미정')}</b><span class="tg" style="background:${c[0]};color:${c[1]}">${esc(e.type||'')}</span><span class="nm">${esc(e.name||'')}</span>${e.memo?`<span class="mm">${esc(e.memo)}</span>`:''}${e.done?'<span class="dn">완료</span>':''}</div>`}).join(''):'<div class="hm-empty">오늘 잡힌 일정이 없습니다.<br><b>지금 전화 돌려서 하나 만들자.</b></div>'}</div>
       <div class="hm-side">
         <div class="card hm-pd"><small>이번 달 개인DB 유입</small><b>${esc(String(pdb).replace(/건$/,''))}${/건$/.test(pdb)?'<em>건</em>':''}</b><span>내 도메인 기준</span></div>
         <div class="hm-go">
-          <button data-go="work:pgCt"><i>🗂️</i>내 DB</button><button data-go="manage:pgCall"><i>🎓</i>수강생관리</button><button data-go="manage:pgTt"><i>🕒</i>시간표</button>
-          <button data-go="fee"><i>📄</i>견적서</button><button data-go="daily"><i>📝</i>업무보고</button><button data-go="calendar"><i>📅</i>캘린더</button>
+          <button data-go="work:pgCt"><i>${svgI('db',24)}</i>내 DB</button><button data-go="manage:pgCall"><i>${svgI('cap',24)}</i>수강생관리</button><button data-go="manage:pgTt"><i>${svgI('clock',24)}</i>시간표</button>
+          <button data-go="fee"><i>${svgI('doc',24)}</i>견적서</button><button data-go="daily"><i>${svgI('pen',24)}</i>업무보고</button><button data-go="calendar"><i>${svgI('cal',24)}</i>캘린더</button>
         </div>
       </div>
     </div>
@@ -1473,7 +1476,7 @@ function rmdMsg(e){const t=todayStr(),m=S.members[me]||{},x=miOf(m),lead=/팀장
     `상담에서는 지금 실력과 목표를 같이 보고, 어떤 단계부터 시작하면 좋을지 1:1로 정리해 드려요.\n그동안 작업한 그림이나 자료가 있으면 가져오시면 더 정확하게 봐 드릴 수 있어요.\n\n`+
     `도착하시면 9층 인포데스크에 성함을 말씀해 주세요.\n확인하셨으면 "확인"이라고 답장 한 번만 부탁드려요!\n시간이 어려우시면 편하게 말씀 주세요. 다른 시간으로 바로 맞춰 드릴게요.${ph?`\n\n☎ ${m.name} ${ph}`:''}`}
 function rmdBar(){const L=rmdList();if(!L.length)return '';const t=todayStr(),op=rmdOpen===null?true:rmdOpen;
-  return `<div class="rmdbar card"><button class="rmdh" id="rmdTg"><b>💬 상담 카톡 리마인드 <em>${L.length}</em></b><span>${op?'접기 ▴':'펼치기 ▾'}</span></button>${op?`<div class="rmdl">${L.map(([id,e,pid])=>`<div class="rmdc"><div class="rmdt"><span class="tag">${e.date===t?'오늘':'내일'} ${esc(e.time||'시간 미정')}</span><b>${esc(e.name||'(이름 없음)')}</b>${e.phone?`<span class="muted">${esc(e.phone)}</span>`:''}</div><textarea class="inp" data-rmtx="${id}">${esc(rmdMsg(e))}</textarea><div class="rmda"><button class="btn" data-rmcp="${id}" data-pid="${pid}">복사하고 완료</button><button class="btn ghost" data-rmsk="${id}" data-pid="${pid}">안 보내도 됨</button></div></div>`).join('')}</div>`:''}</div>`}
+  return `<div class="rmdbar card"><button class="rmdh" id="rmdTg"><b>${svgI('phone',16)} 상담 카톡 리마인드 <em>${L.length}</em></b><span>${op?'접기 ▴':'펼치기 ▾'}</span></button>${op?`<div class="rmdl">${L.map(([id,e,pid])=>`<div class="rmdc"><div class="rmdt"><span class="tag">${e.date===t?'오늘':'내일'} ${esc(e.time||'시간 미정')}</span><b>${esc(e.name||'(이름 없음)')}</b>${e.phone?`<span class="muted">${esc(e.phone)}</span>`:''}</div><textarea class="inp" data-rmtx="${id}">${esc(rmdMsg(e))}</textarea><div class="rmda"><button class="btn" data-rmcp="${id}" data-pid="${pid}">복사하고 완료</button><button class="btn ghost" data-rmsk="${id}" data-pid="${pid}">안 보내도 됨</button></div></div>`).join('')}</div>`:''}</div>`}
 function bindRmd(v){const tg=v.querySelector('#rmdTg');if(!tg)return;tg.onclick=()=>{rmdOpen=!(rmdOpen===null?true:rmdOpen);route()};
   const done=async(id,pid)=>{await R(`cal/${pid}/${id}/rmd`).set(Date.now())};
   v.querySelectorAll('[data-rmcp]').forEach(b=>b.onclick=async()=>{const tx=v.querySelector(`[data-rmtx="${b.dataset.rmcp}"]`);let ok=false;
@@ -1946,7 +1949,7 @@ function ckAlarm(){const t=todayStr();let box=$('ckAlarm');
   const key=late.map(x=>x.k).join();if(box.dataset.key!==key){box.dataset.key=key;
     box.innerHTML=`<div class="cka-flash"></div><div class="cka-bar"><b>마감 지남</b>${late.map(x=>`<button data-cka="${x.k}">${x.n} <small>${hm(x.dl)}</small>${x.auto?' → 보고':' ✓ 체크'}</button>`).join('')}</div>`;
     box.querySelectorAll('[data-cka]').forEach(b=>b.onclick=()=>ckClick(b.dataset.cka))}
-  if(!ckBlink){let on=0;ckBlink=setInterval(()=>{on^=1;document.title=on?'🚨 체크 미완료 🚨':baseTitle},700)}}
+  if(!ckBlink){let on=0;ckBlink=setInterval(()=>{on^=1;document.title=on?'● 체크 미완료 ●':baseTitle},700)}}
 // 휴무 전날 18시 이후: 내일 출근보고를 미리 쓰도록 보고 탭(내일 날짜·출근보고)으로 자동 이동
 function preOff(){if(!me||(S.members[me]||{}).role==='팀장')return;const n=new Date();if(n.getHours()<18)return;
   const tm=addD(todayStr(),1),k=offOf(tm,me);if(!k)return;ensureDaily(tm);const dy=(S.daily||{})[tm];if(dy===undefined)return;
@@ -2068,12 +2071,12 @@ function renderViral(v,tabH,d){
         <div class="row-actions" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" id="vmAdd" data-vf="${f}">추가</button></div></div>`:''}</div>`};
   v.innerHTML=tabH+`<div class="calbar"><div class="l">
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
-      ${blogApi?`<button class="btn sm" id="virLoad"${virLoading?' disabled':''}>${virLoading?'⏳ 불러오는 중…':`📥 ${md(d)} 불러오기`}</button>`:''}
+      ${blogApi?`<button class="btn sm" id="virLoad"${virLoading?' disabled':''}>${virLoading?'불러오는 중…':`${svgI('down',15)} ${md(d)} 불러오기`}</button>`:''}
     </div></div>
     <p class="muted" style="margin:-4px 0 12px;font-size:12px">[불러오기]를 누를 때만 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [작성]으로 넣어 주세요.</p>
     ${virLoading&&virLoading.d===d?`<div class="vload"><i></i>${esc(virLoading.t)}<small>블로그·유튜브·지식인을 읽어 오는 데 사람당 몇 초씩 걸립니다</small></div>`:''}
     <div class="repgrid vwrap${virLoading&&virLoading.d===d?' busy':''}"><div>${sec('blog','블로그')}${sec('sns','SNS')}${sec('kin','지식인')}</div>
-      <div class="card"><h3>미리보기<button class="btn sm" id="virCopy" style="margin-left:auto">📋 바이럴방 보고</button></h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
+      <div class="card"><h3>미리보기<button class="btn sm" id="virCopy" style="margin-left:auto">${svgI('copy',15)} 바이럴방 보고</button></h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);virManual=null;route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);virManual=null;route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
@@ -2170,7 +2173,7 @@ function renderInbox(v,tabH,d){
   const has=id=>((dy[id]||{}).rep||{})[k]||(k==='viral'&&virOf(d,id)),done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
-      <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k==='viral'&&blogApi?`<button class="btn ghost sm" id="virAll">📥 ${md(d)} 불러오기</button>`:''}${k==='am'?`<button class="btn sm" id="tamCopy">📋 팀장방 보고</button>`:''}</div></div>
+      <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k==='viral'&&blogApi?`<button class="btn ghost sm" id="virAll">${svgI('down',15)} ${md(d)} 불러오기</button>`:''}${k==='am'?`<button class="btn sm" id="tamCopy">${svgI('copy',15)} 팀장방 보고</button>`:''}</div></div>
     <div class="inbox">${ms.map(([id,m])=>{let x=((dy[id]||{}).rep||{})[k];if(!x&&k==='viral'&&virOf(d,id))x={text:virText(m,virOf(d,id)),at:0,auto:1};return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${x.auto?'불러옴':tm(x.at)}</span>`:offOf(d,id)?`<span class="rstat" style="margin-left:auto">${esc(offOf(d,id))}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?(k==='viral'?`<pre class="tamt vtx">${linkify(x.text)}</pre>`:repView(x.text,k,m.name)):offOf(d,id)?`<div class="rnone">오늘 ${esc(offOf(d,id))}입니다.</div>`:`<div class="rnone">아직 ${k==='am'?'출근보고':k==='pm'?'퇴근보고':'바이럴 보고'}를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
@@ -2179,7 +2182,7 @@ function renderInbox(v,tabH,d){
         const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}
       toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
   if($('tamCopy'))$('tamCopy').onclick=()=>{const t=k==='viral'?teamViralText(d):teamAmText(d);
-    openModal(`<h1 style="font-size:17px">${k==='viral'?'바이럴방 보고':'팀장방 보고'}</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · ${k==='viral'?'각자 저장한 바이럴 보고를 모아 자동 작성':'팀원 캘린더의 상담·회수·추가 일정으로 자동 작성'}</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">📋 복사</button></div>`);
+    openModal(`<h1 style="font-size:17px">${k==='viral'?'바이럴방 보고':'팀장방 보고'}</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · ${k==='viral'?'각자 저장한 바이럴 보고를 모아 자동 작성':'팀원 캘린더의 상담·회수·추가 일정으로 자동 작성'}</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">${svgI('copy',15)} 복사</button></div>`);
     $('mCancel').onclick=closeModal;
     $('mSave').onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}closeModal();toast(`복사했습니다. ${k==='viral'?'바이럴방':'팀장방'}에 붙여 넣으세요.`)}};
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);route()};
@@ -2324,7 +2327,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
     openModal(`<h3>인트라넷 연결</h3><p style="font-size:14px;line-height:1.7;color:var(--sub2);margin:10px 0">업무 메뉴는 회사 PC에서 <b>인트라넷 창</b>을 거쳐 자료를 가져옵니다.</p>
     <ol style="font-size:14px;line-height:1.8;padding-left:20px;margin-bottom:14px"><li>처음 한 번만: 아래 <b>[업무 연결]</b> 버튼을 북마크바로 끌어다 놓으세요.</li><li><b>[인트라넷 열기]</b>를 누르고 로그인하세요.</li><li>열린 인트라넷 창에서 북마크바의 <b>[업무 연결]</b>을 누르세요.</li></ol>
     <p style="font-size:12.5px;color:var(--sub2);margin:0 0 12px">북마크 없이 쓰려면: <a href="kgw-extension.zip" download>자동 연결 크롬 확장 받기 (2.3)</a> → 압축 풀기 → 크롬 주소창에 chrome://extensions → 오른쪽 위 '개발자 모드' 켜기 → '압축해제된 확장 프로그램을 로드합니다' → 푼 폴더 선택</p>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><a class="btn ghost" id="kgwBm" href="#" style="text-decoration:none;cursor:grab">🔗 업무 연결</a><span class="muted" style="font-size:12.5px">← 북마크바로 끌어다 놓기</span></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><a class="btn ghost" id="kgwBm" href="#" style="text-decoration:none;cursor:grab">업무 연결</a><span class="muted" style="font-size:12.5px">← 북마크바로 끌어다 놓기</span></div>
     <div class="row-actions"><button class="btn" id="kgwOpen">인트라넷 열기</button><button class="btn ghost" id="kgwNo">닫기</button></div>`,'kgw');
     $('kgwBm').setAttribute('href',KGW_BM);$('kgwBm').onclick=e=>{e.preventDefault();toast('북마크바로 끌어다 놓아 주세요.')};
     $('kgwNo').onclick=closeModal;$('kgwOpen').onclick=()=>{this.win=window.open(KG_ORIGIN+'/','kgw');closeModal()}},
