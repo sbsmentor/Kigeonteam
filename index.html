@@ -123,6 +123,11 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .hm{display:flex;flex-direction:column;gap:16px}
 .hm-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;background:linear-gradient(135deg,#191f28 0%,#1b3a73 60%,#3182f6 100%);color:#fff;border-radius:22px;padding:28px 32px;box-shadow:0 12px 30px rgba(27,58,115,.28)}
 .hm-hl small,.hm-hr small{font-size:13px;color:#c9d6ee;font-weight:600}.hm-hl small b{color:#ffd84d}.hm-hl h2{margin:8px 0 10px;font-size:28px;line-height:1.35;font-weight:900;letter-spacing:-.5px}
+.hm-nw .nw-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.hm-nw h3{margin:0}.nw-seg button{padding:6px 12px;font-size:13px}
+.nw-l{list-style:none;margin:0;padding:0}.nw-l li{border-top:1px solid var(--line)}.nw-l li:first-child{border-top:0}
+.nw-l a{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;row-gap:2px;padding:10px 2px;color:inherit;text-decoration:none}.nw-l a:hover span{text-decoration:underline}
+.nw-l i{grid-row:span 2;font-style:normal;font-weight:800;color:#3182f6;font-size:14px;line-height:1.45}.nw-l span{font-size:14.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nw-l em{font-style:normal;font-size:12px;color:#8b95a1}
 .hm-q{font-size:.8em;font-weight:800;line-height:1.4;word-break:keep-all}.hm-qs{font-size:12px;opacity:.7;margin:-4px 0 6px}
 .hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:34px;font-weight:900;letter-spacing:-1px;margin:4px 0 10px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
 .hm-bar{height:10px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-bottom:8px}.hm-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84d,#ffb020);border-radius:8px}
@@ -685,7 +690,7 @@ function subscribe(){
     R('intraSales').on('value',s=>{S.intraSales=s.val()||{};rerender()},()=>{});   // 마지막으로 불러온 인트라넷 매출 (연결 안 된 PC에서도 보이게)
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
     R('off').on('value',s=>{S.off=s.val()||{};rerender();updateBadges()});
-    R('config/blogApi').on('value',s=>{blogApi=s.val()||null});
+    R('config/blogApi').on('value',s=>{blogApi=s.val()||null;if(blogApi&&curPage==='home')setTimeout(()=>newsLoad(),0)});
   });
 }
 function rerender(){if(me&&curPage&&curPage!=='fee'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
@@ -1232,6 +1237,21 @@ function hmDue(t){try{const x=JSON.parse(localStorage.getItem('kn_home_due')||'n
 const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
 function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
 function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:!!(ry.viral||virOf(y,id))}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
+// ══ 홈 · 업계 뉴스 (게임·웹툰·웹소설): 블로그 도구(구글 앱스 스크립트)가 구글 뉴스에서 모아 줌 · 20분마다 새로 ══
+let NEWS=null,newsTab='game',newsIng=false;try{const c=JSON.parse(localStorage.getItem('kg_news')||'null');if(c&&c.at)NEWS=c}catch(e){}
+const NEWS_TABS=[['game','게임'],['webtoon','웹툰'],['novel','웹소설']];
+function newsAgo(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));if(m<60)return m+'분 전';const h=Math.round(m/60);if(h<24)return h+'시간 전';return Math.round(h/24)+'일 전'}
+function newsHtml(){const L=NEWS&&Array.isArray(NEWS[newsTab])?NEWS[newsTab]:null;
+  return `<div class="nw-h"><h3>업계 뉴스</h3><div class="seg nw-seg">${NEWS_TABS.map(([k,n])=>`<button class="${newsTab===k?'on':''}" data-nw="${k}">${n}</button>`).join('')}</div></div>
+   ${L&&L.length?`<ol class="nw-l">${L.slice(0,10).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>`
+   :`<div class="empty" style="padding:18px;text-align:center;color:#8b95a1">${NEWS&&NEWS.err?esc(NEWS.err):'뉴스 불러오는 중…'}</div>`}`}
+function newsBind(){const el=$('hmNews');if(!el)return;el.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;el.innerHTML=newsHtml();newsBind()})}
+async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS.got&&Date.now()-NEWS.got<20*60000)return;newsIng=true;
+  try{const r=await fetch(blogApi+'?news=1').then(x=>x.json());if(r&&r.game){NEWS=Object.assign(r,{got:Date.now()});try{localStorage.setItem('kg_news',JSON.stringify(NEWS))}catch(e){}}
+    else if(!NEWS||!NEWS.game)NEWS={err:'뉴스 기능을 켜려면 블로그 도구(앱스 스크립트)를 새 버전으로 배포해야 합니다.'}}
+  catch(e){if(!NEWS||!NEWS.game)NEWS={err:'뉴스를 불러오지 못했습니다.'}}
+  finally{newsIng=false;const el=$('hmNews');if(el){el.innerHTML=newsHtml();newsBind()}}}
+setInterval(()=>{if(curPage==='home')newsLoad()},5*60000);
 RENDER.home=function(v){
   const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);ensureDaily(addD(t,-1));if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
   const due=hmDue(t);if(due){const cur=((((S.daily||{})[t]||{})[me]||{}).hm||{}).due;if(cur!==due.n)try{R(`daily/${t}/${me}/hm/due`).set(due.n).catch(()=>{})}catch(_){}}
@@ -1270,12 +1290,14 @@ RENDER.home=function(v){
         </div>
       </div>
     </div>
+    <div class="card hm-nw" id="hmNews">${newsHtml()}</div>
     ${lead?`<div class="card hm-tm"><h3>팀원 오늘 현황 <span class="muted">팀장에게만 보임</span></h3>
       <div class="hm-th"><span>이름</span><span>오늘 일정</span><span>다음컨택 DB</span><span>연락할 수강생</span><span>보고</span></div>
       ${team.length?team.map(([id,tm])=>{const E=hmEvents(t,id),L2=E.filter(([,e])=>!e.done).length,r=hmRep(t,id),h=((((S.daily||{})[t]||{})[id]||{}).hm)||{};
         return `<div class="hm-tr"><b>${esc(tm.name)}<small>${esc(tm.role||'')}</small></b><span>${E.length}건 <em>남은 ${L2}</em></span><span>${h.nct!=null?h.nct+'건':'—'}</span><span>${h.due!=null?h.due+'명':'—'}</span><span>${rp(r.am,'출근')}${rp(r.pm,'퇴근')}${rp(r.viral,'바이럴')}</span></div>`}).join(''):'<div class="empty">팀원이 없습니다.</div>'}
       <div class="muted" style="font-size:12px;margin-top:10px">다음컨택 DB·연락할 수강생은 팀원이 오늘 홈이나 수강생관리를 연 뒤에 보입니다.</div></div>`:''}
   </div>`;
+  newsBind();newsLoad();
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
   v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>openEvent(el.dataset.hev,null,el.dataset.hpid));
 };
