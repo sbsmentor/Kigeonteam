@@ -1590,7 +1590,7 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
 <div class="alm" id="alm" hidden><div class="almb"><div class="almi">⏰</div><div id="almTx"></div><button class="b" id="almOk">확인</button></div></div>
 <div class="page" id="pgCall">
 <div class="top ctop">
-  <div><label>담당</label><div class="seg cwho" id="cWho"><button class="on" data-w="me">나</button></div></div>
+  <div><label>담당</label><div class="seg cwho" id="cWho"><button class="on" data-w="me">내 이름</button></div></div>
   <div><label>등록일</label><div class="cdr"><input type="date" id="cFr" value="2007-01-01"> ~ <input type="date" id="cTo"></div></div>
   <div><label>검색 (게임강남 전체)</label><div class="cdr"><select id="cTy" class="psel"><option value="STU">학생명</option><option value="STU_FWD">학생명 (앞글자)</option><option value="PHONE_FULL">핸드폰</option><option value="PHONE_LAST4">핸드폰 뒤 4자리</option><option value="PAGENO">원서번호</option><option value="CRS">과정명</option><option value="EMP">담당자</option></select><input id="cQ" class="w2" placeholder="검색어"><button class="b" id="cGo">검색</button><button class="b sec" id="cRe" title="검색을 지우고 담당 학생 목록으로">초기화</button></div></div>
   <div class="status" id="cStatus">인트라넷이 연결되면 담당 학생을 자동으로 불러옵니다.</div>
@@ -2931,7 +2931,8 @@ const CSC={};   // 담당별로 불러온 목록 (이 화면 메모리)
 async function cTeam(){ if(CTEAM) return CTEAM; const me=ME(); CTEAM=[];
   try{ STOP=false; const t=await myTeam(me); if(t){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:t.dept});
       CTEAM=(emps||[]).map(e=>dec(e.employee_name||'').trim()).filter(n=>n&&n!==me.name); } }catch(e){}
-  $('cWho').innerHTML=[['me','나']].map(([k,l])=>`<button data-w="${esc(k)}" class="${CMODE==='who'&&CWHO===k?'on':''}">${esc(l)}</button>`).join('');
+  // 담당: 각자 이름으로 · 팀장은 팀원 전체(+팀 전체), 멘토는 자기 것만
+  const LEAD=isLeader(); $('cWho').innerHTML=[['me',me.name||'나'],...(LEAD?CTEAM.map(n=>[n,n]):[]),...(LEAD&&CTEAM.length?[['team','팀 전체']]:[])].map(([k,l])=>`<button data-w="${esc(k)}" class="${CMODE==='who'&&CWHO===k?'on':''}">${esc(l)}</button>`).join('');
   return CTEAM; }
 const cRange=()=>({from:$('cFr').value||'2007-01-01',to:$('cTo').value||ymd(new Date())});
 async function cRaw(who){ const r=cRange(), me=ME();
