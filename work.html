@@ -2964,7 +2964,7 @@ function jnPop(s,k){ const J=JN[k]; const w=window.open('','jn_'+s.no+'_'+k,'wid
     $w('ls').innerHTML=S.length?S.map(n=>{ const ex=[n.student_level&&`수강생수준 ${dec(n.student_level)}`,n.student_engagement&&`수업참여도 ${dec(n.student_engagement)}`,n.course_and_time&&`수강과목/시간 ${dec(n.course_and_time)}`].filter(Boolean).join(' · ');
       return `<table class="nt"><tr><th>작성자</th><td>${esc(dec(n.employee_name||n.reg_name||''))}</td><th>작성일</th><td style="width:150px">${esc(jnTime(n.reg_date))}</td></tr>
         <tr><th>면담결과</th><td colspan="3">${esc(dec(n.counsel_result||n.counsel_result_name||''))}${ex?` <span style="color:#888">· ${esc(ex)}</span>`:''}</td></tr>
-        <tr><th>면담내용</th><td colspan="3" class="ct">${esc(dec(n.content||n.counsel_content||''))}</td></tr></table>`; }).join(''):`<div class="e">${J.lab}가 없습니다.</div>`; };
+        <tr><th>면담내용</th><td colspan="3" class="ct">${esc(String(dec(n.content||n.counsel_content||'')).replace(/<br\s*\/?>/gi,'\n').replace(/<\/?(p|div)[^>]*>/gi,'\n').replace(/\n{3,}/g,'\n\n').trim())}</td></tr></table>`; }).join(''):`<div class="e">${J.lab}가 없습니다.</div>`; };
   const load=async()=>{ STOP=false; const L=await jnList(s,k); s.notes=s.notes||{}; s.notes[k]=L; draw(L); return L; };
   load().catch(e=>{ $w('ls').innerHTML=`<div class="e er">불러오기 실패: ${esc(e.message||e)}</div>`; });
   $w('sv').onclick=async()=>{ const content=$w('tx').value.trim(); if(!content) return msg('면담내용을 입력해 주세요.','er');
