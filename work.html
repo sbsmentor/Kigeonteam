@@ -217,6 +217,27 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .st .c i{width:8px;height:8px;border-radius:2px;flex:none}
 .empty{text-align:center;padding:40px 10px;color:#8a9bb0;font-size:14px;line-height:1.7}
 .pv{flex:1;overflow:auto;padding:16px 20px}
+/* 수강생관리: 인트라넷 수강생목록 같은 표 + 오른쪽 상세 */
+.ctab{position:relative}
+.ctab .list{width:auto;flex:1;border-right:0;background:#fff;padding:12px 14px}
+.itb{border-collapse:collapse;width:100%;min-width:1180px;font-size:12.5px;color:#333}
+.itb th{position:sticky;top:-12px;z-index:1;background:#f3f5f8;border:1px solid #dde2e8;padding:9px 6px;font-weight:700;color:#333;white-space:nowrap;text-align:center}
+.itb td{border:1px solid #e6e9ee;padding:8px 6px;text-align:center;white-space:nowrap;background:#fff}
+.itb tr[data-no]{cursor:pointer}.itb tr[data-no]:hover td{background:#f5f9ff}
+.itb tr.cur td{background:#fff4e8}
+.itb .ck{width:15px;height:15px;margin:0;vertical-align:middle;cursor:pointer}
+.itb .ap{color:#2b3aa0;font-weight:800}
+.itb .nm{color:#1a237e;font-weight:800;font-size:13px}
+.itb .sin{color:#e53935;font-weight:800;margin-right:3px}
+.itb .n{color:#2b3aa0;font-weight:800}.itb .n0{color:#2b3aa0}
+.itb .lft{text-align:left}.itb .rt{text-align:right}
+.itb .bd{display:inline-block;font-size:11px;font-weight:700;border-radius:3px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.itb .bd.r{background:#e53935;color:#fff}.itb .bd.g{background:#e9edf2;color:#7a8796}.itb .bd.w{background:#ffb300;color:#fff}
+.itb .due{color:#d63b2f;font-weight:800}.itb .dim{color:#9aa6b4}
+.pvw{position:absolute;top:0;right:0;bottom:0;width:min(680px,62%);background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 28px rgba(25,31,40,.14);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .18s ease;z-index:5}
+.pvw.open{transform:none}
+.pvw .pv{min-height:0;padding-right:56px}
+.pvx{position:absolute;top:10px;right:12px;z-index:2;border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;font-size:15px;cursor:pointer;color:#4e5968}.pvx:hover{background:#f3f5f8}
 .acts{display:flex;gap:8px;margin-bottom:12px;align-items:center}
 .msg{font-size:13px}.msg.ok{color:#2e7d4f}.msg.warn{color:#c0392b}
 #pvbox{position:relative}
@@ -1323,9 +1344,9 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
   <div class="sp"></div>
   <div class="rule-l"><span class="tag todo">오늘 연락</span> 재학 14일 · 가등록(신규·잔액 있음) 30일 동안 학사일지가 없을 때</div>
 </div>
-<div class="main">
+<div class="main ctab">
   <div class="list"><div class="chips" id="cChips"></div><div class="selbar" id="cBar"></div><div id="cList"><div class="empty">조회를 눌러 주세요.<br>처음 한 번은 학생 수만큼 학사일지를 확인해서 몇 분 걸립니다.<br>다음부터는 일지가 바뀐 학생만 확인합니다.</div></div></div>
-  <div class="pv" id="cPv"><div class="empty">왼쪽에서 학생을 고르세요.</div></div>
+  <div class="pvw" id="cPvW"><button class="pvx" id="cPvX" title="닫기 (Esc)">✕</button><div class="pv" id="cPv"></div></div>
 </div>
 </div><!-- /pgCall -->
 <div class="page" id="pgGen" hidden>
@@ -2532,16 +2553,27 @@ function drawCall(){
   if(L.length){ $('cAll').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
     $('cAct').onclick=()=>{ const restore=CF==='hid', H2=hLoad(), n=CPICK.size; CPICK.forEach(k=>restore?H2.delete(k):H2.add(k)); hSave(H2); CPICK=new Set(); if(restore&&!H2.size) CF='all'; drawCall();
       cSt(restore?`${n}명을 목록에 다시 보이게 했습니다.`:`${n}명을 목록에서 숨겼습니다. (이 PC 목록에서만 숨김 · 인트라넷 정보는 그대로)`); }; }
-  $('cList').innerHTML=L.length?L.map(s=>{const dd=days(s);
-    return `<div class="st${CSEL===s?' sel':''}" data-no="${s.no}"><div class="r1"><span class="nm"><input type="checkbox" class="pk" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}>${esc(s.name)}<small>${esc(s.status)}${s.app?' · 원서 '+esc(s.app):''}${s.phone?' · '+esc(s.phone):''}${H.has(String(s.no))?' · 숨김':''}</small></span>
-      <span>${s.err?`<span class="tag wait" title="${esc(s.err)}">확인 실패</span>`:s.limit!=null&&!s.checked?'<span class="tag wait">확인 중</span>':isDue(s)?'<span class="tag todo">오늘 연락</span>':''}</span></div>
-      <div class="ld">${s.err?`<b class="due">학사일지 확인 실패</b> (${esc(s.err)})`:s.limit==null?`학사일지 ${s.cnt}건`:`마지막 학사일지: ${s.last==null?(s.checked?'<b class="due">없음</b>':'-'):`${fmtD(s.last)} · <b class="${dd>=s.limit?'due':''}">${dd===0?'오늘':dd+'일 전'}</b>`}`} · 남은 과목 ${s.rem}개</div></div>`;}).join('')
+  const reg=v=>{ if(v==null||v==='') return '-'; const n=+v; return (!isNaN(n)&&n>1e11)?fmtD(n).replace(/\./g,'-'):String(v).slice(0,10); };
+  const nc=v=>`<span class="${v?'n':'n0'}">${v}</span>`;
+  $('cList').innerHTML=L.length?`<table class="itb"><thead><tr><th><input type="checkbox" class="ck" id="cAll2"${L.length&&CPICK.size===L.length?' checked':''}></th><th>원서</th><th>성명</th><th>과정명</th><th>학사</th><th>개강</th><th>환불</th><th>교육</th><th>상태</th><th>생년</th><th>연락처</th><th>등록일</th><th>잔액</th><th>남은 과목</th><th>마지막 학사일지</th><th>연락</th></tr></thead><tbody>${L.map(s=>{const dd=days(s);
+    const lastTd=s.err?`<span class="due" title="${esc(s.err)}">확인 실패</span>`:s.limit==null?'<span class="dim">-</span>':s.last==null?(s.checked?'<span class="due">없음</span>':'<span class="dim">확인 중</span>'):`${fmtD(s.last)} <span class="${dd>=s.limit?'due':'dim'}">(${dd===0?'오늘':dd+'일 전'})</span>`;
+    const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
+    return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
+      <td class="ap">${esc(s.app||'-')}</td>
+      <td class="lft">${s.status==='신규'?'<span class="sin">신</span>':''}<span class="nm">${esc(s.name)}</span>${H.has(String(s.no))?'<span class="bd g">숨김</span>':''}</td>
+      <td>${esc(s.course||'-')}</td><td>${nc(s.cnt)}</td><td>${nc(s.ocnt)}</td><td>${nc(s.rcnt)}</td><td>${nc(s.ecnt)}</td>
+      <td>${esc(s.status||'-')}</td><td>${s.by?esc(s.by.slice(2))+'년생':'-'}</td><td>${esc(s.phone||'-')}</td><td>${esc(reg(s.reg))}</td>
+      <td class="rt">${s.balance?s.balance.toLocaleString():'0'}</td><td>${s.rem}</td><td>${lastTd}</td><td>${tag}</td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty">해당하는 학생이 없습니다.</div>';
+  if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
 $('cQ').addEventListener('input',()=>drawCall());
 $('cChips').onclick=e=>{const f=e.target.dataset.f; if(f){CF=f; drawCall();}};
 $('cList').onclick=async e=>{ if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
-  const el=e.target.closest('.st'); if(!el) return; const s=CS.find(x=>String(x.no)===el.dataset.no); if(!s) return; CSEL=s; drawCall(); await openCall(s);};
+  const el=e.target.closest('tr[data-no]'); if(!el) return; const s=CS.find(x=>String(x.no)===el.dataset.no); if(!s) return; CSEL=s; drawCall(); $('cPvW').classList.add('open'); $('cPv').scrollTop=0; await openCall(s);};
+const cPvClose=()=>{ $('cPvW').classList.remove('open'); CSEL=null; drawCall(); };
+$('cPvX').onclick=cPvClose;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('cPvW').classList.contains('open')&&!document.querySelector('.show')) cPvClose(); });
 const JT=[['1','학사일지','cnt'],['3','교육일지','ecnt'],['4','개강일지','ocnt']];
 let JSEL='1';
 // 관리완료: 이 PC에만 저장 (학생별)
