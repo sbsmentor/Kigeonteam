@@ -653,7 +653,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
   <div class="seg" id="ttView"><button class="on" data-v="grid">강의장별</button><button data-v="list">목록</button></div>
   <div class="seg" id="ttDay"><button class="on" data-d="all">전체</button><button data-d="wd">평일</button><button data-d="we">주말</button></div>
   <input id="ttQ" placeholder="과목·강사·강의실 검색" class="ttq">
-  <label class="ck"><input type="checkbox" id="ttSeat"> 자리 있는 반만</label>
+  <label class="ck" title="켜면 이 학사월에 개강하는 반만 (진행 중인 지난 반 제외)"><input type="checkbox" id="ttOpen" checked> 개강일 고정</label>
   <button class="b sec sm" id="ttXls">엑셀</button>
   <span class="sp"></span>
   <div class="status" id="ttStatus"></div>
@@ -1854,7 +1854,7 @@ async function ttLoad(force){
   }catch(e){ $('ttStatus').textContent='불러오기 실패: '+e.message; $('ttStatus').className='status err'; } }
 function ttFilt(){ const q=$('ttQ').value.trim().toLowerCase(), [w0,w1]=ttRange(), ws=ymd(w0), we=ymd(w1);
   const L0=(TT_RAW||[]).filter(c=>{ const n=ttName(c); if(c.start_date>we||c.end_date<ws) return false;
-    if($('ttSeat').checked&&!((+c.counts||0)<(+c.general_time_capacity||0))) return false;
+    if($('ttOpen').checked&&(c.start_date<ws||c.start_date>we)) return false;   // 개강일 고정: 이 학사월 개강반만
     if(TT_V==='list'&&TT_D==='wd'&&c.weekend_yn==='Y') return false; if(TT_V==='list'&&TT_D==='we'&&c.weekend_yn!=='Y') return false;
     if(q&&!(n+' '+ttTeacher(c)+' '+ttRoom(c)).toLowerCase().includes(q)) return false; return true; });
   return L0; }
@@ -1997,7 +1997,7 @@ function ttRoster(c){
 $('ttDays').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_DAY=b.dataset.i; ttDraw(); };
 $('ttView').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_V=b.dataset.v; [...$('ttView').children].forEach(x=>x.classList.toggle('on',x===b)); ttDraw(); };
 $('ttDay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TT_D=b.dataset.d; [...$('ttDay').children].forEach(x=>x.classList.toggle('on',x===b)); ttDraw(); };
-['ttQ','ttSeat'].forEach(id=>$(id).addEventListener('input',()=>{ if(TT_RAW) ttDraw(); }));
+['ttQ','ttOpen'].forEach(id=>$(id).addEventListener('input',()=>{ if(TT_RAW) ttDraw(); }));
 document.querySelector('.tb[data-tab=pgTt]').addEventListener('click',()=>{ if(!$('ttRos').hidden) ttBack(); ttLoad(); });
 // 수강생 카드 → 업무일지 시간표에서 그 학생의 지금 반(없으면 다음 반, 그것도 없으면 마지막 반)을 바로 엶
 async function ttGotoStu(s,btn){ const t0=btn.textContent; btn.textContent='반 찾는 중…';
