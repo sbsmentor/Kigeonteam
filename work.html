@@ -407,6 +407,15 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgMv .mvres{margin:10px 0 0 27px;font-size:13px;font-weight:800}#pgMv .mvres.ok{color:#16a974}#pgMv .mvres.er{color:#f04452}
 /* ── DB생성 (그룹 색 띠 카드) ── */
 #pgGen .list{width:440px}
+#pgCt .list{width:640px;overflow:auto}
+#pgCt .mdt{width:100%;border-collapse:collapse;font-size:13px}#pgCt .mdt th{position:sticky;top:-14px;background:#f9fafb;color:#4e5968;font-weight:700;padding:8px 6px;border-bottom:1px solid #e5e8eb;white-space:nowrap;text-align:center;z-index:1}
+#pgCt .mdt td{padding:8px 6px;border-bottom:1px solid #f2f4f6;text-align:center;vertical-align:middle;color:#333d4b}#pgCt .mdt td.l{text-align:left}
+#pgCt .mdt tr.r{cursor:pointer}#pgCt .mdt tr.r:hover td{background:#f5f9ff}#pgCt .mdt tr.r.sel td{background:#e8f1ff}
+#pgCt .mdt .nm{font-weight:800;color:#1b64da}#pgCt .mdt .rl{display:block;font-size:11px;color:#8b95a1;font-weight:600}#pgCt .mdt .src{max-width:170px;font-size:12px;color:#4e5968;word-break:break-all}
+#pgCt .mfrm{border:1px solid #e5e8eb;border-radius:12px;overflow:hidden;margin-bottom:12px}#pgCt .mfh{background:#1e3a7b;color:#fff;font-weight:800;text-align:center;padding:10px;font-size:14.5px}
+#pgCt .mfr{display:flex;border-top:1px solid #e5e8eb}#pgCt .mfh+.mfr{border-top:0}#pgCt .mfl{width:92px;flex:none;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:800;color:#333d4b;background:#f9fafb}
+#pgCt .mfv{flex:1;min-width:0;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap}#pgCt .mfv .sel{height:38px}#pgCt .mfv #tRm{flex:1;min-width:150px}
+#pgCt .mfv textarea{width:100%;height:190px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
 #pgGen .chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #f2f4f6;position:sticky;top:-14px;background:#fff;z-index:2;padding-top:2px}
 #pgGen .chip{height:32px;padding:0 12px;font-size:13px}
 #pgGen .gst{position:relative;padding:13px 14px 12px 18px;margin-bottom:8px;border:1px solid #eef0f3;border-radius:14px;background:#fff;overflow:hidden}
@@ -1484,12 +1493,14 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
 </div><!-- /pgGen -->
 <div class="page" id="pgCt" hidden>
 <div class="top">
-  <div><label>컨택 목록</label><div class="me">DB생성에서 [재컨택하기]로 넣은 DB</div></div>
-  <div class="status" id="tStatus">이 PC에 저장된 목록입니다.</div>
+  <div><label>내 DB보기 · 등록일</label><div style="display:flex;gap:6px;align-items:center"><input type="date" id="tFrom"><span>~</span><input type="date" id="tTo"></div></div>
+  <div><label>이름·번호 찾기</label><input id="tQ" style="width:170px" placeholder="이름 또는 번호"></div>
+  <button class="b" id="tGo">조회</button>
+  <div class="status" id="tStatus">기간을 고르고 조회를 누르면 내가 메인·서브인 문의DB가 나옵니다.</div>
 </div>
 <div class="main">
-  <div class="list"><div class="selbar" id="tBar"></div><div id="tList"></div></div>
-  <div class="pv" id="tPv"><div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div></div>
+  <div class="list"><div id="tList"><div class="empty">조회를 눌러 주세요.</div></div></div>
+  <div class="pv" id="tPv"><div class="empty">왼쪽에서 DB를 누르면 메모작성 화면이 나옵니다.</div></div>
 </div>
 </div><!-- /pgCt -->
 <div class="page" id="pgPdb" hidden>
@@ -3415,7 +3426,7 @@ async function openGen(o,mode){
     ${mode==='ct'?`<div class="box"><h3>전화할 날짜·시간 <span style="font-weight:400;font-size:12.5px;color:#8b95a1">(시간까지 넣으면 10분 전에 알람 · 이 PC에만 저장)</span></h3>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px"><input type="date" id="tMyD" class="sel" value="${esc((o.my||'').slice(0,10))}"><input type="time" id="tMyT" class="sel" value="${esc((o.my||'').slice(11,16))}"><span class="msg" id="tMyMsg"></span>
       <span style="flex:1"></span>${o.added?`<span style="color:#8b95a1">${fmtD(o.added)} 등록</span>`:''}<button class="b sec" id="tDel">컨택 목록에서 빼기</button></div></div>`
-      :`<div class="box"><h3>${o.mine?'내 권한 DB':'생성 가능 사유'}</h3><div style="display:flex;gap:10px;align-items:center;font-size:14px;flex-wrap:wrap">${esc(o.why)}<button class="b" id="gRe"${inCt?' disabled':''}>${inCt?'컨택 탭에 있음':'재컨택하기'}</button><span class="msg" id="gReMsg"></span></div></div>`}
+      :`<div class="box"><h3>${o.mine?'내 권한 DB':'생성 가능 사유'}</h3><div style="display:flex;gap:10px;align-items:center;font-size:14px;flex-wrap:wrap">${esc(o.why)}</div></div>`}
     <div class="box"><h3>상담일지 쓰기</h3>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
         <div><label class="lb">상담결과</label><select id="gRes" class="sel">${Object.keys(RESMAP).filter(n=>!G_EXCL.includes(n)||n==='관심없음'||n==='상담예정').map(n=>`<option${n===o.res?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
@@ -3431,7 +3442,6 @@ async function openGen(o,mode){
   if(mode==='ct'){ const setMy=()=>{const d=$('tMyD').value, t=$('tMyT').value; const L=ctLoad(); const it=L.find(c=>ctKey(c)===ctKey(o)); const v=d?(t?`${d}T${t}`:d):''; if(it){it.my=v; ctSave(L);} o.my=v; $('tMyMsg').className='msg ok'; $('tMyMsg').textContent=v?'저장됨':'지움'; drawCt();};
     $('tMyD').onchange=setMy; $('tMyT').onchange=setMy; }
   if(mode==='ct') $('tDel').onclick=()=>{ctSave(ctLoad().filter(c=>ctKey(c)!==ctKey(o))); $('tPv').innerHTML='<div class="empty">컨택 목록에서 뺐습니다.</div>'; drawCt();};
-  else $('gRe').onclick=()=>{const L=ctLoad(); if(!L.some(c=>ctKey(c)===ctKey(o))){L.unshift(ctPack(o)); ctSave(L);} $('gRe').disabled=true; $('gRe').textContent='컨택 탭에 있음'; $('gReMsg').className='msg ok'; $('gReMsg').textContent='컨택 탭으로 옮겼습니다.'; drawCt();};
   // 다우 생성방 공유 양식 (2026-11-17 확인): DB생성 / 기존담당 > 생성자 / 이름 과목 번호
   const subj1=shortSubj(o.subj,o.dept);
   // 기존담당: 서브멘토가 있으면 서브멘토, 없으면 메인 (2026-11-17 확인)
@@ -3449,33 +3459,84 @@ const ctKey=o=>`${o.x.inquiry_no}_${o.x.asis_db_no}`;
 const ctLoad=()=>{try{return JSON.parse(P.localStorage.getItem(CTKEY)||'[]')}catch(e){return []}};
 const ctSave=L=>{try{P.localStorage.setItem(CTKEY,JSON.stringify(L));}catch(e){}};
 const ctPack=o=>({my:'',x:{inquiry_no:o.x.inquiry_no,asis_db_no:o.x.asis_db_no,domain_no:o.x.domain_no,site_code:o.x.site_code,place_no:o.x.place_no},next:o.next||'',mine:!!o.mine,name:o.name,phone:o.phone,mgr:o.mgr,res:o.res,m1:o.m1,subj:o.subj,reg:o.reg,why:o.why,added:Date.now()});
-let TS=[]; let TPICK=new Set();
-// 내 연락 예정일(이 PC에만 저장): 지남·오늘=빨강, 내일=주황, 2~3일=노랑
-const myTime=o=>o.my?new Date(o.my.length>10?o.my:o.my+'T00:00').getTime():null;
-function urg(o){ const t=myTime(o); if(t==null) return ''; const d=Math.round((d0(t)-TODAY0)/DAY); if(d<=0) return 'u0'; if(d===1) return 'u1'; if(d<=3) return 'u3'; return ''; }
-function myLabel(o){ const t=myTime(o); if(t==null) return '전화 예정 미정'; const d=Math.round((d0(t)-TODAY0)/DAY), dt=new Date(t);
-  const hm=o.my.length>10?` ${pad(dt.getHours())}:${pad(dt.getMinutes())}`:''; return `${o.my.length>10?'⏰ ':''}전화 예정 ${dt.getMonth()+1}/${dt.getDate()}${hm} (${d<0?`${-d}일 지남`:d===0?'오늘':`D-${d}`})`; }
-function ctBadge(){ const n=ctLoad().filter(o=>urg(o)==='u0').length; const tb=document.querySelector('.tb[data-tab=pgCt]'); if(tb) tb.innerHTML='컨택'+(n?`<span class="bdg">${n}</span>`:''); }
+/* ---------- 컨택 탭 = 내 DB보기: 기간 안에 등록된 내 문의DB(메인·서브) → 누르면 메모작성 (정보파악·상담전략 따로 저장) ----------
+   저장은 인트라넷 '상담메모 등록'(상담만 저장, setInqDbConsOnlyInfo)과 같은 형식 — DB넘기기와 같은 요청 */
+// 상담결과 코드 (뉴인트라넷 문의DB 목록에서 확인, 2026-12-08)
+Object.assign(RESMAP,{'컨텍중':'1','재컨텍요망':'2','전화안받음':'3','사업부더블':'4','장기가망고객':'5','관심없음':'6','기타':'8','컨텍금지':'9','상담예정':'11','상담완료':'13','완납':'15','COD':'16','없는번호':'18','재컨텍요망(상담완료)':'22','삭제요청':'90'});
+const CT_ORDER=['컨텍중','상담예정','상담완료','완납','COD','재컨텍요망','재컨텍요망(상담완료)','전화안받음','사업부더블','장기가망고객','관심없음','기타','없는번호','컨텍금지','삭제요청'];
+let TS=[], TSEL=null;
+const TDKEY='kn_ctdraft_v1';   // 쓰다 만 정보파악·상담전략 (이 PC에만)
+const tdLoad=()=>{try{return JSON.parse(P.localStorage.getItem(TDKEY)||'{}')}catch(e){return {}}};
+const tdSet=(k,v)=>{const m=tdLoad(); if(v) m[k]=v; else delete m[k]; try{P.localStorage.setItem(TDKEY,JSON.stringify(m));}catch(e){}};
+const tKey=x=>`${x.inquiry_no}_${x.asis_db_no}`;
+const tNm=n=>dec(n||'').replace(/\d+$/,'').trim();
+function tRole(x,me){const m1=tNm(x.mentor_name1),m2=tNm(x.mentor_name2); if(m1===me&&m2&&m2!==me) return '메인 · 서브 '+m2; if(m2===me&&m1!==me) return '서브 · 메인 '+m1; return m2?'메인·서브':'메인';}
+const tDt=v=>{const d=new Date(+v); return isNaN(d)?'':`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+(()=>{const t=new Date(),f=new Date(t.getTime()-30*864e5); $('tFrom').value=ymd(f); $('tTo').value=ymd(t);})();
 function drawCt(){
-  TS=ctLoad().sort((a,b)=>(myTime(a)??9e15)-(myTime(b)??9e15));
-  $('tStatus').textContent=`이 PC에 저장된 컨택 목록 ${TS.length}건 · 오늘·지난 연락 ${TS.filter(o=>urg(o)==='u0').length}건`;
-  TPICK=new Set([...TPICK].filter(k=>TS.some(o=>ctKey(o)===k)));
-  $('tBar').innerHTML=TS.length?barHtml(TPICK.size,TS.length,{id:'t',unit:'건'}):'';
-  if(TS.length){ $('tAll').onchange=e=>{TPICK=e.target.checked?new Set(TS.map(ctKey)):new Set(); drawCt();};
-    $('tAct').onclick=()=>{ const n=TPICK.size; ctSave(ctLoad().filter(c=>!TPICK.has(ctKey(c)))); if(GSEL&&GSEL._ct&&TPICK.has(ctKey(GSEL))) $('tPv').innerHTML='<div class="empty">컨택 목록에서 삭제했습니다.</div>'; TPICK=new Set(); drawCt(); $('tStatus').textContent=`${n}건을 삭제했습니다. · `+$('tStatus').textContent; }; }
-  $('tList').innerHTML=TS.length?TS.map((o,i)=>`<div class="st ${urg(o)}${GSEL&&GSEL._ct&&ctKey(GSEL)===ctKey(o)?' sel':''}" data-i="${i}"><div class="r1"><span class="nm"><input type="checkbox" class="pk" data-pk="${esc(ctKey(o))}"${TPICK.has(ctKey(o))?' checked':''}>${esc(o.name)}<small>${esc(o.mgr)}</small></span><span><span class="tag">${esc(o.res)}</span><button class="xdel" data-x="${i}" title="컨택 목록에서 삭제">×</button></span></div>
-    <div class="ld"><span class="myd">${myLabel(o)}</span></div>
-    <div class="ld">${o.phone?`<b style="color:var(--brown)">${esc(o.phone)}</b> · `:''}다음컨택일 ${ymdDot(o.next)||'없음'} · 담당 ${esc(o.m1)}</div></div>`).join('')
-    :'<div class="empty">아직 없습니다.<br>DB생성 탭에서 DB를 누르고 [재컨택하기]를 누르면 여기에 모입니다.</div>';
-  ctBadge();
+  const q=($('tQ').value||'').replace(/[\s-]/g,'').toLowerCase();
+  const L=TS.filter(o=>!q||(o.name+o.phone.replace(/-/g,'')).toLowerCase().includes(q));
+  if(!TS.length){ if(!$('tList').querySelector('.empty')) $('tList').innerHTML='<div class="empty">해당 기간에 내 DB가 없습니다.</div>'; return; }
+  $('tList').innerHTML=`<table class="mdt"><tr><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일</th><th>다음컨택</th><th>출처</th></tr>${L.map(o=>`<tr class="r${TSEL&&tKey(TSEL.x)===tKey(o.x)?' sel':''}" data-k="${esc(tKey(o.x))}">
+    <td><span class="nm">${esc(o.name)}</span><span class="rl">${esc(o.role)}</span></td><td>${esc(o.res)}</td><td style="white-space:nowrap">${esc(o.phone)}</td><td class="l">${esc(o.subj)}</td>
+    <td style="white-space:nowrap">${esc(tDt(o.reg).slice(0,10))}<span class="rl">${esc(tDt(o.reg).slice(11))}</span></td><td style="white-space:nowrap">${esc(String(o.next||'').slice(0,10))}</td><td class="l src">${esc(o.src)}</td></tr>`).join('')}</table>${L.length?'':'<div class="empty">찾는 DB가 없습니다.</div>'}`;
 }
-$('tList').onclick=e=>{ if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?TPICK.add(k):TPICK.delete(k); drawCt(); return; }
-  const xi=e.target.dataset.x; if(xi!=null){ const o=TS[+xi]; if(o){ ctSave(ctLoad().filter(c=>ctKey(c)!==ctKey(o))); if(GSEL&&GSEL._ct&&ctKey(GSEL)===ctKey(o)) $('tPv').innerHTML='<div class="empty">컨택 목록에서 삭제했습니다.</div>'; drawCt(); } return; }
-  const el=e.target.closest('.st'); if(!el) return; const o=TS[+el.dataset.i]; if(!o) return; o._ct=true; GSEL=o; drawCt(); openGen(o,'ct');};
-document.querySelector('.tb[data-tab=pgCt]').addEventListener('click',drawCt);
-// 상담결과 코드: DB생성 조회 때 모은 것을 이 PC에 기억 (컨택 탭에서 조회 없이도 쓰기 위해)
-try{Object.assign(RESMAP,JSON.parse(P.localStorage.getItem('kn_resmap_v1')||'{}'));}catch(e){}
-ctBadge(); setInterval(()=>{ ctBadge(); if(!$('pgCt').hidden) drawCt(); },60000);
+$('tQ').oninput=drawCt;
+$('tGo').onclick=async()=>{ const from=$('tFrom').value,to=$('tTo').value,me=ME(); const st=(t,e)=>{$('tStatus').textContent=t;$('tStatus').className='status'+(e?' err':'');};
+  if(!from||!to||from>to) return st('기간을 확인해 주세요.',1);
+  if(!me.name) return st('인트라넷 로그인 정보를 읽지 못했습니다. 인트라넷에 다시 로그인해 주세요.',1);
+  const b=$('tGo'); b.disabled=true; STOP=false; STOP_WHY=''; st('내 문의DB 불러오는 중…');
+  try{ const base={siteCode:'02',placeNo:6,dateType:'01',startDate:from+' 00:00:00',endDate:to+' 23:59:59',domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:me.name,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
+    const L=[]; for(let page=1;page<=20;page++){ const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); st(`내 문의DB 불러오는 중… ${L.length}건`); if(x.length<500) break; }
+    TS=L.filter(x=>tNm(x.mentor_name1)===me.name||tNm(x.mentor_name2)===me.name).map(x=>{ if(x.result!=null&&x.result_name) RESMAP[dec(x.result_name)]=String(x.result);
+      return {x,name:dec(x.name||''),phone:x.cellphone||'',res:dec(x.result_name||''),subj:dec(x.subject||''),reg:x.reg_date,next:x.counsel_datetime||'',src:dec(x.source_text||''),role:tRole(x,me.name)}; }).sort((a,b)=>(+b.reg||0)-(+a.reg||0));
+    TSEL=null; $('tPv').innerHTML='<div class="empty">왼쪽에서 DB를 누르면 메모작성 화면이 나옵니다.</div>';
+    drawCt(); st(`${from} ~ ${to} 등록 · 내 DB ${TS.length}건 (내가 메인 또는 서브)`);
+  }catch(e){ st('불러오기 실패: '+(e.message||e),1); }
+  finally{ b.disabled=false; } };
+$('tList').onclick=e=>{ const tr=e.target.closest('tr.r'); if(!tr) return; const o=TS.find(o=>tKey(o.x)===tr.dataset.k); if(!o) return; TSEL=o; drawCt(); openMy(o); };
+async function openMy(o){
+  const k=tKey(o.x), dr=tdLoad()[k]||{}, names=[...new Set([...CT_ORDER,...Object.keys(RESMAP)])].filter(n=>RESMAP[n]);
+  $('tPv').innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
+    <div class="sub"><b style="font-size:16px;color:var(--brown)">${esc(o.phone)}</b> · ${esc(o.role)} · ${esc(o.subj)} · 등록 ${esc(tDt(o.reg))} · 다음컨택 <b style="color:#d63b2f">${esc(String(o.next||'').slice(0,10))||'없음'}</b>${o.src?`<br>${esc(o.src)}`:''}</div>
+    <div class="mfrm"><div class="mfh">메모작성</div>
+      <div class="mfr"><div class="mfl">컨택결과</div><div class="mfv"><select id="tRes" class="sel"><option value="">상담결과선택</option>${names.map(n=>`<option${(dr.res||'')===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
+        <input type="date" id="tDate" class="sel" value="${esc(dr.date||'')}"><input id="tRm" class="sel" placeholder="결과메모" value="${esc(dr.rm||'')}"></div></div>
+      <div class="mfr"><div class="mfl">정보파악</div><div class="mfv"><textarea id="tInfo" placeholder="Claude에서 받은 정보파악을 붙여넣으세요.">${esc(dr.info||'')}</textarea></div></div>
+      <div class="mfr"><div class="mfl">상담전략</div><div class="mfv"><textarea id="tPlan" placeholder="Claude에서 받은 상담전략을 붙여넣으세요.">${esc(dr.plan||'')}</textarea></div></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><button class="b ok" id="tSave">저장</button><span class="msg" id="tMsg">정보파악·상담전략은 인트라넷에 상담메모 두 건으로 따로 저장됩니다.</span></div>
+    <div class="box"><h3>상담일지</h3><div id="tMemos"><div class="empty" style="padding:10px">불러오는 중…</div></div></div></div>`;
+  const keep=()=>tdSet(k,($('tRes').value||$('tDate').value||$('tRm').value||$('tInfo').value||$('tPlan').value)?{res:$('tRes').value,date:$('tDate').value,rm:$('tRm').value,info:$('tInfo').value,plan:$('tPlan').value}:null);
+  ['tRes','tDate','tRm','tInfo','tPlan'].forEach(id=>$(id).addEventListener('input',keep));
+  $('tRes').onchange=()=>{ $('tRm').placeholder=$('tRes').value==='상담예정'?'상담시간 (예: 14:00)':'결과메모'; keep(); }; $('tRes').onchange();
+  $('tSave').onclick=()=>saveMy(o);
+  try{ const f=await gDetailFull(o.x); o.memos=f.memos; if(TSEL!==o) return; $('tMemos').innerHTML=f.memos.length?f.memos.map(memoHtml).join(''):'<div class="empty" style="padding:10px">상담일지가 없습니다.</div>'; }
+  catch(err){ if(TSEL===o) $('tMemos').innerHTML=`<div class="msg warn">불러오기 실패: ${esc(err.message||err)}</div>`; }
+}
+async function saveMy(o){
+  const msg=(c,t)=>{$('tMsg').className='msg '+c;$('tMsg').textContent=t;};
+  const res=$('tRes').value, code=RESMAP[res], date=$('tDate').value, rm=$('tRm').value.trim(), me=ME();
+  const parts=[['정보파악',$('tInfo').value.trim()],['상담전략',$('tPlan').value.trim()]].filter(p=>p[1]);
+  if(!code) return msg('warn','컨택결과를 골라 주세요.');
+  if(!date) return msg('warn','날짜(다음컨택일)를 넣어 주세요.');
+  if(!parts.length) return msg('warn','정보파악이나 상담전략을 붙여넣어 주세요.');
+  if(!me.no) return msg('warn','로그인 정보를 읽지 못했습니다. 인트라넷에 다시 로그인해 주세요.');
+  const tm=/^\d{1,2}:\d{2}$/.test(rm)?rm.padStart(5,'0'):'';
+  if(res==='상담예정'&&!tm) return msg('warn','상담예정은 결과메모에 상담시간을 14:00처럼 넣어 주세요.');
+  if(!P.confirm(`${o.name} · ${res} · ${date}${rm?' · '+rm:''}\n${parts.map(p=>p[0]).join(', ')}을(를) 인트라넷 상담메모 ${parts.length}건으로 저장합니다.\n(저장 후 수정할 수 없습니다)`)) return;
+  const b=$('tSave'); b.disabled=true; STOP=false; STOP_WHY=''; let ok=0;
+  try{ const before=(await gDetailFull(o.x)).memos.length, x=o.x;
+    for(const [lab,txt] of parts){ msg('', `${lab} 저장 중…`);
+      const body={inquiry_no:x.inquiry_no,asis_db_no:x.asis_db_no,site_code:x.site_code,place_no:x.place_no,counsel_result:code,result_memo:rm,reservation_datetime:date+' '+(tm?tm+':00':'00:00:00'),memo_write_datetime:date,counsel_hour_minute:tm?tm.replace(':',''):null,counsel_content:'',counsel_memo:txt,mentor_no:me.no,reg_emp_no:me.no,mod_emp_no:me.no};
+      const d=await post('st/a02/save/setInqDbConsOnlyInfo',body); if(d&&d.status&&d.status!=='OK') throw new Error(d.msg||lab+' 저장 실패'); ok++; }
+    const after=await gDetailFull(o.x); o.memos=after.memos;
+    if(after.memos.length>=before+ok){ tdSet(tKey(o.x),null); o.res=res; o.next=date; drawCt(); if(TSEL===o){ $('tInfo').value=''; $('tPlan').value=''; $('tMemos').innerHTML=after.memos.map(memoHtml).join(''); } msg('ok',`${parts.map(p=>p[0]).join('·')} ${ok}건을 저장했고 인트라넷에서 확인했습니다.`); }
+    else msg('warn',`저장 요청은 ${ok}건 완료됐지만 인트라넷 상담일지에서 확인되지 않았습니다. 인트라넷에서 직접 확인해 주세요.`);
+  }catch(e){ msg('warn',`${ok?ok+'건 저장 후 ':''}저장 실패: ${e.message||e}`); }
+  finally{ b.disabled=false; }
+}
+const ctBadge=()=>{};
 
 /* ---------- DB생성: 상담일지 저장 (+서브담당 지정) ----------
    인트라넷 문의DB 상세화면 '상담일지 저장'과 같은 형식으로 보냄 (2026-11-16 실제 요청 구조 확인):
