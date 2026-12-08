@@ -665,7 +665,8 @@ async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash
 
 // ── 메뉴·라우팅 ──
 const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
-let admOpen=false,wkOpen=false,slOpen=false,workTab='pgCt';
+let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
+const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서']];
 const MT_TABS=[['mentor','나의 팀'],['daily','업무보고'],['pay','급여계산기']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
@@ -675,8 +676,10 @@ function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${p.icon} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
   let h='';
   vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
+    if(p.id==='dashboard'){const op=dbOpen||curPage==='dashboard';
+      h+=`<a href="#dashboard" data-id="dashboard" class="mdd" id="mDash">📊 대시보드<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${DASH_TABS.map(([k,t])=>`<a href="#dashboard" data-dashtab="${k}" class="${curPage==='dashboard'&&dashTab===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='consult'){const op=slOpen||SL_TABS.some(x=>x[0]===curPage);
-      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">📋 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
+      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">📋 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k&&k!=='fee'?'on':''}">${t}</a>`+(k==='fee'?`<div class="msub msub2">${EST_TABS.map(([e,et])=>`<a href="#fee" data-esttab="${e}" class="${curPage==='fee'&&estTab===e?'on':''}">${et}</a>`).join('')}</div>`:'')).join('')}</div>`;return}
     if(p.id==='mentor'){const op=mtOpen||MT_TABS.some(x=>x[0]===curPage);
       h+=`<a href="#mentor" data-id="mentor" class="mdd" id="mMt">👥 멘토<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${MT_TABS.map(([k,t])=>`<a href="#${k}" data-mttab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='manage'){const op=mgOpen||curPage==='manage';
@@ -695,6 +698,9 @@ function buildMenu(){
   $('menu').querySelectorAll('[data-mttab]').forEach(a=>a.onclick=e=>{e.preventDefault();mtOpen=true;$('nav').classList.remove('open');const k=a.dataset.mttab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const mg=$('mMg');if(mg)mg.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mg.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mg.querySelector('.car').textContent=show?'▴':'▾';mgOpen=show};
   $('menu').querySelectorAll('[data-mtab]').forEach(a=>a.onclick=e=>{e.preventDefault();mgOpen=true;$('nav').classList.remove('open');workTab=a.dataset.mtab;if(location.hash!=='#manage')location.hash='manage';else route()});
+  const md=$('mDash');if(md)md.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=md.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);md.querySelector('.car').textContent=show?'▴':'▾';dbOpen=show};
+  $('menu').querySelectorAll('[data-dashtab]').forEach(a=>a.onclick=e=>{e.preventDefault();dbOpen=true;$('nav').classList.remove('open');dashTab=a.dataset.dashtab;if(location.hash!=='#dashboard')location.hash='dashboard';else route()});
+  $('menu').querySelectorAll('[data-esttab]').forEach(a=>a.onclick=e=>{e.preventDefault();slOpen=true;$('nav').classList.remove('open');estTab=a.dataset.esttab;if(location.hash!=='#fee')location.hash='fee';else{route();estGo()}});
   const ms=$('mSl');if(ms)ms.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=ms.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);ms.querySelector('.car').textContent=show?'▴':'▾';slOpen=show};
   $('menu').querySelectorAll('[data-sltab]').forEach(a=>a.onclick=e=>{e.preventDefault();slOpen=true;$('nav').classList.remove('open');const k=a.dataset.sltab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const ma=$('mAdm');if(ma)ma.onclick=e=>{e.preventDefault();e.stopPropagation();admOpen=!(admOpen||curPage==='admin');if(!admOpen&&curPage==='admin')admOpen=false;
@@ -704,7 +710,7 @@ function buildMenu(){
   $('menu').querySelectorAll('a[href]').forEach(x=>{const h=x.getAttribute('href');x.removeAttribute('href');x.style.cursor='pointer';
     if(!x.onclick)x.onclick=e=>{e.preventDefault();$('nav').classList.remove('open');if(location.hash!==h)location.hash=h;else route()}});
   updateBadges();
-  if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'&&a.id!=='mMg'&&a.id!=='mMt'));
+  if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'&&a.id!=='mDash'&&a.id!=='mMg'&&a.id!=='mMt'));
 }
 function route(){
   const id=(location.hash||'#'+homePage()).slice(1);
@@ -1075,7 +1081,7 @@ async function brmLoad(ym,force){const K=window.KGW;if(!K||BRM_ING[ym])return;if
     try{R('intraSales/br_'+ym).set(BRM[ym]).catch(()=>{})}catch(_){}}
   catch(e){BRM[ym]=Object.assign({},BRM[ym]||{},{err:e.message})}
   finally{delete BRM_ING[ym];if(curPage==='dashboard'&&dashTab==='br')rerender()}}
-const dashTabsH=()=>`<div class="dtabs"><button class="${dashTab==='team'?'on':''}" data-dtab="team">우리 팀</button><button class="${dashTab==='br'?'on':''}" data-dtab="br">지점</button></div>`;
+const dashTabsH=()=>'';   // 우리 팀 / 지점은 왼쪽 메뉴 대시보드 아래에서 고름
 function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym=brMonth;brmLoad(ym);
   const X=brmOf(ym),[yy,mm]=ym.split('-'),cur=ym===ymOf(t),Q=todayQuote();
   // 참조: 이 결산월에 걸친 영업월(이번 달이면 오늘이 든 영업월, 지난 달이면 말일이 든 영업월)
@@ -2152,8 +2158,10 @@ window.KGW.auto=function(){ const K=this; if(K.x()){ if(!K.ready) kgwxHello(); r
 setTimeout(()=>{ if(window.me||typeof me!=='undefined') window.KGW.auto(); },2500);
 // 대시보드·매출계획을 보고 있으면 5분마다 인트라넷 매출 새로 불러옴
 setInterval(()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } },5*60000);   // 인트라넷의 [업무 연결]로 열린 창이면 바로 연결
-RENDER.fee=function(){const f=$('estF');if(f.dataset.on)return;f.dataset.on='1';
-  f.onload=()=>{try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
+function estGo(){const f=$('estF');try{const d=f.contentDocument;if(!d)return;if(!d.getElementById('estHideTabs')){const st=d.createElement('style');st.id='estHideTabs';st.textContent='.tabs>button[data-tab]{display:none!important}.tabs{justify-content:flex-end}';d.head.appendChild(st)}
+  const b=d.querySelector('.tabs [data-tab="'+estTab+'"]');if(b&&!b.classList.contains('on'))b.click()}catch(e){}}
+RENDER.fee=function(){const f=$('estF');if(f.dataset.on){estGo();return}f.dataset.on='1';
+  f.onload=()=>{estGo();try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
     if(mi){mi.value=m.name||'';mi.dispatchEvent(new Event('input'))}if(ph){ph.value=m.phone||PHONES[m.name]||ph.value;ph.dispatchEvent(new Event('input'))}}catch(e){}};
   f.src='estimate.html?v='+Date.now()};   // 매번 새로 받아서 옛날 견적서 화면이 남지 않게
 // ══════════ 매출계획 (대시보드 목표·순매출 + 영업캘린더 일정) ══════════
