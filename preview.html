@@ -703,8 +703,8 @@ function autoSales(pid){
     const paid=c.result==='완납'?(c.paid||c.amount||0):(c.result==='COD'||c.result==='환불')?(c.paid||0):0;
     add(e.owner,kind,Math.max(0,paid-(colGot[id]||0)))});
   return out}
-// 이번 영업월(11/18~)부터는 인트라넷 매출관리(개인매출기준) 숫자를 그대로 씀: 신규수납액·추가수납액·환불액
-const INTRA_FROM='2026-11-18', INTRA={}, INTRA_ING={}, INTRA_FAIL={};
+// 6월 영업월(6/12~)부터 모든 영업월을 인트라넷 매출관리(개인매출기준) 숫자를 그대로 씀: 신규수납액·추가수납액·환불액
+const INTRA_FROM='2026-06-12', INTRA={}, INTRA_ING={}, INTRA_FAIL={};
 async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
   if(!p||p.start<INTRA_FROM||!K||INTRA_ING[pid]) return;
   if(!K.ready){ K.auto(); if(K.x()) return; }
