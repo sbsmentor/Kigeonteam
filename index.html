@@ -586,7 +586,7 @@ const pct=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'—';
 const toNum=v=>Number(String(v==null?'':v).replace(/[^\d.-]/g,''))||0;
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2000)};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const isAdmin=id=>!!(S.members[id]&&(S.members[id].admin||id==='m1'));
+const isAdmin=id=>!!(S.members[id]&&(S.members[id].admin||id==='m1'||['원장','부장','팀장'].includes(S.members[id].role)));   // 원장·부장·팀장 = 관리자 (수석멘토 이하는 아님)
 const amAdmin=()=>isAdmin(me);
 const sortedMembers=(all)=>Object.entries(S.members).filter(([,m])=>all||m.active!==false).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
 // 그날 팀원: 입사일 ~ 해촉일 사이 (해촉일 없이 삭제된 예전 팀원은 제외)
@@ -661,7 +661,7 @@ async function onAuth(u){
     if(!mid)throw new Error('팀원으로 등록되지 않은 계정입니다.');
     me=mid;await subscribe();
     if(!S.members[me]||S.members[me].active===false)throw new Error('사용할 수 없는 계정입니다.');
-    enterApp();setTimeout(dayPop,400);
+    enterApp();setTimeout(dayPop,400);setTimeout(roleSync,3000);setTimeout(roleSync,15000);
   }catch(e){me=null;$('loginErr').textContent=e.message;try{await auth.signOut()}catch(_){}showLogin()}
 }
 function showLogin(){$('boot').classList.add('hidden');$('app').classList.add('hidden');$('login').classList.remove('hidden');$('loginBtn').disabled=false;$('loginBtn').textContent='로그인'}
@@ -844,6 +844,7 @@ async function intraImpOnce(){ if(impRun||!me||!amAdmin()||!window.KGW||!window.
     toast(`인트라넷 매출 ${r.added}건을 매출 리스트에 저장했습니다.`); if(curPage==='consult')route();
   }catch(e){ setTimeout(()=>{impRun=false},10*60000); toast('인트라넷 매출을 가져오지 못했습니다 (10분 뒤 다시 시도): '+e.message); } }
 window.addEventListener('kgw',()=>{ setTimeout(intraImpOnce,1500); });
+window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready) setTimeout(roleSync,800); });   // 인트라넷 직급 → 팀원 직책 자동 적용 (진급 시 자동)
 // ── 인트라넷 수납·환불 → 매출 리스트 실시간 반영 (연결되면 바로 + 5분마다) ──
 //  신규 첫 입금: 잔액 있으면 COD(금액=입금+잔액), 없으면 완납 / 같은 수강차수 두 번째 이후 입금: 회수 줄(원래 줄에 연결)
 //  같은 담당·이름·날짜에 직접 넣은 일정(결과 없음)이 있으면 그 줄에 결과를 채움 · 이미 같은 금액 줄이 있으면 건너뜀
@@ -1072,18 +1073,25 @@ function drawHeadLine(){const el=$('hLine');if(!el)return;const A=hlAll(),i=Math
 document.addEventListener('visibilitychange',()=>{const el=$('hLine');if(!el||document.hidden)return;const L=[...el.querySelectorAll('.ht')];L.slice(0,-1).forEach(o=>o.remove());if(L.length)L[L.length-1].style.transform='translateY(0)'});
 setInterval(drawHeadLine,2000);document.addEventListener('DOMContentLoaded',drawHeadLine);setTimeout(drawHeadLine,0);
 // ══ 로그인 팝업: 경력멘토·팀장에게만, 매일 새 멘트 · [오늘 안 보기] 누르면 그날은 안 뜸 ══
+const ROLES=['원장','부장','팀장','수석멘토','책임멘토','선임멘토','경력멘토','신인멘토'], ADMIN_ROLES=['원장','부장','팀장'], POP_ROLES=ROLES.slice(0,7);   // 수석멘토 이하는 관리자 아님
+let ROLE_SYNCED=false;
+async function roleSync(){if(ROLE_SYNCED||!me||!window.KGW||!window.KGW.ready)return;ROLE_SYNCED=true;
+  try{const d=await intraPost('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:'',page:1,length:300,searchType:'mentor'});
+    const G={};((d&&d.list)||[]).forEach(x=>{const n=String(x.employee_name||'').replace(/\d+$/,'').trim(),r=String(x.grade_name||'').split('-').pop().trim();if(n&&ROLES.includes(r))G[n]=(n in G)?null:r});   // 동명이인이면 건너뜀
+    const u={};sortedMembers(true).forEach(([id,m])=>{if(m.active===false)return;const r=G[String(m.name||'').trim()];if(!r||r===m.role)return;if(id!==me&&!isAdmin(me))return;u[`members/${id}/role`]=r;u[`roster/${id}/role`]=r});
+    if(Object.keys(u).length)await db.ref(ROOT).update(u)}catch(e){}}
 const HARD=['경력멘토 달았으면 핑계는 씨발 집에 두고 와라. 숫자로만 말해.','내가 안 팔면 옆 팀이 판다. 그 매출 존나 안 돌아온다.','상담 잡아놓고 놓치는 건 실력 문제가 아니라 정신머리 문제다.','전화 피하는 건 학생이 아니라 너다. 쫄지 마.',
  'DB 없다고 징징대지 마라. 구DB도 못 살리면서 새 DB 달라는 거 개소리다.','오늘 0원이면 오늘 하루 그냥 날린 거다.','경력은 시간이 주는 게 아니다. 매출이 주는 거다. 착각하지 마.','고민하는 학생 앞에서 같이 고민하고 앉아 있으면 그날 끝이다. 길을 정해줘.',
  '환불 났으면 남 탓하지 마라. 상담할 때 이미 개판 난 거다.','1등 할 생각 없으면 경력멘토 자리 비켜라.','마감 일주일 남았다고 설렁설렁할 거면 씨발 처음부터 하지 마.','팀 매출 깎아먹는 놈은 팀 아니다.',
  '신입보다 못하면 그건 경력이 아니라 존나 쪽팔린 거다.','기세 없는 상담은 안내 방송이다. 우리 안내원 아니다.','오늘 할 컨택 내일로 미루는 순간, 그 학생은 딴 학원 간다. 정신 차려.'];
-function dayPop(){try{const m=S.members[me]||{};if(!/팀장|경력/.test(m.role||''))return;   // 신입멘토(멘토)에게는 안 보임
-  const t=todayStr(),k='kg_daypop_'+me;if(store.get(k)===t||$('dayPop'))return;
-  const n=Math.floor((new Date(t)-new Date('2026-01-01'))/864e5),q=HARD[((n%HARD.length)+HARD.length)%HARD.length];
+function dayPop(){try{const m=S.members[me]||{};if(!POP_ROLES.includes(m.role||''))return;   // 경력멘토 이상만 (신인멘토에게는 안 보임)
+  const t=todayStr();if($('dayPop'))return;
+  const last=+(store.get('kg_daypop_last')||-1);let i=Math.floor(Math.random()*HARD.length);if(HARD.length>1&&i===last)i=(i+1)%HARD.length;store.set('kg_daypop_last',String(i));const q=HARD[i];   // 열 때마다 다른 멘트 (바로 전과 겹치지 않게)
   const el=document.createElement('div');el.id='dayPop';el.className='dpop';
   el.innerHTML=`<div class="dpop-b"><div class="dpop-d">${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]}) · 오늘의 한마디</div><p>${esc(q)}</p><div class="dpop-n">— 이기건 팀장</div>
-    <div class="dpop-a"><button class="btn ghost" id="dpNo">오늘 안 보기</button><button class="btn" id="dpOk">확인</button></div></div>`;
+    <div class="dpop-a"><button class="btn" id="dpOk">확인</button></div></div>`;
   document.body.appendChild(el);const close=()=>el.remove();
-  $('dpOk').onclick=close;$('dpNo').onclick=()=>{store.set(k,t);close()};el.onclick=e=>{if(e.target===el)close()};}catch(e){}}
+  $('dpOk').onclick=close;el.onclick=e=>{if(e.target===el)close()};document.addEventListener('keydown',function f(e){if(e.key==='Enter'||e.key==='Escape'){close();document.removeEventListener('keydown',f)}});}catch(e){}}
 function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 // ══ 대시보드 · 지점 탭: 결산기준(그 달 1일~말일) 강남 전체 매출 + 우리 팀 기여도 · 영업기준은 참조 ══
 let brMonth=null; const BRM={}, BRM_ING={};
@@ -2619,7 +2627,7 @@ function openMember(id){
   const m=id?S.members[id]:{name:'',role:'멘토',order:sortedMembers(true).length+1};
   openModal(`<h1 style="font-size:17px">${id?'팀원 수정':'팀원 추가'}</h1><p class="sub">${id?esc(m.name):'새 팀원의 처음 비밀번호는 1234입니다.'}</p>
     <label>이름</label><input class="inp" id="eName" value="${esc(m.name)}">
-    <label>직책</label><input class="inp" id="eRole" value="${esc(m.role||'')}" placeholder="팀장 / 경력멘토 / 멘토">
+    <label>직책</label><input class="inp" id="eRole" value="${esc(m.role||'')}" placeholder="원장 / 부장 / 팀장 / 수석멘토 / 책임멘토 / 선임멘토 / 경력멘토 / 신인멘토 (인트라넷 직급으로 자동)">
     <label>순서</label><input class="inp" id="eOrd" inputmode="numeric" value="${m.order||''}">
     <div class="d3"><div><label>입사일</label><input class="inp" id="eJoin" type="date" value="${esc(m.joined||'')}"></div><div><label>경력전환일</label><input class="inp" id="eCareer" type="date" value="${esc(m.career||'')}"></div><div><label>해촉일</label><input class="inp" id="eLeft" type="date" value="${esc(m.left||'')}"></div></div>
     <p class="muted" style="margin:2px 0 0;font-size:12px">해촉일을 비우면 근무 중입니다. 영업월 시작일 뒤에 입사하면 다음 영업월부터 대시보드에 나옵니다. [팀원 삭제]를 누를 때 해촉일이 비어 있으면 오늘 날짜로 들어갑니다.</p>
