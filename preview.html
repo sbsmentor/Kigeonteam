@@ -1572,9 +1572,11 @@ function openJournal(pid,id){
   const e=(S.cal[pid]||{})[id];if(!e)return;const ed=e.owner===me||amAdmin(),who=(S.members[e.owner]||{}).name||'';
   openModal(`<h1 style="font-size:18px">상담일지 · ${esc(e.name||'')}</h1><p class="sub">${esc(who)} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type||'')}${e.memo?' · '+esc(e.memo):''}</p>
     <div class="jlw" id="jlBox"></div>
-    <div class="row-actions"><button class="btn ghost" id="jlRe">새로 불러오기</button><button class="btn ghost" id="mCancel">닫기</button>${ed?'<button class="btn" id="jlEdit">일정 수정</button>':''}</div>`,'wide');
+    <div class="err" id="jlErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="jlRe">새로 불러오기</button><button class="btn ghost" id="mCancel">닫기</button>${ed?`<button class="btn ghost" id="jlEdit">일정 수정</button><button class="btn${e.done?' ghost':''}" id="jlDone">${e.done?'완료 취소':'✓ 완료'}</button>`:''}</div>`,'wide');
   $('mCancel').onclick=closeModal;$('jlRe').onclick=()=>jlFill($('jlBox'),e,true);
   if($('jlEdit'))$('jlEdit').onclick=()=>openEventEdit(id,null,pid);
+  if($('jlDone'))$('jlDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('jlErr').textContent='저장하지 못했습니다: '+er.message}};
   jlFill($('jlBox'),e);
 }
 function openEventEdit(id,date,pid){
