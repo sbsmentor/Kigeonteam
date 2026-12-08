@@ -498,6 +498,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 @media (max-width:820px){
   nav{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:.2s}
   nav.open{transform:none}
+  nav{overflow-y:auto;overscroll-behavior:contain}#navScrim{position:fixed;inset:0;background:rgba(25,31,40,.35);z-index:39;display:none}body.navlock #navScrim{display:block}body.navlock{position:fixed;left:0;right:0;overflow:hidden}   /* 메뉴 열면 뒤 화면 고정 */
   #menuBtn{display:block}
   #view{padding:14px}
   :root{--hd:56px}header{padding:0 14px}.brand .blogo{height:17px}.brand{gap:3px}.brand b{font-size:14px}
@@ -1004,7 +1005,22 @@ const QUOTES=[
  ['오늘 연락할 수강생부터 챙기자. 관리가 곧 다음 매출이다.',''],
  ['상담이 끝나기 전에 다음 약속을 정하자.',''],
  ['학생이 말한 꿈을 기억해 두면 다음 상담이 쉬워진다.',''],
- ['마감까지 남은 날은 핑계가 아니라 기회의 수다.','']
+ ['마감까지 남은 날은 핑계가 아니라 기회의 수다.',''],
+ ['다들 계획은 있다. 처음 한 대 맞기 전까지는.','마이크 타이슨 (1987년 AP 인터뷰)'],
+ ['성공의 80%는 일단 나타나는 것이다.','우디 앨런 (1977년 뉴욕타임스 인용, 1989년 본인 확인)'],
+ ['끝날 때까지 끝난 게 아니다.','요기 베라 (1973년 뉴욕 메츠 감독 시절)'],
+ ['훈련하는 매 순간이 싫었다. 하지만 스스로에게 말했다. 지금 고생하고, 남은 인생을 챔피언으로 살자고.','무하마드 알리 (1978년 인터뷰)'],
+ ['천재는 1%의 영감과 99%의 땀이다.','토머스 에디슨 (하퍼스 먼슬리, 1932년)'],
+ ['절대 굴복하지 마라. 절대, 절대, 절대.','윈스턴 처칠 (1941년 해로 스쿨 연설)'],
+ ['늘 배고프게, 늘 우직하게. (Stay hungry, stay foolish.)','스티브 잡스 (2005년 스탠퍼드 졸업 연설)'],
+ ['늦었다고 생각할 때가 진짜 너무 늦었다.','박명수 (MBC 무한도전)'],
+ ['일찍 일어나는 새가 피곤하다.','박명수'],
+ ['티끌 모아 봤자 티끌이다.','박명수'],
+ ['가는 말이 고우면 얕본다.','박명수'],
+ ['즐길 수 없으면 피하라.','박명수'],
+ ['시작은 반이 아니다. 시작은 시작일 뿐이다.','박명수'],
+ ['세 번 참으면 호구 된다.','박명수'],
+ ['내일도 할 수 있는 일을 굳이 오늘 할 필요 없다.','박명수']
 ];
 // 헤더 한 줄 (5분마다 바뀜, 모두 같은 줄을 봄)
 const HEAD_LINES=[
@@ -1141,6 +1157,7 @@ function dayPop(){try{const m=S.members[me]||{};if(!POP_ROLES.includes(m.role||'
     <div class="dpop-a"><button class="btn" id="dpOk">확인</button></div></div>`;
   document.body.appendChild(el);const close=()=>el.remove();
   $('dpOk').onclick=close;el.onclick=e=>{if(e.target===el)close()};document.addEventListener('keydown',function f(e){if(e.key==='Enter'||e.key==='Escape'){close();document.removeEventListener('keydown',f)}});}catch(e){}}
+let HQ=null,HQme=null;function heroQuote(){if(!HQ||HQme!==me){let q;do{q=QUOTES[Math.floor(Math.random()*QUOTES.length)]}while(QUOTES.length>1&&HQ&&q===HQ);HQ=q;HQme=me}return HQ}   // 홈 인사말 문구: 새로고침·다시 로그인할 때마다 바뀜
 function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 // ══ 대시보드 · 지점 탭: 결산기준(그 달 1일~말일) 강남 전체 매출 + 우리 팀 기여도 · 영업기준은 참조 ══
 let brMonth=null; const BRM={}, BRM_ING={};
@@ -1202,9 +1219,9 @@ async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(
 function hmDue(t){try{const x=JSON.parse(localStorage.getItem('kn_home_due')||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}catch(e){}return null}
 const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
 function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
-function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:!!(r.viral||virOf(t,id))}}
+function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:!!(ry.viral||virOf(y,id))}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
 RENDER.home=function(v){
-  const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
+  const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);ensureDaily(addD(t,-1));if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
   const due=hmDue(t);if(due){const cur=((((S.daily||{})[t]||{})[me]||{}).hm||{}).due;if(cur!==due.n)try{R(`daily/${t}/${me}/hm/due`).set(due.n).catch(()=>{})}catch(_){}}
   const ev=hmEvents(t,me),left=ev.filter(([,e])=>!e.done).length,rep=hmRep(t,me);
   const row=pid?(periodRows(pid).find(r=>r.id===me)):null,net=row?row.c.net:0,tg=row?row.target:0,rate=tg>0?net/tg*100:0;
@@ -1219,7 +1236,7 @@ RENDER.home=function(v){
   v.innerHTML=`<div class="hm">
     <div class="hm-hero">
       <div class="hm-hl"><small>${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]})${dleft!=null?` · 마감까지 <b>${dleft}일</b>`:''}</small>
-        <h2>${esc(m.name||'')} ${esc(m.role||'')}님,<br><span class="hm-q">${esc(todayQuote()[0])}</span></h2>${todayQuote()[1]?`<div class="hm-qs">— ${esc(todayQuote()[1])}</div>`:''}
+        <h2>${esc(m.name||'')} ${esc(m.role||'')}님,<br><span class="hm-q">${esc(heroQuote()[0])}</span></h2>${heroQuote()[1]?`<div class="hm-qs">— ${esc(heroQuote()[1])}</div>`:''}
         <div class="hm-hs">오늘 일정 <b>${ev.length}건</b> · 남은 <b>${left}건</b></div></div>
       <div class="hm-hr"><small>${p?esc(p.name)+' ':''}내 순매출</small><b>${won(net)}<em>원</em></b>
         <div class="hm-bar"><i style="width:${Math.min(100,rate)}%"></i></div>
@@ -1392,7 +1409,7 @@ function pendingList(){if(!me)return [];const t=todayStr(),ps=sortedPeriods().fi
   ps.forEach(([pid])=>{ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(e.owner===me&&e.date<=t&&!e.done)out.push([id,e,pid])})});return out}
 function updateBadges(){if(typeof S==='undefined'||!me)return;const n=pendingList().length,mb=$('calBadge');
   if(mb){mb.textContent=n;mb.classList.toggle('hidden',!n)}
-  const t=todayStr();ensureDaily(t);ensureDaily(addD(t,1));ckAlarm();preOff();const cd=$('ckDot');if(cd){const need=ckNeeded(t,me)&&(S.daily||{})[t]!==undefined,left=need?ckState(t,me).filter(x=>!x.done).length:0;cd.textContent='체크 '+left;cd.classList.toggle('hidden',!left)}
+  const t=todayStr();ensureDaily(t);ensureDaily(addD(t,1));ensureDaily(addD(t,-1));ckAlarm();preOff();const cd=$('ckDot');if(cd){const need=ckNeeded(t,me)&&(S.daily||{})[t]!==undefined,left=need?ckState(t,me).filter(x=>!x.done).length:0;cd.textContent='체크 '+left;cd.classList.toggle('hidden',!left)}
   const pt=$('pageTitle');if(pt){let hb=$('hdBadge');if(curPage==='calendar'&&n){if(!hb){hb=document.createElement('span');hb.id='hdBadge';hb.className='mbadge';pt.appendChild(hb)}hb.textContent=n;hb.title='완료 안 한 일정 '+n+'건'}else if(hb)hb.remove()}}
 const evColor=e=>calView==='team'?memCol(e.owner):(ETYPES[e.type]||ETYPES['교육']);
 const canEdit=e=>e.owner===me||amAdmin();
@@ -1879,10 +1896,12 @@ function ckNeeded(d,mid){const m=S.members[mid]||{};if(!m.name||m.role==='팀장
   return String((S.duty||{})[d]||'').split(/\s+/).some(t=>dsplit(t)[1].replace(/[()]/g,'')===m.name)}   // 주말은 당직 서는 날만
 function ckState(d,mid){const x=((S.daily||{})[d]||{})[mid]||{},c=x.chk||{},r=x.rep||{};
   const t=todayStr(),nowM=new Date().getHours()*60+new Date().getMinutes(),free=afterDuty(d,mid);
-  return CK_ITEMS.map(([k,n,auto,rk,dl])=>{const done=!!(c[k]||(auto&&r[auto])||(rk&&r[rk]));
+  const ry=((((S.daily||{})[addD(d,-1)]||{})[mid]||{}).rep)||{};   // 바이럴보고는 전날 바이럴 보고를 했는지로 봄
+  return CK_ITEMS.map(([k,n,auto,rk,dl])=>{const done=!!(c[k]||(auto&&r[auto])||(rk==='viral'?(ry.viral||virOf(addD(d,-1),mid)):(rk&&r[rk])));
     return {k,n,auto,done,dl:free?null:dl,late:!done&&!free&&!!dl&&(d<t||(d===t&&nowM>=dl))}})}   // 바이럴보고는 양식 나오기 전까지 직접 체크
 async function ckClick(k){const t=todayStr(),it=ckState(t,me).find(x=>x.k===k);if(!it)return;
   if(it.auto&&!it.done){repTab=it.auto;repWho=me;repDate=t;location.hash='daily';return}
+  if(k==='viral'&&!it.done){repTab='viral';repWho=me;repDate=addD(t,-1);location.hash='daily';return}   // 전날 바이럴 보고 화면으로
   if(it.auto)return;try{await R(`daily/${t}/${me}/chk/${k}`).set(it.done?null:Date.now())}catch(er){toast('저장하지 못했습니다: '+er.message)}}
 // 마감 넘긴 항목이 있으면 화면 전체가 빨갛게 깜빡임 (소리 대신)
 const baseTitle=document.title;let ckBlink=null;
@@ -2891,6 +2910,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
     if(base===null){base=k;return}if(k!==base&&!$('newVer')){const b=document.createElement('button');b.id='newVer';b.textContent='새 버전이 있어요 · 눌러서 새로고침';b.onclick=()=>location.reload();document.body.appendChild(b)}}catch(e){}};
   chk();setInterval(chk,60000);addEventListener('focus',chk)})();
 $('menuBtn').onclick=()=>{if(matchMedia('(max-width:820px)').matches)$('nav').classList.toggle('open');else setNavHide(!document.body.classList.contains('navoff'))};
+// 휴대폰: 메뉴·더보기를 열면 뒤 화면이 같이 움직이지 않게 고정, 바깥(어두운 곳) 누르면 닫힘
+(()=>{const nv=$('nav');if(!nv)return;const sc=document.createElement('div');sc.id='navScrim';document.body.appendChild(sc);sc.onclick=()=>nv.classList.remove('open');let y=0;
+  const sync=()=>{const on=nv.classList.contains('open')&&matchMedia('(max-width:820px)').matches,lk=document.body.classList.contains('navlock');
+    if(on&&!lk){y=window.scrollY;document.body.style.top=(-y)+'px';document.body.classList.add('navlock')}
+    else if(!on&&lk){document.body.classList.remove('navlock');document.body.style.top='';window.scrollTo(0,y)}};
+  new MutationObserver(sync).observe(nv,{attributes:true,attributeFilter:['class']});})();
 function setNavHide(v){document.body.classList.toggle('navoff',v);try{localStorage.setItem('kg_navHide',v?'1':'0')}catch(e){}}
 try{if(localStorage.getItem('kg_navHide')==='1')document.body.classList.add('navoff')}catch(e){}
 $('menu').addEventListener('click',e=>{if(e.target.closest('a'))$('nav').classList.remove('open')});
