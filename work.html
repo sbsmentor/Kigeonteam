@@ -2931,7 +2931,7 @@ const CSC={};   // 담당별로 불러온 목록 (이 화면 메모리)
 async function cTeam(){ if(CTEAM) return CTEAM; const me=ME(); CTEAM=[];
   try{ STOP=false; const t=await myTeam(me); if(t){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:t.dept});
       CTEAM=(emps||[]).map(e=>dec(e.employee_name||'').trim()).filter(n=>n&&n!==me.name); } }catch(e){}
-  $('cWho').innerHTML=[['me','나'],...CTEAM.map(n=>[n,n]),...(CTEAM.length?[['team','팀 전체']]:[])].map(([k,l])=>`<button data-w="${esc(k)}" class="${CMODE==='who'&&CWHO===k?'on':''}">${esc(l)}</button>`).join('');
+  $('cWho').innerHTML=[['me','나']].map(([k,l])=>`<button data-w="${esc(k)}" class="${CMODE==='who'&&CWHO===k?'on':''}">${esc(l)}</button>`).join('');
   return CTEAM; }
 const cRange=()=>({from:$('cFr').value||'2007-01-01',to:$('cTo').value||ymd(new Date())});
 async function cRaw(who){ const r=cRange(), me=ME();
@@ -2964,8 +2964,8 @@ $('cGo').onclick=()=>{ const q=$('cQ').value.trim();
   else { CMODE='who'; if(CF==='all') CF='st'; cLoad({who:CWHO}); } };
 $('cQ').addEventListener('keydown',e=>{ if(e.key==='Enter') $('cGo').click(); });
 $('cRe').onclick=()=>{ $('cQ').value=''; $('cFr').value='2007-01-01'; $('cTo').value=ymd(new Date()); CMODE='who'; CF='st'; document.querySelectorAll('#cWho button').forEach(b=>b.classList.toggle('on',b.dataset.w===CWHO)); cLoad({who:CWHO}); };
-// Tab 키 → 담당 나 → 팀원 → 팀 전체 순서로 넘김 (Shift+Tab 거꾸로) · 입력칸에 있을 때는 원래대로 다음 칸 (영업 캘린더 내/팀 캘린더와 같은 방식)
-window.cWhoStep=d=>{ if(CLOADING||$('pgCall').hidden) return; const B=[...document.querySelectorAll('#cWho button')]; if(!B.length) return; const i=B.findIndex(b=>b.classList.contains('on')); const n=B[i<0?0:(i+d+B.length)%B.length]; if(n) n.click(); };
+// Tab 키 → 재학 → 휴학 → 중퇴 → 종강 순서로 넘김 (Shift+Tab 거꾸로) · 입력칸에 있을 때는 원래대로 다음 칸 (영업 캘린더 내/팀 캘린더와 같은 방식)
+window.cWhoStep=d=>{ if($('pgCall').hidden) return; const B=[...document.querySelectorAll('#cChips [data-f]')].map(b=>b.dataset.f).filter(k=>k!=='all'); if(!B.length) return; const i=B.indexOf(CF); CF=B[i<0?0:(i+d+B.length)%B.length]; drawCall(); };   // 재학 → 휴학 → 중퇴 → 종강
 document.addEventListener('keydown',e=>{ if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||$('pgCall').hidden) return; const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; e.preventDefault(); cWhoStep(e.shiftKey?-1:1); });
 $('cWho').onclick=e=>{ const b=e.target.closest('button'); if(!b||CLOADING) return; CWHO=b.dataset.w; CMODE='who'; if(CF==='all') CF='st'; $('cQ').value='';
   document.querySelectorAll('#cWho button').forEach(x=>x.classList.toggle('on',x===b));

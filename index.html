@@ -56,7 +56,7 @@ body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
-.mt1{padding:0}.mt1h{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line)}.mt1h .mph{width:60px;height:80px;border-radius:10px;object-fit:cover;margin:0;flex:none}.mt1h div small{display:block;font-size:12px;color:#3182f6;font-weight:700}.mt1h div b{font-size:20px}.mt1h .btn{margin-left:auto}
+.mt1{padding:0}.mt1h{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line)}.mt1h .mph{width:150px;height:200px;border-radius:14px;object-fit:cover;margin:0;flex:none;font-size:28px}.mt1h{gap:22px}.mt1h div b{font-size:24px}.mt1h div small{display:block;font-size:12px;color:#3182f6;font-weight:700}.mt1h div b{font-size:20px}.mt1h .btn{margin-left:auto}
 .mt1t{min-width:0!important}.mt1t th{width:120px}.mt1t td{text-align:left!important;white-space:normal!important;max-width:none!important}
 .mtab{padding:0}.mtab .tblwrap{overflow-x:auto}.mit{border-collapse:collapse;width:100%;min-width:560px}
 .mit th,.mit td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:center;font-size:13.5px;white-space:nowrap}
@@ -1451,7 +1451,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e
   if(curPage==='dashboard'){dashTab=dashTab==='br'?'team':'br';route();return}
   if(curPage==='mentor'){const B=[...document.querySelectorAll('[data-mtw]')].map(b=>b.dataset.mtw);if(B.length){const i=Math.max(0,B.indexOf(mtWho));mtWho=B[(i+(e.shiftKey?-1:1)+B.length)%B.length];route()}return}   // 나의 팀: 한 명씩   // 대시보드: 우리 팀 ↔ 지점
   if(curPage==='fee'){try{$('estF').contentWindow.estTabStep(e.shiftKey?-1:1)}catch(_){}return}
-  if(curPage==='manage'){try{const w=$('workF').contentWindow;if(workTab==='pgTt')w.ttDayStep();else w.cWhoStep(e.shiftKey?-1:1)}catch(_){}return}   // 시간표: 평일 ↔ 주말   // 수강생관리: 나 → 팀원 → 팀 전체   // 견적서: ① → ② → ③ → ④
+  if(curPage==='manage'){try{const w=$('workF').contentWindow;if(workTab==='pgTt')w.ttDayStep();else w.cWhoStep(e.shiftKey?-1:1)}catch(_){}return}   // 시간표: 평일 ↔ 주말   // 수강생관리: 재학 → 휴학 → 중퇴 → 종강   // 견적서: ① → ② → ③ → ④
   if(curPage==='daily'){const T=repTabs().map(x=>x[0]),i=T.indexOf(repTab);repTab=T[(i+(e.shiftKey?-1:1)+T.length)%T.length];route();return}
   if(curPage==='consult'){const T=['all',...membersIn(selPeriod).map(x=>x[0])],i=Math.max(0,T.indexOf(csWho));csWho=T[(i+(e.shiftKey?-1:1)+T.length)%T.length];csOpen=null;csDraft=null;route();return}   // 매출 리스트: 팀 전체 → 이기건 → 김기은 → 김동혁
   calView=calView==='team'?'me':'team';route();if(drawerOpen)renderDrawer()});
