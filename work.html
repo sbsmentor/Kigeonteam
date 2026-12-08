@@ -3135,9 +3135,10 @@ $('crPrint').onclick=()=>{ const f=document.createElement('iframe'); f.style.css
 // 공통: DB 등록일(당일포함) 7일 이후부터 생성 가능
 // 첫 권한: 배정일 7일(상담완료는 첫 상담완료 30일) / 이후: 연결된 상담 후 7일, 연결 없으면 권한 없음(서브도 동일)
 // (이전) 생성규정: 전화안받음 7일(배정 당일포함) / 재컨텍요망 7일(마지막 연결 상담 당일포함) / 상담완료 30일(배정 당일포함) / 다음컨택일 미지정·지난일자 즉시
-// 제외: 관심없음, COD·완납·등록 계열, 컨텍금지·삭제요청·없는번호·사업부더블, 행사 DB, 분당 DB, 본인(메인·서브) DB
-// 개인·추천 DB는 다음컨택일 미지정·지난일자만 생성 가능
-const G_EXCL=['상담예정','관심없음','COD','완납','등록','국비등록','상담완료(등록)','컨텍금지','삭제요청','없는번호','사업부더블'];
+// 관심없음: 즉시 생성 가능 (최초 유선연결된 경우만 생성 인정)
+// 제외: COD·완납·등록 계열, 컨텍금지·삭제요청·없는번호·사업부더블, 행사 DB, 분당 DB, [게임강남](AI아카데미) DB, 본인(메인·서브) DB
+// 개인·추천 DB: 재직 중인 직원이 따낸 것은 다음컨택일 미지정·지난일자만 생성 가능 / 퇴사자 개인·추천 DB는 일반 DB와 같은 조건
+const G_EXCL=['상담예정','COD','완납','등록','국비등록','상담완료(등록)','컨텍금지','삭제요청','없는번호','사업부더블'];
 let GS=[], GF='all', GSEL=null; const RESMAP={};
 const gSt=(t,err)=>{$('gStatus').textContent=t;$('gStatus').className='status'+(err?' err':'');};
 const dd0=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?new Date(+m[1],m[2]-1,+m[3]).getTime():null;};
@@ -3151,6 +3152,10 @@ const unconnected=txt=>{
   const sp=talkSpeakers(txt); if(sp.size) return sp.size<2;
   const t=dec(txt||'').replace(/\s+/g,''); return words().some(w=>t.includes(w.replace(/\s+/g,'')));
 };
+let G_RETIRED=new Set();   // 퇴사자 이름 (인트라넷 매출관리 부서 중 '퇴사' 부서 명단)
+async function gRetired(){ try{ STOP=false; const depts=await req('POST','op/sl/sl0a03/person/depts',{siteCode:'02',placeSeq:6,partSeq:'99'}); const S=new Set();
+  for(const dp of (depts||[]).filter(x=>/퇴사/.test(x.name))){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:dp.code}); (emps||[]).forEach(e=>S.add(dec(e.employee_name||'').replace(/\d+$/,'').trim())); }
+  G_RETIRED=S; }catch(e){} }
 function gJudge(x,me){
   const res=x.result_name||'', mgr=x.manager||'', m1=(x.mentor_name1||'').trim();
   if(!m1) return null;
@@ -3165,7 +3170,8 @@ function gJudge(x,me){
   const nx=dd0(x.counsel_datetime);
   if(nx==null) return {why:'다음컨택일 미지정',grp:'날짜'};
   if(nx<TODAY0) return {why:`다음컨택일 지남 (${md(nx)})`,grp:'날짜'};
-  if(/개인|추천/.test(mgr)) return null;
+  if(/개인|추천/.test(mgr)&&!G_RETIRED.has(m1.replace(/\d+$/,'').trim())) return null;   // 재직자 개인·추천 DB는 날짜 건만
+  if(res==='관심없음') return {why:'관심없음 · 즉시 생성 가능 (최초 유선연결된 경우만 생성 인정)',grp:'관심없음'};
   // 첫 권한: 서브 없이 처음 배정된 담당은 배정일(당일포함) 7일
   if(!s2&&x.assign_date&&ago(x.assign_date)<7) return null;
   // 그 이후: 연결된 상담이 7일 안에 있으면 권한 유지, 없으면 생성 가능 (서브여도 동일)
@@ -3192,6 +3198,7 @@ $('gGo').onclick=async()=>{
   const b=$('gGo'); b.disabled=true; STOP=false; STOP_WHY=''; GS=[]; GSEL=null; $('gPv').innerHTML='<div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div>';
   try{
     let me=''; try{me=(JSON.parse(P.localStorage.getItem('user')||'{}').name||'').trim();}catch(e){}
+    gSt('퇴사자 명단 확인 중…'); await gRetired();
     const t=new Date(), from=`${t.getFullYear()-2}-${pad(t.getMonth()+1)}-${pad(t.getDate())} 00:00:00`, to=`${ymd(t)} 23:59:59`;
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:from,endDate:to,domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     let page=1, n=0; const cand=[], chk=[];
