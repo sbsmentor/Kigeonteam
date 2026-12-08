@@ -3105,7 +3105,7 @@ async function appPop(st){
   let w=$('apW'); if(!w){ w=document.createElement('div'); w.id='apW'; document.body.appendChild(w); }
   const close=()=>{w.classList.remove('open'); w.innerHTML='';};
   w.innerHTML=`<div class="apb" role="dialog" aria-modal="true"><div class="aph"><b>${esc(st.name)} 전자원서${st.app?`(${esc(st.app)})`:''}</b><button class="apx" title="닫기">✕</button></div>
-    <div class="apt"><button class="apbtn" id="apPrint" disabled>🖨 인쇄</button><label>원서차수 <select id="apSel" disabled></select></label></div>
+    <div class="apt"><button class="apbtn" id="apPrint" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg> 인쇄</button><label>원서차수 <select id="apSel" disabled></select></label></div>
     <div class="apc" id="apC"><div class="muted" style="padding:40px;text-align:center">전자원서를 불러오는 중…</div></div></div>`;
   w.classList.add('open');
   w.onclick=e=>{ if(e.target===w||e.target.closest('.apx')) close(); };
