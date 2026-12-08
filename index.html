@@ -2013,8 +2013,9 @@ RENDER.consult=function(v){
   const rows=csRows(pid),loading=S.cal[pid]==null;
   rows.forEach(([,e])=>{if(e.linkPid)ensureCal(e.linkPid)});
   const K={n:rows.length,vis:0,can:0,full:0,cod:0,no:0,amt:0,amtN:0,ok:0};
-  rows.forEach(([,e])=>{const c=e.cs||{};if(c.visit==='방문')K.vis++;if(c.visit==='취소')K.can++;if(c.result==='완납')K.full++;if(c.result==='COD')K.cod++;if(c.result==='미등록')K.no++;
-    if((c.result==='완납'||c.result==='COD')&&c.amount){K.amt+=+c.amount;K.amtN++}if(c.ok)K.ok++});
+  rows.forEach(([,e])=>{const c=e.cs||{},nw=csGroupOf(e)==='new';   // 내방률·등록률(방문·취소·완납·COD·미등록)은 신규(상담·재상담)만 셈 — 추가는 제외
+    if(nw){if(c.visit==='방문')K.vis++;if(c.visit==='취소')K.can++;if(c.result==='완납')K.full++;if(c.result==='COD')K.cod++;if(c.result==='미등록')K.no++}
+    if(nw&&(c.result==='완납'||c.result==='COD')&&c.amount){K.amt+=+c.amount;K.amtN++}if(c.ok)K.ok++});
   const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   const who=[['all','팀 전체'],...membersIn(selPeriod).map(([id,m])=>[id,m.name])];
   const reasons=rows.filter(([,e])=>(e.cs||{}).result==='미등록'||(e.cs||{}).visit==='취소');
@@ -2028,9 +2029,9 @@ RENDER.consult=function(v){
   </div>
   <div class="kpis">
     <div class="kpi"><div class="k">전체</div><div class="v num">${K.n}건</div><div class="s">팀장 확인 ${K.ok} / ${K.n}</div></div>
-    <div class="kpi"><div class="k">내방률</div><div class="v num">${pc(K.vis,K.vis+K.can)}</div><div class="s">방문 ${K.vis} · 취소 ${K.can}</div></div>
-    <div class="kpi best"><div class="k">등록률</div><div class="v num">${pc(K.full+K.cod,K.vis)}</div><div class="s">완납 ${K.full} · COD ${K.cod} · 미등록 ${K.no}</div></div>
-    <div class="kpi"><div class="k">평균 수강료</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">완납·COD ${K.amtN}건 기준</div></div>
+    <div class="kpi"><div class="k">내방률 <small style="font-weight:500;color:var(--sub)">신규</small></div><div class="v num">${pc(K.vis,K.vis+K.can)}</div><div class="s">방문 ${K.vis} · 취소 ${K.can}</div></div>
+    <div class="kpi best"><div class="k">등록률 <small style="font-weight:500;color:#dbe8ff">신규</small></div><div class="v num">${pc(K.full+K.cod,K.vis)}</div><div class="s">완납 ${K.full} · COD ${K.cod} · 미등록 ${K.no}</div></div>
+    <div class="kpi"><div class="k">평균 수강료</div><div class="v num">${K.amtN?won(Math.round(K.amt/K.amtN)):'—'}</div><div class="s">신규 완납·COD ${K.amtN}건 기준</div></div>
   </div>
   <div class="card" style="padding:0;overflow:hidden">
     <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>전화번호</span><span>방문</span><span>결과</span><span class="r">수강료 · 회수</span><span class="c">팀장 확인</span></div>
