@@ -2203,7 +2203,7 @@ function kdPush(d,id){const ds=document.documentElement.dataset;if(id!==me||!ds.
   const name=((S.members||{})[id]||{}).name||'';
   return new Promise(res=>{const qid='kd'+(++kdSeq);let tm=null;const on=e=>{if(e.source!==window||!e.data||e.data.t!=='kgwx-kd-res'||e.data.id!==qid)return;removeEventListener('message',on);clearTimeout(tm);res(e.data)};
     addEventListener('message',on);tm=setTimeout(()=>{removeEventListener('message',on);res(null)},30000);window.postMessage({t:'kgwx-kd',id:qid,name,day:d,urls},location.origin)})}
-function kdMsg(r){if(!r)return '';if(r.state==='sent')return r.sent?` · 업무도우미에 ${r.sent}건 올림`:' · 업무도우미엔 이미 다 올라가 있음';
+function kdMsg(r){if(r)kdStat(r.state==='sent'?{st:'sent',sent:r.sent||0,sentAt:Date.now()}:r.state==='queued'?{st:'queued',n:r.n||0}:{st:r.state,who:r.who||''});if(!r)return '';if(r.state==='sent')return r.sent?` · 업무도우미에 ${r.sent}건 올림`:' · 업무도우미엔 이미 다 올라가 있음';
   if(r.state==='other')return ` · 이 PC 업무도우미엔 ${r.who}님이 로그인돼 있어 올리지 않음`;if(r.state==='denied')return ' · 업무도우미 마케팅 활동 권한 없음';return ''}
 function kdAfter(r){if(r&&r.state==='queued'){if(!$('modal').classList.contains('hidden'))return;
   openModal(`<h3>업무도우미 로그인이 필요합니다</h3><p style="font-size:14px;line-height:1.7;color:var(--sub2);margin:10px 0">업무도우미 로그인이 풀려 있어서 바이럴 <b>${r.n}건</b>을 이 PC에 모아 두었습니다.<br>업무도우미에 로그인하는 순간 자동으로 '마케팅 활동'에 올라갑니다. (로그인은 12시간 유지)</p><div class="row-actions"><a class="btn" href="${KD_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center" id="kdGo">업무도우미 열어서 로그인</a><button class="btn ghost" id="mCancel">나중에</button></div>`);
@@ -2211,13 +2211,18 @@ function kdAfter(r){if(r&&r.state==='queued'){if(!$('modal').classList.contains(
 // 사이트를 열어 두기만 해도: 최근 7일 내 바이럴 중 업무도우미에 아직 안 보낸 것을 자동으로 보냄 (열 때 + 10분마다)
 // → 팀장이 팀 전체를 불러와도, 팀원 PC에서 사이트가 열리면 팀원 본인 계정으로 올라감
 let kdAutoIng=false;
-async function kdAuto(){const ds=document.documentElement.dataset;if(kdAutoIng||!me||!db||!ds.kgwExt||verLow(ds.kgwExtVer||'0','2.4'))return;kdAutoIng=true;let sent=0,queued=0;
+// 내 PC의 업무도우미 연결 상태를 오늘 칸에 남김 → 팀장 바이럴 보고 화면에 팀원별로 보임
+function kdStat(o){if(!me||!db)return;const ds=document.documentElement.dataset;try{R(`daily/${todayStr()}/${me}/kd`).update(Object.assign({ext:ds.kgwExt?(ds.kgwExtVer||'2.1 이하'):'',at:Date.now()},o)).catch(()=>{})}catch(e){}}
+async function kdAuto(){const ds=document.documentElement.dataset;if(kdAutoIng||!me||!db)return;
+  if(!ds.kgwExt){kdStat({st:'noext'});return}if(verLow(ds.kgwExtVer||'0','2.4')){kdStat({st:'old'});return}
+  kdAutoIng=true;let sent=0,queued=0,last=null;
   try{for(let i=0;i<7;i++){const d=addD(todayStr(),-i);let x=null;try{x=(await R(`daily/${d}/${me}/vir`).once('value')).val()}catch(e){}
       if(!x)continue;S.daily=S.daily||{};S.daily[d]=S.daily[d]||{};S.daily[d][me]=Object.assign({},S.daily[d][me],{vir:x});
       const sig=[...(x.blog||[]).map(o=>o&&o.url),...(x.sns||[]),...(x.kin||[])].filter(Boolean).sort().join(' '),k='kdDone_'+me+'_'+d;
       let old='';try{old=localStorage.getItem(k)||''}catch(e){}if(!sig||sig===old)continue;
-      const r=await kdPush(d,me);if(!r)continue;if(r.state==='sent'){sent+=r.sent||0}else if(r.state==='queued'){queued=Math.max(queued,r.n||0)}else continue;
+      const r=await kdPush(d,me);if(!r){last={st:'noresp'};continue}last=r;if(r.state==='sent'){sent+=r.sent||0}else if(r.state==='queued'){queued=Math.max(queued,r.n||0)}else continue;
       try{localStorage.setItem(k,sig)}catch(e){}}
+    if(!last)kdStat({st:'ok'});else if(last.st==='noresp')kdStat({st:'noresp'});else if(queued)kdStat({st:'queued',n:queued});else if(last.state==='sent')kdStat({st:'sent',sent,sentAt:Date.now()});else kdStat({st:last.state,who:last.who||''});
     if(sent)toast(`바이럴 ${sent}건을 업무도우미에 자동으로 올렸습니다.`);else if(queued)toast('업무도우미 로그인이 풀려 있어 바이럴을 모아 두었습니다. 업무도우미에 로그인하면 자동으로 올라갑니다.')}
   finally{kdAutoIng=false}}
 setTimeout(kdAuto,8000);setInterval(kdAuto,10*60000);
@@ -2226,6 +2231,16 @@ let kdWatchOn=false;
 function kdWatch(){if(kdWatchOn||!me||!db)return;kdWatchOn=true;let tm=null;
   for(let i=0;i<7;i++){const d=addD(todayStr(),-i);let first=true;R(`daily/${d}/${me}/vir`).on('value',()=>{if(first){first=false;return}clearTimeout(tm);tm=setTimeout(kdAuto,3000)})}}
 setInterval(()=>{if(!kdWatchOn)kdWatch()},5000);
+// 바이럴 보고 화면: 팀원별 업무도우미 자동 올리기 상태 (각자 PC가 오늘 남긴 기록)
+function kdLine(){const t=todayStr();ensureDaily(t);const hm=x=>{const d=new Date(x);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+  const row=([id,m])=>{const k=((((S.daily||{})[t]||{})[id]||{}).kd)||null;let s,c='';
+    if(!k)s='신호 없음 (오늘 사이트를 새로고침 안 했거나 예전 화면)',c=' no';
+    else if(k.st==='noext')s='이 PC에 확장 프로그램 없음',c=' no';else if(k.st==='old')s=`확장 ${k.ext} → 2.4로 바꿔야 함`,c=' no';
+    else if(k.st==='noresp')s='확장 프로그램 응답 없음 (chrome://extensions에서 ↻)',c=' no';else if(k.st==='queued')s=`업무도우미 로그인 필요 · ${k.n||0}건 대기`,c=' no';
+    else if(k.st==='other')s=`그 PC 업무도우미에 ${k.who}님 로그인돼 있음`,c=' no';else if(k.st==='denied')s='업무도우미 마케팅 활동 권한 없음',c=' no';
+    else if(k.st==='sent')s=`올림 ${k.sent||0}건 (${hm(k.sentAt||k.at)})`;else s='연결됨 · 올릴 것 없음';
+    return `<div class="vrow2">${'<span class="vname" style="--oc:'+memCol(id)[1]+'">'+esc(m.name)+'</span>'}<span class="rstat${c}">${esc(s)}</span><small class="muted" style="margin-left:auto">${k?hm(k.at)+' 확인':''}</small></div>`};
+  return `<div class="card vcard" style="margin-bottom:12px"><div class="vch"><b>업무도우미 자동 올리기</b><span class="muted" style="font-size:12px;margin-left:8px">각자 PC에서 각자 계정으로 · 오늘 기준</span></div>${membersOn(t).map(row).join('')}</div>`}
 let virLoading=null;
 async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.K});
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
@@ -2249,6 +2264,7 @@ function renderViral(v,tabH,d){
     </div></div>
     <p class="muted" style="margin:-4px 0 12px;font-size:12px">[불러오기]를 누를 때만 등록된 블로그·유튜브·지식인에서 그날 것을 가져옵니다. 키워드·글자수가 틀리면 그 칸만 고치면 바로 저장됩니다. 인스타 등은 [작성]으로 넣어 주세요.</p>
     ${virLoading&&virLoading.d===d?`<div class="vload"><i></i>${esc(virLoading.t)}<small>블로그·유튜브·지식인을 읽어 오는 데 사람당 몇 초씩 걸립니다</small></div>`:''}
+    ${kdLine()}
     <div class="repgrid vwrap${virLoading&&virLoading.d===d?' busy':''}"><div>${sec('blog','블로그')}${sec('sns','SNS')}${sec('kin','지식인')}</div>
       <div class="card"><h3>미리보기<button class="btn sm" id="virCopy" style="margin-left:auto">${svgI('copy',15)} 바이럴방 보고</button></h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
