@@ -300,6 +300,7 @@ a.tel{color:#1b64da;text-decoration:none;font-weight:700}a.tel:hover{text-decora
 .itb .due{color:#d63b2f;font-weight:800}.itb .dim{color:#9aa6b4}
 .pvw{position:absolute;top:0;right:0;bottom:0;width:min(680px,62%);background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 28px rgba(25,31,40,.14);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .18s ease;z-index:5}
 .pvw.open{transform:none}
+.phb{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}.phx{font-size:12px;font-weight:700;color:#1b64da;background:#e8f3ff;border-radius:999px;padding:3px 10px;text-decoration:none;white-space:nowrap}
 .pvw .pv{min-height:0;padding-right:56px}
 .pvx{position:absolute;top:10px;right:12px;z-index:2;border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;font-size:15px;cursor:pointer;color:#4e5968}.pvx:hover{background:#f3f5f8}
 .acts{display:flex;gap:8px;margin-bottom:12px;align-items:center}
@@ -3282,16 +3283,17 @@ function drawCall(){
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
       <td class="ap c-ap"><a class="ilk" href="#" data-app="${s.no}" title="전자원서 보기">${esc(s.app||'-')}</a></td>
-      <td class="c-nm">${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 새 탭">${esc(s.name)}</a></td>
+      <td class="c-nm">${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="학사일지 보기·쓰기">${esc(s.name)}</a></td>
       ${CMODE==='search'||CWHO!=='me'?`<td class="c-mt">${esc(s.mentor||'-')}</td>`:''}<td class="c-cs">${esc(s.course||'-')}</td><td class="c-n" data-l="학사">${nc(s.cnt,'1')}</td><td class="c-n" data-l="개강">${nc(s.ocnt,'4')}</td><td class="c-n" data-l="환불">${nc(s.rcnt,'2')}</td><td class="c-n" data-l="교육">${nc(s.ecnt,'3')}</td>
-      <td class="c-st">${esc(s.status||'-')}</td><td class="c-age">${esc(ageOf(s))}</td><td class="c-ph">${s.phone?`<a class="tel" href="tel:${esc(String(s.phone).replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a>`:'-'}</td><td class="c-reg">${esc(reg(s.reg))}</td>
+      <td class="c-st">${esc(s.status||'-')}</td><td class="c-age">${esc(ageOf(s))}</td><td class="c-ph">${s.phone&&!/\*/.test(s.phone)?`<a class="tel" href="tel:${esc(String(s.phone).replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a><span class="phb"><a class="phx" href="sms:${esc(String(s.phone).replace(/[^0-9+]/g,''))}">문자</a><a class="phx" href="#" data-cpn="${esc(s.phone)}">번호 복사</a></span>`:s.phone?esc(s.phone):'-'}</td><td class="c-reg">${esc(reg(s.reg))}</td>
       <td class="rt c-mn" data-l="총">${(s.total||0).toLocaleString()}</td><td class="rt c-mn" data-l="수납">${(s.paid||0).toLocaleString()}</td><td class="rt c-mn" data-l="잔액">${s.balance?s.balance.toLocaleString():'0'}</td><td class="c-last">${lastTd}</td><td class="c-tag">${tag}</td></tr>`;}).join('')}</tbody></table>`
     :'<div class="empty">해당하는 학생이 없습니다.</div>';
   if(L.length) $('cAll2').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
 }
 $('cChips').onclick=e=>{const f=e.target.dataset.f; if(f){CF=f; drawCall();}};
 $('cList').onclick=async e=>{ const ap=e.target.closest('[data-app]'); if(ap){ e.preventDefault(); const st=CS.find(x=>String(x.no)===ap.dataset.app); if(st) appPop(st); return; }
-  const sl=e.target.closest('[data-stu]'); if(sl){ e.preventDefault(); const st=CS.find(x=>String(x.no)===sl.dataset.stu); if(st) stuPop(st); return; }
+  const cp=e.target.closest('[data-cpn]'); if(cp){ e.preventDefault(); const t=cp.dataset.cpn; let ok=false; try{ await navigator.clipboard.writeText(t); ok=true; }catch(_){ try{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(__){} } cp.textContent=ok?'복사됨':'복사 실패'; setTimeout(()=>{cp.textContent='번호 복사'},1500); return; }
+  const sl=e.target.closest('[data-stu]'); if(sl){ e.preventDefault(); const st=CS.find(x=>String(x.no)===sl.dataset.stu); if(st){ CSEL=st; $('cPvW').classList.add('open'); drawCall(); openCall(st); } return; }
   const jn=e.target.closest('[data-jn]'); if(jn){ const tr=jn.closest('tr[data-no]'), st=tr&&CS.find(x=>String(x.no)===tr.dataset.no); if(st) jnPop(st,jn.dataset.jn); return; }
   if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
   };   // 줄을 눌러도 창은 열지 않음 (원서·성명은 인트라넷 새 탭, 일지 수는 일지 창)
