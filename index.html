@@ -979,7 +979,7 @@ const INTRA_FROM='2026-06-12', INTRA={}, INTRA_ING={}, INTRA_FAIL={};
 async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
   if(!p||p.start<INTRA_FROM||!K||INTRA_ING[pid]) return;
   if(!K.ready){ K.auto(); if(K.x()) return; }
-  if(!force&&INTRA[pid]&&Date.now()-INTRA[pid].at<5*60000) return;
+  if(!force&&INTRA[pid]&&Date.now()-(INTRA[pid].got||INTRA[pid].at)<5*60000) return;   // got = 불러온 시각 (저장본이면 at은 예전 시각이라 이걸로 막아야 무한 반복 안 함)
   if(!force&&INTRA_FAIL[pid]&&Date.now()-INTRA_FAIL[pid]<60000) return;
   INTRA_ING[pid]=1;
   try{ const r=await K.fetch('/api/op/sl/sl0a03/person/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:p.start,toDate:p.end,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
@@ -988,7 +988,7 @@ async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
     // 지점(강남 전체) 영업기준 합계(참조용): 영업월 전체 행의 수납액·환불액 합 — 사업부 마감보고와 같은 계산
     const sumR=L=>({pay:L.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:L.reduce((a,x)=>a+(+x.return_amount_all||0),0)});
     const t0=todayStr(), br={sl:{f:p.start,t:(p.start<=t0&&t0<=p.end)?t0:p.end,...sumR((j.data&&j.data.rows)||[])}};
-    INTRA[pid]={at:r.fromSnap||Date.now(),by,br}; if(!r.fromSnap) try{ R('intraSales/'+pid).set(INTRA[pid]).catch(()=>{}); }catch(_){} }
+    INTRA[pid]={at:r.fromSnap||Date.now(),got:Date.now(),by,br}; if(!r.fromSnap) try{ R('intraSales/'+pid).set(INTRA[pid]).catch(()=>{}); }catch(_){} }
   catch(e){ INTRA_FAIL[pid]=Date.now(); }
   finally{ delete INTRA_ING[pid]; if(curPage==='dashboard'||curPage==='plan') rerender(); } }
 window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPage==='plan')){ const pid=curPage==='dashboard'?dashPid:selPeriod; if(pid) intraLoad(pid,true); } });
@@ -1318,14 +1318,14 @@ const ymOf=d=>d.slice(0,7), ymEnd=ym=>{const [y,m]=ym.split('-').map(Number);ret
 const ymAdd=(ym,n)=>{const [y,m]=ym.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const brmOf=ym=>{const a=BRM[ym],b=(S.intraSales||{})['br_'+ym];if(a&&b)return a.at>=b.at?a:b;return a||b||null};
 async function brmLoad(ym,force){const K=window.KGW;if(!K||BRM_ING[ym])return;if(!K.ready){K.auto();if(K.x())return}
-  if(!force&&BRM[ym]&&Date.now()-BRM[ym].at<5*60000)return;BRM_ING[ym]=1;
+  if(!force&&BRM[ym]&&Date.now()-(BRM[ym].got||BRM[ym].at||0)<5*60000)return;BRM_ING[ym]=1;
   try{const f=ym+'-01',t=ymEnd(ym);
     const r=await K.fetch('/api/op/sl/sl0a03/person/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:f,toDate:t,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
     const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');
     const L=(j.data&&j.data.rows)||[],by={};L.forEach(x=>{const n=String(x.employee_name||'').replace(/\d+$/,'').trim();if(n)by[n]={pay:(by[n]?by[n].pay:0)+(+x.payed_amount||0),ret:(by[n]?by[n].ret:0)+(+x.return_amount_all||0)}});
-    BRM[ym]={at:r.fromSnap||Date.now(),f,t,pay:L.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:L.reduce((a,x)=>a+(+x.return_amount_all||0),0),by};
+    BRM[ym]={at:r.fromSnap||Date.now(),got:Date.now(),f,t,pay:L.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:L.reduce((a,x)=>a+(+x.return_amount_all||0),0),by};
     if(!r.fromSnap)try{R('intraSales/br_'+ym).set(BRM[ym]).catch(()=>{})}catch(_){}}
-  catch(e){BRM[ym]=Object.assign({},BRM[ym]||{},{err:e.message})}
+  catch(e){BRM[ym]=Object.assign({},BRM[ym]||{},{err:e.message,got:Date.now()})}
   finally{delete BRM_ING[ym];if(curPage==='dashboard'&&dashTab==='br')rerender()}}
 const dashTabsH=()=>`<div class="seg dseg"><button class="${dashTab==='team'?'on':''}" data-dtab="team">우리 팀</button><button class="${dashTab==='br'?'on':''}" data-dtab="br">지점</button></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dtab]');if(!b||curPage!=='dashboard')return;e.preventDefault();if(dashTab!==b.dataset.dtab){dashTab=b.dataset.dtab;route()}});
