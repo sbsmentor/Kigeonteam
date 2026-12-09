@@ -1513,9 +1513,9 @@ function rlModeTick(){const K=window.KGW;if(!me||!K)return;
   if(RLM_ON!==me){RLM_ON=me;R('relayAlive/'+me).on('value',x=>{RLM_A=x.val()||0;rlModeTick()},()=>{});R('relayUser/'+me).on('value',x=>{RLM_U=x.val()||'';rlModeTick()},()=>{});R('relayDev/'+me).on('value',x=>{RLM_D=x.val()||'';rlModeTick()},()=>{})}
   if(K.ext()||K.mode==='x'||(K.ready&&K.mode!=='r')||Date.now()-RL_SELF<5*60000||RLM_D===RL_DEV)return;   // 확장 있는 PC·직접 연결된 창·바로 그 회사 PC는 제외   // 이 창이 직접 연결돼 있거나 이 창이 바로 그 회사 PC
   const alive=RLM_A&&Date.now()-RLM_A<150000&&RLM_U;
-  if(alive&&!K.ready){K.mode='r';K.ready=true;K._user=RLM_U;K.emit()}
+  if(alive&&!K.ready){K.mode='r';K.ready=true;K._user=RLM_U;const q=K.q||[];K.q=[];q.forEach(r=>{try{r()}catch(_){}});K.emit()}
   else if(!alive&&K.mode==='r'){K.ready=false;K.mode=null;K.emit()}}
-setInterval(rlModeTick,15000);setTimeout(rlModeTick,8000);
+setInterval(rlModeTick,15000);setTimeout(rlModeTick,1500);setTimeout(rlModeTick,5000);
 
 function relayMeOk(){try{const u=JSON.parse(window.KGW.user()||'{}');return {ok:!!u.name&&hmNm(u.name)===hmNm((S.members[me]||{}).name),no:String(u.employeeNo||''),nm:u.name||''}}catch(e){return {ok:false}}}
 async function relayRun(){const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
@@ -3777,7 +3777,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
     $('kgwBm').setAttribute('href',KGW_BM);$('kgwBm').onclick=e=>{e.preventDefault();toast('북마크바로 끌어다 놓아 주세요.')};
     $('kgwNo').onclick=closeModal;$('kgwOpen').onclick=()=>{this.win=window.open(KG_ORIGIN+'/','kgw');closeModal()}},
   hello(w){try{w&&w.postMessage({t:'kgw-hello'},KG_ORIGIN)}catch(e){}},
-  wait(){if(!KG_FRAMED&&KG_MOB()&&!this.ext()&&!this.ready){if(!this._asked){this._asked=1;this.open()}return Promise.reject(new Error('휴대폰에서는 인트라넷에 연결하지 않습니다 (회사 PC에서 해 주세요)'))}if(this.ready&&(this.mode==='x'||this.mode==='r'||(this.win&&!this.win.closed)))return Promise.resolve();if(this.ready){this.ready=false;this.emit()}if(!this._asked){this._asked=1;this.open()}return new Promise(r=>this.q.push(r))},
+  wait(){if(!KG_FRAMED&&KG_MOB()&&!this.ext()&&!this.ready){if(!this._asked){this._asked=1;this.open()}return Promise.reject(new Error('휴대폰에서는 인트라넷에 연결하지 않습니다 (회사 PC에서 해 주세요)'))}if(this.ready&&(this.mode==='x'||this.mode==='r'||(this.win&&!this.win.closed)))return Promise.resolve();if(this.ready){this.ready=false;this.emit()}try{rlModeTick();if(this.ready&&this.mode==='r')return Promise.resolve();if(!this.ext()&&RLM_A&&RLM_D!==RL_DEV&&Date.now()-RLM_A<150000)return new Promise(r=>this.q.push(r))}catch(_){}if(!this._asked){this._asked=1;this.open()}return new Promise(r=>this.q.push(r))},
   // ── 인트라넷 응답 저장(휴대폰·집에서 보기): 회사에서 불러온 조회 결과를 사이트에 저장, 연결이 없으면 저장본으로 답함 ──
   async fetch(url,opt){opt=opt||{};const meth=(opt.method||'GET').toUpperCase(),bd=typeof opt.body==='string'?opt.body:(opt.body==null?'':null);
     const ok=bd!==null&&apiReadable(url,meth),k1=ok?apiKey(url,bd):null,k2=ok?apiKey(url,apiNorm(bd)):null;
