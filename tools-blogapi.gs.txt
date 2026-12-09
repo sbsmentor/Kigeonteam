@@ -160,13 +160,13 @@ function test() {
 
 // ── 업계 뉴스 (홈 화면용): 구글 뉴스 RSS에서 게임·웹툰·웹소설 최신 기사 · 20분 캐시 ──
 // ?news=1 → { game:[...], webtoon:[...], novel:[...], at }
-var NEWS_Q = { game: '게임업계 OR 게임사 OR 신작 게임', webtoon: '웹툰', novel: '웹소설' };
+var NEWS_Q = { game: '게임업계 OR 게임사 OR 신작 게임', toon: '웹툰 OR 웹소설', anime: '애니메이션' };
 function newsAll() {
-  var c = CacheService.getScriptCache(), hit = c.get('news_v1');
+  var c = CacheService.getScriptCache(), hit = c.get('news_v2');
   if (hit) return JSON.parse(hit);
   var out = { at: new Date().toISOString() };
   Object.keys(NEWS_Q).forEach(function (k) { try { out[k] = newsOf(NEWS_Q[k]); } catch (e) { out[k] = []; } });
-  try { c.put('news_v1', JSON.stringify(out), 1200); } catch (e) {}
+  try { c.put('news_v2', JSON.stringify(out), 1200); } catch (e) {}
   return out;
 }
 function newsOf(q) {
