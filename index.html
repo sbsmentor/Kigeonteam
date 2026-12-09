@@ -242,6 +242,10 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .brnav{margin-left:4px}.brnav button[disabled]{opacity:.3;cursor:default}
 .brhero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;background:linear-gradient(135deg,#1b64da,#5b5ff7);color:#fff;border-radius:18px;padding:24px 28px;margin-bottom:16px;box-shadow:0 10px 26px rgba(49,130,246,.25)}
 .brh-l small{font-size:13px;color:#dbe8ff;font-weight:600}.brh-l b{display:block;font-size:38px;font-weight:800;letter-spacing:-1px;margin:6px 0 4px;font-variant-numeric:tabular-nums}.brh-l b em{font-style:normal;font-size:18px;margin-left:4px;opacity:.8}.brh-s{font-size:12.5px;color:#dbe8ff}
+.bgoal{margin-bottom:16px}.bg-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.bg-h h3{margin:0}.bg-h h3 b{color:#3182f6;margin-left:6px}
+.bg-bar{position:relative;height:12px;border-radius:99px;background:#eef2f7;margin:14px 0 8px;overflow:visible}.bg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3182f6,#5b5ff7)}.bg-bar em{position:absolute;top:-4px;width:2px;height:20px;background:#191f28;border-radius:2px}
+.bg-p{font-size:13px;color:#4e5968}.bg-p b{color:#191f28}.bg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}.bg-g div{background:#f7f9fc;border-radius:12px;padding:12px 14px}.bg-g span{display:block;font-size:12px;color:#8b95a1}.bg-g b{font-size:18px;font-variant-numeric:tabular-nums}.bg-g b.pos{color:#1e8e5a}.bg-g b.neg{color:#e5484d}.bg-g small{display:block;font-size:11.5px;color:#8b95a1;margin-top:2px}
+@media(max-width:760px){.bg-g{grid-template-columns:repeat(2,minmax(0,1fr))}.bg-g b{font-size:15px}}
 .brh-r{display:flex;gap:10px;flex-wrap:wrap}.brh-r div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 16px;min-width:120px}.brh-r span{display:block;font-size:12px;color:#dbe8ff}.brh-r b{font-size:18px;font-variant-numeric:tabular-nums}.brh-r b.neg{color:#ffd0d0}
 .brrow{display:grid;grid-template-columns:2fr 1fr;gap:16px}
 .brsh-top{display:flex;align-items:center;gap:24px;margin:6px 0 16px}
@@ -796,6 +800,7 @@ function subscribe(){
       S.periods=s.val();if(!selPeriod||!S.periods[selPeriod])selPeriod=defaultPeriod();rerender();
     });
     R('targets').on('value',s=>{S.targets=s.val()||{};rerender()});
+    R('brGoal').on('value',s=>{S.brGoal=s.val()||{};if(curPage==='dashboard')rerender()},()=>{});   // 지점 결산 목표 (월별, 원)
     R('sales').on('value',s=>{S.sales=s.val()||{};rerender()});
     R('intraSales').on('value',s=>{S.intraSales=s.val()||{};rerender()},()=>{});   // 마지막으로 불러온 인트라넷 매출 (연결 안 된 PC에서도 보이게)
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
@@ -1323,6 +1328,22 @@ async function brmLoad(ym,force){const K=window.KGW;if(!K||BRM_ING[ym])return;if
   finally{delete BRM_ING[ym];if(curPage==='dashboard'&&dashTab==='br')rerender()}}
 const dashTabsH=()=>`<div class="seg dseg"><button class="${dashTab==='team'?'on':''}" data-dtab="team">우리 팀</button><button class="${dashTab==='br'?'on':''}" data-dtab="br">지점</button></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dtab]');if(!b||curPage!=='dashboard')return;e.preventDefault();if(dashTab!==b.dataset.dtab){dashTab=b.dataset.dtab;route()}});
+// 결산 목표: 하루 목표(목표÷말일) · 오늘까지 계획 대비 부족 · 남은 금액 ÷ 남은 일수(오늘 포함) = 하루 필요액
+function brGoalH(ym,net,cur,day,days){const g=+((S.brGoal||{})[ym]||0),adm=isAdmin(me),mm=+ym.slice(5);
+  const edit=adm?`<button class="btn ghost sm" id="bgEdit">${g?'목표 수정':'목표 설정'}</button>`:'';
+  if(!g)return `<div class="card bgoal"><div class="bg-h"><h3>${mm}월 결산 목표</h3>${edit}</div><div class="muted" style="padding:6px 0 2px">${adm?'목표를 설정하면 하루에 얼마씩 해야 하는지, 지금 얼마나 모자란지 나옵니다.':'아직 결산 목표가 없습니다.'}</div></div>`;
+  const rate=net/g*100,left=Math.max(0,g-net),plan=g/days*day,gap=net-plan,rem=cur?days-day+1:0,need=rem?left/rem:0,avg=day?net/day:0,proj=avg*days;
+  const cell=(k,v,c,s2)=>`<div><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b>${s2?`<small>${s2}</small>`:''}</div>`;
+  return `<div class="card bgoal"><div class="bg-h"><h3>${mm}월 결산 목표 <b>${won(g)}원</b></h3>${edit}</div>
+    <div class="bg-bar"><i style="width:${Math.max(0,Math.min(100,rate))}%"></i><em style="left:${Math.min(100,day/days*100)}%" title="오늘까지 계획"></em></div>
+    <div class="bg-p"><b>${rate.toFixed(1)}%</b> 달성 · 순매출 ${won(net)}원${cur?` · 오늘까지 계획 ${won(plan)}원 (${day}/${days}일)`:''}</div>
+    <div class="bg-g">${cell('하루 목표',won(g/days)+'원','',`${won(g)} ÷ ${days}일`)}
+      ${cell(cur?'오늘까지 계획 대비':'목표 대비',(gap>=0?'+':'−')+won(Math.abs(cur?gap:net-g))+'원',(cur?gap:net-g)>=0?'pos':'neg',(cur?gap:net-g)>=0?'초과':'모자람')}
+      ${cell('목표까지 남은 금액',won(left)+'원',left?'':'pos',left?'':'목표 달성')}
+      ${cur?cell('남은 기간 하루 필요',left?won(need)+'원':'0원','',`남은 ${rem}일 (오늘 포함)`):cell('하루 평균',won(avg)+'원','',`${days}일 기준`)}
+      ${cur?cell('지금 속도면 말일 예상',won(proj)+'원',proj>=g?'pos':'neg',`하루 평균 ${won(avg)}원`):''}</div></div>`}
+function brGoalSet(ym){const cur=+((S.brGoal||{})[ym]||0);const v=prompt(`${+ym.slice(5)}월 결산 목표 (만원 단위, 예: 50000 = 5억)\n비우면 목표 삭제`,cur?String(Math.round(cur/10000)):'');if(v===null)return;
+  const n=Math.round(Number(String(v).replace(/[^\d.]/g,''))*10000);R('brGoal/'+ym).set(n>0?n:null).catch(e=>alert('저장 실패: '+e.message))}
 function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym=brMonth;brmLoad(ym);
   const X=brmOf(ym),[yy,mm]=ym.split('-'),cur=ym===ymOf(t),Q=todayQuote();
   // 참조: 이 결산월에 걸친 영업월(이번 달이면 오늘이 든 영업월, 지난 달이면 말일이 든 영업월)
@@ -1335,6 +1356,7 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
     body=`<div class="brhero"><div class="brh-l"><small>${+yy}년 ${+mm}월 결산 · 지점 순매출</small><b>${won(net)}<em>원</em></b>
         <div class="brh-s">${cur?`${+mm}월 1일 ~ ${day}일 · 말일까지 ${days-day}일`:`${+mm}월 1일 ~ ${days}일 마감`}</div></div>
       <div class="brh-r"><div><span>매출</span><b>${won(X.pay)}</b></div><div><span>환불</span><b class="neg">${won(X.ret)}</b></div><div><span>환불율</span><b>${pct(X.ret,X.pay)}</b></div></div></div>
+    ${brGoalH(ym,net,cur,day,days)}
     <div class="brrow"><div class="card brshare"><h3>우리 팀 기여도 <span class="muted">결산 순매출 기준</span></h3>
         <div class="brsh-top"><div class="brring" style="--p:${Math.max(0,Math.min(100,share))}"><b>${net>0?share.toFixed(1):'—'}<small>${net>0?'%':''}</small></b></div>
           <div class="brsh-n"><div><span>우리 팀</span><b>${won(tNet)}</b></div><div><span>지점 전체</span><b>${won(net)}</b></div><div><span>나머지 팀</span><b>${won(net-tNet)}</b></div></div></div>
@@ -1347,7 +1369,7 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
     <div class="bar"><div class="left"><div class="pnav brnav"><button id="bmPrev">‹</button><div class="ptitle">${+yy}년 ${+mm}월 결산${cur?'<small>이번 달</small>':''}</div><button id="bmNext"${cur?' disabled':''}>›</button></div>
       <button class="btn ghost sm" id="bmRe">새로고침</button></div></div>${body}`;
   $('bmPrev').onclick=()=>{brMonth=ymAdd(ym,-1);route()};$('bmNext').onclick=()=>{if(!cur){brMonth=ymAdd(ym,1);route()}};
-  $('bmRe').onclick=()=>{brmLoad(ym,true);if(rpid)intraLoad(rpid,true)};}
+  $('bmRe').onclick=()=>{brmLoad(ym,true);if(rpid)intraLoad(rpid,true)};if($('bgEdit'))$('bgEdit').onclick=()=>brGoalSet(ym);}
 // ══════════ 홈 (로고 누르면 · 첫 화면) — 각자 오늘 할 일 · 내 숫자 · 바로가기 · (팀장) 팀원 오늘 현황 ══════════
 const HM={nct:null,pdb:null,ing:{}};
 const hmNm=n=>String(n||'').replace(/\d+$/,'').trim();
