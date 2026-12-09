@@ -513,6 +513,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .prep-s{font-size:14px;margin:14px 0 8px}.prep-hist>div{display:grid;grid-template-columns:44px 56px 1fr auto;gap:8px;padding:7px 0;border-top:1px solid #f2f4f6;font-size:13px}.prep-hist em{font-style:normal;color:var(--blue);font-weight:700}
 .mvp{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,#2b1d00,#5c3d00 55%,#8a5a00);color:#fff;box-shadow:0 10px 26px rgba(138,90,0,.25)}.mvp-c{font-size:40px;filter:drop-shadow(0 4px 10px rgba(255,200,0,.5))}.mvp-b small{font-size:12px;color:#ffe08a;font-weight:700}.mvp-b>div{display:flex;align-items:baseline;gap:8px;margin-top:4px}.mvp-b span{font-size:12px;color:#ffd666;min-width:40px}.mvp-b b{font-size:17px}.mvp-b em{font-style:normal;color:#ffe08a;font-weight:800}
 .celfx{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}.celfx i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:celfall var(--d) var(--w) cubic-bezier(.2,.6,.4,1) forwards}@keyframes celfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),110vh) rotate(var(--r))}}.celfx-t{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.45),0 0 2px #000;animation:gxpop .6s cubic-bezier(.2,1.6,.4,1)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:600px){.vgrid{grid-template-columns:1fr}}.vgrid h4{font-size:13px;margin:0 0 6px;color:var(--sub)}.vb{display:grid;grid-template-columns:58px 1fr 40px 44px;align-items:center;gap:8px;font-size:13px;margin:5px 0}.vb em{height:10px;border-radius:9px;background:#eef1f4;overflow:hidden}.vb s{display:block;height:100%;border-radius:9px;background:#adb5bd;text-decoration:none}.vb s.hi{background:linear-gradient(90deg,#51cf66,#2f9e44)}.vb b{text-align:right}.vb i{font-style:normal;color:var(--sub);font-size:12px}
 .dupw{display:block;color:#e03131;font-size:12px;font-weight:700;margin-top:4px}.qr .dupw{display:inline;margin:0}
 .hm-late{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff0f0;border:1px solid #ffc9c9;color:#c92a2a;font-weight:700;cursor:pointer}.hm-late b{font-size:18px}.hm-late span{margin-left:auto;font-size:12.5px;font-weight:600;color:#e03131}.tl .cardx.done{opacity:.5}.tl .cardx.done .n{text-decoration:line-through}
 .mbadge.ck{background:#fff1e6;color:#d9480f;margin-right:4px}.mbadge.ck+.mbadge{margin-left:0}
@@ -4533,6 +4534,7 @@ RENDER.consult=function(v){
       </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):csView==='day'?`<div class="empty">오늘(${md(tdy)}) 일정이 없습니다.<br><b>영업월로 보기</b>를 누르면 이 영업월 전체가 나옵니다.</div>`:'<div class="empty">이 영업월에 추가·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
   </div>
   ${codBoard()}
+  ${visBoard()}
   <div class="card"><h3>미등록·취소 사유 <span class="muted">${reasons.length}건</span></h3>
     ${reasons.length?(()=>{const g={};reasons.forEach(([,e])=>{const c=e.cs||{};let k=String(c.reason||'').replace(' (인트라넷)','').trim();if(/^일자변경/.test(k))k='일자변경';k=k||'사유 없음';g[k]=(g[k]||0)+1});
       return `<div class="rsn-g">${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span${k==='사유 없음'?' class="no"':''}>${esc(k)} <b>${n}</b></span>`).join('')}</div>`})():''}
@@ -4549,6 +4551,18 @@ RENDER.consult=function(v){
     try{await R(`cal/${pid}/${b.dataset.ok}/cs`).update(ok?{ok:true,okAt:Date.now()}:{ok:null,okAt:null});toast(ok?'확인했습니다.':'확인을 취소했습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}});
   if(csOpen){const oe=(S.cal[pid]||{})[csOpen];if(oe&&oe.type==='환불')drawRefForm(pid,csOpen);else if(oe&&isCol(oe))drawColForm(pid,csOpen);else drawCsForm(pid,csOpen)}
 };
+// 내방률 분석: 최근 3개 영업월 신규(상담·재상담) 방문·취소를 요일·시간대별로
+function visBoard(){const ps=sortedPeriods().map(x=>x[0]).filter(pid=>(S.periods[pid]||{}).start<=todayStr()).slice(-3);ps.forEach(ensureCal);
+  if(ps.some(pid=>S.cal[pid]==null))return `<div class="card"><h3>내방률 분석</h3><div class="muted">불러오는 중…</div></div>`;
+  const W={},H={},slot=t=>{const h=+String(t||'').split(':')[0];return isNaN(h)?null:h<12?'오전':h<14?'12~14시':h<16?'14~16시':h<18?'16~18시':h<20?'18~20시':'20시~'};let tv=0,tn=0;
+  ps.forEach(pid=>Object.values(S.cal[pid]||{}).forEach(e=>{if(!e||!(e.type==='상담'||e.type==='재상담')||(csWho!=='all'&&e.owner!==csWho))return;const c=e.cs||{};if(c.visit!=='방문'&&c.visit!=='취소')return;
+    if(/일자변경/.test(c.reason||''))return;   // 날짜만 옮긴 건 빼고
+    const v=c.visit==='방문'?1:0,add=(o,k)=>{if(k==null)return;o[k]=o[k]||{v:0,n:0};o[k].v+=v;o[k].n++};add(W,DOWK[dowOf(e.date)]);add(H,slot(e.time));tv+=v;tn++}));
+  const bars=(o,ks)=>ks.filter(k=>o[k]).map(k=>{const x=o[k],r=Math.round(x.v/x.n*100);return `<div class="vb"><span>${k}</span><em><s style="width:${r}%" class="${r>=Math.round(tv/tn*100)?'hi':''}"></s></em><b>${r}%</b><i>${x.v}/${x.n}</i></div>`}).join('');
+  const ps0=S.periods[ps[0]]||{};
+  return `<div class="card"><h3>내방률 분석 <span class="muted">${esc(ps0.name||'')}부터 ${ps.length}개 영업월 · 신규 ${tn}건 · 평균 ${tn?Math.round(tv/tn*100):0}%</span></h3>
+    ${tn?`<div class="vgrid"><div><h4>요일별</h4>${bars(W,['월','화','수','목','금','토','일'])}</div><div><h4>시간대별</h4>${bars(H,['오전','12~14시','14~16시','16~18시','18~20시','20시~'])}</div></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">방문 ÷ (방문+취소) · 일자변경으로 옮긴 건은 뺌 · 평균보다 높은 칸은 초록색</div>`:'<div class="muted">아직 방문·취소 기록이 없습니다.</div>'}</div>`}
 // B1 COD 회수 현황: 불러온 모든 영업월에서 잔액 남은 COD (원래 수강료 − 입금액) + 잡혀 있는 회수 일정
 function codBoard(){const all=[],col={},t=todayStr();
   Object.keys(S.cal||{}).forEach(pid=>Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(!e)return;if(isCol(e)&&!(e.cs||{}).collect&&!e.done){(col[e.link]=col[e.link]||[]).push(e)}
