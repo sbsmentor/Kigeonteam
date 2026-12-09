@@ -1180,7 +1180,7 @@ const HARD=["씨발 오늘도 0원이면 집에 가서 거울 보고 사과해�
 let dayPopTry=0;function dayPop(){try{if(!me||!S.members||!S.members[me]||!S.members[me].role){if(++dayPopTry<40)setTimeout(dayPop,500);return}   // 팀원 정보가 늦게 오면 올 때까지 기다렸다가 띄움
   const m=S.members[me]||{};if(!POP_ROLES.includes(m.role||''))return;   // 경력멘토 이상만 (신인멘토에게는 안 보임)
   const t=todayStr();if($('dayPop'))return;
-  const last=+(store.get('kg_daypop_last')||-1);let i=Math.floor(Math.random()*HARD.length);if(HARD.length>1&&i===last){i=Math.floor(Math.random()*(HARD.length-1));if(i>=last)i++}   // 바로 전 멘트만 빼고 나머지는 모두 같은 확률store.set('kg_daypop_last',String(i));const q=HARD[i];   // 열 때마다 다른 멘트 (바로 전과 겹치지 않게)
+  const last=+(store.get('kg_daypop_last')||-1);let i=Math.floor(Math.random()*HARD.length);if(HARD.length>1&&i===last){i=Math.floor(Math.random()*(HARD.length-1));if(i>=last)i++}store.set('kg_daypop_last',String(i));const q=HARD[i];   // 바로 전 멘트만 빼고 나머지는 모두 같은 확률
   const el=document.createElement('div');el.id='dayPop';el.className='dpop';
   el.innerHTML=`<div class="dpop-b"><div class="dpop-d">${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]}) · 오늘의 한마디</div><p>${esc(q)}</p><div class="dpop-n">— 이기건 팀장</div>
     <div class="dpop-a"><button class="btn" id="dpOk">확인</button></div></div>`;
