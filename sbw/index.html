@@ -220,6 +220,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:34px;font-weight:900;letter-spacing:-1px;margin:4px 0 10px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
 .hm-bar{height:10px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-bottom:8px}.hm-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84d,#ffb020);border-radius:8px}
 .hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cslk{background:#e9f9f1;color:#0f7a52;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
 .cl{margin-top:14px}.cl h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 10px}.cl h3 em{font-style:normal;background:#e8f3ff;color:#1b64da;border-radius:999px;padding:1px 9px;font-size:13px}.cl h3 .muted{margin-left:auto;font-size:12px;font-weight:500}
 .cl-l{display:flex;flex-direction:column;max-height:420px;overflow:auto}.cl-r{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line,#eef0f3)}.cl-r:first-child{border-top:0}
 .cl-t{width:46px;flex:none;font-size:13.5px;color:#4e5968}.cl-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cl-m span{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-m i{font-style:normal;font-weight:700}.cl-m em{font-style:normal;font-size:12px;color:#8b95a1}
@@ -4164,17 +4165,18 @@ async function saveCol(pid,id,e,d,ci){
 }
 function drawCsForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
-  const own=canEdit(e),adm=amAdmin();
+  const own=canEdit(e),adm=amAdmin(),lk=String(e.intra||'').startsWith('py|')&&!!(e.cs||{}).result,ed=own&&!lk;   // 인트라넷 매출로 자동 입력된 줄: 결과·금액은 고정, 보고·회수날짜만 씀
   if(!csDraft)csDraft=Object.assign({},e.cs||{});
-  const d=csDraft,chip=(k,val)=>`<button class="chip${d[k]===val?' on':''}" data-k="${k}" data-v="${val}"${own?'':' disabled'}>${val}</button>`;
+  const d=csDraft,chip=(k,val)=>`<button class="chip${d[k]===val?' on':''}" data-k="${k}" data-v="${val}"${ed?'':' disabled'}>${val}</button>`;
   const needCol=d.visit==='취소'||(d.visit==='방문'&&(d.result==='COD'||d.result==='미등록'));
   const showRep=d.visit==='방문'&&!!d.result;
   const btns=own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${own?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:'';
   box.innerHTML=`<div class="cstop${showRep?'':' one'}"><div class="csgrid${showRep?' two':''}"><div class="csl">
+    ${lk?`<div class="cslk">✓ 인트라넷 매출로 자동 입력됨 (${esc(d.result)}${d.result==='COD'?' · 잔액 '+won(Math.max(0,(d.amount||0)-(d.paid||0)))+'원':''}) — ${d.result==='COD'?'<b>회수일정</b>과 ':''}<b>보고</b>만 쓰면 됩니다</div>`:''}
     <div class="frow"><span class="fl">방문</span>${chip('visit','방문')}${chip('visit','취소')}</div>
     ${d.visit==='방문'?`<div class="frow"><span class="fl">결과</span>${chip('result','완납')}${chip('result','COD')}${chip('result','미등록')}</div>`:''}
-    ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):e.exp&&e.exp.amt&&e.type!=='상담'?won(e.exp.amt*10000):''}"${own?'':' disabled'}><span class="muted">원</span></div>`:''}
-    ${d.visit==='방문'&&d.result==='COD'?`<div class="frow"><span class="fl">입금액</span><input class="inp r money" id="csPaid" inputmode="numeric" style="max-width:200px" value="${d.paid?won(d.paid):''}"${own?'':' disabled'}><span class="muted">원 · 잔액 <b id="csBal">${won(Math.max(0,(d.amount||0)-(d.paid||0)))}</b>원</span></div>`:''}
+    ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):e.exp&&e.exp.amt&&e.type!=='상담'?won(e.exp.amt*10000):''}"${ed?'':' disabled'}><span class="muted">원</span></div>`:''}
+    ${d.visit==='방문'&&d.result==='COD'?`<div class="frow"><span class="fl">입금액</span><input class="inp r money" id="csPaid" inputmode="numeric" style="max-width:200px" value="${d.paid?won(d.paid):''}"${ed?'':' disabled'}><span class="muted">원 · 잔액 <b id="csBal">${won(Math.max(0,(d.amount||0)-(d.paid||0)))}</b>원</span></div>`:''}
     ${d.visit==='취소'||d.result==='미등록'?`<div class="frow"><span class="fl">사유</span><input class="inp" id="csReason" value="${esc(d.reason||'')}"${own?'':' disabled'}></div>`:''}
     ${needCol?`<div class="frow"><span class="fl">회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">저장하면 담당자 캘린더에 "회수" 일정이 생깁니다</span></div>`:''}
     </div>${showRep?`<div class="csrp"><div class="rh">[상담 결과 보고]<button class="btn ghost sm" id="repCopy">보고 복사</button></div>
