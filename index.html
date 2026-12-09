@@ -2631,7 +2631,7 @@ function eduEditDoc(k){
   openModal(`<h3 style="margin:0 0 12px">${esc(EDU_CAT_NAME[k])} 고치기</h3>
     <label class="muted">내용 (## 제목, - 목록)</label><textarea class="inp ta" id="edB" rows="14" style="font-size:13px;line-height:1.6;height:auto;padding:10px">${esc(d.body)}</textarea>
     <label class="muted">링크 (한 줄에 하나: 이름 | 주소)</label><textarea class="inp ta" id="edL" rows="3" style="font-size:13px;height:auto;padding:10px">${esc(lt)}</textarea>
-    <label class="muted">퀴즈 (한 줄에 하나: 문제 | 보기1 / 보기2 / 보기3 | 정답번호)</label><textarea class="inp ta" id="edQ" rows="6" style="font-size:13px;height:auto;padding:10px">${esc(qt)}</textarea>
+    <label class="muted">퀴즈 (한 줄에 하나: 문제 | 보기1 / 보기2 / 보기3 | 정답번호 — 보기 사이 / 앞뒤는 띄어쓰기)</label><textarea class="inp ta" id="edQ" rows="6" style="font-size:13px;height:auto;padding:10px">${esc(qt)}</textarea>
     <div id="edErr" class="muted" style="color:var(--red);min-height:16px"></div>
     <div class="row-actions" style="margin-top:8px"><button class="btn" id="edS">저장</button>${EDU_DEF[k]?`<button class="btn ghost" id="edR">처음 내용으로</button>`:''}<button class="btn ghost" id="eduX">닫기</button></div>`,'wide');
   $('eduX').onclick=closeModal;
@@ -2639,7 +2639,7 @@ function eduEditDoc(k){
   $('edS').onclick=async()=>{
     const links=$('edL').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x.length>=2&&x[0]&&x[1]).map(x=>[x[0],x.slice(1).join('|')]);
     const quiz=[];let bad=0;
-    $('edQ').value.split('\n').filter(l=>l.trim()).forEach((l,i)=>{const p=l.split('|').map(x=>x.trim());const o=(p[1]||'').split('/').map(x=>x.trim()).filter(Boolean);const a=parseInt(p[2],10)-1;
+    $('edQ').value.split('\n').filter(l=>l.trim()).forEach((l,i)=>{const p=l.split('|').map(x=>x.trim());const o=(p[1]||'').split(/\s+\/\s+/).map(x=>x.trim()).filter(Boolean);const a=parseInt(p[2],10)-1;
       if(p.length<3||!p[0]||o.length<2||!(a>=0&&a<o.length))bad=bad||i+1;else quiz.push([p[0],o,a])});
     if(bad){$('edErr').textContent=`퀴즈 ${bad}번째 줄 형식이 맞지 않습니다.`;return}
     try{await R(`edu/docs/${k}`).set({body:$('edB').value,links,quiz,at:Date.now()});toast('저장했습니다.');closeModal()}catch(e){$('edErr').textContent='저장하지 못했습니다: '+e.message}
