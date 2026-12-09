@@ -28,6 +28,18 @@ body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit;font-size:14px}
 .hidden{display:none!important}
+.edu-tr{display:grid;grid-template-columns:72px 1fr minmax(60px,140px) 40px 52px;align-items:center;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer}.edu-tr:hover,.edu-tr.on{background:#f2f6ff}.edu-bar{height:8px;background:#eef0f3;border-radius:5px;overflow:hidden}.edu-bar i{display:block;height:100%;background:var(--grad)}.edu-pc{font-weight:700;font-size:13px;text-align:right}.edu-cd{font-size:12px;font-weight:700;color:var(--blue);text-align:right}
+.edu-wk{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}.edu-wk button{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:13px;color:var(--sub2)}.edu-wk button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.edu-days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}.edu-days button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-weight:700;font-size:13px;color:var(--sub2)}.edu-days button.done{color:var(--green);border-color:#bfe6cf;background:#f1fbf5}.edu-days button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.edu-it{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line)}.edu-it:first-child{border-top:0}.edu-cb{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #c9cfd6;background:#fff;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;padding:0}.edu-it.ck .edu-cb{background:var(--green);border-color:var(--green)}.edu-it.ck .edu-tx{color:var(--sub);text-decoration:line-through}.edu-tx{flex:1;min-width:0;font-size:14.5px;line-height:1.45}.edu-it .btn{flex:none}
+.edu-qz{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#b25e00;background:#fff4e0;border-radius:6px;padding:1px 6px;vertical-align:1px;text-decoration:none}
+.edu-ok{margin-top:12px;background:#f1fbf5;border:1px solid #bfe6cf;border-radius:12px;padding:12px 14px;font-size:13.5px}.edu-ok b{color:var(--green);margin-right:6px}.edu-ok div{margin-top:6px;white-space:pre-wrap}
+.edu-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.edu-dc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px;box-shadow:0 4px 14px rgba(25,31,40,.05)}.edu-dc:hover{border-color:var(--blue)}.edu-dc.empty b{color:var(--sub)}
+.edu-body{max-height:60vh;overflow:auto;font-size:14px;line-height:1.65}.edu-body h4{margin:16px 0 6px;font-size:15px}.edu-body h4:first-child{margin-top:0}.edu-body ul{margin:0;padding-left:18px}.edu-body p{margin:4px 0}.edu-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.edu-links a{background:var(--sky);color:var(--blue);font-weight:700;font-size:13px;border-radius:9px;padding:8px 12px;text-decoration:none}
+.edu-q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.edu-q b{display:block;margin-bottom:6px;font-size:14px}.edu-q label{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;cursor:pointer}.edu-q.bad{border-color:#f3c4c6;background:#fff6f6}
+.edu-home{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;border-color:#cfe0ff;background:#f5f9ff}.edu-home b{display:block;font-size:16px;margin-bottom:2px}
+@media(max-width:760px){.edu-tr{grid-template-columns:60px 1fr 36px 44px}.edu-tr .muted{display:none}.edu-docs{grid-template-columns:1fr 1fr}.edu-dc{padding:13px;font-size:14px}.edu-days button{font-size:12px;padding:8px 0}}
+
 .num{font-variant-numeric:tabular-nums}
 
 #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:100}
@@ -630,7 +642,7 @@ const DEFAULT_PERIODS={
 };
 
 // ── 메뉴 ──
-const ICN={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',won:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 9l1.6 6L10.5 10l1.9 5L14 9M6.5 11.5h11"/>',db:'<ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/><path d="M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/>',cap:'<path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5V16c0 1.3 2.7 3 6 3s6-1.7 6-3v-4.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',down:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',news:'<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>'};
+const ICN={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',won:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 9l1.6 6L10.5 10l1.9 5L14 9M6.5 11.5h11"/>',db:'<ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/><path d="M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/>',cap:'<path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5V16c0 1.3 2.7 3 6 3s6-1.7 6-3v-4.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',down:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',book:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',news:'<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>'};
 const svgI=(n,sz)=>`<svg class="ico" width="${sz||18}" height="${sz||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICN[n]||''}</svg>`;
 const PAGES=[
   {id:'home',icon:'home',title:'홈'},
@@ -645,6 +657,7 @@ const PAGES=[
   {id:'mentor',icon:'users',title:'멘토 · 나의 팀'},
   {id:'daily',icon:'users',title:'멘토 · 업무보고',sub:true},
   {id:'pay',icon:'users',title:'멘토 · 급여계산기',sub:true},
+  {id:'edu',icon:'book',title:'신입교육'},
   {id:'admin',icon:'gear',title:'관리',admin:true}
 ];
 const RENDER={};
@@ -707,6 +720,7 @@ function subscribe(){
     R('intraSales').on('value',s=>{S.intraSales=s.val()||{};rerender()},()=>{});   // 마지막으로 불러온 인트라넷 매출 (연결 안 된 PC에서도 보이게)
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
     R('off').on('value',s=>{S.off=s.val()||{};rerender();updateBadges()});
+    R('edu').on('value',s=>{S.edu=s.val()||{};if(curPage==='edu'||curPage==='home')rerender()},()=>{});
     R('config/blogApi').on('value',s=>{blogApi=s.val()||null;if(blogApi&&curPage==='home')setTimeout(()=>newsLoad(),0)});
   });
 }
@@ -2310,6 +2324,369 @@ RENDER.daily=function(v){
   if($('repSend'))$('repSend').onclick=async()=>{const t=$('repTxt').value.trim();if(!t){toast('보고 내용이 없습니다.');return}
     try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('저장했습니다. 팀장 화면에 바로 보입니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
 };
+// ── 신입교육: 30일 온보딩 체크리스트 · 교육자료 · 퀴즈 ──
+const EDU_DAYS=[["팀장 개별면담 / 팀 미팅 예정", "사업부 계약, 인트라넷, 메신저 생성", "공통 교육", "사업부 기본 교육", "퇴근 전 관리자 면담"], ["인트라넷 및 메신저 생성여부 체크", "공통 교육", "마케팅 교육 / 벤치마킹 블로그 선별", "블로그,SNS,지식인 개설", "블로그 피드백"], ["사업부 기본 교육", "과정 교육 진행 (아트웍)", "아트웍 블로그 작성", "블로그 피드백", "금일 교육 취지, 익일 업무 사전 전달"], ["아트웍 복습", "과정 교육 진행 (게임원화)", "게임원화 블로그 작성", "블로그 피드백", "면담 및 익일 업무 전달"], ["게임원화 복습", "과정 교육 진행 (웹툰)", "웹툰 블로그 작성", "블로그 피드백", "교육 보고서 제출 및 피드백"], ["1주차 업무관련 면담", "웹툰 복습", "과정 교육 진행 (이모티콘)", "이모티콘 블로그 작성 및 피드백", "지식인 3건 이상 작성"], ["블로그,지식인,SNS 교육", "과정 교육 진행 (게임그래픽)", "게임그래픽 블로그 작성", "블로그 피드백", "지식인 3건 이상 작성"], ["게임그래픽 복습", "과정 교육 진행 (게임기획)", "게임기획 블로그 작성 및 피드백", "지식인 3건 이상 작성", "저녁 가벼운 식사"], ["게임기획 복습", "과정 교육 진행 (유니티)", "유니티 관련 블로그 작성 및 피드백", "지식인 3건 이상 작성", "AI 활용 교육"], ["유니티 복습", "과정 교육 진행 (언리얼)", "언리얼 블로그 작성 및 피드백", "지식인 3건 이상 작성", "면담 및 익일 업무 전달"], ["2주차 업무관련 면담", "과정 교육 진행 (웹소설)", "웹소설 블로그 작성", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["웹소설 복습", "과정 교육 진행 (단과)", "단과 블로그 작성 및 피드백", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "DB규정 교육", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "저녁 가벼운 식사"], ["블로그 작성 및 지식인 작성", "과정 교육 진행 (희망과목)", "컨택 교육", "인트라넷 교육", "익일 업무 전달"], ["블로그 작성 및 지식인 작성", "개인문의 유입 점검", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "면담 및 익일 업무 전달"], ["3주차 업무관련 면담", "블로그 작성 및 지식인 작성", "DB 컨택", "컨택 피드백", "상담 청취"], ["블로그 작성 및 지식인 작성", "수강생 컨택 교육", "컨택", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["4주차 업무관련 면담", "블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "웹툰 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 기본기 교육(사전 준비, 마인드)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 흐름 교육(실전)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 청취", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["5주차 업무관련 면담", "블로그 작성 및 지식인 작성", "원서작성+상담 마무리 교육", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "견적서 작성 및 비용 안내 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 롤플레잉", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "수강생 관리 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "마인드교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"]];
+const EDU_SHEET_RULE='https://docs.google.com/spreadsheets/d/1fL_sBYeUc3VmPRWmfTT-GEI5eck8zxcxu3tgD4lfl9Y';
+const EDU_SHEET_FEE='https://docs.google.com/spreadsheets/d/14LCE7PxYxOLYkAPMhNoWWKtXRO954bOfL3HfV3XyON0';
+// 순서가 곧 우선순위 (먼저 맞는 분류로 연결)
+const EDU_CATS=[
+  ['common','공통 교육',/공통 교육/],
+  ['biz','사업부 기본 교육',/사업부 기본/],
+  ['mkt','마케팅 교육',/마케팅 교육|벤치마킹/],
+  ['sns','블로그·지식인·SNS',/지식인|SNS/],
+  ['ai','AI 활용 교육',/AI 활용/],
+  ['db','DB규정 교육',/DB규정/],
+  ['intra','인트라넷 교육',/인트라넷 교육/],
+  ['fee','견적서·비용 안내',/견적서|비용 안내/],
+  ['stu','수강생 관리',/수강생 관리|수강생 컨택/],
+  ['contact','컨택 교육',/컨택|녹취 파일/],
+  ['consult','상담 교육',/상담 기본기|상담 흐름|원서작성|롤플레잉|상담 청취/],
+  ['course','과정 교육',/과정 교육|복습|블로그 작성|게임 교육|웹툰 교육/],
+  ['mind','마인드 교육',/마인드교육/]
+];
+const EDU_CAT_NAME=Object.fromEntries(EDU_CATS.map(([k,n])=>[k,n]));
+function eduCatOf(t){if(/개설$|업무관련 면담|익일 업무|피드백$|보고서 제출/.test(t)&&!/지식인|SNS/.test(t))return null;const c=EDU_CATS.find(([,,r])=>r.test(t));return c?c[0]:null}
+const EDU_DEF={
+ biz:{body:`## 출근·근무
+- 출근은 9시 30분까지 (월요일 포함)
+- 당직 다음 날은 11시 출근
+- 매출은 달력 월이 아니라 정해진 영업월 기준으로 집계 (예: 11월 영업월 = 11/18~12/15)
+
+## 출근하자마자 하는 일
+- 영업일지 작성 → 출근보고 → 바이럴보고 → 블로그 작성 → DB컨택 준비
+- 아침 업무 마감은 9시 40분
+
+## 출근보고 양식
+- [5팀 출근 보고]
+- ■금일 예정: 시간 이름 금액(만원) 멘토 상담 확률%
+- 예) 14시 이기건 100 이기건 상담 50%
+- 금일 예정 항목은 추가 · 상담 · 회수만
+- 마지막 줄: 총 가망 : 합계 / 확정 : 100%건 합계
+
+## 보고
+- 매일 팀장에게 오전(출근) · 오후(퇴근) 보고 — 팀 사이트 [멘토 › 업무보고]에서 작성
+
+## 당직
+- 평일당직: 팀마다 날짜 배분
+- 주말당직: 신청제, DB를 받는 자리
+- 오전조 09:30~16:00 4명 / 오후조 12:30~19:00 4명, DB 순번·인원은 금요일에 정함
+- DB 배정 후 지각·무단결근 시 공식 2회 제한, 배정 전이면 주말당직 DB 배정 제한 + 공식 1회 제한
+
+## 팀 사이트 사용
+- 휴대폰에서 사이트를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있음
+- 홈의 [알림 켜기]를 누르면 캘린더 일정 1시간·30분·10분 전에 알림이 옴`,links:[['게임강남 규정집',EDU_SHEET_RULE],['게임강남 통합시트 (디보휴·교육·당직)',EDU_SHEET_FEE]]},
+ db:{body:`## DB 유형은 '담당메모'로 구분
+- 출처가 아니라 담당메모 기준: 공식 · 대표 · 내사 · 단과 · 기타 · 페북 · 행사 · 예약 · HRD · 토스 · 착신 · 인계 · 입시 · AI아카데미 · KDT
+- 공식 묶음에 페북 · 행사 · 기타 · HRD · 인계 · KDT · AI는 넣지 않음
+- 주말당직 · 평일당직 담당메모 건도 공식 · 단과로 인정
+- 페북 · 행사는 둘 다 같은 SNS 광고
+
+## 용어
+- 개인 · 추천 DB: 담당 구분 [강남개인] · [강남추천] 건
+- 생성DB: DB생성 · DB생산 · 종강생 · 휴학생 · 환불생 생성 건 (담당메모 '기타(DB생성)' 등)
+- 구DB: 재컨택 · 전화안받음 · 장기가망 · 상담완료 등 상태의 DB
+
+## 상담결과별 권한일 (당일 포함)
+- 전화안받음: 배정 당일 포함 7일
+- 재컨택요망: 마지막 컨택 당일 포함 7일
+- 상담완료: 첫 상담완료 기준 30일 (그 뒤는 7일)
+- 관심없음: 즉시 (최초 유선 연결된 경우만)
+- 날짜미지정 · 지난 일자: 즉시 (권한 포기로 봄)
+- COD · 완납 DB는 권한 없음, 학사일지로 관리
+
+## 생성 공통 원칙
+- 최초컨택은 반드시 유/무선 전화로만. 생성 전 문자 · 카톡 금지
+- 생성 권한 = 서브담당자 지정 + 다우 생성방 공유 + 일지 기입, 세 가지 모두
+- 생성은 DB 등록일(당일 포함) 7일 이후부터
+- 강남행사 DB, 담당메모 [게임강남] DB는 생성 대상 아님
+- 카톡은 상대가 답장해야 연결로 인정 (보내기만 · 카톡 남김은 미연결)
+
+## 다우 생성방 공유 (3줄)
+- 1줄: DB생성 또는 수강생생성
+- 2줄: 기존담당 > 생성자
+- 3줄: 이름 과목 번호 (띄어쓰기로 구분)
+
+## 수강생 생성
+- 최신 학사일지(연결된 것) 기준 30일이 지난 건만 생성 가능
+- 재학생 · 휴학생(수강대기권 남음)은 생성 불가`,links:[['게임강남 규정집',EDU_SHEET_RULE]],quiz:[
+  ['전화안받음 DB의 권한일은?',['배정 당일 포함 7일','14일','30일','권한 없음'],0],
+  ['상담완료 DB의 첫 권한일은?',['7일','첫 상담완료 기준 30일','60일','즉시'],1],
+  ['최초컨택은 어떻게 해야 하나요?',['유/무선 전화로만','카톡','문자','아무 방법이나'],0],
+  ['다음 중 생성 권한 조건이 아닌 것은?',['서브담당자 지정','다우 생성방 공유','일지 기입','문자 먼저 보내기'],3],
+  ['카톡을 보내기만 하고 답장이 없으면?',['연결로 인정','미연결'],1],
+  ['생성은 DB 등록일(당일 포함) 며칠 이후부터 가능한가요?',['3일','7일','14일','30일'],1],
+  ['공식 DB 묶음에 들어가지 않는 담당메모는?',['대표','내사','페북','단과'],2],
+  ['수강생 생성은 최신 학사일지 기준 며칠이 지나야 하나요?',['7일','14일','30일','60일'],2]
+ ]},
+ intra:{body:`## 접속
+- 인트라넷(kegone.koreagroupware.com)은 회사에서만 접속됨
+
+## 자주 쓰는 메뉴
+- 문의DB: 사이트관리 › 공식 도메인 › DB 목록
+- 수강생: 운영관리 › 수강생목록
+- 시간표: 운영관리 › 시간표관리 (수강생보기 · 출석부 보기)
+
+## 읽는 법
+- 문의DB 상담일지의 '상담일시'가 다음 컨택일 (상담메모 등록일시와 다름)
+- 상담완료 30일 권한은 인트라넷 '남은일수'와 따로 계산
+- 내사방문관리는 '실상담자' 기준. 메모에 "/ 이름"이 있으면 그 사람이 실제 상담자
+- 엑셀다운로드에는 상담메모 · 일지가 없음`},
+ course:{body:`## 과목
+- 아트웍 · 게임원화 · 게임그래픽 · 게임기획 · 게임프로그래밍 · 게임QA · 웹툰 · 웹툰PD · 웹소설 · 웹소설PD
+
+## 등록 규칙
+- 게임원화 · 게임그래픽은 아트웍을 먼저 들어야 함
+- 수강 기간 = 유료 + 무료수강권 (4+2 = 수업 6개월)
+- 강사 면담 후 수준에 맞는 단계로 중간 투입 가능 → 커리큘럼 기간을 기본값으로 안내하지 않기
+- 게임원화 · 웹툰 과정은 단계 구분 없음
+- 취미로도 수강 가능, 처음 배우는 사람도 많음
+- 여러 과목 함께, 평일 · 주말 섞어서 수강 가능
+- 수업 요일은 2주 단위로 표기 (예: 월수금월수, 화목화목금)
+
+## 과목별 메모
+- 웹소설: 오전반은 일요일 오전뿐, 나머지는 저녁반. 평일반 · 주말반 강사가 다름
+- 게임기획(지바롬): 6단계 모두 들어야 함. 1~3단계 게임 하나 만들기, 4~6단계 심화. 입시생은 연강(예: 18시 · 20시)
+- 게임QA: 심화반 이후 헥토큐앤엠 기업연계반(채용 연계)
+- 수업은 AI를 활용해서 진행
+
+## 안내할 때
+- 취업 연계 협약사는 'SBS아카데미게임학원 협약사'로 표기 (강남점 협약사 아님)
+- 국비과정 수강생은 개강안내 필요 없음`,quiz:[
+  ['게임원화 등록 전에 들어야 하는 과목은?',['아트웍','웹툰','게임기획','없음'],0],
+  ['유료 4개월 + 무료수강권 2개면 수업 기간은?',['4개월','5개월','6개월','8개월'],2],
+  ['웹소설 오전반은 언제 있나요?',['평일 오전','토요일 오전','일요일 오전','없음'],2],
+  ['취업 연계 협약 게임사는 어떻게 표기하나요?',['강남점 협약사','SBS아카데미게임학원 협약사'],1],
+  ['커리큘럼 기간을 기본값으로 안내해도 되나요?',['된다','안 된다 (중간 투입 가능)'],1]
+ ]},
+ fee:{body:`## 수강료
+- 수강료는 통합시트 수강료 탭 기준
+- 평일반 · 주말반 금액이 다름
+
+## 혜택
+- % 할인이 아니라 무료수강권 지급 방식 (예: 6개월 중 무료수강권 2개)
+- 교육상품권: 5 · 10 · 20 · 30 · 40 · 50만원
+- 얼리버드 · 당일등록 혜택은 빨리 등록시키기 위한 명분
+- 같이 다닐 지인 · 친구를 추천하면 수강료 혜택
+
+## 견적서
+- 팀 사이트 [매출 › 견적서]에서 견적서 · 비교표 · 동의서 · 수강계획 작성`,links:[['게임강남 통합시트 (수강료 탭)',EDU_SHEET_FEE]],quiz:[
+  ['수강료 혜택은 어떤 방식인가요?',['% 할인','무료수강권 지급'],1],
+  ['다음 중 교육상품권 금액이 아닌 것은?',['5만원','15만원','30만원','50만원'],1],
+  ['평일반과 주말반 수강료는?',['같다','다르다'],1]
+ ]},
+ stu:{body:`## 연락 주기
+- 재학생: 전화나 카톡으로 1~2주에 한 번
+- 가등록(COD): 한 달 안에 연락
+- 중퇴 · 수료생: 연락이 잘 된 사람에게만 (안부인사 등)
+
+## 관리 기준
+- 출석률 80% 이하면 이유 확인 · 면담 일정 잡기
+- 종강 2달 전부터 추가등록 연락
+- 추가(재등록)는 보통 수강 종료 3개월 전에 진행
+- 종강 후 30일 동안은 담당 멘토에게 추가등록 권한
+
+## 개강안내
+- 개강 14일 전에 담당 학생에게 개강안내
+- 국비과정 수강생은 개강안내 필요 없음
+- 보낸 뒤 인트라넷 개강일지(면담결과 '개강안내')로 남김
+
+## 기록
+- 메모는 모두 인트라넷 일지에 남김`,quiz:[
+  ['재학생 연락 주기는?',['매일','1~2주에 한 번','한 달에 한 번','연락 안 함'],1],
+  ['출석률 몇 % 이하면 면담을 잡나요?',['50%','70%','80%','90%'],2],
+  ['종강 후 담당 멘토의 추가등록 권한 기간은?',['7일','14일','30일','60일'],2],
+  ['개강안내는 언제 보내나요?',['개강 당일','개강 3일 전','개강 14일 전','개강 30일 전'],2],
+  ['국비과정 수강생에게 개강안내가 필요한가요?',['필요하다','필요 없다'],1]
+ ]},
+ contact:{body:`## 기본
+- 최초컨택은 반드시 유/무선 전화로만 (생성 전 문자 · 카톡 금지)
+- 카톡은 상대가 답장해야 연결로 인정
+
+## 용어
+- 메이드: 전화컨택에서 내방 상담 일정을 잡는 것, 그리고 상담 때 등록 딜(과목 · 시간대 · 기간 · 금액)을 제안하는 것
+- 상담확보: 내방 상담 일정을 잡은 건수 (업무보고에 입력)
+
+## 컨택 스크립트
+- 신규DB · 구DB 스크립트는 팀장이 추가 예정`,quiz:[
+  ['메이드의 뜻으로 맞는 것은?',['내방 상담 일정 잡기 · 등록 딜 제안','문자 발송','DB 생성'],0],
+  ['생성 전에 문자나 카톡을 먼저 보내도 되나요?',['된다','안 된다'],1]
+ ]},
+ consult:{body:`## 내방 상담
+- 상담은 강사가 아니라 멘토가 진행, 보통 1시간 ~ 1시간 30분
+- 상담 평균 등록률은 약 30%
+- 학생과 동등한 사람 대 사람 관계로 상담 (기세)
+
+## 오시는 길 안내
+- 서초구 강남대로69길 8 (케이아이타워)
+- 신논현역 7번 출구 도보 3분 · 강남역 10번 출구 도보 7분, 버스정류장 바로 앞
+- 9층 인포데스크에서 성함을 말하고 들어옴
+
+## 상담 도구
+- 성향 · 과목 체크지(나를 알려주세요)를 상담 때 사용`,quiz:[
+  ['내방 상담은 누가 진행하나요?',['강사','멘토'],1],
+  ['내방 상담은 보통 얼마나 걸리나요?',['20분','1시간 ~ 1시간 30분','3시간'],1],
+  ['내방객은 몇 층 인포데스크로 오나요?',['1층','5층','9층','12층'],2],
+  ['신논현역 몇 번 출구에서 도보 3분인가요?',['3번','5번','7번','10번'],2]
+ ]}
+};
+let eduTab='list',eduWho=null,eduDay=null;
+const eduData=()=>S.edu||{};
+const eduDays=()=>{const p=eduData().plan||{};return EDU_DAYS.map((d,i)=>Array.isArray(p[i+1])?p[i+1]:d)};
+const eduDoc=k=>{const o=(eduData().docs||{})[k];return o?Object.assign({body:'',links:[],quiz:[]},o):Object.assign({body:'',links:[],quiz:[]},EDU_DEF[k]||{})};
+const eduTrainees=()=>Object.entries(eduData().trainees||{}).filter(([id])=>S.members[id]).sort((a,b)=>(a[1].start||'')<(b[1].start||'')?-1:1);
+const eduIsTrainee=id=>!!(eduData().trainees||{})[id];
+const eduChk=(id,d,i)=>!!((((eduData().prog||{})[id]||{})[d]||{})[i]);
+const eduDayDone=(id,d)=>eduDays()[d-1].every((_,i)=>eduChk(id,d,i));
+const eduProg=id=>{let a=0,t=0;eduDays().forEach((it,di)=>it.forEach((_,i)=>{t++;if(eduChk(id,di+1,i))a++}));return{a,t,p:t?Math.round(a/t*100):0}};
+const eduCurDay=id=>{for(let d=1;d<=30;d++)if(!eduDayDone(id,d))return d;return 30};
+const eduQuizOk=(id,k)=>{const q=eduDoc(k).quiz||[];if(!q.length)return true;const r=((eduData().qres||{})[id]||{})[k];return!!(r&&r.ok)};
+function eduMd(t){
+  const ln=String(t||'').split('\n');let h='',ul=false;
+  const inl=s=>esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  ln.forEach(l=>{
+    if(/^\s*-\s+/.test(l)){if(!ul){h+='<ul>';ul=true}h+='<li>'+inl(l.replace(/^\s*-\s+/,''))+'</li>';return}
+    if(ul){h+='</ul>';ul=false}
+    if(/^##\s+/.test(l))h+='<h4>'+inl(l.replace(/^##\s+/,''))+'</h4>';
+    else if(l.trim())h+='<p>'+inl(l)+'</p>';
+  });
+  if(ul)h+='</ul>';return h;
+}
+RENDER.edu=function(v){
+  const adm=amAdmin(),tr=eduTrainees();
+  if(!eduWho||!S.members[eduWho])eduWho=eduIsTrainee(me)?me:(tr[0]||[])[0]||null;
+  if(!adm&&eduIsTrainee(me))eduWho=me;
+  const showList=adm||eduIsTrainee(me);
+  if(!showList&&eduTab==='list')eduTab='docs';
+  const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료']]);
+  let h=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${eduTab===k?'on':''}" data-etab="${k}">${n}</button>`).join('')}</div>`;
+  if(eduTab==='docs')h+=eduDocsHtml();else h+=eduListHtml(adm,tr);
+  v.innerHTML=h;
+  v.querySelectorAll('[data-etab]').forEach(b=>b.onclick=()=>{eduTab=b.dataset.etab;route()});
+  eduBind(v,adm);
+};
+function eduListHtml(adm,tr){
+  let h='';
+  if(adm){
+    h+=`<div class="card"><h3>신입 진행 현황 <span class="muted">신입을 누르면 그 사람 체크리스트</span></h3>`;
+    h+=tr.length?tr.map(([id,t])=>{const p=eduProg(id),cd=eduCurDay(id),m=S.members[id];return `<div class="edu-tr${eduWho===id?' on':''}" data-ewho="${id}"><b>${esc(m.name)}</b><span class="muted">${t.start?esc(t.start)+' 시작':''}</span><span class="edu-bar"><i style="width:${p.p}%"></i></span><span class="edu-pc">${p.p}%</span><span class="edu-cd">${p.a>=p.t?'완료':cd+'일차'}</span></div>`}).join(''):'<p class="muted" style="margin:0">지정된 신입이 없습니다. 아래에서 지정하세요.</p>';
+    const cand=sortedMembers().filter(([id])=>!eduIsTrainee(id));
+    h+=`<div class="dadd"><select class="inp" id="eduAddSel">${cand.map(([id,m])=>`<option value="${id}">${esc(m.name)} ${esc(m.role||'')}</option>`).join('')}</select><button class="btn sm" id="eduAdd">신입 지정</button>${eduWho&&eduIsTrainee(eduWho)?`<button class="btn sm ghost" id="eduDel">지정 해제</button>`:''}</div></div>`;
+  }
+  if(!eduWho||!eduIsTrainee(eduWho))return h;
+  const id=eduWho,days=eduDays();
+  if(!eduDay)eduDay=eduCurDay(id);
+  const wk=Math.ceil(eduDay/5);
+  const okD=((eduData().ok||{})[id]||{});
+  h+=`<div class="card"><div class="edu-wk">${[1,2,3,4,5,6].map(w=>`<button class="${wk===w?'on':''}" data-ewk="${w}">${w}주차</button>`).join('')}</div>
+    <div class="edu-days">${[1,2,3,4,5].map(i=>{const d=(wk-1)*5+i,done=eduDayDone(id,d);return `<button class="${eduDay===d?'on':''}${done?' done':''}" data-eday="${d}">${d}일차${done?' ✓':''}</button>`}).join('')}</div>`;
+  const items=days[eduDay-1];
+  h+=`<div class="edu-items">${items.map((t,i)=>{const c=eduChk(id,eduDay,i),k=eduCatOf(t),qz=k&&/교육/.test(t)&&(eduDoc(k).quiz||[]).length&&!eduQuizOk(id,k);
+    return `<div class="edu-it${c?' ck':''}"><button class="edu-cb" data-eck="${i}" aria-label="완료">${c?'✓':''}</button><span class="edu-tx">${esc(t)}${qz?'<span class="edu-qz">퀴즈</span>':''}</span>${k?`<button class="btn sm ghost" data-edoc="${k}">자료</button>`:''}</div>`}).join('')}</div>`;
+  const ok=okD[eduDay];
+  if(ok)h+=`<div class="edu-ok"><b>팀장 확인</b> ${new Date(ok.at).toLocaleDateString('ko-KR')}${ok.memo?`<div>${esc(ok.memo)}</div>`:''}${adm?` <a href="#" id="eduOkDel">확인 취소</a>`:''}</div>`;
+  else if(adm)h+=`<div class="dadd"><input class="inp" id="eduMemo" placeholder="피드백 (선택)"><button class="btn sm" id="eduOk">${eduDay}일차 확인</button></div>`;
+  if(adm)h+=`<p style="margin:10px 0 0"><a href="#" id="eduPlanEd" class="muted">${eduDay}일차 항목 고치기</a></p>`;
+  h+=`</div>`;
+  return h;
+}
+function eduDocsHtml(){
+  const adm=amAdmin();
+  return `<div class="edu-docs">${EDU_CATS.map(([k,n])=>{const d=eduDoc(k),has=d.body||(d.links||[]).length,nq=(d.quiz||[]).length,ok=eduQuizOk(me,k);
+    return `<button class="edu-dc${has?'':' empty'}" data-edoc="${k}"><b>${n}</b><span class="muted">${has?(nq?`퀴즈 ${nq}문제${nq&&ok&&eduIsTrainee(me)?' · 통과':''}`:'자료'):(adm?'비어 있음 · 눌러서 작성':'준비 중')}</span></button>`}).join('')}</div>`;
+}
+function eduOpenDoc(k){
+  const d=eduDoc(k),adm=amAdmin(),nq=(d.quiz||[]).length,ok=eduQuizOk(me,k);
+  const body=d.body?eduMd(d.body):'<p class="muted">아직 자료가 없습니다.</p>';
+  const links=(d.links||[]).length?`<div class="edu-links">${d.links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ›</a>`).join('')}</div>`:'';
+  openModal(`<h3 style="margin:0 0 12px">${esc(EDU_CAT_NAME[k])}</h3><div class="edu-body">${body}${links}</div>
+    <div class="row-actions" style="margin-top:16px">${nq?`<button class="btn" id="eduQz">${ok&&eduIsTrainee(me)?'퀴즈 다시 풀기':'퀴즈 풀기'} (${nq}문제)</button>`:''}${adm?`<button class="btn ghost" id="eduEd">자료 고치기</button>`:''}<button class="btn ghost" id="eduX">닫기</button></div>`,'wide');
+  $('eduX').onclick=closeModal;
+  if($('eduQz'))$('eduQz').onclick=()=>eduQuiz(k);
+  if($('eduEd'))$('eduEd').onclick=()=>eduEditDoc(k);
+}
+function eduQuiz(k,after){
+  const q=eduDoc(k).quiz||[];
+  openModal(`<h3 style="margin:0 0 4px">${esc(EDU_CAT_NAME[k])} 퀴즈</h3><p class="muted" style="margin:0 0 12px">모두 맞혀야 통과입니다.</p>
+    ${q.map(([qq,op],i)=>`<div class="edu-q"><b>${i+1}. ${esc(qq)}</b>${op.map((o,j)=>`<label><input type="radio" name="eq${i}" value="${j}"> ${esc(o)}</label>`).join('')}</div>`).join('')}
+    <div id="eduQr" class="muted" style="min-height:18px;margin-top:8px"></div>
+    <div class="row-actions" style="margin-top:12px"><button class="btn" id="eduQs">제출</button><button class="btn ghost" id="eduX">닫기</button></div>`,'mid');
+  $('eduX').onclick=closeModal;
+  $('eduQs').onclick=async()=>{
+    let n=0;const wrong=[];
+    q.forEach(([,,a],i)=>{const s=$('modalBox').querySelector(`input[name="eq${i}"]:checked`);if(s&&+s.value===a)n++;else wrong.push(i+1)});
+    $('modalBox').querySelectorAll('.edu-q').forEach((el,i)=>el.classList.toggle('bad',wrong.includes(i+1)));
+    const ok=n===q.length;
+    if(eduIsTrainee(me))try{await R(`edu/qres/${me}/${k}`).set({n,t:q.length,ok,at:Date.now()})}catch(e){}
+    if(!ok){$('eduQr').textContent=`${n} / ${q.length} 맞음 · 틀린 문제: ${wrong.join(', ')}번. 다시 풀어 보세요.`;return}
+    toast('통과했습니다.');
+    if(after)await after();
+    closeModal();
+  };
+}
+function eduEditDoc(k){
+  const d=eduDoc(k);
+  const qt=(d.quiz||[]).map(([q,o,a])=>q+' | '+o.join(' / ')+' | '+(a+1)).join('\n');
+  const lt=(d.links||[]).map(([t,u])=>t+' | '+u).join('\n');
+  openModal(`<h3 style="margin:0 0 12px">${esc(EDU_CAT_NAME[k])} 고치기</h3>
+    <label class="muted">내용 (## 제목, - 목록)</label><textarea class="inp ta" id="edB" rows="14" style="font-size:13px;line-height:1.6;height:auto;padding:10px">${esc(d.body)}</textarea>
+    <label class="muted">링크 (한 줄에 하나: 이름 | 주소)</label><textarea class="inp ta" id="edL" rows="3" style="font-size:13px;height:auto;padding:10px">${esc(lt)}</textarea>
+    <label class="muted">퀴즈 (한 줄에 하나: 문제 | 보기1 / 보기2 / 보기3 | 정답번호)</label><textarea class="inp ta" id="edQ" rows="6" style="font-size:13px;height:auto;padding:10px">${esc(qt)}</textarea>
+    <div id="edErr" class="muted" style="color:var(--red);min-height:16px"></div>
+    <div class="row-actions" style="margin-top:8px"><button class="btn" id="edS">저장</button>${EDU_DEF[k]?`<button class="btn ghost" id="edR">처음 내용으로</button>`:''}<button class="btn ghost" id="eduX">닫기</button></div>`,'wide');
+  $('eduX').onclick=closeModal;
+  if($('edR'))$('edR').onclick=async()=>{try{await R(`edu/docs/${k}`).set(null);toast('처음 내용으로 되돌렸습니다.');closeModal()}catch(e){$('edErr').textContent='저장하지 못했습니다: '+e.message}};
+  $('edS').onclick=async()=>{
+    const links=$('edL').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x.length>=2&&x[0]&&x[1]).map(x=>[x[0],x.slice(1).join('|')]);
+    const quiz=[];let bad=0;
+    $('edQ').value.split('\n').filter(l=>l.trim()).forEach((l,i)=>{const p=l.split('|').map(x=>x.trim());const o=(p[1]||'').split('/').map(x=>x.trim()).filter(Boolean);const a=parseInt(p[2],10)-1;
+      if(p.length<3||!p[0]||o.length<2||!(a>=0&&a<o.length))bad=bad||i+1;else quiz.push([p[0],o,a])});
+    if(bad){$('edErr').textContent=`퀴즈 ${bad}번째 줄 형식이 맞지 않습니다.`;return}
+    try{await R(`edu/docs/${k}`).set({body:$('edB').value,links,quiz,at:Date.now()});toast('저장했습니다.');closeModal()}catch(e){$('edErr').textContent='저장하지 못했습니다: '+e.message}
+  };
+}
+function eduEditPlan(d){
+  const it=eduDays()[d-1];
+  openModal(`<h3 style="margin:0 0 12px">${d}일차 항목 고치기</h3><label class="muted">한 줄에 한 항목</label>
+    <textarea class="inp ta" id="epT" rows="8" style="font-size:14px;line-height:1.7;height:auto;padding:10px">${esc(it.join('\n'))}</textarea>
+    <p class="muted">항목 순서를 바꾸면 이미 한 체크가 다른 항목으로 옮겨 보일 수 있습니다.</p>
+    <div class="row-actions"><button class="btn" id="epS">저장</button><button class="btn ghost" id="epR">처음 내용으로</button><button class="btn ghost" id="eduX">닫기</button></div>`,'mid');
+  $('eduX').onclick=closeModal;
+  $('epR').onclick=async()=>{try{await R(`edu/plan/${d}`).set(null);closeModal()}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+  $('epS').onclick=async()=>{const a=$('epT').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!a.length){toast('항목이 비어 있습니다.');return}
+    try{await R(`edu/plan/${d}`).set(a);toast('저장했습니다.');closeModal()}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+}
+function eduBind(v,adm){
+  v.querySelectorAll('[data-edoc]').forEach(b=>b.onclick=()=>eduOpenDoc(b.dataset.edoc));
+  v.querySelectorAll('[data-ewho]').forEach(b=>b.onclick=()=>{eduWho=b.dataset.ewho;eduDay=null;route()});
+  v.querySelectorAll('[data-ewk]').forEach(b=>b.onclick=()=>{eduDay=(+b.dataset.ewk-1)*5+1;route()});
+  v.querySelectorAll('[data-eday]').forEach(b=>b.onclick=()=>{eduDay=+b.dataset.eday;route()});
+  v.querySelectorAll('[data-eck]').forEach(b=>b.onclick=async()=>{
+    const id=eduWho,i=+b.dataset.eck,d=eduDay;
+    if(id!==me&&!adm)return;
+    const on=!eduChk(id,d,i),path=`edu/prog/${id}/${d}/${i}`;
+    const t=eduDays()[d-1][i],k=eduCatOf(t);
+    const save=async()=>{try{await R(path).set(on?Date.now():null)}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+    if(on&&id===me&&k&&/교육/.test(t)&&!eduQuizOk(me,k)){eduQuiz(k,save);return}
+    await save();
+  });
+  if($('eduAdd'))$('eduAdd').onclick=async()=>{const id=$('eduAddSel').value;if(!id)return;
+    try{await R(`edu/trainees/${id}`).set({start:todayStr(),by:me});eduWho=id;eduDay=null;toast('신입으로 지정했습니다.')}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+  if($('eduDel'))$('eduDel').onclick=async()=>{const m=S.members[eduWho]||{};if(!confirm(m.name+' 님 신입 지정을 해제할까요? 체크 기록은 남습니다.'))return;
+    try{await R(`edu/trainees/${eduWho}`).set(null);eduWho=null;eduDay=null}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+  if($('eduOk'))$('eduOk').onclick=async()=>{try{await R(`edu/ok/${eduWho}/${eduDay}`).set({at:Date.now(),by:me,memo:$('eduMemo').value.trim()||null})}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+  if($('eduOkDel'))$('eduOkDel').onclick=async ev=>{ev.preventDefault();try{await R(`edu/ok/${eduWho}/${eduDay}`).set(null)}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+  if($('eduPlanEd'))$('eduPlanEd').onclick=ev=>{ev.preventDefault();eduEditPlan(eduDay)};
+}
+// 홈: 신입이면 오늘 할 교육 카드를 맨 위에
+(function(){const base=RENDER.home;RENDER.home=function(v){base(v);
+  if(!eduIsTrainee(me))return;
+  const d=eduCurDay(me),p=eduProg(me);if(p.a>=p.t)return;
+  const left=eduDays()[d-1].filter((_,i)=>!eduChk(me,d,i)).length;
+  const c=document.createElement('div');c.className='card edu-home';
+  c.innerHTML=`<div><b>신입교육 ${d}일차</b><span class="muted">남은 항목 ${left}개 · 전체 ${p.p}%</span></div><button class="btn sm">열기</button>`;
+  c.onclick=()=>{eduTab='list';eduDay=null;location.hash='edu'};
+  const hero=v.querySelector('.hm-hero');if(hero&&hero.nextSibling)hero.parentNode.insertBefore(c,hero.nextSibling);else v.prepend(c);
+}})();
 // 견적서: 업무일지의 '수강료 견적서·비교표' 그대로 (견적서 작성 · 비교표 · 동의서). 다른 화면 갔다 와도 작성 중인 내용 유지
 const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};
 // ── 업무 (예전 업무일지): 인트라넷 자료는 회사 PC에 열어 둔 인트라넷 창을 거쳐서 가져옴 ──
