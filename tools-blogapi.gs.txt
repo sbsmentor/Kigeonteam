@@ -13,7 +13,7 @@ function doGet(e) {
     else if (p.clipdbg) out = clipDbg(p.clipdbg);
     else if (p.kin) out = kinDay(p.kin);
     else if (p.news) out = newsAll();
-    else if (p.pushq) out = { r: pushQ_() };
+    else if (p.pushq) { if (p.pushq === 'sbw') { FB = 'https://kigeonteam-default-rtdb.firebaseio.com/sbw'; SITE = 'https://sbsmentor.github.io/Kigeonteam/sbw/'; } out = { r: pushQ_() }; }
     else out = { error: 'url 또는 blog 를 넣어 주세요' };
   } catch (err) { out = { error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
@@ -232,7 +232,7 @@ function pushQ_() {
     keys.forEach(function (k) { var x = q[k] || {}; if (Date.now() - (x.at || 0) > 3600000) return;
       (x.to || []).forEach(function (mid) { var toks = push[mid] || {};
         Object.keys(toks).forEach(function (tkey) { var t = (toks[tkey] || {}).t; if (!t) return;
-          var res = sendFcm_(t, x.title || '일정 등록', x.body || '', 'new|' + k, false, tk, x.go || ''); n++;
+          var res = sendFcm_(t, x.title || '일정 등록', x.body || '', 'new|' + k, false, tk, x.go || '', x.hash || ''); n++;
           if (res === 'gone') { var o = {}; o[tkey] = null; fbPatch_('/push/' + mid, o, tk); } }); }); });
     return 'sent ' + n;
   } finally { lock.releaseLock(); }
@@ -296,7 +296,50 @@ function remind_(tk, today, nowM, cal, members, push, sent, mark, admins) {
     Object.keys(by).forEach(function (mid) { if (active.indexOf(mid) < 0) return; var L = by[mid].sort(function (a, b) { return (a.time || '') < (b.time || '') ? -1 : 1; });
       send(mid, '오늘 결과 미입력 ' + L.length + '건', L.map(function (e) { return (e.name || '') + (e.time ? ' ' + e.time : ''); }).join(' · '), 'res|' + today, '#consult'); });
   }
+  // 19:00~19:29 내일 상담·재상담인데 리마인드 카톡(복사하고 완료)을 아직 안 한 것 → 담당자 (노쇼 막기)
+  if (nowM >= 1140 && nowM < 1170 && !sent['rmd_' + today]) {
+    mark['rmd_' + today] = Date.now();
+    var tm = ymdAdd_(today, 1), tcal = calFor_(tm, tk), rb = {};
+    Object.keys(tcal).forEach(function (id) { var e = tcal[id] || {}; if (e.date !== tm || e.done || e.rmd || e.cs || ['상담', '재상담'].indexOf(e.type) < 0) return; (rb[e.owner] = rb[e.owner] || []).push(e); });
+    Object.keys(rb).forEach(function (mid) { if (active.indexOf(mid) < 0) return; var L = rb[mid].sort(function (a, b) { return (a.time || '99') < (b.time || '99') ? -1 : 1; });
+      send(mid, '내일 상담 리마인드 안 보냄 ' + L.length + '건', L.map(function (e) { return (e.time ? e.time + ' ' : '') + (e.name || ''); }).join(' · '), 'rmd|' + today, '#calendar'); });
+  }
+  // 월요일 09:00~09:29 지난주(월~일) 팀원별 요약 → 팀장
+  if (nowM >= 540 && nowM < 570 && Utilities.formatDate(new Date(today + 'T12:00:00+09:00'), 'Asia/Seoul', 'u') === '1' && !sent['wk_' + today]) {
+    mark['wk_' + today] = Date.now();
+    var wk = weekly_(tk, ymdAdd_(today, -7), ymdAdd_(today, -1), members, active, admins);
+    if (wk) admins.forEach(function (mid) { send(mid, wk.title, wk.body, 'wk|' + today, '#home'); });
+  }
   return n;
+}
+function ymdAdd_(d, k) { var t = new Date(d + 'T12:00:00+09:00'); t.setDate(t.getDate() + k); return Utilities.formatDate(t, 'Asia/Seoul', 'yyyy-MM-dd'); }
+var CAL_C_ = {};
+function calOfPid_(pid, tk) { if (!CAL_C_[FB + pid]) CAL_C_[FB + pid] = fbGet_('/cal/' + pid, tk) || {}; return CAL_C_[FB + pid]; }
+function pidsBetween_(a, b, tk) { var ps = fbGet_('/periods', tk) || {}; return Object.keys(ps).filter(function (k) { var p = ps[k] || {}; return p.start <= b && a <= p.end; }); }
+function calFor_(d, tk) { var o = {}; pidsBetween_(d, d, tk).forEach(function (pid) { var c = calOfPid_(pid, tk); Object.keys(c).forEach(function (id) { o[id] = c[id]; }); }); return o; }
+// 지난주 요약: 상담(방문)·등록(완납·COD)·총매출(신규+추가+회수, 환불 빼기 전)·출근보고 누락(평일, 휴무 제외)
+function weekly_(tk, from, to, members, active, admins) {
+  var all = {}; pidsBetween_(from, Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), tk).forEach(function (pid) { var c = calOfPid_(pid, tk); Object.keys(c).forEach(function (id) { all[id] = c[id]; }); });
+  var origin = function (e) { var cur = e, g = 0, last = null; while (cur && cur.link && g++ < 20) { last = cur.link; cur = all[cur.link]; } return cur ? last : null; };
+  var colGot = {}; Object.keys(all).forEach(function (id) { var e = all[id] || {}; if (e.type === '회수' && e.link && e.cs && e.cs.got) { var o = origin(e); if (o) colGot[o] = (colGot[o] || 0) + e.cs.got; } });
+  var st = {}; active.forEach(function (id) { st[id] = { c: 0, r: 0, m: 0, miss: 0 }; });
+  Object.keys(all).forEach(function (id) { var e = all[id] || {}, c = e.cs || {}, s = st[e.owner]; if (!s || !e.date || e.date < from || e.date > to) return;
+    if (e.type === '회수' && e.link) { s.m += c.got || 0; return; }
+    if (['상담', '재상담', '추가'].indexOf(e.type) < 0) return;
+    if (e.type !== '추가' && c.visit === '방문') s.c++;
+    if (c.result === '완납' || c.result === 'COD') s.r++;
+    var paid = c.result === '완납' ? (c.paid || c.amount || 0) : (c.result === 'COD' || c.result === '환불') ? (c.paid || 0) : 0;
+    s.m += Math.max(0, paid - (colGot[id] || 0)); });
+  for (var d = from; d <= to; d = ymdAdd_(d, 1)) { var w = Utilities.formatDate(new Date(d + 'T12:00:00+09:00'), 'Asia/Seoul', 'u'); if (w === '6' || w === '7') continue;
+    var day = fbGet_('/daily/' + d, tk) || {}, off = fbGet_('/off/' + d, tk) || {};
+    var anyAm = Object.keys(day).some(function (id) { return ((day[id] || {}).rep || {}).am; }); if (!anyAm) continue;   // 아무도 출근보고 안 한 평일 = 공휴일로 봄
+    active.forEach(function (id) { var m = members[id] || {}; if (admins.indexOf(id) >= 0 || (m.joined && m.joined > d) || (off[id] && off[id].kind)) return; if (!(((day[id] || {}).rep || {}).am)) st[id].miss++; }); }
+  var man = function (x) { return Math.round(x / 10000).toLocaleString() + '만'; }, T = { c: 0, r: 0, m: 0 };
+  var lines = active.map(function (id) { var s = st[id], m = members[id] || {}; T.c += s.c; T.r += s.r; T.m += s.m;
+    return (m.name || '') + ' 상담' + s.c + '·등록' + s.r + '·' + man(s.m) + (admins.indexOf(id) < 0 ? '·누락' + s.miss : ''); });
+  if (!lines.length) return null;
+  var md = function (x) { return +x.slice(5, 7) + '/' + +x.slice(8); };
+  return { title: '지난주 요약 ' + md(from) + '~' + md(to) + ' · 총매출 ' + man(T.m), body: '팀 상담' + T.c + '·등록' + T.r + '\n' + lines.join('\n') };
 }
 function sendFcm_(token, title, body, tag, sticky, tk, go, hash) {
   var link = SITE + (go ? '?ev=' + encodeURIComponent(go) : '') + (hash || '#calendar');   // 누르면 그 일정(학생) 열기

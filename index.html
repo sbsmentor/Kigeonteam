@@ -222,6 +222,11 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:34px;font-weight:900;letter-spacing:-1px;margin:4px 0 10px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
 .hm-bar{height:10px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-bottom:8px}.hm-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84d,#ffb020);border-radius:8px}
 .hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cl{margin-top:14px}.cl h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 10px}.cl h3 em{font-style:normal;background:#e8f3ff;color:#1b64da;border-radius:999px;padding:1px 9px;font-size:13px}.cl h3 .muted{margin-left:auto;font-size:12px;font-weight:500}
+.cl-l{display:flex;flex-direction:column;max-height:420px;overflow:auto}.cl-r{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line,#eef0f3)}.cl-r:first-child{border-top:0}
+.cl-t{width:46px;flex:none;font-size:13.5px;color:#4e5968}.cl-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cl-m span{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-m i{font-style:normal;font-weight:700}.cl-m em{font-style:normal;font-size:12px;color:#8b95a1}
+.cl-c{flex:none;width:44px;height:44px;border-radius:50%;background:#e9f9f1;display:flex;align-items:center;justify-content:center;font-size:20px;text-decoration:none}.cl-c.off{background:#f2f4f6;color:#b0b8c1;font-size:14px}
+.cl-a{display:flex;gap:6px;flex:none}.cl-r.ask{background:#fff8e6;border-radius:10px;padding-left:8px;padding-right:8px}.cl-r.done{opacity:.5}.cl-u{flex:none;border:0;background:#f2f4f6;border-radius:50%;width:34px;height:34px;cursor:pointer}
 .hm-kc{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(25,31,40,.05);font:inherit;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s}
 .hm-kc:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(25,31,40,.10);border-color:#c9d6ee}.hm-kc>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ico{display:inline-block;vertical-align:-3px;flex:none}#nav a .ico{margin-right:4px;opacity:.85}#pageTitle .ico{vertical-align:-3px;margin-right:2px}.hm-ic .ico{color:var(--ic)}.hm-go button i .ico{color:#3182f6}
@@ -915,7 +920,8 @@ function buildMenu(){
 }
 function route(){
   try{routeWatch()}catch(_){}
-  const id=(location.hash||'#'+homePage()).slice(1);
+  let id=(location.hash||'#'+homePage()).slice(1);
+  if(id.includes(':')){const [pg,tb]=id.split(':');if(tb)workTab=tb;id=pg;try{history.replaceState(null,'','#'+pg)}catch(_){}}   // 알림 링크 '#work:pgPdb' → 업무 › 개인DB 탭
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
   if(page.id==='dashboard'&&curPage!=='dashboard')dashPid=null;
@@ -1397,8 +1403,9 @@ const hmNm=n=>String(n||'').replace(/\d+$/,'').trim();
 async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.nct&&HM.nct.d===t&&Date.now()-HM.nct.at<5*60000)return;HM.ing.nct=1;
   try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
-    const n=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}).length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
-    HM.nct={d:t,n,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update({nct:n,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
+    const F=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}),n=F.length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
+    const nl=F.slice(0,60).map(x=>({no:String(x.inquiry_no),n:inqDec(x.name||'').trim(),p:x.cellphone||'',s:inqDec(x.desired_department||'').replace(/학과$/,''),r:inqDec(x.result_name||''),tm:String(x.counsel_datetime||'').slice(11,16)}));
+    HM.nct={d:t,n,L:nl,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update({nct:n,nctL:nl,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
   catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
 async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
   try{const g=await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02',placeNo:'',domainGrpNo:'',domainGubun:'',url:''});const D=new Map();((g&&g.list)||[]).forEach(x=>{if(hmNm(x.user_name)===nm&&!D.has(x.domain_no))D.set(x.domain_no,x.url)});
@@ -1425,9 +1432,30 @@ async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS
   catch(e){if(!NEWS||!NEWS.game)NEWS={err:'뉴스를 불러오지 못했습니다.'}}
   finally{newsIng=false;const el=$('hmNews');if(el){el.innerHTML=newsHtml();newsBind()}}}
 setInterval(()=>{if(curPage==='home')newsLoad()},5*60000);
+// ══ 오늘 전화할 사람: 오늘 일정(상담·회수·추가) · 다음컨택 DB · 연락할 수강생을 시간순 한 목록으로. 📞 누르면 전화, 돌아오면 통화/부재 ══
+let CALL_PEND=null;try{CALL_PEND=sessionStorage.getItem('kg_callp')}catch(_){}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CALL_PEND&&curPage==='home')route()});
+const telHref=p=>{const d=String(p||'').replace(/[^0-9]/g,'');return d.length>=9&&!/\*/.test(p)?'tel:'+d:''};
+function callItems(t,ev,saved,due){const L=[];
+  ev.forEach(([eid,e])=>{if(e.done||!['상담','재상담','회수','추가'].includes(e.type))return;L.push({k:'e_'+eid,tm:e.time||'',n:e.name||'',s:evSubj(e),tag:e.type,p:e.phone||''})});
+  const nl=(HM.nct&&HM.nct.d===t&&HM.nct.L)||saved.nctL||[];nl.forEach(x=>L.push({k:'d_'+x.no,tm:x.tm||'',n:x.n,s:x.s,tag:'다음컨택'+(x.r?' · '+x.r:''),p:x.p}));
+  const dl=(due&&due.L)||saved.dueL||[];dl.forEach(x=>L.push({k:'s_'+x.no,tm:'',n:x.n,s:x.c||'',tag:'수강생 연락',p:x.p}));
+  const seen=new Set();return L.filter(x=>{const id=x.n+'|'+String(x.p).replace(/\D/g,'');if(x.n&&seen.has(id))return false;seen.add(id);return true})
+    .sort((a,b)=>(a.tm||'99:99').localeCompare(b.tm||'99:99'))}
+function callCard(t,ev,saved,due){const L=callItems(t,ev,saved,due);if(!L.length)return '';
+  const R0=((((S.daily||{})[t]||{})[me]||{}).call)||{},left=L.filter(x=>!R0[x.k]),done=L.filter(x=>R0[x.k]);
+  const row=x=>{const r=R0[x.k],h=telHref(x.p),ask=!r&&CALL_PEND===x.k;
+    return `<div class="cl-r${r?' done':''}${ask?' ask':''}"><b class="cl-t">${esc(x.tm||'—')}</b><div class="cl-m"><span><i>${esc(x.n||'(이름 없음)')}</i>${x.s?` · ${esc(x.s)}`:''}</span><em>${esc(x.tag)}${r?` · ${r.r==='통화'?'✓ 통화함':'부재'}`:''}</em></div>
+      ${ask?`<div class="cl-a"><button class="btn sm" data-clr="통화" data-k="${esc(x.k)}">통화함</button><button class="btn ghost sm" data-clr="부재" data-k="${esc(x.k)}">부재</button></div>`:r?`<button class="cl-u" data-clu="${esc(x.k)}" title="되돌리기">↺</button>`:h?`<a class="cl-c" href="${h}" data-clk="${esc(x.k)}" aria-label="전화">📞</a>`:'<span class="cl-c off" title="번호 없음">—</span>'}</div>`};
+  return `<div class="card cl"><h3>오늘 전화할 사람 <em>${left.length}</em><span class="muted">${done.length?`완료 ${done.length}`:'📞 누르면 바로 전화'}</span></h3><div class="cl-l">${left.map(row).join('')}${done.map(row).join('')}</div></div>`}
+function bindCall(v){const t=todayStr();
+  v.querySelectorAll('[data-clk]').forEach(a=>a.addEventListener('click',()=>{CALL_PEND=a.dataset.clk;try{sessionStorage.setItem('kg_callp',CALL_PEND)}catch(_){}setTimeout(()=>{if(curPage==='home')route()},800)}));
+  v.querySelectorAll('[data-clr]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k;CALL_PEND=null;try{sessionStorage.removeItem('kg_callp')}catch(_){}
+    try{await R(`daily/${t}/${me}/call/${k}`).set({r:b.dataset.clr,at:Date.now()})}catch(e){toast('저장하지 못했습니다: '+e.message)}route()});
+  v.querySelectorAll('[data-clu]').forEach(b=>b.onclick=async()=>{try{await R(`daily/${t}/${me}/call/${b.dataset.clu}`).set(null)}catch(_){}route()})}
 RENDER.home=function(v){
   const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);ensureDaily(addD(t,-1));if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
-  const due=hmDue(t);if(due){const cur=((((S.daily||{})[t]||{})[me]||{}).hm||{}).due;if(cur!==due.n)try{R(`daily/${t}/${me}/hm/due`).set(due.n).catch(()=>{})}catch(_){}}
+  const due=hmDue(t);if(due){const H0=((((S.daily||{})[t]||{})[me]||{}).hm||{});if(H0.due!==due.n||(due.L&&JSON.stringify(H0.dueL||[])!==JSON.stringify(due.L)))try{R(`daily/${t}/${me}/hm`).update({due:due.n,dueL:due.L||null}).catch(()=>{})}catch(_){}}
   const ev=hmEvents(t,me),left=ev.filter(([,e])=>!e.done).length,rep=hmRep(t,me);
   const row=pid?(periodRows(pid).find(r=>r.id===me)):null,net=row?row.c.net:0,tg=row?row.target:0,rate=tg>0?net/tg*100:0;
   const dleft=p?Math.round((new Date(p.end)-new Date(t))/864e5):null;
@@ -1457,6 +1485,7 @@ RENDER.home=function(v){
         return `<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div style="min-width:0"><small>팀원 보고 누락</small><b class="${n?'red':''}">${n}<em>건</em></b>${miss.length?`<div class="hm-miss">${miss.map(([nm,L])=>`<span><i>${esc(nm)}</i>${L.join(' · ')}</span>`).join('')}</div>`:'<span>모두 보고함</span>'}</div></button>`})()
       :`<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>`}
     </div>
+    ${callCard(t,ev,savedHm,due)}
     <div class="hm-r2">
       <div class="card hm-ev"><h3>오늘 일정 <span class="muted">누르면 열림</span></h3>${ev.length?ev.map(([eid,e,ep])=>{const c=ETYPES[e.type]||ETYPES['교육']||['#f2f4f6','#4e5968'];return `<div class="hm-e${e.done?' done':''}" data-hev="${eid}" data-hpid="${ep}" style="--c:${c[1]}"><b>${esc(e.time||'미정')}</b><span class="tg" style="background:${c[0]};color:${c[1]}">${esc(e.type||'')}</span><span class="nm">${esc(e.name||'')}</span>${e.memo?`<span class="mm">${esc(e.memo)}</span>`:''}${e.done?'<span class="dn">완료</span>':''}</div>`}).join(''):'<div class="hm-empty">오늘 잡힌 일정이 없습니다.<br><b>지금 전화 돌려서 하나 만들자.</b></div>'}</div>
       <div class="hm-side">
@@ -1476,7 +1505,7 @@ RENDER.home=function(v){
   </div>`;
   newsBind();newsLoad();
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
-  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>openEvent(el.dataset.hev,null,el.dataset.hpid));
+  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>openEvent(el.dataset.hev,null,el.dataset.hpid));bindCall(v);
 };
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
 
@@ -2189,7 +2218,7 @@ function notifyNewEv(list){try{const L=(list||[]).filter(e=>e&&e.owner&&!isAdmin
   const now=Date.now(),u={};L.slice(0,20).forEach((e,i)=>{const to=Object.keys(S.members||{}).filter(id=>id!==e.owner&&(S.members[id]||{}).active!==false&&isAdmin(id));if(!to.length)return;
     const d=new Date(e.date+'T00:00:00'),n=(S.members[e.owner]||{}).name||'';
     u['pushQ/'+R('pushQ').push().key]={at:now+i,to,go:e._go||'',title:`${n} - 일정 등록`,body:`${+e.date.slice(5,7)}/${+e.date.slice(8)}(${DOW_K[d.getDay()]})${e.time?' '+e.time:''} ${[evSubj(e),e.type].filter(Boolean).join(' ')} · ${e.name||''}`.trim()}});
-  if(!Object.keys(u).length)return;db.ref(ROOT).update(u).then(()=>{const api=blogApi;if(api)fetch(api+'?pushq=1',{mode:'no-cors'}).catch(()=>{})}).catch(()=>{})}catch(_){}}
+  if(!Object.keys(u).length)return;db.ref(ROOT).update(u).then(()=>{const api=blogApi;if(api)fetch(api+'?pushq='+(ROOT==='team5'?1:ROOT),{mode:'no-cors'}).catch(()=>{})}).catch(()=>{})}catch(_){}}
 // 알림 제목: '김기은 - 게임원화 상담' (과목은 메모 첫 칸에서 하나만, '학과' 뗌)
 const evSubj=e=>{const ty=e.type||'';for(const p of String(e.memo||'').split(/\s*[·,/(]\s*/)){const x=p.replace(/학과$/,'').replace(/^게임프로그램$/,'게임프로그래밍').trim();if(x&&x!==ty&&!/회수|^\d|메인/.test(x))return x}return ''};
 const evPushTitle=e=>`${e.name||''} - ${evSubj(e)||e.type||'일정'}`;   // 예: 차이슬 - 웹툰
@@ -3766,6 +3795,27 @@ async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inq
   }catch(e){inqMsg='인트라넷 상담 연동 실패: '+e.message}
   finally{inqBusy=false;if(curPage==='calendar')route()}}
 window.addEventListener('kgw',()=>{if(window.KGW.ready&&Date.now()-inqAt>60000)inqSync()});
+// ── 개인DB 즉시 알림: 회사 PC(팀장)가 5분마다 최근 이틀 문의DB에서 담당 [강남개인]·[강남추천] 새 건을 찾아 담당자·팀장 휴대폰으로 보냄 ──
+let pdbBusy=0;
+async function pdbWatch(){const K=window.KGW;if(pdbBusy||!K||!K.ready||!me||!amAdmin())return;pdbBusy=1;
+  try{const t=todayStr(),team=membersOn(t),byName={};team.forEach(([id,m])=>byName[m.name]=id);
+    const body={siteCode:'02',placeNo:6,dateType:'01',startDate:addD(t,-1)+' 00:00:00',endDate:t+' 23:59:59',domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y',page:1,length:500};
+    const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.fromSnap)return;
+    const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')return;
+    const L=((j.data&&j.data.list)||[]).filter(x=>/\[강남(개인|추천)\]/.test(inqDec(x.manager||'')));
+    const seen=(await R('pdbSeen').get()).val()||{},first=!Object.keys(seen).length,u={},q={},now=Date.now();
+    L.forEach(x=>{const no=String(x.inquiry_no);if(seen[no])return;u['pdbSeen/'+no]=now;if(first)return;   // 처음 켤 때는 이미 있던 건 알림 없이 기록만
+      const who=byName[inqNm(x.mentor_name2)||inqNm(x.mentor_name1)];if(!who)return;
+      const kind=/추천/.test(inqDec(x.manager))?'추천DB':'개인DB',subj=inqDec(x.desired_department||'').replace(/학과$/,'');
+      const to=[who,...Object.keys(S.members||{}).filter(id=>id!==who&&(S.members[id]||{}).active!==false&&isAdmin(id))];
+      q['pushQ/'+R('pushQ').push().key]={at:now,to,hash:'#work:pgPdb',title:`${kind} 들어옴 - ${(S.members[who]||{}).name||''}`,body:`${inqDec(x.name||'').trim()}${subj?' · '+subj:''} · 바로 전화하세요`}});
+    // 이틀 지난 기록은 정리
+    Object.entries(seen).forEach(([k,v])=>{if(now-v>3*864e5)u['pdbSeen/'+k]=null});
+    if(Object.keys(u).length)await db.ref(ROOT).update(u);
+    if(Object.keys(q).length){await db.ref(ROOT).update(q);if(blogApi)fetch(blogApi+'?pushq='+(ROOT==='team5'?1:ROOT),{mode:'no-cors'}).catch(()=>{})}
+  }catch(e){}finally{pdbBusy=0}}
+window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(pdbWatch,15000)});
+setInterval(()=>{if(window.KGW&&window.KGW.ready)pdbWatch()},5*60000);
 setInterval(()=>{if(window.KGW.ready)inqSync()},10*60000);
 if(window.opener)window.KGW.hello(window.opener);
 if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)};setTimeout(kh,200);setTimeout(kh,1200);setInterval(kh,4000);document.documentElement.classList.add('kgframed')}
@@ -4026,7 +4076,10 @@ function drawCsForm(pid,id){
   if($('repCopy'))$('repCopy').onclick=async()=>{keep();const t=repText(e,d);try{await navigator.clipboard.writeText(t);toast('보고를 복사했습니다.')}catch(er){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('보고를 복사했습니다.')}catch(_){$('csErr').textContent='복사하지 못했습니다.'}ta.remove()}};
   if($('csCancel'))$('csCancel').onclick=()=>{csOpen=null;csDraft=null;route()};
   if($('csDel'))$('csDel').onclick=async()=>{if(await deleteEvent(pid,id,$('csErr'))){csOpen=null;csDraft=null;route()}};
-  if($('csSave'))$('csSave').onclick=async()=>{keep();try{await saveCs(pid,id,e,d);csOpen=null;csDraft=null;route();toast('저장했습니다.')}catch(er){$('csErr').textContent=er.message}};
+  if($('csSave'))$('csSave').onclick=async()=>{keep();
+    // 결과(완납·COD·미등록)를 넣고 저장하면 카톡 [상담 결과 보고]도 같이 복사 — 저장 한 번으로 매출 리스트·퇴근보고(자동)·카톡 보고까지
+    let cp=null;if(d.visit==='방문'&&d.result&&own){try{cp=navigator.clipboard.writeText(repText(e,d)).then(()=>1,()=>0)}catch(_){cp=null}}
+    try{await saveCs(pid,id,e,d);const ok=cp?await cp:0;csOpen=null;csDraft=null;route();toast(ok?'저장했습니다. 상담 결과 보고를 복사했으니 카톡에 붙여넣으세요.':'저장했습니다.')}catch(er){$('csErr').textContent=er.message}};
 }
 function resText(c){if(!c.result)return '';if(c.result==='COD')return c.amount?`COD(${won(c.paid||0)}/${won(Math.max(0,(c.amount||0)-(c.paid||0)))})`:'COD';return c.result}
 function repText(e,c){const dd=c.colDate?c.colDate.slice(5).replace('-','.'):'';
@@ -4371,7 +4424,7 @@ async function openEvFromNoti(go){try{const [pid,id]=String(go||'').split('/');i
   if(location.hash!=='#calendar')location.hash='#calendar';const e=(S.cal[pid]||{})[id];if(!e)return toast('일정을 찾지 못했습니다 (지워졌을 수 있음)');
   selPeriod=pid;setTimeout(()=>openEvent(id,e.date,pid),300)}catch(_){}}
 (()=>{try{const q=new URLSearchParams(location.search).get('ev');if(q){history.replaceState(null,'',location.pathname+(location.hash||'#calendar'));openEvFromNoti(q)}}catch(_){}})();
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.t==='openEv'){try{const q=new URL(d.url).searchParams.get('ev');if(q)openEvFromNoti(q)}catch(_){}}});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.t==='openEv'){try{const U=new URL(d.url),q=U.searchParams.get('ev');if(q)openEvFromNoti(q);else if(U.hash&&U.hash!==location.hash)location.hash=U.hash}catch(_){}}});
 // ── 오류 자동 기록: 화면 오류·멈춤(같은 화면을 2초에 40번 넘게 다시 그림)을 errLog/날짜 에 저장 → 관리 › 오류 기록 ──
 const ERR_SEEN=new Set();
 function logErr(msg,stack,src){try{msg=String(msg||'');if(!db||!me||!msg||msg==='Script error.'||/ResizeObserver/.test(msg))return;const k=msg.slice(0,120);if(ERR_SEEN.has(k)||ERR_SEEN.size>15)return;ERR_SEEN.add(k);

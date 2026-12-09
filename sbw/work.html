@@ -3048,7 +3048,7 @@ async function cLoad(spec){ if(CLOADING) return;
       catch(e){ if(STOP) throw e; s.checked=true; s.err=e.message||'확인 실패'; }
       k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall(); }
     drawCall(); const H=hLoad(), V=CS.filter(s=>!H.has(String(s.no)));
-    if(!spec.search&&spec.who==='me'){ try{ P.localStorage.setItem('sbw_kn_home_due',JSON.stringify({d:ymd(new Date()),who:ME().name,n:V.filter(isDue).length,at:Date.now()})); }catch(_){} }   // 홈 '오늘 연락할 수강생'
+    if(!spec.search&&spec.who==='me'){ try{ P.localStorage.setItem('sbw_kn_home_due',JSON.stringify({d:ymd(new Date()),who:ME().name,n:V.filter(isDue).length,L:V.filter(isDue).slice(0,40).map(s2=>({no:String(s2.no),n:s2.name,p:s2.phone||'',c:s2.dept||s2.course||''})),at:Date.now()})); }catch(_){} }   // 홈 '오늘 연락할 수강생'
     if(!spec.search){ try{ if(KWIN.snapSave) KWIN.snapSave('stu_'+spec.who,{list:stuSlim(CS)}); }catch(_){} }
     cSt(spec.search?`검색 결과 ${CS.length}명`:`${spec.who==='me'?'내':spec.who==='team'?'팀 전체':spec.who} 담당 학생 ${V.length}명${H.size?` (종강으로 옮김 ${CS.length-V.length}명)`:''} · 오늘 연락 ${V.filter(isDue).length}명`);
   }catch(e){ cSt('불러오기 실패: '+(e.message||e),1); }
