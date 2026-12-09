@@ -38,6 +38,18 @@ input,select{font-family:inherit;font-size:14px}
 .edu-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.edu-dc{cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px;box-shadow:0 4px 14px rgba(25,31,40,.05)}.edu-dc:hover{border-color:var(--blue)}.edu-dc.edu-none b{color:var(--sub)}
 .edu-body{max-height:60vh;overflow:auto;font-size:14px;line-height:1.65}.edu-body h4{margin:16px 0 6px;font-size:15px}.edu-body h4:first-child{margin-top:0}.edu-body ul{margin:0;padding-left:18px}.edu-body p{margin:4px 0}.edu-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.edu-links a{background:var(--sky);color:var(--blue);font-weight:700;font-size:13px;border-radius:9px;padding:8px 12px;text-decoration:none}
 .edu-q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.edu-q b{display:block;margin-bottom:6px;font-size:14px}.edu-q label{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;cursor:pointer}.edu-q.bad{border-color:#f3c4c6;background:#fff6f6}
+.edu-sh{margin:22px 0 4px;font-size:16px}.edu-sh+p{margin:0 0 10px}
+.es{max-width:1100px}.es-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}.es-hd h2{margin:4px 0 4px;font-size:24px}.es-hd p{margin:0}
+.es-blk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-top:14px;box-shadow:0 4px 14px rgba(25,31,40,.04)}
+.es-eb{font-size:12.5px;font-weight:700;color:var(--blue2);letter-spacing:.5px}.es-blk h3{margin:4px 0 12px;font-size:19px}
+.es-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.es-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fafbfc}.es-card .t{font-size:12.5px;font-weight:700;color:var(--blue2)}.es-card b{display:block;margin:3px 0 5px;font-size:15px}.es-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--sub2);white-space:pre-line}
+.es-note{margin-top:12px;background:#f3f1ff;border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.6;color:#3a3486}
+.es-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.es-tbl th{background:var(--navy);color:#fff;text-align:left;padding:9px 11px;font-weight:700}.es-tbl td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}.es-tbl td:first-child{font-weight:700;white-space:nowrap}.es-tw{overflow-x:auto}
+.es-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.es-col .lb{display:inline-block;background:#ece9ff;color:#3a3486;font-weight:700;font-size:12.5px;border-radius:99px;padding:3px 11px;margin-bottom:6px}.es-st{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55}.es-st b{flex:none;width:58px;color:var(--blue2)}
+.es-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.es-fig{margin:0}.es-fig .ph{width:100%;aspect-ratio:4/3;border:1px solid var(--line);border-radius:12px;background:#f5f6f8;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}.es-fig img{width:100%;height:100%;object-fit:contain}.es-fig b{display:block;margin-top:6px;font-size:14px}.es-fig span{font-size:13px;color:var(--sub2)}
+.es-pdfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.es-pdf{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}.es-pdf b{font-size:15px}.es-pdf span{font-size:13px;color:var(--sub2)}.es-pdf .row-actions{margin-top:4px}
+.es-pdfbtn{margin-top:10px}.es-zoom img{max-width:100%;max-height:75vh;display:block;margin:0 auto}
+@media(max-width:760px){.es-blk{padding:16px}.es-hd h2{font-size:20px}.es-imgs{grid-template-columns:1fr 1fr}}
 .edu-home{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;border-color:#cfe0ff;background:#f5f9ff}.edu-home b{display:block;font-size:16px;margin-bottom:2px}
 @media(max-width:760px){.edu-tr{grid-template-columns:60px 1fr 36px 44px}.edu-tr .muted{display:none}.edu-docs{grid-template-columns:1fr 1fr}.edu-dc{padding:13px;font-size:14px}.edu-days button{font-size:12px;padding:8px 0}}
 
@@ -2552,6 +2564,81 @@ function eduMd(t){
   });
   if(ul)h+='</ul>';return h;
 }
+
+// ── 과목 교육자료: 내용·사진·커리큘럼 PDF는 암호화해서 저장소(edufiles/)에 두고, 로그인한 팀원만 Firebase에서 열쇠(edu/fkeys)를 받아 엶 ──
+const EDU_SUBJ=[['aw','게임아트웍','aw1'],['gw','게임원화'],['gg','게임그래픽'],['gp','게임기획'],['prog','게임프로그래밍'],['qa','게임QA'],['wt','웹툰'],['wn','웹소설'],['wtpd','웹툰PD'],['wnpd','웹소설PD']];
+let eduSubj=null;const eduKeyC={},eduCC={},eduUrlC={};
+async function eduKeyOf(kid){
+  if(eduKeyC[kid])return eduKeyC[kid];
+  const b=((eduData().fkeys)||{})[kid];if(!b)return null;
+  const raw=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+  return eduKeyC[kid]=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+}
+async function eduDec(path,kid){
+  const key=await eduKeyOf(kid);if(!key)throw new Error('열쇠 없음');
+  const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw new Error('파일을 받지 못했습니다 ('+r.status+')');
+  const buf=await r.arrayBuffer();
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},key,new Uint8Array(buf,12));
+}
+async function eduFileUrl(c,name,kid){
+  const f=(c.files||{})[name];if(!f)throw new Error('파일 없음');
+  if(eduUrlC[f.path])return eduUrlC[f.path];
+  const d=await eduDec(f.path,kid);
+  return eduUrlC[f.path]=URL.createObjectURL(new Blob([d],{type:f.type}));
+}
+function eduSubjCards(){
+  return `<h4 class="edu-sh">과목 교육자료</h4><p class="muted">과목별 수업 순서 · 수업 결과물 · 상담 때 확인할 점 · 반별 커리큘럼 PDF</p><div class="edu-docs">${EDU_SUBJ.map(([k,n,kid])=>`<div role="button" tabindex="0" class="edu-dc${kid?'':' edu-none'}" data-esubj="${k}"><b>${n}</b><span class="muted">${kid?'교육자료 · 커리큘럼 PDF':'준비 중'}</span></div>`).join('')}</div>`;
+}
+function eduSubjBind(v){
+  v.querySelectorAll('[data-esubj]').forEach(el=>{const go=()=>{const s=EDU_SUBJ.find(x=>x[0]===el.dataset.esubj);if(!s||!s[2]){toast('준비 중입니다.');return}eduSubj=s[0];eduTab='subj';route()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
+}
+function eduSubjRender(v){
+  const s=EDU_SUBJ.find(x=>x[0]===eduSubj);
+  if(!s){eduTab='docs';route();return}
+  const [k,n,kid]=s;
+  v.innerHTML=`<div class="es"><div class="es-top"><button class="btn sm ghost" id="esBack">‹ 교육자료</button></div><div id="esBody"><p class="muted">${esc(n)} 교육자료를 여는 중…</p></div></div>`;
+  $('esBack').onclick=()=>{eduTab='docs';eduSubj=null;route()};
+  const body=$('esBody');
+  if(!((eduData().fkeys)||{})[kid]){
+    body.innerHTML=amAdmin()?`<div class="es-blk"><h3>열쇠 등록이 필요합니다</h3><p class="muted">이 과목 자료를 여는 열쇠가 아직 등록되지 않았습니다. 받은 열쇠(${esc(kid)})를 붙여넣고 저장하면 팀원 모두 열 수 있습니다.</p><div class="dadd"><input class="inp" id="esKey" placeholder="열쇠 붙여넣기" style="flex:1"><button class="btn sm" id="esKeySave">저장</button></div></div>`:`<div class="es-blk"><p class="muted">아직 열 수 없습니다. 팀장이 자료 열쇠를 등록하면 열립니다.</p></div>`;
+    if($('esKeySave'))$('esKeySave').onclick=async()=>{const val=$('esKey').value.trim();if(!/^[A-Za-z0-9+/]{43}=$/.test(val)){toast('열쇠 형식이 맞지 않습니다.');return}
+      try{await R(`edu/fkeys/${kid}`).set(val);S.edu=S.edu||{};S.edu.fkeys=Object.assign({},S.edu.fkeys,{[kid]:val});toast('저장했습니다.');route()}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+    return;
+  }
+  (async()=>{
+    let c=eduCC[k];
+    try{if(!c){c=JSON.parse(new TextDecoder().decode(await eduDec(`edufiles/${k}/c.bin`,kid)));eduCC[k]=c}}
+    catch(e){body.innerHTML=`<div class="es-blk"><p class="muted">자료를 열지 못했습니다: ${esc(e.message)}</p></div>`;return}
+    if(curPage!=='edu'||eduSubj!==k||!document.body.contains(body))return;
+    const pdfBtn=f=>`<button class="btn sm ghost" data-espdf="${esc(f)}">커리큘럼 PDF 열기</button>`;
+    const blk=b=>{
+      let h=`<section class="es-blk"><div class="es-eb">${esc(b.eyebrow||'')}</div><h3>${esc(b.title||'')}</h3>`;
+      if(b.text)h+=`<p style="margin:0 0 12px;font-size:14px;line-height:1.65">${esc(b.text)}</p>`;
+      if(b.type==='cards')h+=`<div class="es-cards">${b.items.map(i=>`<div class="es-card"><div class="t">${esc(i.tag)}</div><b>${esc(i.h)}</b><p>${esc(i.p)}</p></div>`).join('')}</div>`;
+      if(b.type==='table')h+=`<div class="es-tw"><table class="es-tbl"><tr>${b.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+      if(b.type==='steps')h+=`<div class="es-cols">${b.cols.map(cl=>`<div class="es-col"><span class="lb">${esc(cl.label)}</span>${cl.steps.map(([a,t])=>`<div class="es-st"><b>${esc(a)}</b><span>${esc(t)}</span></div>`).join('')}</div>`).join('')}${(b.aside||[]).length?`<div class="es-col">${b.aside.map(i=>`<div class="es-card" style="margin-bottom:10px"><div class="t">${esc(i.tag)}</div><p>${esc(i.p)}</p></div>`).join('')}</div>`:''}</div>`;
+      if(b.type==='imgs')h+=`<div class="es-imgs">${b.items.map(i=>`<figure class="es-fig"><div class="ph" data-esimg="${esc(i.img)}" data-esalt="${esc(i.h)}"><span class="muted">불러오는 중…</span></div><b>${esc(i.h)}</b>${i.p?`<span>${esc(i.p)}</span>`:''}</figure>`).join('')}</div>`;
+      if(b.type==='pdfs')h+=`<div class="es-pdfs">${b.items.map(i=>`<div class="es-pdf"><b>${esc(i.h)}</b><span>${esc(i.p)}</span><div class="row-actions"><button class="btn sm" data-espdf="${esc(i.file)}">열기</button><button class="btn sm ghost" data-esdl="${esc(i.file)}" data-esname="${esc(c.title+' '+i.h)}.pdf">내려받기</button></div></div>`).join('')}</div>`;
+      if(b.note)h+=`<div class="es-note">${esc(b.note)}</div>`;
+      if(b.pdf)h+=`<div class="es-pdfbtn">${pdfBtn(b.pdf)}</div>`;
+      return h+'</section>';
+    };
+    body.innerHTML=`<div class="es-hd"><div class="es-eb">과목 교육자료 · 멘토 교육용</div><h2>${esc(c.title)}</h2><p class="muted">${esc(c.sub||'')}</p></div>${c.blocks.map(blk).join('')}<p class="muted" style="margin-top:14px;font-size:12.5px">출처: ${esc(c.src||'')}</p>`;
+    body.querySelectorAll('[data-esimg]').forEach(async el=>{
+      try{const u=await eduFileUrl(c,el.dataset.esimg,kid);el.innerHTML=`<img src="${u}" alt="${el.dataset.esalt}">`;el.onclick=()=>{openModal(`<div class="es-zoom"><img src="${u}" alt="${el.dataset.esalt}"></div><div class="row-actions" style="margin-top:12px"><button class="btn ghost" id="eduX">닫기</button></div>`,'wide');$('eduX').onclick=closeModal}}
+      catch(e){el.innerHTML='<span class="muted">사진을 열지 못했습니다</span>'}
+    });
+    body.querySelectorAll('[data-espdf]').forEach(b=>b.onclick=async()=>{
+      const w=window.open('','_blank');if(w)w.document.write('<p style="font-family:sans-serif;padding:20px">PDF 여는 중…</p>');
+      try{const u=await eduFileUrl(c,b.dataset.espdf,kid);if(w)w.location.href=u;else location.href=u}
+      catch(e){if(w)w.close();toast('PDF를 열지 못했습니다: '+e.message)}
+    });
+    body.querySelectorAll('[data-esdl]').forEach(b=>b.onclick=async()=>{
+      try{const u=await eduFileUrl(c,b.dataset.esdl,kid);const a=document.createElement('a');a.href=u;a.download=b.dataset.esname;document.body.appendChild(a);a.click();a.remove()}
+      catch(e){toast('내려받지 못했습니다: '+e.message)}
+    });
+  })();
+}
 RENDER.edu=function(v){
   const adm=amAdmin(),tr=eduTrainees();
   if(!eduWho||!S.members[eduWho]||!eduIsTrainee(eduWho))eduWho=eduIsTrainee(me)?me:(tr[0]||[])[0]||null;
@@ -2559,10 +2646,12 @@ RENDER.edu=function(v){
   if(!showList&&eduTab==='list')eduTab='docs';
   const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료']]);
   let h=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${eduTab===k?'on':''}" data-etab="${k}">${n}</button>`).join('')}</div>`;
-  if(eduTab==='docs')h+=eduDocsHtml();else h+=eduListHtml(adm,tr);
+  if(eduTab==='subj'){eduSubjRender(v);return}
+  if(eduTab==='docs')h+=eduDocsHtml()+eduSubjCards();else h+=eduListHtml(adm,tr);
   v.innerHTML=h;
   v.querySelectorAll('[data-etab]').forEach(b=>b.onclick=()=>{eduTab=b.dataset.etab;route()});
   eduBind(v,adm);
+  if(eduTab==='docs')eduSubjBind(v);
 };
 function eduListHtml(adm,tr){
   let h='';
