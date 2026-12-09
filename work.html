@@ -2069,7 +2069,7 @@ function ttTableHtml(cs,ws,we,DN){
   const start=cols.map(x=>{ const m={}; x.list.forEach(c=>{ const i=Math.max(0,Math.floor((mins(c.start_time)-H0)/30)); m[i]=c; }); return m; }), skip=cols.map(()=>0);
   for(let i=0;i<NS;i++){ const t=H0+i*30; h+=`<tr${t%60===0?' class="hr"':''}><th>${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</th>`;
     cols.forEach((x,j)=>{ if(skip[j]>0){ skip[j]--; return; } const c=start[j][i];
-      if(c){ const rs=mins(c.end_time)>=H1-30?NS-i:Math.max(1,Math.min(NS-i,Math.ceil((mins(c.end_time)-H0)/30)-i));   // 마지막(22:00)까지 하는 수업은 22:00 줄까지 칠함 skip[j]=rs-1; h+=cell(c,rs); } else h+='<td></td>'; });
+      if(c){ const rs=mins(c.end_time)>=H1-30?NS-i:Math.max(1,Math.min(NS-i,Math.ceil((mins(c.end_time)-H0)/30)-i)); skip[j]=rs-1; h+=cell(c,rs); } else h+='<td></td>'; });
     h+='</tr>'; }
   return h+'</tbody></table>'; }
 // 엑셀: 인트라넷 [엑셀]과 같은 방식 — 지금 화면에 보이는 시간표 표를 그대로 .xls(엑셀에서 열리는 표)로 저장
