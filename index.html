@@ -1513,7 +1513,7 @@ function rlModeTick(){const K=window.KGW;if(!me||!K)return;
   if(RLM_ON!==me){RLM_ON=me;R('relayAlive/'+me).on('value',x=>{RLM_A=x.val()||0;rlModeTick()},()=>{});R('relayUser/'+me).on('value',x=>{RLM_U=x.val()||'';rlModeTick()},()=>{});R('relayDev/'+me).on('value',x=>{RLM_D=x.val()||'';rlModeTick()},()=>{})}
   if(K.ext()||K.mode==='x'||(K.ready&&K.mode!=='r')||Date.now()-RL_SELF<5*60000||RLM_D===RL_DEV)return;   // 확장 있는 PC·직접 연결된 창·바로 그 회사 PC는 제외   // 이 창이 직접 연결돼 있거나 이 창이 바로 그 회사 PC
   const alive=RLM_A&&Date.now()-RLM_A<150000&&RLM_U;
-  if(alive&&!K.ready){K.mode='r';K.ready=true;K._user=RLM_U;const q=K.q||[];K.q=[];q.forEach(r=>{try{r()}catch(_){}});K.emit()}
+  if(alive&&!K.ready){K.mode='r';K.ready=true;K._user=RLM_U;const q=K.q||[];K.q=[];q.forEach(r=>{try{r()}catch(_){}});K._asked=0;try{if($('kgwOpen')&&!$('modal').classList.contains('hidden'))closeModal()}catch(_){}K.emit()}
   else if(!alive&&K.mode==='r'){K.ready=false;K.mode=null;K.emit()}}
 setInterval(rlModeTick,15000);setTimeout(rlModeTick,1500);setTimeout(rlModeTick,5000);
 
