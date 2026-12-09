@@ -2208,29 +2208,20 @@ function kdMsg(r){if(r)kdStat(r.state==='sent'?{st:'sent',sent:r.sent||0,sentAt:
 function kdAfter(r){if(r&&r.state==='queued'){if(!$('modal').classList.contains('hidden'))return;
   openModal(`<h3>업무도우미 로그인이 필요합니다</h3><p style="font-size:14px;line-height:1.7;color:var(--sub2);margin:10px 0">업무도우미 로그인이 풀려 있어서 바이럴 <b>${r.n}건</b>을 이 PC에 모아 두었습니다.<br>업무도우미에 로그인하는 순간 자동으로 '마케팅 활동'에 올라갑니다. (로그인은 12시간 유지)</p><div class="row-actions"><a class="btn" href="${KD_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center" id="kdGo">업무도우미 열어서 로그인</a><button class="btn ghost" id="mCancel">나중에</button></div>`);
   $('mCancel').onclick=closeModal;$('kdGo').onclick=()=>setTimeout(closeModal,300)}}
-// 사이트를 열어 두기만 해도: 최근 7일 내 바이럴 중 업무도우미에 아직 안 보낸 것을 자동으로 보냄 (열 때 + 10분마다)
-// → 팀장이 팀 전체를 불러와도, 팀원 PC에서 사이트가 열리면 팀원 본인 계정으로 올라감
-let kdAutoIng=false;
 // 내 PC의 업무도우미 연결 상태를 오늘 칸에 남김 → 팀장 바이럴 보고 화면에 팀원별로 보임
 function kdStat(o){if(!me||!db)return;const ds=document.documentElement.dataset;try{R(`daily/${todayStr()}/${me}/kd`).update(Object.assign({ext:ds.kgwExt?(ds.kgwExtVer||'2.1 이하'):'',at:Date.now()},o)).catch(()=>{})}catch(e){}}
-async function kdAuto(){const ds=document.documentElement.dataset;if(kdAutoIng||!me||!db)return;
-  if(!ds.kgwExt){kdStat({st:'noext'});return}if(verLow(ds.kgwExtVer||'0','2.4')){kdStat({st:'old'});return}
-  kdAutoIng=true;let sent=0,queued=0,last=null;
-  try{for(let i=0;i<7;i++){const d=addD(todayStr(),-i);let x=null;try{x=(await R(`daily/${d}/${me}/vir`).once('value')).val()}catch(e){}
-      if(!x)continue;S.daily=S.daily||{};S.daily[d]=S.daily[d]||{};S.daily[d][me]=Object.assign({},S.daily[d][me],{vir:x});
-      const sig=[...(x.blog||[]).map(o=>o&&o.url),...(x.sns||[]),...(x.kin||[])].filter(Boolean).sort().join(' '),k='kdDone_'+me+'_'+d;
-      let old='';try{old=localStorage.getItem(k)||''}catch(e){}if(!sig||sig===old)continue;
-      const r=await kdPush(d,me);if(!r){last={st:'noresp'};continue}last=r;if(r.state==='sent'){sent+=r.sent||0}else if(r.state==='queued'){queued=Math.max(queued,r.n||0)}else continue;
-      try{localStorage.setItem(k,sig)}catch(e){}}
-    if(!last)kdStat({st:'ok'});else if(last.st==='noresp')kdStat({st:'noresp'});else if(queued)kdStat({st:'queued',n:queued});else if(last.state==='sent')kdStat({st:'sent',sent,sentAt:Date.now()});else kdStat({st:last.state,who:last.who||''});
-    if(sent)toast(`바이럴 ${sent}건을 업무도우미에 자동으로 올렸습니다.`);else if(queued)toast('업무도우미 로그인이 풀려 있어 바이럴을 모아 두었습니다. 업무도우미에 로그인하면 자동으로 올라갑니다.')}
-  finally{kdAutoIng=false}}
-setTimeout(kdAuto,8000);setInterval(kdAuto,10*60000);
-// 팀장이 팀 전체를 불러오면 내 바이럴 칸이 바뀜 → 내 PC에서 바로 내 계정으로 올림 (최근 7일 내 바이럴을 실시간으로 지켜봄)
-let kdWatchOn=false;
-function kdWatch(){if(kdWatchOn||!me||!db)return;kdWatchOn=true;let tm=null;
-  for(let i=0;i<7;i++){const d=addD(todayStr(),-i);let first=true;R(`daily/${d}/${me}/vir`).on('value',()=>{if(first){first=false;return}clearTimeout(tm);tm=setTimeout(kdAuto,3000)})}}
-setInterval(()=>{if(!kdWatchOn)kdWatch()},5000);
+// [업로드하기]만 업무도우미에 올림. 팀장이 누르면 팀원 칸에 '올려 달라' 표시(kdReq)를 남기고, 팀원 PC가 그걸 보고 팀원 계정으로 올림
+async function kdDo(d){const ds=document.documentElement.dataset;if(!ds.kgwExt){kdStat({st:'noext'});return null}if(verLow(ds.kgwExtVer||'0','2.4')){kdStat({st:'old'});return null}
+  let x=null;try{x=(await R(`daily/${d}/${me}/vir`).once('value')).val()}catch(e){}
+  if(x){S.daily=S.daily||{};S.daily[d]=S.daily[d]||{};S.daily[d][me]=Object.assign({},S.daily[d][me],{vir:x})}
+  const r=await kdPush(d,me);if(!r){kdStat({st:x?'noresp':'ok'});return null}kdMsg(r);return r}
+let kdReqOn=false;
+function kdReqWatch(){if(kdReqOn||!me||!db)return;kdReqOn=true;const ds=document.documentElement.dataset;kdStat({st:!ds.kgwExt?'noext':verLow(ds.kgwExtVer||'0','2.4')?'old':'ok'});
+  for(let i=0;i<7;i++){const d=addD(todayStr(),-i),k='kdReqDone_'+me+'_'+d;
+    R(`daily/${d}/${me}/kdReq`).on('value',async s=>{const v=s.val();if(!v)return;let done=0;try{done=+localStorage.getItem(k)||0}catch(e){}if(v<=done)return;
+      try{localStorage.setItem(k,String(v))}catch(e){}const r=await kdDo(d);
+      if(r&&r.state==='sent')toast(`팀장 요청으로 ${md(d)} 바이럴 ${r.sent||0}건을 업무도우미에 올렸습니다.`);else if(r&&r.state==='queued')kdAfter(r)})}}
+setInterval(()=>{if(!kdReqOn)kdReqWatch()},3000);
 // 바이럴 보고 화면: 팀원별 업무도우미 자동 올리기 상태 (각자 PC가 오늘 남긴 기록)
 function kdLine(){const t=todayStr();ensureDaily(t);const hm=x=>{const d=new Date(x);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
   const row=([id,m])=>{const k=((((S.daily||{})[t]||{})[id]||{}).kd)||null;let s,c='';
@@ -2246,7 +2237,7 @@ async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=members
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
   try{for(const [k,[id,m]] of list.entries()){show(`${m.name} 불러오는 중… (${k+1}/${list.length})`);const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
       await virSave(d,id,virMerge(virOf(d,id),got))}
-    const kr=await kdPush(d,me);toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.${kdMsg(kr)}`);setTimeout(()=>kdAfter(kr),400)}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
+    toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
 function renderViral(v,tabH,d){
   const ms=membersOn(d),can=id=>(id===me||amAdmin())&&(S.members[id]||{}).active!==false;
   const tag=id=>`<span class="vname" style="--oc:${memCol(id)[1]}">${esc((S.members[id]||{}).name||'')}</span>`;
@@ -2271,15 +2262,17 @@ function renderViral(v,tabH,d){
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);virManual=null;route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);virManual=null;route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
   if($('virLoad'))$('virLoad').onclick=()=>virLoadAll(d,$('virLoad'));
-  if($('virUp'))$('virUp').onclick=async()=>{const b=$('virUp'),ds=document.documentElement.dataset;   // 내 바이럴 → 업무도우미 마케팅 활동
-    if(!ds.kgwExt){toast('이 PC에 인트라넷 자동연결 확장 프로그램이 없어 올릴 수 없습니다. 회사 PC에서 해 주세요.');return}
-    if(verLow(ds.kgwExtVer||'0','2.4')){extUpdateCheck();toast('확장 프로그램을 2.4로 바꾼 뒤 다시 눌러 주세요.');return}
-    const x=virOf(d,me)||{};if(!((x.blog||[]).length+(x.sns||[]).length+(x.kin||[]).length)){toast(`${md(d)} 내 바이럴이 없습니다. 먼저 불러오기나 작성으로 넣어 주세요.`);return}
-    b.disabled=true;b.textContent='올리는 중…';const r=await kdPush(d,me);b.disabled=false;b.textContent='업로드하기';
-    if(!r){toast('확장 프로그램 응답이 없습니다. chrome://extensions에서 확장을 새로고침(↻)한 뒤 다시 눌러 주세요.');return}
-    if(r.state==='queued'){kdAfter(r);return}
-    if(r.state==='sent'){toast(r.sent?`업무도우미에 ${md(d)} 바이럴 ${r.sent}건을 올렸습니다.${r.dup?` (이미 있던 ${r.dup}건 제외)`:''}`:`업무도우미엔 ${md(d)} 바이럴이 이미 다 올라가 있습니다.`);return}
-    toast(kdMsg(r).replace(/^ · /,'')||'올리지 못했습니다.')};
+  if($('virUp'))$('virUp').onclick=async()=>{const b=$('virUp'),ds=document.documentElement.dataset;   // 업무도우미에 올리기만 함 (불러오기와 따로)
+    const has=id=>{const x=virOf(d,id)||{};return (x.blog||[]).length+(x.sns||[]).length+(x.kin||[]).length>0};
+    const others=amAdmin()?membersOn(d).filter(([id])=>id!==me&&has(id)):[];
+    if(!has(me)&&!others.length){toast(`${md(d)} 올릴 바이럴이 없습니다. 먼저 불러오기나 작성으로 넣어 주세요.`);return}
+    b.disabled=true;b.textContent='올리는 중…';const msg=[];let mine=null;
+    if(others.length){const now=Date.now();for(const [id] of others){try{await R(`daily/${d}/${id}/kdReq`).set(now)}catch(e){}}msg.push(`팀원 ${others.map(([,m])=>m.name).join('·')} PC로 업로드 요청을 보냈습니다 (각자 계정으로 올라감)`)}
+    if(has(me)){if(!ds.kgwExt)msg.push('이 PC에 확장 프로그램이 없어 내 것은 못 올렸습니다');else if(verLow(ds.kgwExtVer||'0','2.4')){msg.push('확장 프로그램을 2.4로 바꿔야 내 것이 올라갑니다');extUpdateCheck()}
+      else{mine=await kdPush(d,me);if(!mine)msg.push('확장 프로그램 응답이 없습니다 (chrome://extensions에서 ↻)');else{kdMsg(mine);
+        if(mine.state==='sent')msg.unshift(mine.sent?`내 바이럴 ${mine.sent}건 올림${mine.dup?` (이미 있던 ${mine.dup}건 제외)`:''}`:'내 바이럴은 이미 다 올라가 있음');
+        else if(mine.state!=='queued')msg.unshift(kdMsg(mine).replace(/^ · /,''))}}}
+    b.disabled=false;b.textContent='업로드하기';if(msg.length)toast(msg.join(' · '));route();if(mine&&mine.state==='queued')setTimeout(()=>kdAfter(mine),300)};
   if($('virCopy'))$('virCopy').onclick=async()=>{const t=teamViralText(d);try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
     openModal(`<div class="cpdone"><div class="cpi">✓</div><h1>복사 완료</h1><p>${md(d)} 바이럴방 보고가 복사됐습니다.<br>바이럴방에 붙여 넣으세요.</p></div><div class="row-actions"><button class="btn" id="mCancel">확인</button></div>`);$('mCancel').onclick=closeModal;$('mCancel').focus()};
   v.querySelectorAll('[data-vman]').forEach(b=>b.onclick=()=>{const k=d+'|'+b.dataset.vman;virManual=virManual===k?null:k;route();const t=$('vmTxt');if(t)t.focus()});
@@ -2294,7 +2287,7 @@ function renderViral(v,tabH,d){
     if(!L.length){toast('링크를 넣어 주세요.');return}$('vmAdd').disabled=true;$('vmAdd').textContent='추가 중…';
     const add={blog:[],sns:[],kin:[]};
     if(f==='blog'){for(const u of L){let o={url:u,kw:'',chars:''};if(blogApi){try{const r=await fetch(blogApi+'?url='+encodeURIComponent(u)).then(x=>x.json());if(!r.error)o={url:r.url||u,kw:kwOf(r.title,r.keyword),chars:r.chars||''}}catch(e){}}add.blog.push(o)}}else add[f]=L;
-    try{await virSave(d,id,virMerge(virOf(d,id),add));virManual=null;const kr=await kdPush(d,id);toast('추가했습니다.'+kdMsg(kr));route();setTimeout(()=>kdAfter(kr),400)}catch(er){toast('저장하지 못했습니다: '+er.message)}};
+    try{await virSave(d,id,virMerge(virOf(d,id),add));virManual=null;toast('추가했습니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
 }
 // 블로그 글 키워드·글자수 자동 불러오기 (config/blogApi 주소가 있을 때만)
 let blogApi=null;const virAuto={};
@@ -2383,7 +2376,7 @@ function renderInbox(v,tabH,d){
   if($('virAll'))$('virAll').onclick=async()=>{const b=$('virAll');b.disabled=true;b.textContent='불러오는 중…';let n=0;
     try{for(const [id,m] of membersOn(d)){const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.K))continue;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
         const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}
-      const kr=await kdPush(d,me);toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.${kdMsg(kr)}`);setTimeout(()=>kdAfter(kr),400)}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
+      toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
   if($('tamCopy'))$('tamCopy').onclick=()=>{const t=k==='viral'?teamViralText(d):teamAmText(d);
     openModal(`<h1 style="font-size:17px">${k==='viral'?'바이럴방 보고':'팀장방 보고'}</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · ${k==='viral'?'각자 저장한 바이럴 보고를 모아 자동 작성':'팀원 캘린더의 상담·회수·추가 일정으로 자동 작성'}</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">${svgI('copy',15)} 복사</button></div>`);
     $('mCancel').onclick=closeModal;
