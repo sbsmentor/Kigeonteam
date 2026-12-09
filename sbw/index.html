@@ -651,7 +651,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
     <p class="sub">SBS아카데미게임학원 강남점</p>
     <form id="loginForm" autocomplete="on" onsubmit="return false">
     <label for="loginName">이름</label>
-    <input id="loginName" name="username" class="inp" type="text" autocomplete="username" placeholder="이름 (예: 이기건)" autocapitalize="off" spellcheck="false">
+    <input id="loginName" name="username" class="inp" type="text" autocomplete="username" placeholder="이름 (예: 손병운)" autocapitalize="off" spellcheck="false">
     <label for="loginPw">비밀번호</label>
     <input id="loginPw" name="password" class="inp" type="password" autocomplete="current-password" placeholder="비밀번호">
     <button class="btn full" id="loginBtn" type="submit">로그인</button>
@@ -3118,7 +3118,7 @@ RENDER.memo=function(v){
   v.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{memoSel=b.dataset.mm;route();window.scrollTo(0,0)});
   if($('mmBack'))$('mmBack').onclick=()=>{memoSel=null;route()};
   const tx=$('mmTx');
-  if(tx){const id=memoSel;tx.oninput=()=>{$('mmSt').textContent='저장 중…';clearTimeout(memoTimer);memoTimer=setTimeout(async()=>{try{await R(`memo/${me}/${id}`).update({t:tx.value,at:Date.now()});const st=$('mmSt');if(st)st.textContent='저장됨 · '+memoWhen(Date.now())}catch(e){toast('저장하지 못했습니다: '+e.message)}},600)};
+  if(tx){const id=memoSel;tx.oninput=()=>{$('mmSt').textContent='저장 중…';{const it=document.querySelector(`[data-mm="${id}"] b`);if(it)it.lastChild.textContent=memoTitle(tx.value)}clearTimeout(memoTimer);memoTimer=setTimeout(async()=>{try{await R(`memo/${me}/${id}`).update({t:tx.value,at:Date.now()});const st=$('mmSt');if(st)st.textContent='저장됨 · '+memoWhen(Date.now())}catch(e){toast('저장하지 못했습니다: '+e.message)}},600)};
     tx.onblur=()=>{const it=document.querySelector(`[data-mm="${id}"] b`);if(it)it.textContent=memoTitle(tx.value)}}
   if($('mmPin'))$('mmPin').onclick=async()=>{try{await R(`memo/${me}/${memoSel}/pin`).set(cur.pin?null:true)}catch(e){toast('저장하지 못했습니다: '+e.message)}};
   if($('mmDel'))$('mmDel').onclick=async()=>{if(!confirm('이 메모를 지울까요? 되돌릴 수 없습니다.'))return;const id=memoSel;memoSel=null;try{await R(`memo/${me}/${id}`).set(null)}catch(e){toast('지우지 못했습니다: '+e.message)}};
