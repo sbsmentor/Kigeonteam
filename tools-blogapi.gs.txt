@@ -7,6 +7,7 @@ function doGet(e) {
     if (p.url) out = readPost(p.url);
     else if (p.blog) out = { posts: listDay(p.blog, p.date) };
     else if (p.yt) out = { posts: ytDay(p.yt, p.date) };
+    else if (p.tt) out = { posts: ttDay(p.tt, p.date) };
     else if (p.ig) out = { posts: igDay(p.ig, p.date) };
     else if (p.kin) out = kinDay(p.kin);
     else if (p.news) out = newsAll();
@@ -100,6 +101,23 @@ function ytDay(h, date) {
     var pub = (e.match(/<published>([^<]+)<\/published>/) || [])[1];
     if (vid && pub && dayOf(new Date(pub)) === day) out.push({ url: href || ('https://youtube.com/shorts/' + vid), title: clean((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '') });
   });
+  return out;
+}
+
+// 틱톡: 아이디 → 공개 프로필 임베드 화면의 영상 목록 중 그날 올린 것 (영상 번호 앞부분이 올린 시각)
+function ttDay(u, date) {
+  var day = date || today_(), user = String(u).replace(/^.*tiktok\.com\//, '').split(/[\/?]/)[0].replace(/^@/, '');
+  var r = UrlFetchApp.fetch('https://www.tiktok.com/embed/@' + encodeURIComponent(user), { muteHttpExceptions: true, followRedirects: true,
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' } });
+  if (r.getResponseCode() !== 200) throw new Error('틱톡 응답 ' + r.getResponseCode());
+  var t = r.getContentText(), i = t.indexOf('"videoList":[');
+  if (i < 0) throw new Error('틱톡 영상 목록을 찾지 못했습니다');
+  var seg = t.slice(i, i + 400000), re = /\{"id":"(\d{15,22})","desc":"((?:[^"\\]|\\.)*)"/g, m2, out = [], seen = {};
+  while ((m2 = re.exec(seg))) {
+    var id = m2[1]; if (seen[id]) continue; seen[id] = 1;
+    var sec = Math.floor(Number(id) / 4294967296);
+    if (dayOf(new Date(sec * 1000)) === day) out.push({ url: 'https://www.tiktok.com/@' + user + '/video/' + id, title: clean(m2[2]).slice(0, 80) });
+  }
   return out;
 }
 

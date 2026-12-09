@@ -2181,7 +2181,7 @@ let virManual=null,virLoadedOnce={};
 async function virSave(d,id,x){const m=S.members[id]||{};S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:x});
   await R(`daily/${d}/${id}`).update({vir:x,'rep/viral':{text:virText(m,x),at:Date.now()}})}
 let virLoading=null;
-async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.K});
+async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.K});
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
   try{for(const [k,[id,m]] of list.entries()){show(`${m.name} 불러오는 중… (${k+1}/${list.length})`);const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
       await virSave(d,id,virMerge(virOf(d,id),got))}
@@ -2195,7 +2195,7 @@ function renderViral(v,tabH,d){
       ${rows.length?rows.map(([id,o,i])=>f==='blog'?`<div class="vrow2">${tag(id)}<a href="${esc(o.url)}" target="_blank" rel="noopener" class="vlink">${esc(o.url.replace(/^https?:\/\/(www\.)?/,''))}</a><input class="inp vkw" data-ved="${id}|${i}|kw" placeholder="키워드" value="${esc(o.kw||'')}"${can(id)?'':' disabled'}><input class="inp r vch2${o.chars&&o.chars<2000?' low':''}" data-ved="${id}|${i}|chars" placeholder="글자수" inputmode="numeric" value="${o.chars?Number(o.chars).toLocaleString('ko-KR'):''}"${can(id)?'':' disabled'}>${del(id,f,i)}</div>`
         :`<div class="vrow2">${tag(id)}<a href="${esc(o)}" target="_blank" rel="noopener" class="vlink">${esc(o.replace(/^https?:\/\/(www\.)?/,''))}</a>${del(id,f,i)}</div>`).join(''):'<p class="muted" style="margin:4px 0">없음</p>'}
       ${man?`<div class="vman">${mine.length>1?`<select class="inp" id="vmWho">${mine.map(([id,m])=>`<option value="${id}"${id===me?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`:`<input type="hidden" id="vmWho" value="${mine[0][0]}">`}
-        <textarea class="inp ta" id="vmTxt" rows="3" placeholder="${f==='blog'?'https://blog.naver.com/...':f==='sns'?'https://www.instagram.com/reel/...':'https://kin.naver.com/qna/detail.naver?...'}  (한 줄에 하나, 여러 개 가능)"></textarea>
+        <textarea class="inp ta" id="vmTxt" rows="3" placeholder="${f==='blog'?'https://blog.naver.com/...':f==='sns'?'인스타 · 유튜브 · 틱톡 영상 주소':'https://kin.naver.com/qna/detail.naver?...'}  (한 줄에 하나, 여러 개 가능)"></textarea>
         <div class="row-actions" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" id="vmAdd" data-vf="${f}">추가</button></div></div>`:''}</div>`};
   v.innerHTML=tabH+`<div class="calbar"><div class="l">
       <div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
@@ -2232,13 +2232,15 @@ function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';con
   const W=t.split(/[\s,·|\[\]()\/!?:~"'“”‘’<>.\-]+/).filter(Boolean),hw=W.find(w=>/학원$/.test(w));if(!hw)return kw||'';
   const reg=W[0].replace(/(에서는|에서|으로|에|의|은|는)$/,'');return (reg&&reg!==hw&&!/학원/.test(reg)&&reg.length<=4?reg:'')+hw}
 async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})})}return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
+async function ttDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
 async function ytDay(chs,d){const out=[];for(const c of chs){const r=await fetch(blogApi+'?yt='+encodeURIComponent(c)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
 // 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈 (목록 날짜는 질문 날짜라서)
-const virSrc=m=>({L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),K:m.kin||''});
-async function virCollect(d,who){const m=S.members[who]||{},{L,Y,K}=virSrc(m),out={blog:[],sns:[],kin:[]};
+const virSrc=m=>({L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),T:String(m.tt||'').split(/[,\s]+/).filter(Boolean),K:m.kin||''});
+async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,K}=virSrc(m),out={blog:[],sns:[],kin:[]};
   if(L.length)out.blog=await blogDay(L,d);
   if(Y.length)out.sns=await ytDay(Y,d);
+  if(T.length)out.sns=out.sns.concat(await ttDay(T,d));
   if(K){const list=await kinList(K),seen=Object.assign({},m.kinSeen||{}),upd={};
     list.forEach(k=>{if(!seen[k.docId]&&d===todayStr()){seen[k.docId]=d;upd[`members/${who}/kinSeen/${k.docId}`]=d}if(seen[k.docId]===d)out.kin.push(k.url)});
     if(Object.keys(upd).length){await R('').update(upd);m.kinSeen=seen}}
@@ -2246,7 +2248,7 @@ async function virCollect(d,who){const m=S.members[who]||{},{L,Y,K}=virSrc(m),ou
 function virMerge(x,y){x=x||{};const blog=(x.blog||[]).map(o=>Object.assign({},o));(y.blog||[]).forEach(p=>{const o=blog.find(b=>b.url===p.url);if(o){if(!o.kw)o.kw=p.kw||null;if(!o.chars)o.chars=p.chars||null}else blog.push({url:p.url,kw:p.kw||null,chars:p.chars||null})});
   const uniq=a=>[...new Set(a)];return {blog,sns:uniq([...(x.sns||[]),...(y.sns||[])]),kin:uniq([...(x.kin||[]),...(y.kin||[])])}}
 async function virAutoLoad(key,d,who,force){const m=S.members[who]||{},{L,Y,K}=virSrc(m);
-  if(!blogApi||!(L.length||Y.length||K)||(virAuto[key]&&!force))return;
+  if(!blogApi||!(L.length||Y.length||(virSrc(S.members[who]||{}).T.length)||K)||(virAuto[key]&&!force))return;
   virAuto[key]='loading';if(curPage==='daily'&&repTab==='viral'&&!repTyping())route();
   try{const got=await virCollect(d,who),dr=virDrafts[key];let n=got.blog.length+got.sns.length+got.kin.length;
     if(dr){dr.blog=dr.blog.filter(o=>o.url.trim());got.blog.forEach(p=>{const o=dr.blog.find(b=>b.url.trim()===p.url);if(o){if(!o.kw)o.kw=p.kw;if(!o.chars)o.chars=p.chars}else dr.blog.push(p)});
@@ -3554,20 +3556,22 @@ RENDER.admin=function(v){
       ${ms.map(([id,m])=>`<div class="vbbox"><div class="vbh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span></div>
         <div class="vbrow"><span class="vbl">블로그</span><input class="inp" data-vf="blogs" data-vb="${id}" placeholder="네이버 블로그 아이디 또는 주소 (여러 개는 쉼표로)" value="${esc(m.blogs||'')}"></div>
         <div class="vbrow"><span class="vbl">유튜브</span><input class="inp" data-vf="yt" data-vb="${id}" placeholder="유튜브 채널 주소 (예: youtube.com/@아이디)" value="${esc(m.yt||'')}"></div>
+        <div class="vbrow"><span class="vbl">틱톡</span><input class="inp" data-vf="tt" data-vb="${id}" placeholder="틱톡 주소 또는 아이디 (예: tiktok.com/@아이디)" value="${esc(m.tt||'')}"></div>
         <div class="vbrow"><span class="vbl">지식인</span><input class="inp" data-vf="kin" data-vb="${id}" placeholder="지식인 프로필 주소 (kin.naver.com/profile/...?u=...)" value="${esc(m.kin||'')}"></div></div>`).join('')}
-      <p class="muted" style="margin:10px 0 0;font-size:12px">· 블로그·유튜브: 그날 올린 글·영상이 바이럴 보고에 자동으로 들어갑니다.<br>· 지식인: 등록한 순간까지의 답변은 '이미 본 것'으로 치고, 그 뒤로 새로 단 답변이 그날 바이럴 보고에 들어갑니다.<br>· 인스타그램은 인스타가 외부 읽기를 막아 자동으로 불러올 수 없습니다. 바이럴 보고에 링크를 붙여 넣어 주세요.</p></div>`;
+      <p class="muted" style="margin:10px 0 0;font-size:12px">· 블로그·유튜브·틱톡: 그날 올린 글·영상이 바이럴 보고에 자동으로 들어갑니다.<br>· 지식인: 등록한 순간까지의 답변은 '이미 본 것'으로 치고, 그 뒤로 새로 단 답변이 그날 바이럴 보고에 들어갑니다.<br>· 인스타그램은 인스타가 외부 읽기를 막아 자동으로 불러올 수 없습니다. 바이럴 보고에 링크를 붙여 넣어 주세요.</p></div>`;
     bindTabs();
     const ids=t=>String(t||'').split(/[,\s]+/).map(x=>{const m=x.match(/blog\.naver\.com\/([\w-]+)/)||x.match(/^([\w-]+)$/);return m?m[1]:''}).filter(Boolean);
     v.querySelectorAll('[data-vb]').forEach(i=>i.addEventListener('change',async()=>{const id=i.dataset.vb,f=i.dataset.vf;let val;
       if(f==='blogs'){const L=ids(i.value);i.value=L.join(', ');val=L.length?L.join(', '):null}
+      else if(f==='tt'){val=i.value.trim()?decodeURIComponent(i.value.trim()).split(/[,\s]+/).map(x=>x.replace(/^.*tiktok\.com\//,'').split(/[\/?]/)[0].replace(/^@?/,'@')).filter(x=>x.length>1).join(', '):null;i.value=val||''}
       else if(f==='yt'){val=i.value.trim()?decodeURIComponent(i.value.trim()).replace(/^https?:\/\/(www\.|m\.)?youtube\.com\//,'').split(/[\/?]/)[0]:null;i.value=val||''}
       else{const m=i.value.match(/[?&]u=([^&\s]+)/);val=m?decodeURIComponent(m[1]):(i.value.trim()||null)}
       try{await R(`members/${id}/${f}`).set(val);
         if(f==='kin'&&val){const K=await kinList(val),seen={};K.forEach(k=>seen[k.docId]=true);await R(`members/${id}/kinSeen`).set(seen);toast(`저장했습니다. 지식인 답변 ${K.length}개를 이미 본 것으로 표시했습니다.`)}else toast('저장했습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}}));
-    v.querySelectorAll('[data-vbt]').forEach(b=>b.onclick=async()=>{const id=b.dataset.vbt,m=S.members[id]||{},L=ids(m.blogs),Y=String(m.yt||'').split(/[,\s]+/).filter(Boolean),o=$('vbr_'+id);
+    v.querySelectorAll('[data-vbt]').forEach(b=>b.onclick=async()=>{const id=b.dataset.vbt,m=S.members[id]||{},L=ids(m.blogs),Y=String(m.yt||'').split(/[,\s]+/).filter(Boolean),T=String(m.tt||'').split(/[,\s]+/).filter(Boolean),o=$('vbr_'+id);
       if(!blogApi){o.textContent='불러오기 주소가 연결되지 않았습니다.';return}
-      o.textContent='확인 중…';try{const P=L.length?await blogDay(L,todayStr()):[],V=Y.length?await ytDay(Y,todayStr()):[],K=m.kin?(await kinList(m.kin)).filter(k=>!(m.kinSeen||{})[k.docId]):[];
-        o.textContent=`오늘 블로그 ${P.length}${P.length?' ('+P.map(x=>x.kw||'키워드 없음').join(', ')+')':''} · 유튜브 ${V.length} · 지식인 새 답변 ${K.length}`}catch(e){o.textContent='불러오지 못했습니다.'}});
+      o.textContent='확인 중…';try{const P=L.length?await blogDay(L,todayStr()):[],V=Y.length?await ytDay(Y,todayStr()):[],TT=T.length?await ttDay(T,todayStr()):[],K=m.kin?(await kinList(m.kin)).filter(k=>!(m.kinSeen||{})[k.docId]):[];
+        o.textContent=`오늘 블로그 ${P.length}${P.length?' ('+P.map(x=>x.kw||'키워드 없음').join(', ')+')':''} · 유튜브 ${V.length} · 틱톡 ${TT.length} · 지식인 새 답변 ${K.length}`}catch(e){o.textContent='불러오지 못했습니다.'}});
     return}
   if(adminTab==='target'){   // 영업월별 목표매출 (최근 영업월이 위)
     const ms=sortedMembers(true),ps=sortedPeriods().reverse(),cur=defaultPeriod();
