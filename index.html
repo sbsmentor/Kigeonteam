@@ -904,7 +904,7 @@ function buildMenu(){
   $('menu').innerHTML=h;
   const mw=$('mWork');if(mw)mw.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mw.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mw.querySelector('.car').textContent=show?'▴':'▾';wkOpen=show};
   $('menu').querySelectorAll('[data-wtab]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.wtab;wkOpen=true;$('nav').classList.remove('open');
-    if(k==='rec'){window.open(REC_URL,'_blank','noopener');return}if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
+    if(k==='rec'){const c={'이기건':'lee-gigeon','김기은':'kim-gieun','김동혁':'kim-donghyeok'}[(S.members[me]||{}).name];window.open(REC_URL+(c?'#'+c:''),'_blank','noopener');return}if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
   const mt=$('mMt');if(mt)mt.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mt.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mt.querySelector('.car').textContent=show?'▴':'▾';mtOpen=show};
   $('menu').querySelectorAll('[data-mttab]').forEach(a=>a.onclick=e=>{e.preventDefault();mtOpen=true;$('nav').classList.remove('open');const k=a.dataset.mttab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const mg=$('mMg');if(mg)mg.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mg.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mg.querySelector('.car').textContent=show?'▴':'▾';mgOpen=show};
