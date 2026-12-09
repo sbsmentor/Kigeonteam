@@ -30,6 +30,16 @@ input,select{font-family:inherit;font-size:14px}
 .hidden{display:none!important}
 .edu-dc .ed-dci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);margin-bottom:4px}.edu-dc.edu-none .ed-dci{filter:grayscale(1);opacity:.6}
 .ed-page{max-width:760px;margin:0 auto;padding-bottom:90px}
+/* 신입교육 휴대폰 가독성: 단어 중간에서 줄 안 끊기 · 여백 줄여 글 폭 넓히기 · '자료 고치기'는 화면에 고정하지 않음 */
+.ed-page,.edu-list,#view .edu-tr,#view .edu-it{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #view .ed-page:has(.only-ed){padding-bottom:24px}
+ #view .ed-sec{padding:14px 12px}
+ #view .ed-step{gap:10px;padding:10px;font-size:15px;line-height:1.6}
+ #view .ed-warn{padding:10px;font-size:14.5px}
+ .ed-bar.only-ed{position:static!important;background:none!important;border:0!important;padding:0!important;margin-top:14px!important}
+ .ed-bar.only-ed .btn{height:42px;font-size:14px}
+}
 .ed-back{border:0;background:none;font-weight:700;color:var(--sub2);font-size:14px;padding:4px 0 12px;cursor:pointer}
 .ed-hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#191f28));color:#fff;border-radius:20px;padding:22px 20px;margin-bottom:14px;box-shadow:0 8px 24px color-mix(in srgb,var(--c) 30%,transparent)}
 .ed-hero small{opacity:.8;font-size:12px;font-weight:700}.ed-hero h2{margin:2px 0 8px;font-size:22px;line-height:1.3}
@@ -3400,7 +3410,7 @@ function eduDocPage(v){
     <div class="ed-hero"><span class="ed-ic">${svgI(ic,26)}</span><div><small>신입교육 · 교육자료</small><h2>${esc(EDU_CAT_NAME[k])}</h2>
       <div class="ed-tags">${secs?`<span>${secs}개 주제</span>`:''}${nq?`<span>퀴즈 ${nq}문제</span>`:''}${nq&&ok&&eduIsTrainee(me)?'<span class="ok">퀴즈 통과</span>':''}</div></div></div>
     ${d.body?eduMd2(d.body):'<section class="ed-sec"><p class="muted">아직 자료가 없습니다.</p></section>'}${links}
-    <div class="ed-bar">${nq?`<button class="btn" id="eduQz">${ok&&eduIsTrainee(me)?'퀴즈 다시 풀기':'퀴즈 풀기'} · ${nq}문제</button>`:''}${adm?`<button class="btn ghost" id="eduEd">자료 고치기</button>`:''}</div>
+    <div class="ed-bar${nq?'':' only-ed'}">${nq?`<button class="btn" id="eduQz">${ok&&eduIsTrainee(me)?'퀴즈 다시 풀기':'퀴즈 풀기'} · ${nq}문제</button>`:''}${adm?`<button class="btn ghost" id="eduEd">자료 고치기</button>`:''}</div>
   </div>`;
   $('edBack').onclick=()=>{histPop('doc');eduTab=eduBackTab||'docs';route();window.scrollTo(0,0)};
   if($('eduQz'))$('eduQz').onclick=()=>eduQuiz(k);
