@@ -3859,7 +3859,7 @@ function drawCt(){
     <td class="jl"><div class="ij">${T(o.x.result_memo)||'<span class="mut">-</span>'}</div></td><td class="jl"><div class="ij">${esc(o.src)}</div></td></tr>`).join('')}</tbody></table></div>${L.length?'':'<div class="empty">찾는 DB가 없습니다.</div>'}`;
 }
 $('tQ').oninput=drawCt;
-const ctSlim=o=>({name:o.name,phone:o.phone,res:o.res,subj:o.subj,reg:o.reg,next:o.next,src:o.src,role:o.role,x:{inquiry_no:o.x.inquiry_no,asis_db_no:o.x.asis_db_no,mentor_name1:o.x.mentor_name1,mentor_name2:o.x.mentor_name2,result_memo:o.x.result_memo}});
+const ctSlim=o=>({name:o.name,phone:o.phone,res:o.res,subj:o.subj,reg:o.reg,next:o.next,src:o.src,role:o.role,x:{inquiry_no:o.x.inquiry_no,asis_db_no:o.x.asis_db_no,domain_no:o.x.domain_no,mod_date:o.x.mod_date,mentor_name1:o.x.mentor_name1,mentor_name2:o.x.mentor_name2,result_memo:o.x.result_memo}});
 async function ctLoadSnap(){ const st=(t,e)=>{$('tStatus').textContent=t;$('tStatus').className='status'+(e?' err':'');};
   if(!(KWIN.snapLoad)) return st('이 기기에서는 저장본을 읽을 수 없습니다.',1);
   st('저장본 불러오는 중…'); const s=await KWIN.snapLoad('ct');
@@ -3878,11 +3878,31 @@ $('tGo').onclick=async()=>{ const from=$('tFrom').value,to=$('tTo').value,me=ME(
     TSEL=null; $('tPvW').classList.remove('open'); $('tPv').innerHTML='';
     drawCt(); st(`${from} ~ ${to} 등록 · 내 DB ${TS.length}건 (내가 메인 또는 서브)`);
     try{ if(KWIN.snapSave) KWIN.snapSave('ct',{from,to,ts:TS.map(ctSlim)}); }catch(_){}
+    setTimeout(jlPrefetch,3000);
   }catch(e){ st('불러오기 실패: '+(e.message||e),1); }
   finally{ b.disabled=false; } };
 $('tList').onclick=e=>{ const tr=e.target.closest('tr.r'); if(!tr) return; const o=TS.find(o=>tKey(o.x)===tr.dataset.k); if(!o) return; TSEL=o; drawCt(); $('tPvW').classList.add('open'); openMy(o); };
 $('tPvX').onclick=()=>{ $('tPvW').classList.remove('open'); TSEL=null; drawCt(); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('tPvW').classList.contains('open')) $('tPvX').click(); });
+// 상담일지: 연결이 없으면(휴대폰·집) 회사 PC가 저장해 둔 것을 보여 주고, 회사 PC와 실시간 연결되면 바로 새로 불러와 갱신
+const jlOff=()=>!KGW.ready&&!!(KWIN.apiOffline&&KWIN.apiOffline());
+async function tMemosLoad(o){ if(o._jlW){ clearInterval(o._jlW); o._jlW=null; }
+  const off=jlOff(), watch=()=>{ o._jlW=setInterval(()=>{ if(TSEL!==o||!$('tMemos')){ clearInterval(o._jlW); o._jlW=null; return; } if(KGW.ready){ clearInterval(o._jlW); o._jlW=null; tMemosLoad(o); } },3000); };
+  try{ const f=await gDetailFull(o.x); o.memos=f.memos; if(TSEL!==o) return;
+    const at=off?KWIN.__apiSnapAt:0;
+    $('tMemos').innerHTML=(off?`<div class="msg" style="margin-bottom:8px;color:#4e5968">저장본 · ${at&&KWIN.snapAgo?esc(KWIN.snapAgo(at))+' 저장':'저장된 내용'} · 회사 PC와 연결되면 새로 불러옵니다</div>`:'')+(f.memos.length?f.memos.map(memoHtml).join(''):'<div class="empty" style="padding:10px">상담일지가 없습니다.</div>');
+    if(off) watch(); }
+  catch(err){ if(TSEL!==o) return; $('tMemos').innerHTML=`<div class="msg warn">${off?'아직 저장된 상담일지가 없습니다. 회사 PC와 연결되면 바로 불러옵니다.':'불러오기 실패: '+esc(err.message||err)}</div>`; if(off) watch(); } }
+// 회사 PC(직접 연결)에서 내 DB를 불러오면, 수정일이 바뀐 DB의 상담일지만 하나씩 천천히 불러서 사이트에 저장 (요청 사이 1.2초 더 쉼)
+let JPRE=0;
+async function jlPrefetch(){ if(JPRE||!KGW.ready||KGW.mode==='r'||!KWIN.snapLoad||!KWIN.snapSave||!TS.length) return; JPRE=1;
+  try{ const s=await KWIN.snapLoad('jlIdx'), idx=(s&&s.data)||{}, now=Date.now();
+    const need=TS.filter(o=>{ const v=idx[o.x.inquiry_no], m=String(o.x.mod_date||''); return !v||(m?v.m!==m:now-v.at>864e5); });
+    let n=0; for(const o of need){ if(!KGW.ready||KGW.mode==='r'||STOP) break;
+      try{ await gDetailFull(o.x); idx[o.x.inquiry_no]={m:String(o.x.mod_date||''),at:Date.now()}; if(++n%10===0) KWIN.snapSave('jlIdx',idx); }
+      catch(e){ if(STOP||/차단|BLOCK|중지/.test(String(e.message||e))) break; }
+      await sleep(1200); }
+    if(n) KWIN.snapSave('jlIdx',idx); }catch(_){} finally{ JPRE=0; } }
 async function openMy(o){
   const k=tKey(o.x), dr=tdLoad()[k]||{}, names=[...new Set([...CT_ORDER,...Object.keys(RESMAP)])].filter(n=>RESMAP[n]);
   $('tPv').innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
@@ -3898,8 +3918,7 @@ async function openMy(o){
   ['tRes','tDate','tRm','tText'].forEach(id=>$(id).addEventListener('input',keep));
   $('tRes').onchange=()=>{ $('tRm').placeholder=$('tRes').value==='상담예정'?'상담시간 (예: 14:00)':'결과메모'; keep(); }; $('tRes').onchange();
   $('tSave').onclick=()=>saveMy(o);
-  try{ const f=await gDetailFull(o.x); o.memos=f.memos; if(TSEL!==o) return; $('tMemos').innerHTML=f.memos.length?f.memos.map(memoHtml).join(''):'<div class="empty" style="padding:10px">상담일지가 없습니다.</div>'; }
-  catch(err){ if(TSEL===o) $('tMemos').innerHTML=`<div class="msg warn">불러오기 실패: ${esc(err.message||err)}</div>`; }
+  tMemosLoad(o);
 }
 async function saveMy(o){
   const msg=(c,t)=>{$('tMsg').className='msg '+c;$('tMsg').textContent=t;};
