@@ -882,6 +882,7 @@ const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서']];
 const MT_TABS=[['mentor','나의 팀'],['daily','업무보고'],['pay','급여계산기']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
+const REC_URL='https://claude.ai/artifact/Wt17vNZjtVU5Pb3XDNszyn';   // 녹취정리: claude.ai 페이지(여는 사람 Claude 로그인으로 정리)를 새 창으로
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
 let mgOpen=false;
 function buildMenu(){
@@ -897,13 +898,13 @@ function buildMenu(){
     if(p.id!=='work'){h+=link(p);return}
     // 업무: 드롭다운 (예전 업무일지 탭 + 견적서)
     const op=wkOpen||curPage==='work';
-    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">${svgI('db')} DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.filter(([k])=>k!=='pgSub'||(S.members[me]||{}).name==='이기건').map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')}</div>`});
+    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">${svgI('db')} DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.filter(([k])=>k!=='pgSub'||(S.members[me]||{}).name==='이기건').map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')+`<a href="#work" data-wtab="rec">녹취정리 ↗</a>`}</div>`});
   if(amAdmin()){const op=admOpen||curPage==='admin';
     h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">${svgI('gear')} 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
   $('menu').innerHTML=h;
   const mw=$('mWork');if(mw)mw.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mw.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mw.querySelector('.car').textContent=show?'▴':'▾';wkOpen=show};
   $('menu').querySelectorAll('[data-wtab]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.wtab;wkOpen=true;$('nav').classList.remove('open');
-    if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
+    if(k==='rec'){window.open(REC_URL,'_blank','noopener');return}if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
   const mt=$('mMt');if(mt)mt.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mt.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mt.querySelector('.car').textContent=show?'▴':'▾';mtOpen=show};
   $('menu').querySelectorAll('[data-mttab]').forEach(a=>a.onclick=e=>{e.preventDefault();mtOpen=true;$('nav').classList.remove('open');const k=a.dataset.mttab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const mg=$('mMg');if(mg)mg.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mg.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mg.querySelector('.car').textContent=show?'▴':'▾';mgOpen=show};
