@@ -419,7 +419,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .ev{position:relative;border-radius:6px;padding:2px 6px 2px 9px;margin-bottom:3px;font-size:11.5px;line-height:1.5;background:#f7f8fa;color:#333d4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
 .ev b{color:var(--c);font-weight:800;margin-right:3px}
-.ev .et{color:var(--sub);font-size:11px}
+.ev .et{color:var(--sub);font-size:11px}.ev .et.en{color:#e5484d;font-weight:700}.cardx .mm.en{color:#e5484d;font-weight:700}
 .ev .em{font-size:11px;color:var(--sub)}
 .ev .av{display:inline-block;margin-right:4px;font-size:9.5px;font-weight:800;color:#fff;background:var(--c);border-radius:999px;padding:0 5px;line-height:15px;vertical-align:1px}
 .cnt{font-size:10.5px;font-weight:800;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:1px 6px;cursor:pointer}
@@ -1607,9 +1607,11 @@ function evList(view,from,to){
   // 같은 날짜 안에서는 완료 안 한 일정 먼저, 그다음 시간순
   return out.sort((a,b)=>a[1].date!==b[1].date?(a[1].date<b[1].date?-1:1):(!!a[1].done-!!b[1].done)||((a[1].time||'00:00')<(b[1].time||'00:00')?-1:(a[1].time||'00:00')>(b[1].time||'00:00')?1:0));
 }
+// 인트라넷에서 바뀐 것 짧게: 취소 사유 · 일정 밀림 · 결과
+const evNote=e=>{const c=e.cs||{};if(c.visit==='취소'&&c.reason)return String(c.reason).replace(' (인트라넷)','');if(e.moved)return `밀림 (원래 ${e.moved.from})`;return e.inqSt||''};
 function evChip(id,e,pid){
   const c=evColor(e),who=S.members[e.owner],tip=[e.time||'시간 미정',e.name,e.type,e.memo].filter(Boolean).join(' · ');
-  return `<div class="ev${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc((e.done?'[완료] ':'')+tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}</div>`;
+  return `<div class="ev${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc((e.done?'[완료] ':'')+tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}${evNote(e)?` <span class="et en">${esc(evNote(e))}</span>`:''}</div>`;
 }
 function stepPeriod(dir){const ps=sortedPeriods().map(x=>x[0]);const i=ps.indexOf(selPeriod);const j=Math.min(ps.length-1,Math.max(0,i+dir));if(j!==i){selPeriod=ps[j];route()}}
 // ── 상담 카톡 리마인드: 내 상담·재상담 중 내일 것(하루 종일)과 오늘 아직 안 한 것 → 확인 카톡 문구, 복사하면 완료 ──
@@ -1765,7 +1767,7 @@ function renderDrawer(){
 }
 function dayInner(d,list){const t=todayStr(),du=(S.duty||{})[d];return `${du?`<div style="display:flex;margin-bottom:12px;font-size:12px">${dutyHtml(du).replace(/ title="[^"]*"/,'')}</div>`:''}${(()=>{const o=Object.entries((S.off||{})[d]||{}).filter(([id])=>S.members[id]&&(calView==='team'||id===me));
       return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px">${o.map(([id,x])=>`<span class="offc" style="--oc:${memCol(id)[1]};display:inline-block;margin:0">${esc(S.members[id].name)} ${esc(x.kind)}</span>`).join('')}<button class="offb" data-droff="${d}" style="padding:4px 10px;font-size:12px">＋ 휴무</button></div>`})()}
-    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
+    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${evNote(e)?`<div class="mm en">${esc(evNote(e))}</div>`:''}${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
       :`<div class="empty">${d===t?'오늘':'이날'} ${calView==='me'?'내':'팀'} 일정이 없습니다.</div>`}
     ${calView==='me'?`<button class="abtn" data-dadd="${d}" style="width:100%;margin-top:6px">＋ 이 날짜에 일정 추가</button>`:''}
 `}
@@ -2146,9 +2148,12 @@ async function pushRegister(){try{if(pushReg||!me||!('Notification' in window)||
   const k=apiKey('push',tok);await R(`push/${me}/${k}`).set({t:tok,at:Date.now(),ua:navigator.userAgent.slice(0,120)});
   msg.onMessage(p=>{try{const n=(p&&p.notification)||{};reg.showNotification(n.title||'5팀 영업관리',{body:n.body||'',icon:'icon-192.png',tag:(p.data&&p.data.tag)||undefined,renotify:true,data:{url:location.pathname+'#calendar'}})}catch(e){}})}catch(e){pushReg=false;console.warn('push',e)}}
 setTimeout(pushRegister,6000);setInterval(pushRegister,60000);
+// 알림 제목: '김기은 - 게임원화 상담' (과목은 메모 첫 칸에서 하나만, '학과' 뗌)
+const evSubj=e=>{const ty=e.type||'';for(const p of String(e.memo||'').split(/\s*[·,/(]\s*/)){const x=p.replace(/학과$/,'').replace(/^게임프로그램$/,'게임프로그래밍').trim();if(x&&x!==ty&&!/회수|^\d|메인/.test(x))return x}return ''};
+const evPushTitle=e=>{const n=(S.members[e.owner]||{}).name||'';return `${n?n+' - ':''}${[evSubj(e),e.type].filter(Boolean).join(' ')}`};
 function evNotify(show,t){try{if(!('Notification' in window)||Notification.permission!=='granted')return;let sent={};try{sent=JSON.parse(localStorage.getItem('team5_evnoti_'+t)||'{}')}catch(e){}let ch=false;
   show.filter(x=>x.th<999).forEach(x=>{const key=x.k+'|'+x.th;if(sent[key])return;sent[key]=Date.now();ch=true;
-    const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=`${evaLeft(x.left)} · ${x.e.time} ${x.e.name||''}${ow}`,body=[x.e.type,x.e.memo,x.e.phone].filter(Boolean).join(' · ');
+    const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=evPushTitle(x.e),body=`${evaLeft(x.left)} · ${x.e.time} ${x.e.name||''}`;
     const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,requireInteraction:x.th<=10,data:{url:location.pathname+'#calendar'}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)).catch(()=>{try{new Notification(title,opt)}catch(e){}});else try{new Notification(title,opt)}catch(e){}});
   if(ch)try{localStorage.setItem('team5_evnoti_'+t,JSON.stringify(sent))}catch(e){}}catch(e){}}
@@ -3606,26 +3611,38 @@ async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inq
     // 관련 영업월 캘린더를 다 불러온 뒤 비교
     const pids=[...new Set([p0,...Object.values(want).map(w=>periodOf(w.date))].filter(Boolean))];pids.forEach(ensureCal);
     for(let i=0;i<40&&pids.some(pd=>S.cal[pd]==null);i++)await new Promise(r=>setTimeout(r,250));
-    const have={};pids.forEach(pd=>Object.entries(S.cal[pd]||{}).forEach(([id,e])=>{if(e.inq)have[e.inq]={pid:pd,id,e}}));
+    const have={},old={};pids.forEach(pd=>Object.entries(S.cal[pd]||{}).forEach(([id,e])=>{if(!e.inq)return;if(!e.done&&!e.cs)have[e.inq]={pid:pd,id,e};else(old[e.inq]=old[e.inq]||[]).push({pid:pd,id,e})}));
     const u={},now=Date.now();let add=0,upd=0,del=0;
     Object.entries(want).forEach(([no,w])=>{const h=have[no],np=periodOf(w.date);if(!np)return;
-      if(!h){if((((S.members[w.owner]||{}).inqHide)||{})[no])return;
+      if(!h){if((((S.members[w.owner]||{}).inqHide)||{})[no])return;if((old[no]||[]).some(o=>o.e.date===w.date))return;   // 이미 결과 넣은 같은 날 상담
         // 이미 손으로 넣어 둔 같은 상담(같은 사람·날짜·이름)이 있으면 새로 만들지 않고 그 일정에 연결
         const same=Object.entries(S.cal[np]||{}).find(([,e])=>!e.inq&&e.owner===w.owner&&e.date===w.date&&/상담/.test(e.type||'')&&(e.name||'').replace(/\s/g,'')===w.name.replace(/\s/g,''));
         if(same){const n={...same[1],inq:no,inqA:w.inqA,time:w.time||same[1].time||'',updatedAt:now};if(!n.phone&&w.phone)n.phone=w.phone;u[`cal/${np}/${same[0]}`]=n;upd++;return}
-        u[`cal/${np}/inq${no}`]={...w,updatedAt:now};add++;return}
+        u[`cal/${np}/${(old[no]||[]).length?`inq${no}d${w.date.replace(/-/g,'')}`:`inq${no}`}`]={...w,updatedAt:now};add++;return}
       const e=h.e;if(!e.inqA&&w.inqA)u[`cal/${h.pid}/${h.id}/inqA`]=w.inqA;
       if(e.date===w.date&&(e.time||'')===w.time&&e.owner===w.owner)return;   // 바뀐 게 없으면 그대로 (직접 고친 메모·결과는 건드리지 않음)
-      const n={...e,date:w.date,time:w.time,owner:w.owner,updatedAt:now};if(np!==h.pid){u[`cal/${h.pid}/${h.id}`]=null;u[`cal/${np}/${h.id}`]=n}else u[`cal/${np}/${h.id}`]=n;upd++});
-    // 상담예정이 풀린 DB: 오늘 이후 · 완료 안 됨 · 결과 안 넣은 일정만 지움
-    Object.entries(have).forEach(([no,h])=>{if(want[no])return;const e=h.e;if(e.date>=t&&!e.done&&!e.cs&&(amAdmin()||e.owner===me)){u[`cal/${h.pid}/${h.id}`]=null;del++}});
+      const fromTxt=`${+e.date.slice(5,7)}/${+e.date.slice(8)}${e.time?' '+e.time:''}`,toTxt=`${+w.date.slice(5,7)}/${+w.date.slice(8)}${w.time?' '+w.time:''}`;
+      if(e.date!==w.date&&e.date<=t){   // 상담일이 지났거나 오늘인데 인트라넷에서 날짜가 밀림 → 원래 날짜는 '취소 · 일자변경'으로 남기고 새 날짜에 새 일정
+        u[`cal/${h.pid}/${h.id}/cs`]={visit:'취소',reason:`일자변경 → ${toTxt}`,auto:1};u[`cal/${h.pid}/${h.id}/done`]=true;u[`cal/${h.pid}/${h.id}/doneAt`]=now;
+        u[`cal/${np}/inq${no}d${w.date.replace(/-/g,'')}`]={...w,moved:{from:fromTxt,at:now},updatedAt:now};upd++;return}
+      const n={...e,date:w.date,time:w.time,owner:w.owner,updatedAt:now};if(e.date!==w.date||(e.time||'')!==w.time)n.moved={from:fromTxt,at:now};if(np!==h.pid){u[`cal/${h.pid}/${h.id}`]=null;u[`cal/${np}/${h.id}`]=n}else u[`cal/${np}/${h.id}`]=n;upd++});
+    // 상담예정이 풀린 DB: 지우지 않고 인트라넷 문의DB의 지금 결과를 확인해서 남김 (재컨텍요망·전화안받음 등 → 취소 + 사유, 완납·COD 등 → 결과 표시만)
+    const gone=Object.entries(have).filter(([no,h])=>!want[no]&&(amAdmin()||h.e.owner===me));
+    if(gone.length){const rows={};
+      for(const own of [...new Set(gone.map(([,h])=>h.e.owner))]){const nm=(S.members[own]||{}).name;if(!nm)continue;
+        for(let page=1;page<=20;page++){const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...base,startDate:'2015-01-01',result:'',srchMntName:nm,mentorOption:'3',page,length:500})});const j=await r.json();
+          if(!j||!j.errorCode||j.errorCode.code!=='OK')break;const x=(j.data&&j.data.list)||[];x.forEach(z=>rows[String(z.inquiry_no)]=z);if(x.length<500)break}}
+      gone.forEach(([no,h])=>{const z=rows[no];if(!z)return;const rn=inqDec(z.result_name||''),e=h.e,P=`cal/${h.pid}/${h.id}`;
+        if(String(z.result)==='11'){const dt=String(z.counsel_datetime||''),nd=dt.slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(nd)&&nd!==e.date){u[P+'/inqSt']=`상담예정 ${+nd.slice(5,7)}/${+nd.slice(8)}${dt.slice(11,16)?' '+dt.slice(11,16):''}`;del++}return}
+        if(/완납|COD|국비|상담완료|세미나/.test(rn)){if(e.inqSt!==rn){u[P+'/inqSt']=rn;del++}return}
+        u[P+'/cs']={visit:'취소',reason:`${rn} (인트라넷)`,auto:1};u[P+'/done']=true;u[P+'/doneAt']=now;u[P+'/inqSt']=rn;del++})}
     if(Object.keys(u).length)await db.ref(ROOT).update(u);
-    inqAt=now;const tt=new Date();inqMsg=`인트라넷 상담 연동 ${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')}${add?` · 새로 ${add}건`:''}${upd?` · 변경 ${upd}건`:''}${del?` · 해제 ${del}건`:''}`;
+    inqAt=now;const tt=new Date();inqMsg=`인트라넷 상담 연동 ${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')}${add?` · 새로 ${add}건`:''}${upd?` · 일정 변경 ${upd}건`:''}${del?` · 결과 바뀜 ${del}건`:''}`;
     if(add||upd||del)toast(inqMsg);
   }catch(e){inqMsg='인트라넷 상담 연동 실패: '+e.message}
   finally{inqBusy=false;if(curPage==='calendar')route()}}
 window.addEventListener('kgw',()=>{if(window.KGW.ready&&Date.now()-inqAt>60000)inqSync()});
-setInterval(()=>{if(window.KGW.ready)inqSync()},30*60000);
+setInterval(()=>{if(window.KGW.ready)inqSync()},10*60000);
 if(window.opener)window.KGW.hello(window.opener);
 if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)};setTimeout(kh,200);setTimeout(kh,1200);setInterval(kh,4000);document.documentElement.classList.add('kgframed')}
 // 인트라넷 자동연결 확장 프로그램: 설치된 버전이 낮으면 새 버전 받으라고 안내 (나중에 → 오늘 하루 안 보임)

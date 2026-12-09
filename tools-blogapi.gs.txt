@@ -217,6 +217,9 @@ function fbGet_(path, tk) {
 function fbPatch_(path, obj, tk) {
   UrlFetchApp.fetch(FB + path + '.json?access_token=' + tk, { method: 'patch', contentType: 'application/json', payload: JSON.stringify(obj), muteHttpExceptions: true });
 }
+// 메모 첫 칸에서 과목 하나만 ('게임원화학과 · ...' → '게임원화')
+function subjOf_(e) { var ps = String(e.memo || '').split(/\s*[·,\/(]\s*/);
+  for (var i = 0; i < ps.length; i++) { var x = ps[i].replace(/학과$/, '').replace(/^게임프로그램$/, '게임프로그래밍').trim(); if (x && x !== e.type && !/회수|^\d|메인/.test(x)) return x; } return ''; }
 function leftText_(l) { return l < 60 ? l + '분 후' : Math.floor(l / 60) + '시간' + (l % 60 ? ' ' + (l % 60) + '분' : '') + ' 후'; }
 function pushTick() {
   var tk = ScriptApp.getOAuthToken(), now = new Date();
@@ -235,8 +238,8 @@ function pushTick() {
     var to = [e.owner].concat(admins).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
     var ownerName = (members[e.owner] || {}).name || '';
     to.forEach(function (mid) {
-      var title = leftText_(left) + ' · ' + e.time + ' ' + (e.name || '') + (mid !== e.owner && ownerName ? ' · ' + ownerName : '');
-      var body = [e.type, e.memo].filter(function (x) { return x; }).join(' · ');   // 잠금화면에 보이니 전화번호는 넣지 않음
+      var title = (ownerName ? ownerName + ' - ' : '') + [subjOf_(e), e.type].filter(function (x) { return x; }).join(' ');   // 예: 김기은 - 게임원화 상담
+      var body = leftText_(left) + ' · ' + e.time + ' ' + (e.name || '');   // 잠금화면에 보이니 전화번호는 넣지 않음
       var toks = push[mid] || {};
       Object.keys(toks).forEach(function (tkey) { var t = (toks[tkey] || {}).t; if (!t) return;
         var res = sendFcm_(t, title, body, key, th <= 10, tk); n++;
