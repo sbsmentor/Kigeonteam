@@ -121,14 +121,18 @@ function ttDay(u, date) {
   return out;
 }
 
-// 인스타그램: 아이디 → 공개 프로필의 최근 게시물 중 그날 것 (막히면 error)
+// 인스타그램: 아이디 → 공개 프로필 임베드 화면의 최근 게시물 중 그날 올린 것
 function igDay(u, date) {
   var day = date || today_(), user = String(u).replace(/^.*instagram\.com\//, '').split(/[\/?]/)[0].replace(/^@/, '');
-  var r = UrlFetchApp.fetch('https://i.instagram.com/api/v1/users/web_profile_info/?username=' + encodeURIComponent(user), { muteHttpExceptions: true,
-    headers: { 'x-ig-app-id': '936619743392459', 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0' } });
+  var r = UrlFetchApp.fetch('https://www.instagram.com/' + encodeURIComponent(user) + '/embed/', { muteHttpExceptions: true, followRedirects: true,
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' } });
   if (r.getResponseCode() !== 200) throw new Error('인스타 응답 ' + r.getResponseCode());
-  var j = JSON.parse(r.getContentText()), edges = (((j.data || {}).user || {}).edge_owner_to_timeline_media || {}).edges || [], out = [];
-  edges.forEach(function (x) { var n = x.node; if (dayOf(new Date(n.taken_at_timestamp * 1000)) === day) out.push({ url: 'https://www.instagram.com/' + (n.product_type === 'clips' ? 'reel' : 'p') + '/' + n.shortcode + '/' }); });
+  var parts = r.getContentText().replace(/\\"/g, '"').split('"shortcode":"'), out = [], seen = {};
+  for (var k = 1; k < parts.length; k++) {
+    var code = parts[k].split('"')[0], ta = (parts[k].match(/"taken_at_timestamp":(\d+)/) || [])[1];
+    if (!code || seen[code] || !ta) continue; seen[code] = 1;
+    if (dayOf(new Date(Number(ta) * 1000)) === day) out.push({ url: 'https://www.instagram.com/p/' + code + '/' });
+  }
   return out;
 }
 
