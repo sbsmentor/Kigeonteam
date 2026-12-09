@@ -32,6 +32,7 @@ input,select{font-family:inherit;font-size:14px}
 .edu-wk{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}.edu-wk button{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:13px;color:var(--sub2)}.edu-wk button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .edu-days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}.edu-days button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-weight:700;font-size:13px;color:var(--sub2)}.edu-days button.done{color:var(--green);border-color:#bfe6cf;background:#f1fbf5}.edu-days button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .edu-it{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line)}.edu-it:first-child{border-top:0}.edu-cb{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #c9cfd6;background:#fff;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;padding:0}.edu-it.ck .edu-cb{background:var(--green);border-color:var(--green)}.edu-it.ck .edu-tx{color:var(--sub);text-decoration:line-through}.edu-tx{flex:1;min-width:0;font-size:14.5px;line-height:1.45}.edu-it .btn{flex:none}
+.edu-ld,.edu-qp{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;vertical-align:1px;color:#1b5fd1;background:#e8f3ff}.edu-qp{color:var(--green);background:#e9f8ef}.edu-it.lead .edu-cb{border-style:dashed;cursor:default}
 .edu-qz{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#b25e00;background:#fff4e0;border-radius:6px;padding:1px 6px;vertical-align:1px;text-decoration:none}
 .edu-ok{margin-top:12px;background:#f1fbf5;border:1px solid #bfe6cf;border-radius:12px;padding:12px 14px;font-size:13.5px}.edu-ok b{color:var(--green);margin-right:6px}.edu-ok div{margin-top:6px;white-space:pre-wrap}
 .edu-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.edu-dc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px;box-shadow:0 4px 14px rgba(25,31,40,.05)}.edu-dc:hover{border-color:var(--blue)}.edu-dc.empty b{color:var(--sub)}
@@ -2581,7 +2582,8 @@ function eduListHtml(adm,tr){
     <div class="edu-days">${[1,2,3,4,5].map(i=>{const d=(wk-1)*5+i,done=eduDayDone(id,d);return `<button class="${eduDay===d?'on':''}${done?' done':''}" data-eday="${d}">${d}일차${done?' ✓':''}</button>`}).join('')}</div>`;
   const items=days[eduDay-1];
   h+=`<div class="edu-items">${items.map((t,i)=>{const c=eduChk(id,eduDay,i),k=eduCatOf(t),qz=k&&/교육/.test(t)&&(eduDoc(k).quiz||[]).length&&!eduQuizOk(id,k);
-    return `<div class="edu-it${c?' ck':''}"><button class="edu-cb" data-eck="${i}" aria-label="완료">${c?'✓':''}</button><span class="edu-tx">${esc(t)}${qz?'<span class="edu-qz">퀴즈</span>':''}</span>${k?`<button class="btn sm ghost" data-edoc="${k}">자료</button>`:''}</div>`}).join('')}</div>`;
+    const lead=/교육/.test(t),qp=k&&lead&&(eduDoc(k).quiz||[]).length&&eduQuizOk(id,k);
+    return `<div class="edu-it${c?' ck':''}${lead&&!adm?' lead':''}"><button class="edu-cb" data-eck="${i}" aria-label="완료"${lead&&!adm?' disabled':''}>${c?'✓':''}</button><span class="edu-tx">${esc(t)}${lead?'<span class="edu-ld">팀장 교육</span>':''}${qz?'<span class="edu-qz">퀴즈 미통과</span>':''}${qp?'<span class="edu-qp">퀴즈 통과</span>':''}</span>${k?`<button class="btn sm ghost" data-edoc="${k}">자료</button>`:''}</div>`}).join('')}</div>`;
   const ok=okD[eduDay];
   if(ok)h+=`<div class="edu-ok"><b>팀장 확인</b> ${new Date(ok.at).toLocaleDateString('ko-KR')}${ok.memo?`<div>${esc(ok.memo)}</div>`:''}${adm?` <a href="#" id="eduOkDel">확인 취소</a>`:''}</div>`;
   else if(adm)h+=`<div class="dadd"><input class="inp" id="eduMemo" placeholder="피드백 (선택)"><button class="btn sm" id="eduOk">${eduDay}일차 확인</button></div>`;
@@ -2664,10 +2666,9 @@ function eduBind(v,adm){
     const id=eduWho,i=+b.dataset.eck,d=eduDay;
     if(id!==me&&!adm)return;
     const on=!eduChk(id,d,i),path=`edu/prog/${id}/${d}/${i}`;
-    const t=eduDays()[d-1][i],k=eduCatOf(t);
-    const save=async()=>{try{await R(path).set(on?Date.now():null)}catch(e){toast('저장하지 못했습니다: '+e.message)}};
-    if(on&&id===me&&k&&/교육/.test(t)&&!eduQuizOk(me,k)){eduQuiz(k,save);return}
-    await save();
+    const t=eduDays()[d-1][i];
+    if(/교육/.test(t)&&!adm){toast('교육 항목은 팀장님이 체크합니다.');return}
+    try{await R(path).set(on?{at:Date.now(),by:me}:null)}catch(e){toast('저장하지 못했습니다: '+e.message)}
   });
   if($('eduAdd'))$('eduAdd').onclick=async()=>{const id=$('eduAddSel').value;if(!id)return;
     try{await R(`edu/trainees/${id}`).set({start:todayStr(),by:me});eduWho=id;eduDay=null;toast('신입으로 지정했습니다.')}catch(e){toast('저장하지 못했습니다: '+e.message)}};
