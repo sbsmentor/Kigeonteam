@@ -823,6 +823,7 @@ function subscribe(){
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
     R('off').on('value',s=>{S.off=s.val()||{};rerender();updateBadges()});
     R('edu').on('value',s=>{S.edu=s.val()||{};if(curPage==='edu'||curPage==='home')rerender()},()=>{});
+    R('config/backup').on('value',s=>{S.backup=s.val()||null},()=>{});
     R('config/blogApi').on('value',s=>{blogApi=s.val()||null;if(blogApi&&curPage==='home')setTimeout(()=>newsLoad(),0)});
   });
 }
@@ -867,7 +868,7 @@ function enterApp(){
 async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash='';location.reload()}
 
 // ── 메뉴·라우팅 ──
-const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
+const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴'],['err','오류 기록']];
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서']];
@@ -911,6 +912,7 @@ function buildMenu(){
   if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'&&a.id!=='mDash'&&a.id!=='mMg'&&a.id!=='mMt'));
 }
 function route(){
+  try{routeWatch()}catch(_){}
   const id=(location.hash||'#'+homePage()).slice(1);
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
@@ -928,7 +930,7 @@ function route(){
   document.title=page.title+' | 5팀 영업관리';
   $('estWrap').classList.toggle('hidden',page.id!=='fee');$('workWrap').classList.toggle('hidden',page.id!=='work'&&page.id!=='manage'&&page.id!=='pay'&&page.id!=='salesst');$('view').classList.toggle('hidden',page.id==='fee'||page.id==='work'||page.id==='manage'||page.id==='pay'||page.id==='salesst');
   const v=$('view'),y=window.scrollY;v.innerHTML='';
-  if(RENDER[page.id]){try{RENDER[page.id](v)}catch(err){console.error(err);v.innerHTML=`<div class="card" style="padding:20px"><b style="color:#e5484d">화면을 그리다 오류가 났습니다</b><div class="muted" style="margin-top:8px;font-size:12.5px;word-break:break-all">${esc(String(err&&err.message||err))}<br>${esc(String(err&&err.stack||'').split('\n').slice(1,3).join(' / '))}</div><div class="muted" style="margin-top:8px;font-size:12px">이 화면을 캡처해서 보내 주세요.</div></div>`}}
+  if(RENDER[page.id]){try{RENDER[page.id](v)}catch(err){console.error(err);logErr('화면 오류 ('+page.id+'): '+(err&&err.message||err),err&&err.stack,'render');v.innerHTML=`<div class="card" style="padding:20px"><b style="color:#e5484d">화면을 그리다 오류가 났습니다</b><div class="muted" style="margin-top:8px;font-size:12.5px;word-break:break-all">${esc(String(err&&err.message||err))}<br>${esc(String(err&&err.stack||'').split('\n').slice(1,3).join(' / '))}</div><div class="muted" style="margin-top:8px;font-size:12px">이 화면을 캡처해서 보내 주세요.</div></div>`}}
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
   window.scrollTo(0,y);
   updateBadges();
@@ -1371,7 +1373,7 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
   else{const net=X.pay-X.ret,by=X.by||{},tm=names.map(n=>({n,net:by[n]?by[n].pay-by[n].ret:0})).sort((a,b)=>b.net-a.net),tNet=tm.reduce((a,x)=>a+x.net,0),share=net>0?tNet/net*100:0;
     const day=cur?+t.slice(8):+X.t.slice(8),days=+X.t.slice(8);
     body=`<div class="brhero"><div class="brh-l"><small>${+yy}년 ${+mm}월 결산 · 지점 순매출</small><b>${won(net)}<em>원</em></b>
-        <div class="brh-s">${cur?`${+mm}월 1일 ~ ${day}일 · 말일까지 ${days-day}일`:`${+mm}월 1일 ~ ${days}일 마감`}</div></div>
+        <div class="brh-s">${cur?`${+mm}월 1일 ~ ${day}일 · 말일까지 ${days-day}일`:`${+mm}월 1일 ~ ${days}일 마감`}${X.at?` · ${(()=>{const d=new Date(X.at);return (ymd0(d)===t?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준${window.KGW&&window.KGW.ready?'':' (회사 PC 저장본)'}`:''}</div></div>
       <div class="brh-r"><div><span>매출</span><b>${won(X.pay)}</b></div><div><span>환불</span><b class="neg">${won(X.ret)}</b></div><div><span>환불율</span><b>${pct(X.ret,X.pay)}</b></div></div></div>
     ${brGoalH(ym,net,cur,day,days)}
     <div class="brrow"><div class="card brshare"><h3>우리 팀 기여도 <span class="muted">결산 순매출 기준</span></h3>
@@ -1394,7 +1396,7 @@ async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(
   try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
     const n=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}).length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
-    HM.nct={d:t,n,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm/nct`).set(n).catch(()=>{})}catch(_){}}
+    HM.nct={d:t,n,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update({nct:n,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
   catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
 async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
   try{const g=await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02',placeNo:'',domainGrpNo:'',domainGubun:'',url:''});const D=new Map();((g&&g.list)||[]).forEach(x=>{if(hmNm(x.user_name)===nm&&!D.has(x.domain_no))D.set(x.domain_no,x.url)});
@@ -1429,7 +1431,9 @@ RENDER.home=function(v){
   const dleft=p?Math.round((new Date(p.end)-new Date(t))/864e5):null;
   const rp=(ok,l)=>`<span class="hm-rp${ok?' ok':''}">${ok?'✓ ':''}${l}</span>`;
   const savedHm=((((S.daily||{})[t]||{})[me]||{}).hm)||{};   // 회사에서 저장돼 있던 오늘 값 (집에서 읽기용)
-  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':(savedHm.nct!=null?savedHm.nct+'건':'인트라넷 연결 시'));
+  const hmT=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready?'…':(savedHm.nct!=null?savedHm.nct+'건':'—'));
+  const nctSub=HM.nct&&HM.nct.d===t&&!HM.nct.err?(window.KGW&&window.KGW.ready?'오늘 내 권한 DB':'회사 PC 저장본 기준'):window.KGW&&window.KGW.ready?'불러오는 중':savedHm.nct!=null?(savedHm.nctAt?hmT(savedHm.nctAt)+' 회사 PC 기준':'회사 PC 저장본'):'회사 PC에서 열면 나옴';
   const pdb=HM.pdb&&HM.pdb.d===t&&!HM.pdb.err?HM.pdb.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':'—');
   const lead=amAdmin();
   const team=lead?membersOn(t).filter(([id])=>id!==me):[];
@@ -1445,7 +1449,7 @@ RENDER.home=function(v){
     </div>
     <div class="hm-k">
       <button class="hm-kc" data-go="calendar">${ic(svgI('cal',24),'#3182f6')}<div><small>오늘 일정</small><b>${ev.length}<em>건</em></b><span>남은 ${left}건</span></div></button>
-      <button class="hm-kc" data-go="work:pgCt">${ic(svgI('phone',24),'#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>오늘 내 권한 DB</span></div></button>
+      <button class="hm-kc" data-go="work:pgCt">${ic(svgI('phone',24),'#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>${esc(nctSub)}</span></div></button>
       <button class="hm-kc" data-go="manage:pgCall">${ic(svgI('cap',24),'#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${(due?due.n:savedHm.due)?'red':''}">${due?due.n+'<em>명</em>':(savedHm.due!=null?savedHm.due+'<em>명</em>':'—')}</b><span>${(due||savedHm.due!=null)?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
       ${lead?(()=>{const miss=team.map(([id,tm])=>{const r=hmRep(t,id);return [tm.name,[['출근',r.am],['퇴근',r.pm],['바이럴',r.viral]].filter(x=>!x[1]).map(x=>x[0])]}).filter(x=>x[1].length),n=miss.reduce((a,x)=>a+x[1].length,0);
         return `<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div style="min-width:0"><small>팀원 보고 누락</small><b class="${n?'red':''}">${n}<em>건</em></b>${miss.length?`<div class="hm-miss">${miss.map(([nm,L])=>`<span><i>${esc(nm)}</i>${L.join(' · ')}</span>`).join('')}</div>`:'<span>모두 보고함</span>'}</div></button>`})()
@@ -1507,7 +1511,7 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
   <div class="card">
-    <h3>개인별 매출 ${needIntra&&!((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820)&&!(window.KGW&&window.KGW.ext()))&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
+    <h3>개인별 매출 ${needIntra&&!((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820)&&!(window.KGW&&window.KGW.ext()))&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준${window.KGW&&window.KGW.ready?'':' (회사 PC 저장본)'} · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
     <div class="tbl-wrap dashtbl"><table class="t">
       <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th></tr></thead>
       <tbody>
@@ -4160,6 +4164,10 @@ RENDER.admin=function(v){
   const tabs='';   // 관리 탭은 왼쪽 메뉴 드롭다운에서 고름
   const bindTabs=()=>v.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.atab;route()});
   if(adminTab==='duty'){renderDutyAdmin(v,tabs);bindTabs();return}
+  if(adminTab==='err'){v.innerHTML='<div class="card"><div class="empty">불러오는 중…</div></div>';
+    R('errLog').orderByKey().limitToLast(7).once('value').then(s=>{const D=s.val()||{},rows=[];Object.keys(D).sort().reverse().forEach(d=>Object.values(D[d]||{}).sort((a,b)=>b.at-a.at).forEach(x=>rows.push(x)));
+      const bk=S.backup,bt=bk&&new Date(bk.at);
+      v.innerHTML=`<div class="card" style="margin-bottom:12px"><h3>매일 백업 <span class="muted">구글 드라이브 · 매일 새벽 3시 · 최근 30개</span></h3>${bk?`마지막 백업 <b>${bt.getMonth()+1}/${bt.getDate()} ${String(bt.getHours()).padStart(2,'0')}:${String(bt.getMinutes()).padStart(2,'0')}</b> · ${esc(bk.name)} · ${Math.round(bk.size/1024).toLocaleString()}KB`:'<span class="muted">아직 백업이 없습니다 (블로그 도구에서 setupBackupTrigger 실행 필요)</span>'}</div><div class="card"><h3>오류 기록 <span class="muted">최근 7일 · 누구 화면에서 무슨 오류가 났는지 자동 저장</span></h3>${rows.length?rows.map(x=>{const t=new Date(x.at);return `<div class="rsn"><span class="num muted">${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span><b>${esc(x.who||'')}</b><span class="muted">${esc(x.page||'')}${x.mob?' · 휴대폰':''}</span><div style="width:100%;font-size:12.5px;color:#e5484d;word-break:break-all">${esc(x.msg||'')}</div><div class="muted" style="width:100%;font-size:11.5px;word-break:break-all">${esc(String(x.stack||'').split('\n').slice(0,2).join(' / '))}</div></div>`}).join(''):'<div class="empty">최근 7일 오류가 없습니다.</div>'}</div>`}).catch(e=>{v.innerHTML='<div class="card"><div class="empty">'+esc(e.message)+'</div></div>'});return}
   if(adminTab==='viral'){   // 팀원별 네이버 블로그 아이디 → 바이럴 보고에 그날 글 자동으로
     const ms=sortedMembers();
     v.innerHTML=tabs+`<div class="card"><h3>바이럴 · 블로그 등록 <span class="muted">등록한 블로그에 그날 올라간 글이 바이럴 보고에 키워드·글자수와 함께 자동으로 들어갑니다</span></h3>
@@ -4362,6 +4370,14 @@ async function openEvFromNoti(go){try{const [pid,id]=String(go||'').split('/');i
   selPeriod=pid;setTimeout(()=>openEvent(id,e.date,pid),300)}catch(_){}}
 (()=>{try{const q=new URLSearchParams(location.search).get('ev');if(q){history.replaceState(null,'',location.pathname+(location.hash||'#calendar'));openEvFromNoti(q)}}catch(_){}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.t==='openEv'){try{const q=new URL(d.url).searchParams.get('ev');if(q)openEvFromNoti(q)}catch(_){}}});
+// ── 오류 자동 기록: 화면 오류·멈춤(같은 화면을 2초에 40번 넘게 다시 그림)을 errLog/날짜 에 저장 → 관리 › 오류 기록 ──
+const ERR_SEEN=new Set();
+function logErr(msg,stack,src){try{msg=String(msg||'');if(!db||!me||!msg||msg==='Script error.'||/ResizeObserver/.test(msg))return;const k=msg.slice(0,120);if(ERR_SEEN.has(k)||ERR_SEEN.size>15)return;ERR_SEEN.add(k);
+  R('errLog/'+todayStr()).push({at:Date.now(),who:(S.members[me]||{}).name||me,page:curPage||'',msg:msg.slice(0,300),stack:String(stack||'').slice(0,800),src:String(src||'').slice(0,200),mob:IS_MOB?1:0,ua:navigator.userAgent.slice(0,160)}).catch(()=>{})}catch(_){}}
+window.logErr=logErr;
+window.addEventListener('error',e=>logErr(e.message,e.error&&e.error.stack,(e.filename||'').split('/').pop()+':'+e.lineno));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('promise: '+(r&&r.message||r),r&&r.stack,'promise')});
+let RT_N=0,RT_T=0;function routeWatch(){const n=Date.now();if(n-RT_T>3000){RT_T=n;RT_N=0}if(++RT_N===150)logErr('화면을 3초에 150번 넘게 다시 그림 (멈춤 의심): '+curPage+(curPage==='dashboard'?' · '+dashTab:''),'','route')}
 // 앱을 열면 이미 본 알림은 알림창에서 지움 → 휴대폰 아이콘 숫자(안 지운 알림 수)도 0으로
 function clearNotis(){if(document.hidden||window.top!==window)return;try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(_){}
   if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(L=>L.forEach(n=>n.close())).catch(()=>{})}

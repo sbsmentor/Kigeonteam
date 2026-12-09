@@ -1734,6 +1734,7 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 전화번호 → 누르면 전화 (가린 번호 010-****-1234 는 그냥 글자)
+window.addEventListener('error',e=>{try{if(window.parent&&window.parent.logErr)window.parent.logErr('업무화면: '+e.message,e.error&&e.error.stack,'work.html:'+e.lineno)}catch(_){}});
 const telA=(p,big)=>{p=String(p||'').trim();if(!p)return '';const n=p.replace(/[^0-9+]/g,'');return /\*/.test(p)||n.length<8?esc(p):`<a class="tel${big?' big':''}" href="tel:${n}" onclick="event.stopPropagation()">${esc(p)}</a>`};
 const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s||'';return t.value;};
 const toD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
