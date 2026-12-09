@@ -2169,11 +2169,12 @@ function notifyNewEv(list){try{const L=(list||[]).filter(e=>e&&e.owner&&!isAdmin
   if(!Object.keys(u).length)return;db.ref(ROOT).update(u).then(()=>{const api=blogApi;if(api)fetch(api+'?pushq=1',{mode:'no-cors'}).catch(()=>{})}).catch(()=>{})}catch(_){}}
 // 알림 제목: '김기은 - 게임원화 상담' (과목은 메모 첫 칸에서 하나만, '학과' 뗌)
 const evSubj=e=>{const ty=e.type||'';for(const p of String(e.memo||'').split(/\s*[·,/(]\s*/)){const x=p.replace(/학과$/,'').replace(/^게임프로그램$/,'게임프로그래밍').trim();if(x&&x!==ty&&!/회수|^\d|메인/.test(x))return x}return ''};
-const evPushTitle=e=>{const n=(S.members[e.owner]||{}).name||'';return `${n?n+' - ':''}${[evSubj(e),e.type].filter(Boolean).join(' ')}`};
+const evPushTitle=e=>`${e.name||''} - ${evSubj(e)||e.type||'일정'}`;   // 예: 차이슬 - 웹툰
 function evNotify(show,t){try{if(!('Notification' in window)||Notification.permission!=='granted')return;let sent={};try{sent=JSON.parse(localStorage.getItem('team5_evnoti_'+t)||'{}')}catch(e){}let ch=false;
-  show.filter(x=>x.th<999).forEach(x=>{const key=x.k+'|'+x.th;if(sent[key])return;sent[key]=Date.now();ch=true;
-    const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=evPushTitle(x.e),body=`${evaLeft(x.left)} · ${x.e.time} ${x.e.name||''}`;
-    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,vibrate:[300,120,300,120,300],requireInteraction:x.th<=10,data:{url:location.pathname+'#calendar'}};
+  if(pushReg)return;   // 서버 알림(휴대폰)을 받는 기기는 서버가 30분 전에 한 번만 보냄
+  show.filter(x=>x.left!=null&&x.left<=30).forEach(x=>{const key=x.k+'|30';if(sent[key])return;sent[key]=Date.now();ch=true;
+    const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=evPushTitle(x.e),body=`${evaLeft(x.left)} ${x.e.time}`;
+    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,vibrate:[300,120,300,120,300],requireInteraction:false,data:{url:location.pathname+'#calendar'}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)).catch(()=>{try{new Notification(title,opt)}catch(e){}});else try{new Notification(title,opt)}catch(e){}});
   if(ch)try{localStorage.setItem('team5_evnoti_'+t,JSON.stringify(sent))}catch(e){}}catch(e){}}
 setInterval(()=>{if(me){ckAlarm();evAlarm();preOff();if(curPage==='calendar')rerender()}},20000);

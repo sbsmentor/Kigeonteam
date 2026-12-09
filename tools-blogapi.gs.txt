@@ -249,17 +249,17 @@ function pushTick() {
   var mark = {}, n = 0;
   Object.keys(cal).forEach(function (id) {
     var e = cal[id] || {}; if (e.date !== today || e.done || !/^\d{1,2}:\d{2}$/.test(e.time || '')) return;
-    var hm = e.time.split(':'), left = (+hm[0]) * 60 + (+hm[1]) - nowM; if (left <= 0 || left > 60) return;
-    var th = left <= 10 ? 10 : left <= 30 ? 30 : 60, key = id + '|' + e.time + '|' + th, skey = key.replace(/[.#$\[\]\/]/g, '_');
+    var hm = e.time.split(':'), left = (+hm[0]) * 60 + (+hm[1]) - nowM; if (left <= 0 || left > 30) return;   // 30분 전에 한 번만
+    var th = 30, key = id + '|' + e.time + '|' + th, skey = key.replace(/[.#$\[\]\/]/g, '_');
     if (sent[skey]) return; mark[skey] = Date.now();
     var to = [e.owner].concat(admins).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
     var ownerName = (members[e.owner] || {}).name || '';
     to.forEach(function (mid) {
-      var title = (ownerName ? ownerName + ' - ' : '') + [subjOf_(e), e.type].filter(function (x) { return x; }).join(' ');   // 예: 김기은 - 게임원화 상담
-      var body = leftText_(left) + ' · ' + e.time + ' ' + (e.name || '');   // 잠금화면에 보이니 전화번호는 넣지 않음
+      var title = (e.name || '') + ' - ' + (subjOf_(e) || e.type || '일정');   // 예: 차이슬 - 웹툰
+      var body = leftText_(left) + ' ' + e.time;   // 예: 28분 후 19:00   // 잠금화면에 보이니 전화번호는 넣지 않음
       var toks = push[mid] || {};
       Object.keys(toks).forEach(function (tkey) { var t = (toks[tkey] || {}).t; if (!t) return;
-        var res = sendFcm_(t, title, body, key, th <= 10, tk); n++;
+        var res = sendFcm_(t, title, body, key, false, tk); n++;
         if (res === 'gone') fbPatch_('/push/' + mid, (function () { var o = {}; o[tkey] = null; return o; })(), tk);
       });
     });
