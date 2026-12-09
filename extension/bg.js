@@ -2,7 +2,10 @@
 // 인트라넷에 로그인할 때 저장해 둔 로그인 정보로 /api/ 요청만 대신 보냄. 다른 주소로는 아무것도 보내지 않음.
 const KG = 'https://kegone.koreagroupware.com';
 // 확장 프로그램이 보내는 인트라넷 요청을 인트라넷 화면에서 보낸 것과 같은 출처로 보이게 (탭에서 보낸 요청은 건드리지 않음)
-const setRule = () => chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [1], addRules: [{ id: 1, priority: 1,
+const KD = 'https://work.koreaedugroup.com';
+const setRule = () => chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [1, 2], addRules: [{ id: 2, priority: 1,
+  action: { type: 'modifyHeaders', requestHeaders: [{ header: 'Origin', operation: 'set', value: KD }, { header: 'Referer', operation: 'set', value: KD + '/assistant/mkt-activity' }] },
+  condition: { urlFilter: '||work.koreaedugroup.com/assistant/api/', tabIds: [-1], resourceTypes: ['xmlhttprequest', 'other'] } }, { id: 1, priority: 1,
   action: { type: 'modifyHeaders', requestHeaders: [{ header: 'Origin', operation: 'set', value: KG }, { header: 'Referer', operation: 'set', value: KG + '/' }] },
   condition: { urlFilter: '||kegone.koreagroupware.com/api/', tabIds: [-1], resourceTypes: ['xmlhttprequest', 'other'] } }] }).catch(() => {});
 chrome.runtime.onStartup.addListener(setRule); chrome.runtime.onInstalled.addListener(setRule); setRule();
@@ -37,6 +40,7 @@ async function call(m, st) {
   return { status: r.status, body: await r.text() };
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (m && /^kd-/.test(m.t || '')) return false;   // 업무도우미 요청은 아래 kd 처리에서
   (async () => {
     let st = await chrome.storage.local.get(['token', 'user', 'store', 'at']);
     if (!st.token) { await refreshToken(); st = await chrome.storage.local.get(['token', 'user', 'store', 'at']); }
@@ -51,4 +55,68 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     }
   })();
   return true;   // 비동기 응답
+});
+
+// ══ 업무도우미(work.koreaedugroup.com) '마케팅 활동'에 바이럴 올리기 ══
+// 업무도우미 로그인은 그룹웨어 아이디·비밀번호로만 되고, 로그인 정보는 12시간 뒤 만료됨.
+// 비밀번호는 저장하지 않음 → 로그인이 풀려 있으면 올릴 글을 이 PC에 모아 두었다가, 업무도우미에 다시 로그인하는 순간 자동으로 올림.
+const KD_CAT = [['블로그', ['blog.naver.com', 'tistory.com', 'brunch.co.kr', 'blogspot.com', 'blog.daum.net', 'velog.io']], ['지식인', ['kin.naver.com']], ['카페', ['cafe.naver.com', 'cafe.daum.net']],
+  ['SNS', ['instagram.com', 'youtube.com', 'youtu.be', 'facebook.com', 'fb.com', 'tiktok.com', 'threads.net', 'threads.com', 'x.com', 'twitter.com', 'band.us']]];   // 업무도우미 화면의 자동 분류와 같은 표
+function kdCat(u) { const m = /^https?:\/\/([^/?#\s]+)/i.exec(String(u || '').trim()); if (!m) return '기타'; let h = m[1].toLowerCase().replace(/:\d+$/, '');
+  for (const p of ['www.', 'm.']) if (h.startsWith(p)) h = h.slice(p.length);
+  for (const [c, hs] of KD_CAT) if (hs.some(x => h === x || h.endsWith('.' + x))) return c; return '기타'; }
+const kdOk = st => !!(st.kdToken && (!st.kdExp || st.kdExp > Date.now() + 60000));
+async function kdPost(st, day, items) {
+  const r = await fetch(KD + '/assistant/api/user/mkt-activity/acts', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + st.kdToken }, body: JSON.stringify({ day, items }) });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, j };
+}
+async function kdQueue(name, day, items) {
+  const st = await chrome.storage.local.get(['kdPend']); const P = st.kdPend || {}; P[name] = P[name] || {};
+  const had = new Set((P[name][day] || []).map(x => x.url.toLowerCase())); P[name][day] = (P[name][day] || []).concat(items.filter(x => !had.has(x.url.toLowerCase())));
+  await chrome.storage.local.set({ kdPend: P }); return P[name][day].length;
+}
+// 로그인한 사람 이름으로 모아 둔 글만 올림 (다른 사람 것은 그 사람이 로그인할 때까지 그대로 둠)
+let kdFlushing = null;
+function kdFlush() {
+  if (kdFlushing) return kdFlushing;
+  kdFlushing = (async () => {
+    const st = await chrome.storage.local.get(['kdToken', 'kdName', 'kdExp', 'kdPend']); const P = st.kdPend || {}, mine = P[st.kdName];
+    let sent = 0, dup = 0; if (!kdOk(st) || !mine) return { sent, dup };
+    for (const day of Object.keys(mine)) {
+      try { const r = await kdPost(st, day, mine[day]);
+        if (r.status === 401 || r.status === 403) { if (r.status === 401) await chrome.storage.local.set({ kdToken: '' }); break; }
+        if (r.status >= 200 && r.status < 300) { sent += ((r.j && r.j.saved) || []).length; dup += ((r.j && r.j.dup) || []).length; delete mine[day]; } }
+      catch (e) { break; }
+    }
+    if (!Object.keys(mine).length) delete P[st.kdName];
+    await chrome.storage.local.set({ kdPend: P }); return { sent, dup };
+  })().finally(() => { kdFlushing = null; });
+  return kdFlushing;
+}
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (!m || !/^kd-/.test(m.t || '')) return false;
+  (async () => {
+    if (m.t === 'kd-tok') {   // 업무도우미 창에서 로그인 정보가 바뀜
+      await chrome.storage.local.set({ kdToken: m.token || '', kdName: m.token ? (m.name || '') : '', kdExp: m.exp || 0 });
+      reply(m.token ? await kdFlush() : {}); return;
+    }
+    if (m.t === 'kd-push') {   // 사이트: {name, day, items:[url,...]}
+      const name = String(m.name || '').trim(), day = String(m.day || ''), urls = [...new Set((m.urls || []).filter(u => /^https?:\/\/[^\s/]+\.[^\s/]+/i.test(u) && !/\s/.test(u)))];
+      if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !urls.length) { reply({ state: 'none' }); return; }
+      const items = urls.map(url => ({ url, category: kdCat(url) }));
+      let st = await chrome.storage.local.get(['kdToken', 'kdName', 'kdExp']);
+      if (kdOk(st) && st.kdName && st.kdName !== name) { reply({ state: 'other', who: st.kdName }); return; }   // 이 PC 업무도우미엔 다른 사람이 로그인돼 있음
+      if (!kdOk(st)) { const n = await kdQueue(name, day, items); reply({ state: 'queued', n }); return; }
+      try { const r = await kdPost(st, day, items);
+        if (r.status >= 200 && r.status < 300) { reply({ state: 'sent', sent: ((r.j && r.j.saved) || []).length, dup: ((r.j && r.j.dup) || []).length, bad: ((r.j && r.j.bad) || []).length }); return; }
+        if (r.status === 401) { await chrome.storage.local.set({ kdToken: '' }); const n = await kdQueue(name, day, items); reply({ state: 'queued', n }); return; }
+        if (r.status === 403) { reply({ state: 'denied' }); return; }
+        const n = await kdQueue(name, day, items); reply({ state: 'queued', n, err: 'HTTP ' + r.status }); }
+      catch (e) { const n = await kdQueue(name, day, items); reply({ state: 'queued', n, err: String(e) }); }
+      return;
+    }
+    reply({});
+  })();
+  return true;
 });

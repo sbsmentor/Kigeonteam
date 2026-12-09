@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "name": "5팀 영업관리 인트라넷 자동 연결",
-  "version": "2.3",
-  "description": "5팀 영업관리 사이트가 인트라넷(kegone) 창을 띄우지 않고 자료를 가져오게 합니다. 회사 PC에서 인트라넷에 한 번 로그인해 두면 됩니다.",
+  "version": "2.4",
+  "description": "5팀 영업관리 사이트가 인트라넷(kegone) 창을 띄우지 않고 자료를 가져오고, 바이럴 보고를 업무도우미(마케팅 활동)에 자동으로 올립니다. 회사 PC에서 인트라넷·업무도우미에 한 번 로그인해 두면 됩니다.",
   "permissions": [
     "storage",
     "declarativeNetRequest"
   ],
   "host_permissions": [
-    "https://kegone.koreagroupware.com/*"
+    "https://kegone.koreagroupware.com/*",
+    "https://work.koreaedugroup.com/*"
   ],
   "background": {
     "service_worker": "bg.js"
@@ -32,6 +33,15 @@
         "site.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://work.koreaedugroup.com/assistant/*"
+      ],
+      "js": [
+        "kd.js"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }
