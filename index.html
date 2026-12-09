@@ -229,6 +229,11 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 @media (max-width:820px){.gd-b{flex-direction:column}.gd-ims{max-width:none;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.gd-im{flex:0 0 62%;width:auto}}
 .wk{margin-top:14px}.wk h3{font-size:16px;margin:0 0 10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.wk h3 .muted{font-size:12.5px;font-weight:500}.wk-t{width:100%;border-collapse:collapse;font-size:13.5px}.wk-t th{color:#8b95a1;font-size:12px;font-weight:600;text-align:right;padding:4px 6px}.wk-t td{text-align:right;padding:7px 6px;border-top:1px solid #eef0f3}.wk-t td:first-child,.wk-t th:first-child{text-align:left}.wk-t td.bad{color:#e5484d;font-weight:700}
 .cl-s{flex:none;font-size:12px;font-weight:700;color:#1b64da;background:#e8f3ff;border-radius:999px;padding:6px 10px;text-decoration:none}
+.dtr,.dfl{margin-top:14px}.dtr h3,.dfl h3{font-size:16px;margin:0 0 10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.dtr h3 .muted,.dfl h3 .muted{font-size:12.5px;font-weight:500}
+.dtr-k{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}.dtr-k span{display:block;font-size:12px;color:#8b95a1}.dtr-k b{font-size:17px}.dtr-k b.g{color:#16a974}.dtr-k b.r{color:#e5484d}
+.dtr-svg{width:100%;height:auto;display:block}.dtr-svg .gl{stroke:#eef0f3}.dtr-svg .ax{font-size:11px;fill:#8b95a1}.dtr-svg .pace{stroke:#b0b8c1;stroke-dasharray:5 4;stroke-width:1.5}.dtr-svg .ln{fill:none;stroke-width:2.5}.dtr-svg .ln.ct{stroke:#93c5fd}.dtr-svg .ln.cn{stroke:#1b64da}.dtr-svg .dot{fill:#1b64da}.dtr-svg .pl{fill:#6b7684}
+.dtr-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#6b7684;margin-top:4px}.dtr-lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.dtr-lg i.ct{background:#93c5fd}.dtr-lg i.cn{background:#1b64da}.dtr-lg i.pc{background:repeating-linear-gradient(90deg,#b0b8c1 0 5px,transparent 5px 9px)}
+.dfl-t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}.dfl-t th{color:#8b95a1;font-size:12px;font-weight:600;text-align:right;padding:6px}.dfl-t th small,.dfl-t td small{display:block;font-size:11px;color:#8b95a1;font-weight:500}.dfl-t td{text-align:right;padding:8px 6px;border-top:1px solid #eef0f3;vertical-align:top}.dfl-t td:first-child,.dfl-t th:first-child{text-align:left}.dfl-t tr.tot td{background:#f9fafb;font-weight:700}.dfl-t .bad{color:#e5484d}.mds{display:block;font-size:11px;color:#8b95a1;font-weight:500;margin-top:2px}.mss td{text-align:left}.mss th{text-align:left}
 .cslk{background:#e9f9f1;color:#0f7a52;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
 .cl{margin-top:14px}.cl h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 10px}.cl h3 em{font-style:normal;background:#e8f3ff;color:#1b64da;border-radius:999px;padding:1px 9px;font-size:13px}.cl h3 .muted{margin-left:auto;font-size:12px;font-weight:500}
 .cl-l{display:flex;flex-direction:column;max-height:420px;overflow:auto}.cl-r{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line,#eef0f3)}.cl-r:first-child{border-top:0}
@@ -886,7 +891,7 @@ function enterApp(){
 async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash='';location.reload()}
 
 // ── 메뉴·라우팅 ──
-const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴'],['err','오류 기록']];
+const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴'],['miss','보고 누락'],['err','오류 기록']];
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서']];
@@ -1619,6 +1624,52 @@ RENDER.home=function(v){
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
 
 let dashTab='team';   // 대시보드 안 탭: team = 우리 팀 · br = 지점
+// ══ 대시보드 추가: 일별 누적 매출 그래프 · 팀원별 영업 흐름 · (관리) 보고 누락 기록 ══
+// 하루 단위 업무보고 자료(daily)를 영업월 범위로 한 번에 읽어 둠 (5분 캐시)
+const DD_CACHE={};
+function ddRange(a,b){const k=a+'_'+b,c=DD_CACHE[k];if(c&&(c.v||c.ing)&&Date.now()-c.at<300000)return c.v||null;
+  DD_CACHE[k]={at:Date.now(),ing:1};R('daily').orderByKey().startAt(a).endAt(b).get().then(s=>{const v=s.val()||{};S.daily=S.daily||{};Object.keys(v).forEach(d=>{if(!S.daily[d])S.daily[d]=v[d]});DD_CACHE[k]={at:Date.now(),v};if(curPage==='dashboard'||(curPage==='admin'&&adminTab==='miss'))route()}).catch(()=>{DD_CACHE[k]={at:Date.now(),v:{}}});return null}
+function dashTrend(pid,p,target){const t=todayStr(),end=p.end<t?p.end:t;if(!p.start||end<p.start)return '';
+  const mem=membersIn(pid).map(x=>x[0]),days=[];for(let d=p.start;d<=end;d=addD(d,1))days.push(d);
+  let ct=0,cn=0;const pts=days.map(d=>{let tt=0,rf=0;mem.forEach(id=>{const x=dayMoney(d,id);tt+=(x.nw||0)+(x.ad||0)+(x.col||0);rf+=(x.rf||0)});ct+=tt;cn+=tt-rf;return {d,ct,cn}});
+  const all=[];for(let d=p.start;d<=p.end;d=addD(d,1))all.push(d);const N=all.length;
+  const sm=window.innerWidth<600,W=sm?360:640,H=sm?200:220,L=sm?40:48,R0=12,T=14,B=28,mx=Math.max(target||0,ct,1)*1.05,x=i=>L+(N>1?i*(W-L-R0)/(N-1):0),y=v=>T+(H-T-B)*(1-v/mx);
+  const path=k=>pts.map((q,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(q[k]).toFixed(1)}`).join('');
+  const ticks=[0,.25,.5,.75,1].map(f=>mx/1.05*f),last=pts[pts.length-1],li=pts.length-1;
+  const pace=target?target*(pts.length/N):null,gap=pace!=null?last.cn-pace:null;
+  return `<div class="card dtr"><h3>영업월 누적 매출 <span class="muted">매출 리스트 기준 · ${days.length}/${N}일차</span></h3>
+    <div class="dtr-k"><div><span>누적 총매출</span><b>${fmtMan(man(last.ct))}만</b></div><div><span>누적 순매출</span><b>${fmtMan(man(last.cn))}만</b></div>${pace!=null?`<div><span>오늘까지 목표 페이스</span><b>${fmtMan(man(pace))}만</b></div><div><span>페이스 대비</span><b class="${gap>=0?'g':'r'}">${gap>=0?'+':''}${fmtMan(man(gap))}만</b></div>`:''}</div>
+    <svg viewBox="0 0 ${W} ${H}" class="dtr-svg" role="img" aria-label="영업월 누적 매출 그래프">
+      ${ticks.map(v=>`<line x1="${L}" x2="${W-R0}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" class="ax">${fmtMan(man(v))}</text>`).join('')}
+      ${[0,Math.floor((N-1)/2),N-1].map(i=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax">${+all[i].slice(5,7)}/${+all[i].slice(8)}</text>`).join('')}
+      ${target?`<line x1="${x(0)}" y1="${y(0)}" x2="${x(N-1)}" y2="${y(target)}" class="pace"/><text x="${x(N-1)}" y="${y(target)-6}" text-anchor="end" class="ax pl">목표 ${fmtMan(man(target))}만</text>`:''}
+      <path d="${path('ct')}" class="ln ct"/><path d="${path('cn')}" class="ln cn"/>
+      <circle cx="${x(li)}" cy="${y(last.cn)}" r="4" class="dot"/>
+    </svg>
+    <div class="dtr-lg"><span><i class="ct"></i>누적 총매출</span><span><i class="cn"></i>누적 순매출</span>${target?'<span><i class="pc"></i>목표 페이스 (순매출)</span>':''}</div></div>`}
+function dashFlow(pid,p){const t=todayStr(),end=p.end<t?p.end:t;if(!p.start||end<p.start)return '';
+  const DD=ddRange(p.start,end),rows=membersIn(pid);
+  const st={};rows.forEach(([id])=>st[id]={ct:0,gn:0,md:0,vis:0,can:0,ok:0,no:0,amt:0,amtN:0});
+  Object.entries(S.cal[pid]||{}).forEach(([,e])=>{const s=st[e.owner],c=e.cs||{};if(!s||csGroupOf(e)!=='new')return;
+    if(c.visit==='방문')s.vis++;if(c.visit==='취소')s.can++;if(c.result==='완납'||c.result==='COD'){s.ok++;if(c.amount){s.amt+=+c.amount;s.amtN++}}if(c.result==='미등록')s.no++});
+  if(DD)Object.keys(DD).forEach(d=>{if(d<p.start||d>end)return;rows.forEach(([id])=>{const x=((DD[d]||{})[id]||{}).done||{};st[id].ct+=+x.contact||0;st[id].gn+=+x.gen||0;st[id].md+=+x.made||0})});
+  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',tot={ct:0,gn:0,md:0,vis:0,can:0,ok:0,no:0,amt:0,amtN:0};rows.forEach(([id])=>Object.keys(tot).forEach(k=>tot[k]+=st[id][k]));
+  const tr=(nm,s,cls)=>`<tr class="${cls||''}"><td><b>${esc(nm)}</b></td><td>${s.ct}</td><td>${s.gn}</td><td>${s.md}</td><td>${s.vis}<small>${pc(s.vis,s.vis+s.can)}</small></td><td>${s.ok}<small>${pc(s.ok,s.ok+s.no)}</small></td><td>${s.amtN?fmtMan(man(s.amt/s.amtN))+'만':'—'}</td></tr>`;
+  return `<div class="card dfl"><h3>팀원별 영업 흐름 <span class="muted">신규(상담·재상담) 기준${DD?'':' · 업무보고 실적 불러오는 중'}</span></h3>
+    <div class="tbl-wrap"><table class="dfl-t"><tr><th></th><th>컨택</th><th>생성</th><th>상담확보</th><th>내방<small>내방률</small></th><th>등록<small>등록률</small></th><th>평균 수강료</th></tr>
+    ${rows.map(([id,m])=>tr(m.name,st[id])).join('')}${tr('팀 합계',tot,'tot')}</table></div>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">컨택·생성·상담확보는 퇴근보고 실적, 내방·등록·수강료는 매출 리스트 결과입니다. 내방률 = 방문 ÷ (방문+취소), 등록률 = (완납+COD) ÷ (완납+COD+미등록).</p></div>`}
+function renderMissAdmin(v){const ps=sortedPeriods();if(!dutyPid||!S.periods[dutyPid])dutyPid=defaultPeriod();const pid=dutyPid,p=S.periods[pid]||{},t=todayStr(),end=p.end<t?p.end:t;
+  const DD=end>=p.start?ddRange(addD(p.start,-1),end):{};
+  let body='<div class="empty">불러오는 중…</div>';
+  if(DD){const mem=membersIn(pid).filter(([id])=>!isAdmin(id)),st={};mem.forEach(([id])=>st[id]={am:[],pm:[],vir:[]});let wd=0;
+    for(let d=p.start;d<=end;d=addD(d,1)){const w=dowOf(d);if(w===0||w===6||d===t)continue;const dy=(S.daily||{})[d]||{};if(!Object.values(dy).some(x=>((x||{}).rep||{}).am))continue;wd++;
+      mem.forEach(([id,m])=>{if(!onDuty(m,d)||offOf(d,id))return;const r=hmRep(d,id);if(!r.am)st[id].am.push(d);if(!r.pm)st[id].pm.push(d);if(!r.viral)st[id].vir.push(d)})}
+    const ds=L=>L.length?`<span class="mds">${L.map(d=>`${+d.slice(5,7)}/${+d.slice(8)}`).join(' ')}</span>`:'';
+    body=`<p class="muted" style="margin:0 0 8px;font-size:12.5px">${fmtDate(p.start)}~${fmtDate(end)} 중 보고가 있던 평일 ${wd}일 기준 (오늘·주말·휴무 제외, 바이럴은 전날 글 기준)</p>
+      <div class="tbl-wrap"><table class="dfl-t mss"><tr><th></th><th>출근보고</th><th>퇴근보고</th><th>바이럴</th><th>합계</th></tr>${mem.map(([id,m])=>{const s=st[id],n=s.am.length+s.pm.length+s.vir.length;return `<tr><td><b>${esc(m.name)}</b></td><td class="${s.am.length?'bad':''}">${s.am.length}회${ds(s.am)}</td><td class="${s.pm.length?'bad':''}">${s.pm.length}회${ds(s.pm)}</td><td class="${s.vir.length?'bad':''}">${s.vir.length}회${ds(s.vir)}</td><td><b class="${n?'bad':''}">${n}</b></td></tr>`}).join('')}</table></div>`}
+  v.innerHTML=`<div class="card"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">보고 누락 기록 <select class="period-sel" id="msP">${ps.slice().reverse().filter(([id,x])=>x.start<=t).map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select></h3>${body}</div>`;
+  $('msP').onchange=e=>{dutyPid=e.target.value;route()}}
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
   if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
@@ -1650,6 +1701,8 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
+  ${dashTrend(pid,p,teamTarget)}
+  ${dashFlow(pid,p)}
   <div class="card">
     <h3>개인별 매출 ${needIntra&&!((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820)&&!(window.KGW&&window.KGW.ext()))&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준${window.KGW&&window.KGW.ready?'':' (회사 PC 저장본)'} · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
     <div class="tbl-wrap dashtbl"><table class="t">
@@ -4359,6 +4412,7 @@ RENDER.admin=function(v){
   const tabs='';   // 관리 탭은 왼쪽 메뉴 드롭다운에서 고름
   const bindTabs=()=>v.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.atab;route()});
   if(adminTab==='duty'){renderDutyAdmin(v,tabs);bindTabs();return}
+  if(adminTab==='miss'){renderMissAdmin(v);return}
   if(adminTab==='err'){v.innerHTML='<div class="card"><div class="empty">불러오는 중…</div></div>';
     R('errLog').orderByKey().limitToLast(7).once('value').then(s=>{const D=s.val()||{},rows=[];Object.keys(D).sort().reverse().forEach(d=>Object.values(D[d]||{}).sort((a,b)=>b.at-a.at).forEach(x=>rows.push(x)));
       const bk=S.backup,bt=bk&&new Date(bk.at);
