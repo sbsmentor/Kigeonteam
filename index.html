@@ -2345,9 +2345,9 @@ let inboxKind=null;
 const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 // ── 바이럴 보고 ── daily/{날짜}/{mid}/vir = {blog:[{url,kw,chars}], sns:[url], kin:[url]}
 const virDrafts={};
-// 바이럴 보고 했는지 = [불러오기]에 그 멘토 이름이 있으면(글 0건이어도) 체크 · 작성으로 글이 1건 이상 있어도 체크 · 예전 방식으로 글만 써 둔 보고도 인정
+// 바이럴 보고 했는지 = 그날 블로그가 1건 이상 (불러오기·작성 모두). 글 0건이거나 SNS·지식인만 있으면 미완료 · 예전 방식으로 글만 써 둔 보고는 인정 · 예전 방식으로 글만 써 둔 보고도 인정
 const virCnt=x=>x?((x.blog||[]).length+(x.sns||[]).length+(x.kin||[]).length):0;
-const virDone=(d,id)=>{const x=virOf(d,id);if(x)return virCnt(x)>0||!!x.loaded;return !!((((((S.daily||{})[d]||{})[id]||{}).rep)||{}).viral)};
+const virDone=(d,id)=>{const x=virOf(d,id);if(x)return (x.blog||[]).length>0;return !!((((((S.daily||{})[d]||{})[id]||{}).rep)||{}).viral)};
 const virOf=(d,mid)=>((((S.daily||{})[d]||{})[mid]||{}).vir)||null;
 const virLines=t=>String(t||'').split(/\s+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
 function virText(m,x){const L=[`${m.name} ${m.role||''}`.trim()];x=x||{};const b=x.blog||[],sn=x.sns||[],k=x.kin||[];
@@ -2358,7 +2358,7 @@ function teamViralText(d){const M=membersOn(d);return ['게임강남 5팀','',''
 // 바이럴 보고: 한 화면에 팀 전체. [불러오기] → 블로그·유튜브·지식인 자동, 틀린 것만 고치고, 인스타 등은 [수기 작성]
 let virManual=null,virLoadedOnce={};
 async function virSave(d,id,x){const m=S.members[id]||{};S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:x});
-  await R(`daily/${d}/${id}`).update({vir:x,'rep/viral':(virCnt(x)||x.loaded)?{text:virText(m,x),at:Date.now()}:null})}
+  await R(`daily/${d}/${id}`).update({vir:x,'rep/viral':virCnt(x)?{text:virText(m,x),at:Date.now()}:null})}
 // ── 바이럴 → 업무도우미 '마케팅 활동' 자동 올리기 (확장 프로그램 2.4 이상) ──
 // 내 것만 올림: 업무도우미는 로그인한 사람 이름으로만 기록되기 때문. 이미 올라간 글은 업무도우미가 알아서 건너뜀
 // 업무도우미 로그인이 풀려 있으면 확장 프로그램이 이 PC에 모아 두었다가, 업무도우미에 로그인하는 순간 자동으로 올림
@@ -2401,7 +2401,7 @@ let virLoading=null;
 async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K});virErrs=[];
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
   try{for(const [k,[id,m]] of list.entries()){show(`${m.name} 불러오는 중… (${k+1}/${list.length})`);const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
-      await virSave(d,id,virMerge(virOf(d,id),Object.assign(got,{loaded:Date.now()})))}   // 불러오기에 이름이 있으면(글 0건이어도) 보고한 걸로
+      await virSave(d,id,virMerge(virOf(d,id),got))}
     toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`+(virErrs.length?` · 못 불러온 곳: ${[...new Set(virErrs)].join(' / ')}`:''))}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
 function renderViral(v,tabH,d){
   const ms=membersOn(d),can=id=>(id===me||amAdmin())&&(S.members[id]||{}).active!==false;
@@ -2482,7 +2482,7 @@ async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc
     if(Object.keys(upd).length){await R('').update(upd);m.kinSeen=seen}}
   return out}
 function virMerge(x,y){x=x||{};const blog=(x.blog||[]).map(o=>Object.assign({},o));(y.blog||[]).forEach(p=>{const o=blog.find(b=>b.url===p.url);if(o){if(!o.kw)o.kw=p.kw||null;if(!o.chars)o.chars=p.chars||null}else blog.push({url:p.url,kw:p.kw||null,chars:p.chars||null})});
-  const uniq=a=>[...new Set(a)];const r={blog,sns:uniq([...(x.sns||[]),...(y.sns||[])]),kin:uniq([...(x.kin||[]),...(y.kin||[])])};const ld=y.loaded||x.loaded;if(ld)r.loaded=ld;return r}
+  const uniq=a=>[...new Set(a)];return {blog,sns:uniq([...(x.sns||[]),...(y.sns||[])]),kin:uniq([...(x.kin||[]),...(y.kin||[])])}}
 async function virAutoLoad(key,d,who,force){const m=S.members[who]||{},{L,Y,K}=virSrc(m);
   if(!blogApi||!(L.length||Y.length||(virSrc(S.members[who]||{}).T.length)||(virSrc(S.members[who]||{}).I.length)||K)||(virAuto[key]&&!force))return;
   virAuto[key]='loading';if(curPage==='daily'&&repTab==='viral'&&!repTyping())route();
