@@ -1059,7 +1059,7 @@ async function importIntraSales(prog){
   return {added,skipped}}
 // 팀장 계정에서 인트라넷이 연결되면 딱 한 번 자동으로 불러와 저장 (intraImp/doneAt 이 있으면 다시 안 함)
 let impRun=false;
-async function intraImpOnce(){ if(impRun||!me||!amAdmin()||!window.KGW||!window.KGW.ready)return; impRun=true;
+async function intraImpOnce(){ if(KGR()||impRun||!me||!amAdmin()||!window.KGW||!window.KGW.ready)return; impRun=true;
   try{ const s=await R('intraImp').once('value'); if(s.val()&&s.val().doneAt)return;
     toast('인트라넷 매출(6월~)을 매출 리스트로 가져오는 중입니다…');
     const r=await importIntraSales(()=>{});
@@ -1074,7 +1074,7 @@ window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready) setTimeout(
 let liveBusy=false,liveFull=0;const LIVE_FROM='2026-12-08';   // 그 전 날짜는 한 번 가져오기(6/12~)로 이미 들어가 있음
 const liveNz=x=>decH(x||'').replace(/\s/g,'');
 async function intraLive(){
-  const K=window.KGW;if(liveBusy||!me||!K||!K.ready)return;liveBusy=true;
+  const K=window.KGW;if(KGR()||liveBusy||!me||!K||!K.ready)return;liveBusy=true;
   try{
     const lk=await R('intraLive/lock').transaction(v=>(v&&Date.now()-v<180000)?undefined:Date.now());if(!lk.committed)return;
     const t=todayStr(),pid=periodOf(t);if(!pid)return;ensureCal(pid);
@@ -1323,7 +1323,7 @@ setInterval(drawHeadLine,2000);document.addEventListener('DOMContentLoaded',draw
 // ══ 로그인 팝업: 경력멘토·팀장에게만, 매일 새 멘트 · [오늘 안 보기] 누르면 그날은 안 뜸 ══
 const ROLES=['원장','부장','팀장','수석멘토','책임멘토','선임멘토','경력멘토','신인멘토'], ADMIN_ROLES=['원장','부장','팀장'], POP_ROLES=ROLES.slice(0,7);   // 수석멘토 이하는 관리자 아님
 let ROLE_SYNCED=false;
-async function roleSync(){if(ROLE_SYNCED||!me||!window.KGW||!window.KGW.ready)return;ROLE_SYNCED=true;
+async function roleSync(){if(KGR()||ROLE_SYNCED||!me||!window.KGW||!window.KGW.ready)return;ROLE_SYNCED=true;
   try{const d=await intraPost('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:'',page:1,length:300,searchType:'mentor'});
     const G={};((d&&d.list)||[]).forEach(x=>{const n=String(x.employee_name||'').replace(/\d+$/,'').trim(),r=String(x.grade_name||'').split('-').pop().trim();if(n&&ROLES.includes(r))G[n]=(n in G)?null:r});   // 동명이인이면 건너뜀
     const u={};sortedMembers(true).forEach(([id,m])=>{if(m.active===false)return;const r=G[String(m.name||'').trim()];if(!r||r===m.role)return;if(id!==me&&!isAdmin(me))return;u[`members/${id}/role`]=r;u[`roster/${id}/role`]=r});
@@ -1483,10 +1483,43 @@ function relayForm(x){if(!x||!x.db)return;const t=todayStr(),al=relayAliveTxt();
     const job={at:Date.now(),d:t,st:'wait',inq:x.db.no,a:x.db.a||'1',sc:x.db.sc||'02',pl:x.db.pl||'6',name:x.n,code,res:(RL_RES.find(r=>r[1]===code)||[''])[0],date,tm:tm||'',tx};
     try{await R('relay/'+me).push(job);closeModal();toast(al.ok?'회사 PC로 보냈습니다. 1분 안에 인트라넷에 저장됩니다.':'보냈습니다. 회사 PC가 켜지면 인트라넷에 저장됩니다.')}catch(e){$('rlErr').textContent='보내지 못했습니다: '+e.message}}}
 // 회사 PC 쪽: 연결돼 있으면 1분마다 '살아 있음' 표시 + 쌓인 요청 처리
-let RL_BUSY=0;
+let RL_BUSY=0,RL_SELF=0,RL_USER_PUT='',RL_DEV='';try{RL_DEV=localStorage.getItem('kg_dev')||'';if(!RL_DEV){RL_DEV=Math.random().toString(36).slice(2,10);localStorage.setItem('kg_dev',RL_DEV)}}catch(_){RL_DEV='x'+Math.random()}
+// ── 실시간 중계: 휴대폰·집의 인트라넷 요청을 kgq/{나} 에 넣으면, 인트라넷에 연결된 '내' 회사 PC 창이 대신 요청하고 kgr/{나} 에 답을 넣음 ──
+async function relayFetch(url,opt){opt=opt||{};const tag=x=>Object.prototype.toString.call(x),o={m:String(opt.method||'GET'),h:{}};
+  Object.entries(opt.headers||{}).forEach(([k,v])=>{if(v!=null)o.h[String(k).replace(/[.#$\/\[\]]/g,'_')]=String(v)});
+  if(tag(opt.body)==='[object FormData]'){o.fd=[];for(const [k,v] of opt.body.entries()){if(v&&typeof v==='object'&&typeof v.text==='function')o.fd.push({k,blob:1,text:await v.text(),type:v.type||'',name:v.name||'file'});else o.fd.push({k,v:String(v)})}}
+  else if(opt.body!=null)o.b=String(opt.body);
+  const ref=R('kgq/'+me).push(),rr=R('kgr/'+me+'/'+ref.key);
+  return new Promise((res,rej)=>{let done=0;const fin=()=>{done=1;clearTimeout(to);rr.off()};
+    const to=setTimeout(()=>{if(done)return;fin();ref.remove().catch(()=>{});rej(new Error('회사 PC가 응답하지 않습니다 (PC가 꺼졌거나 인트라넷 창이 닫혔을 수 있음)'))},90000);
+    rr.on('value',sn=>{const v=sn.val();if(!v||done)return;fin();rr.remove().catch(()=>{});
+      if(!v.status)return rej(new Error('인트라넷 요청 실패: '+(v.err||'알 수 없음')));
+      res({status:v.status,ok:v.status>=200&&v.status<300,text:async()=>v.body||'',json:async()=>JSON.parse(v.body||'null')})});
+    ref.set({at:Date.now(),url:String(url),o}).catch(e=>{if(done)return;fin();rej(new Error('회사 PC로 보내지 못했습니다: '+e.message))})})}
+let KQ_ON=null;
+function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)return;if(!relayMeOk().ok)return;KQ_ON=me;
+  R('kgq/'+me).on('child_added',async sn=>{const k=sn.key,q=sn.val(),K=window.KGW;if(!q||!q.o||!K.ready||KGR()||!relayMeOk().ok)return;
+    if(Date.now()-(q.at||0)>95000){R(`kgq/${me}/${k}`).remove().catch(()=>{});return}
+    const tr=await R(`kgq/${me}/${k}/st`).transaction(v=>v?undefined:'run');if(!tr.committed)return;
+    let out;try{if(!/^\/api\//.test(String(q.url)))throw new Error('허용되지 않은 주소');
+      const o={method:q.o.m||'GET',headers:q.o.h||{}};
+      if(q.o.fd){const fd=new FormData();q.o.fd.forEach(x=>x.blob?fd.append(x.k,new Blob([x.text||''],{type:x.type||''}),x.name||'file'):fd.append(x.k,x.v==null?'':x.v));o.body=fd}else if(q.o.b!=null)o.body=q.o.b;
+      const r=await K.fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음'}
+    catch(e){out={status:0,err:String(e.message||e).slice(0,200),at:Date.now()}}
+    try{await R(`kgr/${me}/${k}`).set(out)}catch(_){}R(`kgq/${me}/${k}`).remove().catch(()=>{})})}
+// 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
+let RLM_ON=null,RLM_A=0,RLM_U='',RLM_D='';
+function rlModeTick(){const K=window.KGW;if(!me||!K)return;
+  if(RLM_ON!==me){RLM_ON=me;R('relayAlive/'+me).on('value',x=>{RLM_A=x.val()||0;rlModeTick()},()=>{});R('relayUser/'+me).on('value',x=>{RLM_U=x.val()||'';rlModeTick()},()=>{});R('relayDev/'+me).on('value',x=>{RLM_D=x.val()||'';rlModeTick()},()=>{})}
+  if(K.ext()||K.mode==='x'||(K.ready&&K.mode!=='r')||Date.now()-RL_SELF<5*60000||RLM_D===RL_DEV)return;   // 확장 있는 PC·직접 연결된 창·바로 그 회사 PC는 제외   // 이 창이 직접 연결돼 있거나 이 창이 바로 그 회사 PC
+  const alive=RLM_A&&Date.now()-RLM_A<150000&&RLM_U;
+  if(alive&&!K.ready){K.mode='r';K.ready=true;K._user=RLM_U;K.emit()}
+  else if(!alive&&K.mode==='r'){K.ready=false;K.mode=null;K.emit()}}
+setInterval(rlModeTick,15000);setTimeout(rlModeTick,8000);
+
 function relayMeOk(){try{const u=JSON.parse(window.KGW.user()||'{}');return {ok:!!u.name&&hmNm(u.name)===hmNm((S.members[me]||{}).name),no:String(u.employeeNo||''),nm:u.name||''}}catch(e){return {ok:false}}}
-async function relayRun(){const K=window.KGW;if(RL_BUSY||!me||!K||!K.ready)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
-  try{R('relayAlive/'+me).set(Date.now()).catch(()=>{});
+async function relayRun(){const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
+  try{RL_SELF=Date.now();R('relayAlive/'+me).set(Date.now()).catch(()=>{});R('relayDev/'+me).set(RL_DEV).catch(()=>{});if(K._user&&K._user!==RL_USER_PUT){RL_USER_PUT=K._user;R('relayUser/'+me).set(K._user).catch(()=>{})}kqListen();
     const all=(await R('relay/'+me).get()).val()||{};
     for(const [k,j] of Object.entries(all)){if(!j)continue;
       if(j.st!=='wait'){if(Date.now()-(j.at||0)>7*864e5)R(`relay/${me}/${k}`).remove().catch(()=>{});continue}
@@ -2573,8 +2606,8 @@ function closeText(x){const w=n=>Math.round(n).toLocaleString('ko-KR'),rt=(r,p)=
   const blk=(t,o)=>`${t}\n매출 : ${w(o.pay)}\n환불 : ${w(o.ret)}\n순매출 : ${w(o.pay-o.ret)}\n환불율 : ${rt(o.ret,o.pay)}`;
   return `[사업부 마감보고]\n\n${blk('결산기준',x.a)}\n\n${blk('영업기준',x.b)}\n\n금일 매출 : ${w(x.c.pay)}\n금일 환불 : ${w(x.c.ret)}\n환불율 : ${rt(x.c.ret,x.c.pay)}`}
 // 회사 PC에서 사이트가 열려 있으면 10분마다 오늘 마감보고 숫자를 저장 → 휴대폰에서 저장본으로 보고 (이기건 팀장만)
-setInterval(()=>{try{if(window.KGW&&window.KGW.ready&&repTabs().some(t=>t[0]==='close'))closeLoad(todayStr(),true)}catch(e){}},10*60000);
-setTimeout(()=>{try{if(window.KGW&&window.KGW.ready&&repTabs().some(t=>t[0]==='close'))closeLoad(todayStr(),true)}catch(e){}},60000);
+setInterval(()=>{try{if(window.KGW&&window.KGW.ready&&!KGR()&&repTabs().some(t=>t[0]==='close'))closeLoad(todayStr(),true)}catch(e){}},10*60000);
+setTimeout(()=>{try{if(window.KGW&&window.KGW.ready&&!KGR()&&repTabs().some(t=>t[0]==='close'))closeLoad(todayStr(),true)}catch(e){}},60000);
 function renderClose(v,tabH,d){const x=closeRes[d];if(!x)setTimeout(()=>closeLoad(d),0);
   const pid=periodOf(d),p=pid&&S.periods[pid];
   const body=!x||x.loading?'<div class="empty" style="padding:30px;text-align:center;color:#8b95a1">인트라넷 매출 불러오는 중…</div>':x.err?`<div class="err" style="padding:14px">${esc(x.err)}</div>`:
@@ -3691,6 +3724,7 @@ const KG_ORIGIN='https://kegone.koreagroupware.com';
 const KGW_BM=`javascript:(()=>{const O='${location.origin}';if(!/kegone\\.koreagroupware\\.com$/.test(location.hostname)){alert('인트라넷(kegone) 화면에서 눌러 주세요.');return}const st=()=>{const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^kn_/.test(k))s[k]=localStorage.getItem(k)}return s};const hi=()=>({t:'kgw-ready',user:localStorage.getItem('user'),store:st()});if(!window.__kgwOn){window.__kgwOn=1;window.name='kgw';addEventListener('message',async e=>{if(e.origin!==O)return;const d=e.data||{};if(d.t==='kgw-hello'){e.source.postMessage(hi(),O);return}if(d.t!=='kgw-req'||!/^\\/api\\//.test(d.url))return;const o=d.opt||{},h=Object.assign({},o.headers||{},{Authorization:'Bearer '+(localStorage.getItem('accessToken')||'')});let b=o.body;if(o.fd){b=new FormData();o.fd.forEach(x=>x[2]?b.append(x[0],x[1],x[2]):b.append(x[0],x[1]))}try{const r=await fetch(d.url,{method:o.method||'GET',headers:h,body:b});e.source.postMessage({t:'kgw-res',id:d.id,status:r.status,body:await r.text()},O)}catch(x){e.source.postMessage({t:'kgw-res',id:d.id,status:0,err:String(x)},O)}})}const m=document.createElement('div');m.textContent='✓ 5팀 영업관리 업무와 연결됐습니다. 이 인트라넷 창은 닫지 말고 두세요.';m.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#191f28;color:#ffd84d;padding:12px 20px;border-radius:999px;z-index:2147483647;font:700 14px sans-serif';document.body.appendChild(m);setTimeout(()=>m.remove(),4000);if(window.opener&&!window.opener.closed){try{window.opener.postMessage(hi(),O)}catch(e){}}else window.open(O+'${location.pathname}#work','kgsite')})()`;
 const KGW_BM_M=`javascript:(()=>{const O='${location.origin}',U=O+'${location.pathname}?m=kg#home';if(!/kegone\\.koreagroupware\\.com$/.test(location.hostname)){alert('인트라넷(kegone) 화면에서 눌러 주세요.');return}if(!localStorage.getItem('accessToken')){alert('인트라넷에 먼저 로그인한 뒤 다시 눌러 주세요.');return}const st=()=>{const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^kn_/.test(k))s[k]=localStorage.getItem(k)}return s};const hi=()=>({t:'kgw-ready',user:localStorage.getItem('user'),store:st()});if(!window.__kgwOn){window.__kgwOn=1;addEventListener('message',async e=>{if(e.origin!==O)return;const d=e.data||{};if(d.t==='kgw-hello'){e.source.postMessage(hi(),O);return}if(d.t!=='kgw-req'||!/^\\/api\\//.test(d.url))return;const o=d.opt||{},h=Object.assign({},o.headers||{},{Authorization:'Bearer '+(localStorage.getItem('accessToken')||'')});let b=o.body;if(o.fd){b=new FormData();o.fd.forEach(x=>x[2]?b.append(x[0],x[1],x[2]):b.append(x[0],x[1]))}try{const r=await fetch(d.url,{method:o.method||'GET',headers:h,body:b});e.source.postMessage({t:'kgw-res',id:d.id,status:r.status,body:await r.text()},O)}catch(x){e.source.postMessage({t:'kgw-res',id:d.id,status:0,err:String(x)},O)}})}let v=document.querySelector('meta[name=viewport]');if(!v){v=document.createElement('meta');v.name='viewport';document.head.appendChild(v)}v.content='width=device-width,initial-scale=1,viewport-fit=cover';if(!document.getElementById('__kgwF')){const f=document.createElement('iframe');f.id='__kgwF';f.src=U;f.allow='clipboard-write; clipboard-read';f.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100%;border:0;margin:0;z-index:2147483647;background:#fff';document.body.appendChild(f);document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden'}})()`;
 const KG_FRAMED=(()=>{try{return new URLSearchParams(location.search).get('m')==='kg'&&window.parent!==window}catch(e){return false}})();
+const KGR=()=>!!(window.KGW&&window.KGW.mode==='r');   // 휴대폰·집: 회사 PC를 거쳐 실시간 연결된 상태
 const KG_MOB=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820;
 // 저장해도 되는 '조회' 요청만 (저장·수정·연락처 열람은 저장 안 함)
 const apiReadable=(u,m)=>{u=String(u);if(/\/save\/|unmask|class-assignments\/general/i.test(u))return false;if(/visit-journals/.test(u))return m==='GET';return m==='GET'||m==='POST'};
@@ -3703,7 +3737,7 @@ let API_Q=Promise.resolve(),API_LAST=0;
 function apiQueue(fn){const run=async()=>{const w=API_LAST+300-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));API_LAST=Date.now();return fn()};const p=API_Q.then(run,run);API_Q=p.catch(()=>{});return p}
 // 회사 PC에 사이트가 열려 있으면 1시간마다 뒤에서 업무 화면 자료를 미리 불러와 저장 (휴대폰에서 바로 보이게)
 // 내 DB·DB생성은 최근 3개월. 조회만 하고 저장·수정 버튼은 누르지 않음
-function bgPrefetch(){try{const K=window.KGW;if(!K||!K.ready||!me||document.getElementById('bgWork'))return;
+function bgPrefetch(){try{const K=window.KGW;if(KGR()||!K||!K.ready||!me||document.getElementById('bgWork'))return;
   const f=document.createElement('iframe');f.id='bgWork';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:1200px;height:800px;left:-5000px;top:0;opacity:0;pointer-events:none';
   f.src='work.html?bg=1&v='+Date.now();document.body.appendChild(f);
   f.onload=async()=>{const d=f.contentDocument,w=f.contentWindow,sl=ms=>new Promise(r=>setTimeout(r,ms));const tab=async(t,ms)=>{const b=d.querySelector('.tb[data-tab="'+t+'"]');if(b)b.click();await sl(ms)};
@@ -3743,7 +3777,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
     $('kgwBm').setAttribute('href',KGW_BM);$('kgwBm').onclick=e=>{e.preventDefault();toast('북마크바로 끌어다 놓아 주세요.')};
     $('kgwNo').onclick=closeModal;$('kgwOpen').onclick=()=>{this.win=window.open(KG_ORIGIN+'/','kgw');closeModal()}},
   hello(w){try{w&&w.postMessage({t:'kgw-hello'},KG_ORIGIN)}catch(e){}},
-  wait(){if(!KG_FRAMED&&KG_MOB()&&!this.ext()&&!this.ready){if(!this._asked){this._asked=1;this.open()}return Promise.reject(new Error('휴대폰에서는 인트라넷에 연결하지 않습니다 (회사 PC에서 해 주세요)'))}if(this.ready&&(this.mode==='x'||(this.win&&!this.win.closed)))return Promise.resolve();if(this.ready){this.ready=false;this.emit()}if(!this._asked){this._asked=1;this.open()}return new Promise(r=>this.q.push(r))},
+  wait(){if(!KG_FRAMED&&KG_MOB()&&!this.ext()&&!this.ready){if(!this._asked){this._asked=1;this.open()}return Promise.reject(new Error('휴대폰에서는 인트라넷에 연결하지 않습니다 (회사 PC에서 해 주세요)'))}if(this.ready&&(this.mode==='x'||this.mode==='r'||(this.win&&!this.win.closed)))return Promise.resolve();if(this.ready){this.ready=false;this.emit()}if(!this._asked){this._asked=1;this.open()}return new Promise(r=>this.q.push(r))},
   // ── 인트라넷 응답 저장(휴대폰·집에서 보기): 회사에서 불러온 조회 결과를 사이트에 저장, 연결이 없으면 저장본으로 답함 ──
   async fetch(url,opt){opt=opt||{};const meth=(opt.method||'GET').toUpperCase(),bd=typeof opt.body==='string'?opt.body:(opt.body==null?'':null);
     const ok=bd!==null&&apiReadable(url,meth),k1=ok?apiKey(url,bd):null,k2=ok?apiKey(url,apiNorm(bd)):null;
@@ -3756,7 +3790,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
     const r=await apiQueue(()=>this._fetch(url,opt));
     if(ok&&r&&r.status===200){const t=await r.text();apiPut(k1,k2,url,t);return {status:r.status,ok:true,text:async()=>t,json:async()=>JSON.parse(t)}}
     return r},
-  async _fetch(url,opt){opt=opt||{};await this.wait();
+  async _fetch(url,opt){opt=opt||{};if(this.mode==='r')return relayFetch(url,opt);await this.wait();
     // 업무 화면(iframe)에서 만든 FormData·파일은 다른 창 것이라 instanceof로는 못 알아봄 → 종류 이름으로 확인
     const tag=x=>Object.prototype.toString.call(x),isFD=x=>tag(x)==='[object FormData]',isBlob=x=>tag(x)==='[object Blob]'||tag(x)==='[object File]';
     if(this.mode==='x'){ const id=++this.seq,o={method:opt.method||'GET',headers:opt.headers||{}};
@@ -3774,7 +3808,7 @@ window.addEventListener('message',e=>{if(e.source===window&&e.origin===location.
       p.res({status:d.status,ok:d.status>=200&&d.status<300,text:async()=>d.body,json:async()=>JSON.parse(d.body)})} return}
   if(e.origin!==KG_ORIGIN)return;const d=e.data||{},K=window.KGW;
   if(d.t==='kgw-ready'){if(K.ready&&K.win===e.source&&!K.win.closed)return;   // 확장 프로그램이 몇 초마다 보내는 신호 — 이미 연결돼 있으면 무시
-    K.win=e.source;K.ready=true;K._asked=0;K._user=d.user||'{}';
+    K.win=e.source;K.mode=null;K.ready=true;K._asked=0;K._user=d.user||'{}';
     // 인트라넷 쪽에 저장돼 있던 업무일지 설정을 처음 한 번 가져옴 (사이트에 없는 것만)
     K._store=d.store||{};K.imp();
     const q=K.q;K.q=[];q.forEach(r=>r());K.emit();
@@ -3783,7 +3817,7 @@ window.addEventListener('message',e=>{if(e.source===window&&e.origin===location.
   if(d.t==='kgw-res'){const p=K.pend[d.id];if(!p)return;delete K.pend[d.id];
     if(d.err&&!d.status)return p.rej(new Error('인트라넷 조회 실패: '+d.err));
     p.res({status:d.status,ok:d.status>=200&&d.status<300,text:async()=>d.body,json:async()=>JSON.parse(d.body)})}});
-setInterval(()=>{const K=window.KGW;if(K.mode!=='x'&&K.ready&&(!K.win||K.win.closed)){K.ready=false;K.emit()}},4000);
+setInterval(()=>{const K=window.KGW;if(K.mode!=='x'&&K.mode!=='r'&&K.ready&&(!K.win||K.win.closed)){K.ready=false;K.emit()}},4000);
 // 확장 2.0: 시작할 때와 1분마다 확장 프로그램에 인트라넷 로그인 상태를 물어봄 (창 없이 연결)
 const kgwxHello=()=>{ if(window.KGW.x()) window.postMessage({t:'kgwx-hello'},location.origin); };
 setTimeout(kgwxHello,300); setTimeout(kgwxHello,1500); setInterval(kgwxHello,60000);
@@ -3794,12 +3828,12 @@ const inqDec=t=>{const x=document.createElement('textarea');x.innerHTML=t||'';re
 const inqNm=n=>inqDec(n).replace(/\d+$/,'').trim();
 // 상담예정 DB의 상담일지 자동 저장: 문의DB가 바뀐(수정시각 달라진) 건만 다시 불러와 저장 → 팀장은 휴대폰에서 바로 봄
 let JLA_ING=false;
-async function jlAuto(want,mods){if(JLA_ING||!window.KGW.ready)return;JLA_ING=true;
+async function jlAuto(want,mods){if(KGR()||JLA_ING||!window.KGW.ready)return;JLA_ING=true;
   try{const sv=((await R('inqJlMod').once('value')).val())||{},up={};let n=0;
     for(const [no,w] of Object.entries(want)){if(n>=40)break;const md=mods[no]||'';if(sv[no]&&sv[no]===md)continue;
       try{await inqJournals({inq:no,inqA:w.inqA},true);up[no]=md||String(Date.now());n++}catch(_){}}
     if(n)await R('inqJlMod').update(up)}catch(_){}finally{JLA_ING=false}}
-async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inqBusy=true;
+async function inqSync(){const K=window.KGW;if(KGR()||inqBusy||!K.ready||!me)return;inqBusy=true;
   try{const t=todayStr(),p0=periodOf(t),from=p0?S.periods[p0].start:t,end=addD(t,90);
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:addD(t,-730),endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'11',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=10;page++){const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...base,page,length:500})});const j=await r.json();
@@ -3847,7 +3881,7 @@ async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inq
 window.addEventListener('kgw',()=>{if(window.KGW.ready&&Date.now()-inqAt>60000)inqSync()});
 // ── 개인DB 즉시 알림: 회사 PC(팀장)가 5분마다 최근 이틀 문의DB에서 담당 [강남개인]·[강남추천] 새 건을 찾아 담당자·팀장 휴대폰으로 보냄 ──
 let pdbBusy=0;
-async function pdbWatch(){const K=window.KGW;if(pdbBusy||!K||!K.ready||!me||!amAdmin())return;pdbBusy=1;
+async function pdbWatch(){const K=window.KGW;if(KGR()||pdbBusy||!K||!K.ready||!me||!amAdmin())return;pdbBusy=1;
   try{const t=todayStr(),team=membersOn(t),byName={};team.forEach(([id,m])=>byName[m.name]=id);
     const body={siteCode:'02',placeNo:6,dateType:'01',startDate:addD(t,-1)+' 00:00:00',endDate:t+' 23:59:59',domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y',page:1,length:500};
     const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.fromSnap)return;

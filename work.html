@@ -3974,7 +3974,7 @@ $('gcYes').onclick=async()=>{
 document.querySelector('.tb[data-tab=pgCal]').click();   // 시작 탭: 일정
 
 // 인트라넷 연결 상태
-(function(){const el=document.getElementById('kgwSt');const d=()=>{const on=KGW&&KGW.ready;el.className='kgwst '+(on?'on':'off');const off=!on&&KWIN.apiOffline&&KWIN.apiOffline();el.textContent=on?'● 인트라넷 연결됨':off?'○ 저장본 보기 (회사에서 불러온 자료 · 읽기 전용)':'○ 인트라넷 연결 안 됨 · 눌러서 연결';el.onclick=on||off?null:()=>KGW.open()};d();KWIN.addEventListener('kgw',d)})();
+(function(){const el=document.getElementById('kgwSt');const d=()=>{const on=KGW&&KGW.ready;el.className='kgwst '+(on?'on':'off');const off=!on&&KWIN.apiOffline&&KWIN.apiOffline();el.textContent=on?(KGW.mode==='r'?'● 회사 PC 통해 실시간 연결 (조회·저장 가능)':'● 인트라넷 연결됨'):off?'○ 저장본 보기 (회사에서 불러온 자료 · 읽기 전용)':'○ 인트라넷 연결 안 됨 · 눌러서 연결';el.onclick=on||off?null:()=>KGW.open()};d();KWIN.addEventListener('kgw',d)})();
 
 if(ONLY){ document.documentElement.classList.add('only'); const b=document.querySelector('.tb[data-tab="'+ONLY+'"]'); if(b) b.click(); const st=document.getElementById('kgwSt'); if(st) st.remove(); window.spInit=spInit; }
 </script></body></html>
