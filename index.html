@@ -377,7 +377,8 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .eva .x{margin-left:auto;border:0;background:none;color:#b0b8c1;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
 .eva .t{font-size:17px;font-weight:700;color:#191f28;letter-spacing:-.3px}.eva .t em{font-style:normal;color:#4e5968;font-weight:600;margin-right:6px}
 .eva .m{font-size:13px;color:#8b95a1;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eva-all{display:flex;align-items:center;justify-content:space-between;background:#191f28;color:#fff;border-radius:14px;padding:10px 14px;font-size:14px}.eva-all button{border:0;border-radius:9px;background:#ffd84d;color:#191f28;font-weight:800;font-family:inherit;padding:6px 12px;cursor:pointer}
+#evAlm>*{flex:none}   /* 카드가 여러 개여도 눌려서 버튼이 잘리지 않게 (넘치면 목록이 스크롤) */
+.eva-all{flex:none;display:flex;align-items:center;justify-content:space-between;background:#191f28;color:#fff;border-radius:14px;padding:10px 14px;font-size:14px}.eva-all button{border:0;border-radius:9px;background:#ffd84d;color:#191f28;font-weight:800;font-family:inherit;padding:6px 12px;cursor:pointer}
 .eva .eva-act{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
 .eva .eva-act button{border:0;border-radius:10px;font-weight:700;font-size:13px;padding:8px 13px;cursor:pointer;background:#f2f4f6;color:#4e5968}
 .eva .eva-act button.ok{background:#191f28;color:#fff;padding:8px 16px}
