@@ -498,6 +498,8 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .tl .cardx .mm{font-size:13px;color:#333d4b;margin-top:6px;line-height:1.5;white-space:pre-wrap}
 .ev.can{cursor:pointer}.ev.can:hover{background:#eef2f7}
 .ev.done{opacity:.45;text-decoration:line-through}.csr.late{box-shadow:inset 4px 0 0 #e5484d;background:#fff8f8}.ev.late{background:#fff0f0;box-shadow:inset 0 0 0 1px #ffc9c9}.ev.late:after{content:'결과?';margin-left:4px;font-size:10px;font-weight:800;color:#e5484d}
+.cod-r{display:grid;grid-template-columns:44px 1fr auto;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:10px;margin-bottom:6px;background:#f7f8fa;font-size:13.5px}.cod-r>span:nth-child(3){grid-column:2}.cod-r>span:nth-child(4){grid-column:3;grid-row:1}.cod-s{grid-column:3;font-size:12px;font-weight:700;color:var(--blue)}.cod-r.late{background:#fff0f0}.cod-r.late .cod-s,.cod-r.none .cod-s{color:#e03131}
+.rsn-g{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.rsn-g span{background:#f2f4f6;border-radius:999px;padding:5px 11px;font-size:12.5px}.rsn-g span.no{background:#fff0f0;color:#e03131}.rsn-g b{margin-left:3px}
 .dupw{display:block;color:#e03131;font-size:12px;font-weight:700;margin-top:4px}.qr .dupw{display:inline;margin:0}
 .hm-late{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff0f0;border:1px solid #ffc9c9;color:#c92a2a;font-weight:700;cursor:pointer}.hm-late b{font-size:18px}.hm-late span{margin-left:auto;font-size:12.5px;font-weight:600;color:#e03131}.tl .cardx.done{opacity:.5}.tl .cardx.done .n{text-decoration:line-through}
 .mbadge.ck{background:#fff1e6;color:#d9480f;margin-right:4px}.mbadge.ck+.mbadge{margin-left:0}
@@ -4273,7 +4275,10 @@ RENDER.consult=function(v){
         <span class="c">${amAdmin()?`<button class="okb${c.ok?' on':''}" data-ok="${id}">${c.ok?'✓ 확인':'확인'}</button>`:(c.ok?'<span class="cpill g">✓ 확인</span>':'<span class="muted">대기</span>')}</span>
       </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):csView==='day'?`<div class="empty">오늘(${md(tdy)}) 일정이 없습니다.<br><b>영업월로 보기</b>를 누르면 이 영업월 전체가 나옵니다.</div>`:'<div class="empty">이 영업월에 추가·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
   </div>
+  ${codBoard()}
   <div class="card"><h3>미등록·취소 사유 <span class="muted">${reasons.length}건</span></h3>
+    ${reasons.length?(()=>{const g={};reasons.forEach(([,e])=>{const c=e.cs||{};let k=String(c.reason||'').replace(' (인트라넷)','').trim();if(/^일자변경/.test(k))k='일자변경';k=k||'사유 없음';g[k]=(g[k]||0)+1});
+      return `<div class="rsn-g">${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span${k==='사유 없음'?' class="no"':''}>${esc(k)} <b>${n}</b></span>`).join('')}</div>`})():''}
     ${reasons.length?reasons.map(([id,e,rp])=>{const c=e.cs||{},ed=canEdit(e);return `<div class="rsn${ed?' can':''}"${ed?` data-rsn="${id}" data-pid="${rp}" title="눌러서 사유 쓰기"`:''}><span class="num muted">${md(e.date)}</span><b>${esc(e.name||'')}</b><span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>${c.result==='미등록'?csPill('미등록','r'):csPill('취소','r')}<span class="rtx">${c.reason?esc(c.reason):'<span class="muted">사유 미입력</span>'}</span>${ed?'<span class="red">✎</span>':''}</div>`}).join(''):'<div class="muted">아직 없습니다.</div>'}
   </div>`;
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
@@ -4287,6 +4292,18 @@ RENDER.consult=function(v){
     try{await R(`cal/${pid}/${b.dataset.ok}/cs`).update(ok?{ok:true,okAt:Date.now()}:{ok:null,okAt:null});toast(ok?'확인했습니다.':'확인을 취소했습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}});
   if(csOpen){const oe=(S.cal[pid]||{})[csOpen];if(oe&&oe.type==='환불')drawRefForm(pid,csOpen);else if(oe&&isCol(oe))drawColForm(pid,csOpen);else drawCsForm(pid,csOpen)}
 };
+// B1 COD 회수 현황: 불러온 모든 영업월에서 잔액 남은 COD (원래 수강료 − 입금액) + 잡혀 있는 회수 일정
+function codBoard(){const all=[],col={},t=todayStr();
+  Object.keys(S.cal||{}).forEach(pid=>Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(!e)return;if(isCol(e)&&!(e.cs||{}).collect&&!e.done){(col[e.link]=col[e.link]||[]).push(e)}
+    const c=e.cs||{};if(c.result==='COD'&&c.amount&&c.amount>(c.paid||0)&&(csWho==='all'||e.owner===csWho))all.push({id,pid,e,left:c.amount-(c.paid||0)})}));
+  all.forEach(r=>{const L=(col[r.id]||[]).sort((a,b)=>a.date<b.date?-1:1);r.next=L[0]||null;r.st=!r.next?'none':r.next.date<t?'late':'ok'});
+  const ord={late:0,none:1,ok:2};all.sort((a,b)=>ord[a.st]-ord[b.st]||(((a.next||{}).date||'9')<((b.next||{}).date||'9')?-1:1));
+  const sum=all.reduce((a,r)=>a+r.left,0);
+  return `<div class="card"><h3>COD 회수 현황 <span class="muted">${all.length}건 · 잔액 ${won(sum)}</span></h3>
+    ${all.length?all.map(r=>{const m=S.members[r.e.owner]||{};return `<div class="cod-r ${r.st}"><span class="num muted">${md(r.e.date)}</span><b>${esc(r.e.name||'')}</b><span class="muted">${esc(m.name||'')}</span>
+      <span class="num">잔액 <b>${won(r.left)}</b></span><span class="cod-s">${r.st==='none'?'회수일 미정':r.st==='late'?`${md(r.next.date)} 지남`:`${md(r.next.date)}${r.next.time?' '+esc(r.next.time):''} 회수`}</span></div>`}).join('')
+      :'<div class="empty" style="padding:14px">남은 COD 잔액이 없습니다.</div>'}
+    <div class="muted" style="font-size:12px;margin-top:6px">불러온 영업월 기준 · 회수 일정은 매출 리스트에서 COD 줄을 열어 잡습니다</div></div>`}
 function drawRefForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
   const own=canEdit(e),adm=amAdmin(),c=e.cs||{},dis=own?'':' disabled';
