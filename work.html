@@ -2768,7 +2768,10 @@ const DZ_R=[[2000,25],[3000,35],[4000,40],[Infinity,45]];
 const TEAM_R=[[6000,1],[8000,2],[12000,3],[Infinity,4]];
 const AD_RATE=5;
 // 영업월별 개인 이력 (영업월 = 시작일이 든 달): 팀장 수수료 시작 영업월, 요율 추가(선임 등)
-const PAY_HIST={'이기건':{lead:'2026-06',bon:[['2026-01','2026-05',0.5,'선임'],['2026-10','2026-10',1,'10월 추가']]}};
+const PAY_HIST={'이기건':{lead:'2026-06',bon:[['2026-01','2026-05',0.5,'선임'],['2026-10','2026-10',1,'10월 추가']],team:[['2026-07','2026-09',['김기은','김동혁','이서경']]]}};
+// 그 영업월 팀원 이름 (지정 안 된 달은 지금 팀원)
+const histTeam=(nm,ym)=>{const h=PAY_HIST[String(nm||'').replace(/\d+$/,'').trim()];const x=h&&(h.team||[]).find(([a,b])=>a<=ym&&ym<=b);return x?x[2]:null};
+const nmOf=n=>String(n||'').replace(/\d+$/,'').trim();
 const VAC_M=['2025-12','2026-06'];
 const OLD_END='2026-09';   // 9월 영업월까지: 오프라인 요율 −3% (유지수수료 있던 때)   // 방학기간으로 계산된 영업월
 const perYm=()=>String(perKey()||'').slice(0,7);
@@ -2824,7 +2827,9 @@ async function payLoadRemote(){ const me=ME(); if(!me.no) return pSt('로그인 
     const d=await req('POST','op/sl/sl0a03/person/list',body); const rows=(d&&d.rows)||[];
     const mine=rows.find(r=>String(r.sales_man_seq)===me.no);
     const tm=(PAY_HIST[String(me.name||'').replace(/\d+$/,'').trim()]?from.slice(0,7)>=PAY_HIST[String(me.name||'').replace(/\d+$/,'').trim()].lead:isLeader())?await myTeam(me):null; let team=[];
-    if(tm){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:tm.dept});
+    const HT=histTeam(me.name,from.slice(0,7));
+    if(tm&&HT){ team=HT.map(n=>{ const r=rows.find(x=>nmOf(x.employee_name)===n); return {n,v:r?+r.real_amount||0:0}; }); }
+    else if(tm){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:tm.dept});
       team=(emps||[]).filter(e=>String(e.employee_seq)!==me.no).map(e=>{ const r=rows.find(x=>String(x.sales_man_seq)===String(e.employee_seq)); return {n:e.employee_name,v:r?+r.real_amount||0:0}; }); }
     PD={nm:me.name,keep:mine?+mine.sale_amount||0:0,off:mine?+mine.real_amount||0:0,dz:mine?+mine.goodjob_amt||0:0,pay:mine?+mine.payed_amount||0:0,ret:mine?+mine.return_amount_all||0:0,team,teamName:tm?tm.name:''};
     $('pMe').textContent=`(${me.name})`; $('pOffD').textContent=`수납 ${comma(PD.pay)}원 − 환불 ${comma(PD.ret)}원`;
@@ -2847,12 +2852,12 @@ async function payHist(){ if(PHBUSY) return; const me=ME(); if(!me.no) return; P
     const out=[]; const ps=PERS.slice(0,13);
     for(let i=0;i<ps.length;i++){ const p=ps[i]; $('pHistSt').textContent=`불러오는 중… ${i+1}/${ps.length}`;
       const d=await req('POST','op/sl/sl0a03/person/list',{siteCode:'02',placeSeq:6,fromDate:p.sales_start_date,toDate:p.sales_end_date,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null}); const rows=(d&&d.rows)||[];
-      const mine=rows.find(r=>String(r.sales_man_seq)===me.no)||{}; const tm=emps.reduce((a,e)=>{ const r=rows.find(x=>String(x.sales_man_seq)===String(e.employee_seq)); return a+(r?+r.real_amount||0:0); },0);
+      const mine=rows.find(r=>String(r.sales_man_seq)===me.no)||{}; const HT=histTeam(me.name,p.sales_start_date.slice(0,7)); const tm=HT?HT.reduce((a,n)=>{ const r=rows.find(x=>nmOf(x.employee_name)===n); return a+(r?+r.real_amount||0:0); },0):emps.reduce((a,e)=>{ const r=rows.find(x=>String(x.sales_man_seq)===String(e.employee_seq)); return a+(r?+r.real_amount||0:0); },0);
       const key=p.sales_start_date+'|'+p.sales_end_date, ym=p.sales_start_date.slice(0,7);
       const v={off:+mine.real_amount||0,dz:+mine.goodjob_amt||0,keep:+mine.sale_amount||0,ad:(payAll()[key]||{}).ad||0,tm};
       out.push({p,ym,v,r:payOf(ym,me.name,v,lead)}); }
     const c=n=>n?comma(n):'<span style="color:#c3ccd6">0</span>';
-    $('pHist').innerHTML=`<table class="slt" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>영업월</th><th>순매출</th><th>오프라인</th><th>유지수수료</th><th>따즈아</th><th>개인광고자</th><th>팀장</th><th>합계 (세전)</th><th>적용</th></tr>${out.map(({p,ym,v,r})=>`<tr><td style="white-space:nowrap"><b>${+ym.slice(5)}월</b> <small style="color:#8a97a6">${ym.slice(2,4)}년 · ${p.sales_start_date.slice(5).replace('-','/')}~${p.sales_end_date.slice(5).replace('-','/')}</small></td><td class="num">${c(v.off)}</td><td class="num">${c(r.o)} <small>${r.rO}%</small></td><td class="num">${c(r.k)}</td><td class="num">${c(r.z)}</td><td class="num">${c(r.a)}</td><td class="num">${c(r.t)}${r.rT?` <small>${r.rT}%</small>`:''}</td><td class="num"><b>${comma(r.tot)}</b></td><td style="font-size:12px;color:#6b7a8c">${r.note}</td></tr>`).join('')}</table><div style="font-size:12px;color:#8a97a6;margin-top:6px">팀장 수수료는 지금 팀원 기준으로 계산합니다 (지난 영업월에 팀원이 달랐으면 그 달 팀장 수수료는 실제와 다를 수 있음). 개인광고자는 영업월마다 위 칸에 넣은 금액을 씁니다.</div>`;
+    $('pHist').innerHTML=`<table class="slt" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>영업월</th><th>순매출</th><th>오프라인</th><th>유지수수료</th><th>따즈아</th><th>개인광고자</th><th>팀장</th><th>합계 (세전)</th><th>적용</th></tr>${out.map(({p,ym,v,r})=>`<tr><td style="white-space:nowrap"><b>${+ym.slice(5)}월</b> <small style="color:#8a97a6">${ym.slice(2,4)}년 · ${p.sales_start_date.slice(5).replace('-','/')}~${p.sales_end_date.slice(5).replace('-','/')}</small></td><td class="num">${c(v.off)}</td><td class="num">${c(r.o)} <small>${r.rO}%</small></td><td class="num">${c(r.k)}</td><td class="num">${c(r.z)}</td><td class="num">${c(r.a)}</td><td class="num">${c(r.t)}${r.rT?` <small>${r.rT}%</small>`:''}</td><td class="num"><b>${comma(r.tot)}</b></td><td style="font-size:12px;color:#6b7a8c">${r.note}</td></tr>`).join('')}</table><div style="font-size:12px;color:#8a97a6;margin-top:6px">팀장 수수료: 7~9월은 그때 팀원(김기은·김동혁·이서경), 나머지 달은 지금 팀원 기준. 개인광고자는 영업월마다 위 칸에 넣은 금액을 씁니다.</div>`;
     const t=new Date(); $('pHistSt').textContent=`${ps.length}개 영업월 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준`;
   }catch(e){ $('pHistSt').textContent='불러오기 실패: '+e.message; }
   finally{ PHBUSY=false; $('pHistGo').disabled=false; } }
