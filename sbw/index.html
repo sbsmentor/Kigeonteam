@@ -220,6 +220,11 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:34px;font-weight:900;letter-spacing:-1px;margin:4px 0 10px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
 .hm-bar{height:10px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-bottom:8px}.hm-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84d,#ffb020);border-radius:8px}
 .hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.gd h1{font-size:22px;margin:0 0 4px}.gd-top{margin-bottom:14px}.gd-toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gd-toc a{background:#f2f4f6;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:#333d4b;text-decoration:none}
+.gd-s{margin-bottom:14px}.gd-s h2{font-size:18px;margin:0 0 10px}.gd-b{display:flex;gap:18px;align-items:flex-start}.gd-t{flex:1;min-width:0;font-size:14.5px;line-height:1.7}.gd-t ol,.gd-t ul{padding-left:20px;margin:6px 0}.gd-t code{background:#f2f4f6;border-radius:5px;padding:1px 6px}
+.gd-ims{display:flex;gap:10px;flex-wrap:wrap;flex:0 0 auto;max-width:52%}.gd-im{margin:0;width:200px}.gd-im img{width:100%;border:1px solid var(--line,#e5e8eb);border-radius:12px;cursor:zoom-in;display:block}.gd-im figcaption{font-size:12px;color:#8b95a1;margin-top:4px;text-align:center}
+.gd-tb{width:100%;border-collapse:collapse;font-size:13.5px}.gd-tb th,.gd-tb td{border-bottom:1px solid #eef0f3;padding:8px 6px;text-align:left;vertical-align:top}.gd-tb th{color:#6b7684;font-size:12.5px}
+@media (max-width:820px){.gd-b{flex-direction:column}.gd-ims{max-width:none;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.gd-im{flex:0 0 62%;width:auto}}
 .cslk{background:#e9f9f1;color:#0f7a52;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
 .cl{margin-top:14px}.cl h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 10px}.cl h3 em{font-style:normal;background:#e8f3ff;color:#1b64da;border-radius:999px;padding:1px 9px;font-size:13px}.cl h3 .muted{margin-left:auto;font-size:12px;font-weight:500}
 .cl-l{display:flex;flex-direction:column;max-height:420px;overflow:auto}.cl-r{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line,#eef0f3)}.cl-r:first-child{border-top:0}
@@ -3485,15 +3490,40 @@ function eduSubjRender(v){
     });
   })();
 }
+// ── 신입교육 › 사이트 사용법 (가이드북 · 화면 사진은 가짜 데이터) ──
+const GUIDE_IMG='../guide/';
+function eduGuideHtml(){const im=(f,cap)=>`<figure class="gd-im"><img src="${GUIDE_IMG}${f}.jpg" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`;
+  const sec=(id,t,body,imgs)=>`<section class="card gd-s" id="gd-${id}"><h2>${t}</h2><div class="gd-b"><div class="gd-t">${body}</div>${imgs?`<div class="gd-ims">${imgs}</div>`:''}</div></section>`;
+  const toc=[['start','시작하기'],['home','홈'],['cal','영업 캘린더'],['sales','매출 리스트'],['rep','업무보고'],['db','DB·관리'],['mob','휴대폰에서 인트라넷'],['noti','알림'],['faq','자주 막히는 곳']];
+  return `<div class="gd"><div class="card gd-top"><h1>5팀 영업관리 사이트 사용법</h1><p class="muted">화면 사진은 예시용 가짜 데이터입니다. 궁금한 건 팀장에게 물어보세요.</p><div class="gd-toc">${toc.map(([k,t],i)=>`<a href="#" data-gd="${k}">${i+1}. ${t}</a>`).join('')}</div></div>
+  ${sec('start','1. 시작하기',`<ol><li>주소 <b>sbsmentor.github.io/Kigeonteam</b> 에서 <b>이름</b>과 <b>비밀번호</b>로 로그인합니다. 처음 비밀번호는 1234이고, 오른쪽 위 설정에서 바꿉니다.</li>
+    <li>휴대폰은 홈 화면에 추가해 앱처럼 씁니다.<ul><li>안드로이드(크롬): ⋮ → <b>홈 화면에 추가</b></li><li>아이폰(사파리): 공유 버튼 → <b>홈 화면에 추가</b> (아이폰은 이렇게 추가해야 알림이 옵니다)</li></ul></li>
+    <li>캘린더 위 <b>[알림 켜기]</b>를 눌러 허용합니다.</li>
+    <li>휴대폰은 아래 탭(홈·캘린더·내 DB·보고·더보기), PC는 왼쪽 메뉴로 이동합니다.</li></ol>`)}
+  ${sec('home','2. 홈 — 오늘 할 일 한눈에',`<p>출근하면 홈부터 엽니다.</p><ul><li><b>숫자 카드</b>: 오늘 일정 · 다음컨택 DB · 연락할 수강생. 누르면 그 화면으로 갑니다. 팀장은 <b>팀원 보고 누락</b>도 보입니다.</li>
+    <li><b>오늘 전화할 사람</b>: 오늘 일정·다음컨택 DB·연락할 수강생이 시간순 한 목록에 나옵니다.<ol><li>📞 누르면 바로 전화</li><li>사이트로 돌아오면 <b>[통화함] [부재]</b>가 뜹니다. 누르면 회색으로 내려가고, ↺로 되돌립니다.</li><li>DB 줄의 <b>✎</b>: 결과·다음컨택일·내용을 적어 인트라넷 상담메모로 남깁니다 (회사 PC가 대신 저장).</li></ol></li></ul>`,im('01-home','홈 화면')+im('02-call','오늘 전화할 사람')+im('03-call-ask','통화 후 [통화함] [부재]')+im('04-relay','✎ 인트라넷 상담메모'))}
+  ${sec('cal','3. 영업 캘린더 — 일정 넣기',`<p>일정은 한 줄에 <b>"시간 이름 종류"</b>로 넣습니다. 예: <code>14:00 이기건 상담</code></p><ol><li>날짜 칸 또는 <b>[＋ 일정 추가]</b></li><li>한 줄 쓰고 엔터 → 다음 줄. 여러 명을 한 번에 넣습니다.</li><li>종류에 따라 칸이 더 나옵니다.<ul><li>상담·재상담·추가·회수·환불 → 전화번호</li><li>추가·재상담·회수 → <b>예상금액(만원)·확률(%)</b>. 출근보고 가망과 매출 리스트 "가망"에 그대로 쓰입니다. 상담은 100만원·50% 고정.</li><li>환불 → 등록금액·공제금·사유</li></ul></li><li><b>[저장]</b>. 쉬는 날은 같은 창 <b>[휴무]</b>.</li></ol>
+    <ul><li>인트라넷에서 <b>상담예정</b>이 된 DB는 캘린더에 자동으로 생깁니다. 날짜가 바뀌면 같이 옮겨지고, 재컨택요망 등으로 바뀌면 "취소"로 남습니다.</li><li>일정을 누르면 학생 정보와 <b>인트라넷 상담일지</b>가 보입니다.</li><li><b>상담 카톡 리마인드</b>: 오늘·내일 상담자에게 보낼 문구가 위에 나옵니다. <b>[복사하고 완료]</b> 후 카톡에 붙여넣기.</li></ul>`,im('05-calendar','캘린더와 상담 카톡 리마인드')+im('06-quick','일정 추가 — 추가는 예상금액·확률 칸'))}
+  ${sec('sales','4. 매출 리스트 — 상담 결과 넣기',`<p>캘린더의 상담·재상담·추가·회수·환불 일정이 자동으로 한 줄씩 생깁니다. 결과만 넣으면 매출현황·퇴근보고까지 채워집니다.</p><ol><li><b>매출 › 매출 리스트</b>에서 그 줄을 누릅니다.</li><li><b>방문</b> 또는 <b>취소</b></li><li>방문이면 <b>완납 / COD / 미등록</b>과 금액. COD는 입금액과 <b>회수일정</b>을 넣으면 캘린더에 "회수" 일정이 생깁니다.</li><li>오른쪽 <b>[상담 결과 보고]</b>에 DB종류·견적·내용</li><li><b>[저장]</b> → 상담 결과 보고가 자동 복사됩니다. 카톡에 붙여넣기.</li></ol>
+    <p><b>인트라넷 매출이 잡히면 자동 입력</b>: 회사 PC가 5분마다 인트라넷 수납 내역을 확인해 완납/COD·금액을 넣습니다. 자동으로 들어온 줄은 결과·금액이 고정되고 <b>보고</b>와 (COD면) <b>회수일정</b>만 쓰면 됩니다.</p>`,im('07-consult','매출 리스트')+im('08-result','결과 넣기 (COD)')+im('09-auto','인트라넷 매출로 자동 입력된 줄'))}
+  ${sec('rep','5. 업무보고 — 출근·퇴근·바이럴',`<p><b>멘토 › 업무보고</b>. 보고 글은 자동으로 써집니다. 확인하고 고칠 곳만 고친 뒤 <b>[저장]</b>하면 팀장 화면(받은 보고)에 바로 보입니다.</p><ul><li><b>출근보고</b>: 영업월 목표·순매출·하루 필요 금액, 금일 예정(추가·상담·회수), 총 가망/확정. 위 <b>금일 예정 · 가망</b>에서 금액·확률을 고칠 수 있습니다.</li><li><b>퇴근보고</b>: 오늘 일정별 결과(매출 리스트에서), 금일 매출, 내일 예정</li><li><b>바이럴 보고</b>: 블로그·SNS 글 불러오기</li></ul><p>출근보고는 9:35까지 안 하면 팀장에게, 상담 결과는 21:00까지 안 넣으면 본인에게 알림이 갑니다.</p>`,im('10-report','출근보고'))}
+  ${sec('db','6. DB·관리 — 인트라넷 업무',`<table class="gd-tb"><tr><th>화면</th><th>하는 일</th></tr><tr><td>DB › 내 DB</td><td>내가 메인·서브인 DB 조회, 번호 누르면 전화</td></tr><tr><td>DB › 개인DB</td><td>[강남개인]·[강남추천] DB</td></tr><tr><td>DB › DB생성</td><td>생성 가능한 DB 찾아 인트라넷에 생성</td></tr><tr><td>DB › 일자변경</td><td>다음컨택일 바꾸기, 최근 일지 펼쳐 보기</td></tr><tr><td>관리 › 수강생관리</td><td>담당 학생 · 오늘 연락할 학생. <b>이름을 누르면 학사일지 보기·쓰기</b>, 번호 옆 <b>[문자] [번호 복사]</b></td></tr><tr><td>관리 › 시간표</td><td>수업을 누르면 기간·인원·강사·명단</td></tr><tr><td>관리 › 배정 · 개강안내</td><td>강의 배정, 개강 14일 전 개강안내</td></tr><tr><td>매출 › 견적서</td><td>① 견적서 → ② 비교표 → ③ 동의서 → ④ 수강계획</td></tr></table><p>저장 버튼을 누르면 인트라넷에 <b>실제로 기록</b>됩니다. 누르기 전에 한 번 더 확인하세요.</p>`)}
+  ${sec('mob','7. 휴대폰·집에서 인트라넷 쓰기',`<p>인트라넷은 회사에서만 열립니다. 휴대폰·집에서는 <b>본인 회사 PC</b>가 대신 인트라넷에 다녀옵니다. 업무 화면 위 표시로 상태를 봅니다.</p><table class="gd-tb"><tr><th>표시</th><th>뜻</th></tr><tr><td>● 인트라넷 연결됨</td><td>회사 PC 직접 연결. 조회·저장 가능</td></tr><tr><td>● 회사 PC 통해 실시간 연결</td><td>휴대폰·집. 조회·저장 가능</td></tr><tr><td>○ 저장본 보기</td><td>회사 PC가 꺼짐. 마지막 저장 자료만 읽기</td></tr></table><p><b>퇴근할 때</b>: PC는 끄지 말고 화면만 잠금(Win+L), 크롬에 사이트 창을 열어 두고 인트라넷 연결 상태로 둡니다.</p>`)}
+  ${sec('noti','8. 알림',`<table class="gd-tb"><tr><th>알림</th><th>받는 사람</th><th>언제</th></tr><tr><td>상담 30분 전</td><td>담당자</td><td>"이기건 - 웹툰 / 28분 후 19:00"</td></tr><tr><td>팀원 일정 등록</td><td>팀장</td><td>팀원이 일정을 넣을 때</td></tr><tr><td>개인DB 들어옴</td><td>담당자 + 팀장</td><td>새 [강남개인]·[강남추천] DB (5분마다 확인)</td></tr><tr><td>출근보고 누락</td><td>팀장</td><td>9:35~10:00 (휴무 제외)</td></tr><tr><td>내일 상담 리마인드 안 보냄</td><td>담당자</td><td>매일 19:00</td></tr><tr><td>결과 미입력</td><td>담당자</td><td>매일 21:00</td></tr><tr><td>지난주 요약</td><td>팀장</td><td>월요일 9:00</td></tr></table>`)}
+  ${sec('faq','9. 자주 막히는 곳',`<table class="gd-tb"><tr><th>상황</th><th>해결</th></tr><tr><td>"저장본 보기"만 뜨고 저장이 안 됨</td><td>회사 PC가 꺼졌거나 사이트 창이 닫힘. 회사 PC 사이트 창을 열고 휴대폰 새로고침</td></tr><tr><td>화면이 예전 그대로</td><td>새로고침. 아래 "새 버전이 있어요"가 뜨면 누르기</td></tr><tr><td>매출 리스트 금액을 못 바꿈</td><td>인트라넷 매출로 자동 입력된 줄. 보고·회수일정만 쓰면 됨</td></tr><tr><td>상담이 "취소"로 바뀜</td><td>인트라넷에서 재컨택요망 등으로 바뀐 건</td></tr><tr><td>전화 버튼이 없음</td><td>번호가 *로 가려진 저장본. 회사 PC 연결 후 다시 조회</td></tr><tr><td>비밀번호를 잊음</td><td>팀장에게 문의</td></tr></table>`)}
+  </div>`}
+function eduGuideBind(v){v.querySelectorAll('[data-gd]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('gd-'+a.dataset.gd);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+  v.querySelectorAll('.gd-im img').forEach(i=>i.onclick=()=>window.open(i.src,'_blank'))}
 RENDER.edu=function(v){
   const adm=amAdmin(),tr=eduTrainees();
   if(!eduWho||!S.members[eduWho]||!eduIsTrainee(eduWho))eduWho=eduIsTrainee(me)?me:(tr[0]||[])[0]||null;
   const showList=true;
   if(!showList&&eduTab==='list')eduTab='docs';
-  const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료']]);
+  const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료'],['guide','사이트 사용법']]);
   let h=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${eduTab===k?'on':''}" data-etab="${k}">${n}</button>`).join('')}</div>`;
   if(eduTab==='subj'){eduSubjRender(v);return}
   if(eduTab==='doc'){eduDocPage(v);return}
+  if(eduTab==='guide'){v.innerHTML=h+eduGuideHtml();v.querySelectorAll('[data-etab]').forEach(b=>b.onclick=()=>{eduTab=b.dataset.etab;route()});eduGuideBind(v);return}
   if(eduTab==='docs')h+=eduDocsHtml()+eduSubjCards();else h+=eduListHtml(adm,tr);
   v.innerHTML=h;
   v.querySelectorAll('[data-etab]').forEach(b=>b.onclick=()=>{eduTab=b.dataset.etab;route()});
