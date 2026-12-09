@@ -2221,6 +2221,11 @@ async function kdAuto(){const ds=document.documentElement.dataset;if(kdAutoIng||
     if(sent)toast(`바이럴 ${sent}건을 업무도우미에 자동으로 올렸습니다.`);else if(queued)toast('업무도우미 로그인이 풀려 있어 바이럴을 모아 두었습니다. 업무도우미에 로그인하면 자동으로 올라갑니다.')}
   finally{kdAutoIng=false}}
 setTimeout(kdAuto,8000);setInterval(kdAuto,10*60000);
+// 팀장이 팀 전체를 불러오면 내 바이럴 칸이 바뀜 → 내 PC에서 바로 내 계정으로 올림 (최근 7일 내 바이럴을 실시간으로 지켜봄)
+let kdWatchOn=false;
+function kdWatch(){if(kdWatchOn||!me||!db)return;kdWatchOn=true;let tm=null;
+  for(let i=0;i<7;i++){const d=addD(todayStr(),-i);let first=true;R(`daily/${d}/${me}/vir`).on('value',()=>{if(first){first=false;return}clearTimeout(tm);tm=setTimeout(kdAuto,3000)})}}
+setInterval(()=>{if(!kdWatchOn)kdWatch()},5000);
 let virLoading=null;
 async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.K});
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
