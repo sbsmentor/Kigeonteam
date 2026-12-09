@@ -63,6 +63,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .nt .c{white-space:pre-wrap;color:#191f28;word-break:break-all}
 /* 월급 */
 .pay{flex:1;overflow:auto;display:flex;gap:14px;padding:14px 18px;align-items:flex-start}
+a.tel{color:#1b64da;text-decoration:none;font-weight:700}a.tel:hover{text-decoration:underline}
 /* 급여계산기 */
 .pay2{flex:1;overflow:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
 .phero{display:flex;gap:28px;align-items:center;background:linear-gradient(135deg,#1b64da,#3182f6 60%,#4f9bff);color:#fff;border-radius:20px;padding:24px 28px;box-shadow:0 10px 28px rgba(49,130,246,.28)}
@@ -729,7 +730,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
   .list{width:auto!important;max-width:none!important}
   .page{overflow-y:auto!important;-webkit-overflow-scrolling:touch}.page>.main,.page>.main>.list,.page>.sl-wrap,.page>.pay2{flex:none!important;overflow:visible!important;height:auto!important;max-height:none!important}
   .pvw{position:fixed!important;inset:0!important;width:100%!important;border-left:0!important;z-index:60}.pvw .pv{padding:14px 14px 30px!important}.pvx{top:10px!important;right:10px!important;width:40px;height:40px;font-size:18px}
-  a.tel{color:#1b64da;font-weight:800;text-decoration:none}
+  a.tel{color:#1b64da;font-weight:800;text-decoration:none}a.tel.big{display:inline-block;padding:4px 0}
   .idbw{overflow:visible!important}.idb{min-width:0!important;display:block}.idb thead{display:none}.idb tbody{display:block}
   .idb tr{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:12px 14px;margin-bottom:8px;border:1px solid #e5e8eb;border-radius:14px;background:#fff}
   .idb tr.pick{border-color:#3182f6;background:#f5f9ff}
@@ -1731,6 +1732,8 @@ const COLORS=['#ff8a3d','#3b82f6','#16a974','#8b5cf6','#e5488a','#0ea5b7'];
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 전화번호 → 누르면 전화 (가린 번호 010-****-1234 는 그냥 글자)
+const telA=(p,big)=>{p=String(p||'').trim();if(!p)return '';const n=p.replace(/[^0-9+]/g,'');return /\*/.test(p)||n.length<8?esc(p):`<a class="tel${big?' big':''}" href="tel:${n}" onclick="event.stopPropagation()">${esc(p)}</a>`};
 const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s||'';return t.value;};
 const toD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
 const fmtSlash=d=>`${d.getMonth()+1}/${pad(d.getDate())}(${DOW[d.getDay()]})`;
@@ -2408,7 +2411,7 @@ function aCheck(){ const m=almMin(); const now=new Date(), td=ymd(now), nm=now.g
   aShow(); }
 function aShow(){ if(!$('alm').hidden||!AQ.length) return; const {e}=AQ[0], left=tmin(e.start)-(new Date().getHours()*60+new Date().getMinutes());
   const lab=e.type==='면담'&&e.sub?e.sub+'면담':(e.remote?'비대면 ':'')+e.type;
-  $('almTx').innerHTML=`<b>${left>0?left+'분 후':'지금'} ${esc(lab)}</b><br>${e.start} · ${esc(e.name||'')}${e.phone?' · '+esc(e.phone):''}${e.memo?'<br><span style="color:#8b95a1;font-size:13px">'+esc(e.memo)+'</span>':''}`;
+  $('almTx').innerHTML=`<b>${left>0?left+'분 후':'지금'} ${esc(lab)}</b><br>${e.start} · ${esc(e.name||'')}${e.phone?' · '+telA(e.phone):''}${e.memo?'<br><span style="color:#8b95a1;font-size:13px">'+esc(e.memo)+'</span>':''}`;
   $('alm').hidden=false; beep(); clearInterval(ABEEP); ABEEP=setInterval(beep,4000); }
 $('almOk').onclick=()=>{ const x=AQ.shift(); if(x){ const d=aDone(); d[x.k]=Date.now(); setLS(AK,d); } clearInterval(ABEEP); $('alm').hidden=true; aShow(); };
 $('cAlm').value=String(almMin()); $('cAlm').onchange=()=>{ try{P.localStorage.setItem('kn_alarm_min',$('cAlm').value)}catch(e){} };
@@ -2579,7 +2582,7 @@ function mvDraw(){ const to=$('mvTo').value;
   $('mvList').innerHTML=`<div class="mvbar"><span>대상 <b>${MV.length}</b>건</span><span>변경할 DB <b class="on">${sel}</b>건</span><span>변경 완료 <b>${okN}</b>건</span></div>
   <div class="idbw"><table class="idb"><thead><tr><th style="width:34px"><input type="checkbox" id="mvAll" ${MV.every(o=>o.ck||o.ok)?'checked':''}></th><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>담당</th><th>현재 날짜</th><th>최근 일지</th><th>결과</th></tr></thead><tbody>
   ${MV.map((o,i)=>{const x=o.x; return `<tr class="${o.ok?'ok':''}${o.ck&&!o.ok?' pick':''}" data-ci="${i}"><td><input type="checkbox" data-i="${i}" ${o.ck?'checked':''} ${o.ok?'disabled':''}></td><td class="c">${i+1}</td>
-    <td class="nm"><b>${esc(o.name)}</b><small>(${T(x.inquiry_no)})</small></td><td class="c">${T(o.rn)}</td><td class="c">${T(x.cellphone)}</td><td class="sj" title="${T(x.subject||o.dept)}">${T(x.subject||o.dept)}</td>
+    <td class="nm"><b>${esc(o.name)}</b><small>(${T(x.inquiry_no)})</small></td><td class="c">${T(o.rn)}</td><td class="c">${telA(dec(x.cellphone||''))}</td><td class="sj" title="${T(x.subject||o.dept)}">${T(x.subject||o.dept)}</td>
     <td class="c">${dDay(x.reg_date||x.request_day)}</td><td class="c">${esc(o.role)}</td><td class="c">${o.cur}</td><td class="jl">${jl1(o)}</td>
     <td class="c">${o.ok?`<b class="okt">✔ ${esc(o.okTo)}</b>`:o.err?`<b class="bad">실패: ${esc(o.err)}</b>`:''}</td></tr>`;}).join('')}
   </tbody></table></div>`;
@@ -2899,7 +2902,7 @@ $('sbDay').value=ymd(new Date());
 const sbNm=n=>dec(n||'').replace(/\d+$/,'').trim();
 const sbSt=(t,e)=>{$('sbSt').textContent=t;$('sbSt').className='status'+(e?' err':'');};
 function sbDraw(){ const n=SB.filter(o=>o.ck&&!o.ok).length; $('sbRun').disabled=!n||!SBWHO; $('sbRun').textContent=n?`서브멘토 넣기 (${n}건)`:'서브멘토 넣기';
-  $('sbList').innerHTML=SB.length?`<table class="mdt"><tr><th><input type="checkbox" id="sbAll"${SB.every(o=>o.ck||o.ok)?' checked':''}></th><th>이름</th><th>핸드폰</th><th>상담결과</th><th>다음컨택일</th><th>출처</th><th>메인</th><th>지금 서브</th><th>결과</th></tr>${SB.map((o,i)=>`<tr class="${o.ok?'done':o.err?'fail':''}"><td><input type="checkbox" data-i="${i}"${o.ck?' checked':''}${o.ok?' disabled':''}></td><td><b>${esc(o.name)}</b></td><td>${esc(o.x.cellphone||'')}</td><td>${esc(dec(o.x.result_name||''))}</td><td>${esc(String(o.x.counsel_datetime||'').slice(0,16))}</td><td>${esc(dec(o.x.source_text||''))}</td><td>${esc(sbNm(o.x.mentor_name1))}</td><td>${o.sub?`<b style="color:#d9661a">${esc(o.sub)}</b>`:'-'}</td><td>${o.ok?'<b style="color:#16a974">넣음</b>':o.err?`<span style="color:#d6402b">${esc(o.err)}</span>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
+  $('sbList').innerHTML=SB.length?`<table class="mdt"><tr><th><input type="checkbox" id="sbAll"${SB.every(o=>o.ck||o.ok)?' checked':''}></th><th>이름</th><th>핸드폰</th><th>상담결과</th><th>다음컨택일</th><th>출처</th><th>메인</th><th>지금 서브</th><th>결과</th></tr>${SB.map((o,i)=>`<tr class="${o.ok?'done':o.err?'fail':''}"><td><input type="checkbox" data-i="${i}"${o.ck?' checked':''}${o.ok?' disabled':''}></td><td><b>${esc(o.name)}</b></td><td>${telA(o.x.cellphone)}</td><td>${esc(dec(o.x.result_name||''))}</td><td>${esc(String(o.x.counsel_datetime||'').slice(0,16))}</td><td>${esc(dec(o.x.source_text||''))}</td><td>${esc(sbNm(o.x.mentor_name1))}</td><td>${o.sub?`<b style="color:#d9661a">${esc(o.sub)}</b>`:'-'}</td><td>${o.ok?'<b style="color:#16a974">넣음</b>':o.err?`<span style="color:#d6402b">${esc(o.err)}</span>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
   const a=$('sbAll'); if(a) a.onchange=()=>{ SB.forEach(o=>{ if(!o.ok) o.ck=a.checked; }); sbDraw(); }; }
 $('sbList').addEventListener('change',e=>{ const i=e.target.dataset.i; if(i==null) return; SB[+i].ck=e.target.checked; sbDraw(); });
 async function sbFindWho(name){ const d=await post('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:name,page:1,length:10,searchType:'mentor'});
@@ -3730,7 +3733,7 @@ function drawGen(){
   const T=v=>esc(dec(v==null?'':String(v)));
   $('gList').innerHTML=L.length?`<div class="idbw"><table class="idb"><thead><tr><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>메인</th><th>서브</th><th>다음컨택일</th><th>담당메모</th><th>생성 사유</th></tr></thead><tbody>
     ${L.map((o,i)=>`<tr class="${GSEL===o?'pick':''}" data-i="${GS.indexOf(o)}"><td class="c">${i+1}</td><td class="nm"><b>${esc(o.name)}</b><small>(${T(o.x.inquiry_no)})</small></td>
-      <td class="c"><span class="gtg" style="--gc:${GC[o.grp]||'#8b95a1'}">${esc(o.res)}</span></td><td class="c">${esc(o.phone||'')}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
+      <td class="c"><span class="gtg" style="--gc:${GC[o.grp]||'#8b95a1'}">${esc(o.res)}</span></td><td class="c c-ph">${telA(o.phone)}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
       <td class="c">${o.reg?ymdDot(o.reg)||fmtD(o.reg):''}</td><td class="c">${esc(String(o.m1||'').replace(/\d+$/,''))}</td><td class="c">${esc(String(o.sub||'').replace(/\d+$/,''))||'<span class="mut">-</span>'}</td>
       <td class="c">${ymdDot(o.next)||'<span class="mut">없음</span>'}</td><td class="c">${T(o.mgr)}</td><td class="jl"><div class="ij">${esc(o.why)}</div></td></tr>`).join('')}
     </tbody></table></div>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
@@ -3757,7 +3760,7 @@ async function openGen(o,mode){
   $(other).innerHTML='<div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div>';   // 같은 id가 두 곳에 생기지 않게
   const inCt=ctLoad().some(c=>ctKey(c)===ctKey(o));
   $(pv).innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
-    <div class="sub">${o.phone?`<b style="font-size:16px;color:var(--brown)">${esc(o.phone)}</b> · `:''}${esc(o.mgr)} · 권한 ${o.sub?`<b>${esc(o.sub)}</b>(서브) · 메인 ${esc(o.m1)}`:`<b>${esc(o.m1)}</b>(메인)`}${o.subj?' · '+esc(o.subj):''} · 등록 ${o.reg?fmtD(o.reg):'-'} · 다음컨택일 <b style="color:#d63b2f">${ymdDot(o.next)||'없음'}</b></div>
+    <div class="sub">${o.phone?`<b style="font-size:16px;color:var(--brown)">${telA(o.phone,1)}</b> · `:''}${esc(o.mgr)} · 권한 ${o.sub?`<b>${esc(o.sub)}</b>(서브) · 메인 ${esc(o.m1)}`:`<b>${esc(o.m1)}</b>(메인)`}${o.subj?' · '+esc(o.subj):''} · 등록 ${o.reg?fmtD(o.reg):'-'} · 다음컨택일 <b style="color:#d63b2f">${ymdDot(o.next)||'없음'}</b></div>
     ${mode==='ct'?`<div class="box"><h3>전화할 날짜·시간 <span style="font-weight:400;font-size:12.5px;color:#8b95a1">(시간까지 넣으면 10분 전에 알람 · 이 PC에만 저장)</span></h3>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px"><input type="date" id="tMyD" class="sel" value="${esc((o.my||'').slice(0,10))}"><input type="time" id="tMyT" class="sel" value="${esc((o.my||'').slice(11,16))}"><span class="msg" id="tMyMsg"></span>
       <span style="flex:1"></span>${o.added?`<span style="color:#8b95a1">${fmtD(o.added)} 등록</span>`:''}<button class="b sec" id="tDel">컨택 목록에서 빼기</button></div></div>`
@@ -3845,7 +3848,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('tPvW').classLis
 async function openMy(o){
   const k=tKey(o.x), dr=tdLoad()[k]||{}, names=[...new Set([...CT_ORDER,...Object.keys(RESMAP)])].filter(n=>RESMAP[n]);
   $('tPv').innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
-    <div class="sub"><b style="font-size:16px;color:var(--brown)">${esc(o.phone)}</b> · ${esc(o.role)} · ${esc(o.subj)} · 등록 ${esc(tDt(o.reg))} · 다음컨택 <b style="color:#d63b2f">${esc(String(o.next||'').slice(0,10))||'없음'}</b>${o.src?`<br>${esc(o.src)}`:''}</div>
+    <div class="sub"><b style="font-size:16px;color:var(--brown)">${telA(o.phone,1)}</b> · ${esc(o.role)} · ${esc(o.subj)} · 등록 ${esc(tDt(o.reg))} · 다음컨택 <b style="color:#d63b2f">${esc(String(o.next||'').slice(0,10))||'없음'}</b>${o.src?`<br>${esc(o.src)}`:''}</div>
     <details class="mfrm"><summary class="mfh">메모작성</summary>
       <div class="mfr"><div class="mfl">컨택결과</div><div class="mfv"><select id="tRes" class="sel"><option value="">상담결과선택</option>${names.map(n=>`<option${(dr.res||'')===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
         <input type="date" id="tDate" class="sel" value="${esc(dr.date||'')}"><input id="tRm" class="sel" placeholder="결과메모" value="${esc(dr.rm||'')}"></div></div>

@@ -2128,7 +2128,7 @@ function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()
     <div class="ea-l">${show.map(x=>{const c=EVA_COL[x.th],ow=x.e.owner&&x.e.owner!==me?(S.members[x.e.owner]||{}).name||'':'';
       return `<div class="ea-i t${x.th}" style="--ac:${c[0]};--acb:${c[1]}">
         <div class="ea-tm"><b>${esc(x.e.time||'미정')}</b><span>${evaLeft(x.left)}</span></div>
-        <div class="ea-bd"><div class="ea-nm">${esc(x.e.name||'')}${ow?`<small>${esc(ow)}</small>`:''}</div><div class="ea-sub"><i>${esc(x.e.type||'일정')}</i>${x.e.memo||x.e.phone?esc([x.e.memo,x.e.phone].filter(Boolean).join(' · ')):''}</div></div>
+        <div class="ea-bd"><div class="ea-nm">${esc(x.e.name||'')}${ow?`<small>${esc(ow)}</small>`:''}</div><div class="ea-sub"><i>${esc(x.e.type||'일정')}</i>${x.e.memo?esc(x.e.memo):''}${x.e.phone?(x.e.memo?' · ':'')+telL(x.e.phone):''}</div></div>
         <div class="ea-ac">${x.e.inq?`<button class="ea-jl" data-evjl="${x.id}" data-pid="${x.pid}" title="상담일지">${svgI('doc',15)}</button>`:''}<button class="ea-ok" data-evok="${x.k}" title="확인 (다시 안 뜸)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>`}).join('')}</div>`;
     const save=a=>{try{localStorage.setItem('team5_evalm_'+t,JSON.stringify(a))}catch(e){}};
     const all=box.querySelector('[data-evall]');if(all)all.onclick=()=>{const a=evaAck(t);show.forEach(x=>a[x.k]=Date.now());save(a);evAlarm()};
@@ -4027,6 +4027,7 @@ function openContact(pid,id){
 
 // ══════════ 관리 (이기건 전용) ══════════
 // ── 멘토: 지금 팀에 있는 사람만, 순서대로 (팀장 → 멘토) · 팀 시트 Mentor 탭 정보 ──
+const telL=p=>{p=String(p||'').trim();const n=p.replace(/[^0-9+]/g,'');return !p||/\*/.test(p)||n.length<8?esc(p):`<a class="tel" href="tel:${n}" onclick="event.stopPropagation()">${esc(p)}</a>`};   // 누르면 전화
 const MI_F=[['ext','내선번호'],['phone','개인번호'],['blog','블로그'],['insta','인스타'],['kinName','지식인'],['game','게임URL'],['webtoon','웹툰URL'],['ipsi','입시URL'],['cpc','CPC URL'],['mbti','MBTI'],['birth','생일']];
 const MI_LINK=['blog','insta','game','webtoon','ipsi','cpc'];   // 여러 개 가능 (줄바꿈으로 구분)
 // 처음 값 = 2-3팀 영업리스트 Mentor 탭 (화면에서 고치면 그 값이 우선)
@@ -4042,7 +4043,7 @@ RENDER.mentor=function(v){
   const isLead=m=>/팀장/.test(m.role||''),all=membersOn(todayStr()),list=[...all.filter(([,m])=>isLead(m)),...all.filter(([,m])=>!isLead(m))];
   const cell=(f,m)=>{const x=miOf(m),val=x[f]||'';
     if(f==='kinName'){const h=kinHref(m.kin);const t=val||(h?'지식인':'');return t?(h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)):''}
-    if(!val)return '';if(MI_LINK.includes(f))return String(val).split(/[\s,]+/).filter(Boolean).map(u=>`<a href="${esc(miHref(u))}" target="_blank" rel="noopener">${esc(miShow(u))}</a>`).join('<br>');return esc(val)};
+    if(!val)return '';if(f==='phone')return telL(val);if(MI_LINK.includes(f))return String(val).split(/[\s,]+/).filter(Boolean).map(u=>`<a href="${esc(miHref(u))}" target="_blank" rel="noopener">${esc(miShow(u))}</a>`).join('<br>');return esc(val)};
   const can=id=>amAdmin()||id===me;
   // 한 명씩: 이름 버튼(영업 캘린더 내/팀 캘린더와 같은 모양) · 누르거나 Tab 키로 다음 사람
   if(!mtWho||!list.some(([id])=>id===mtWho))mtWho=(list.find(([id])=>id===me)||list[0]||[])[0];
