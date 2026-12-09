@@ -107,6 +107,15 @@ function ytDay(h, date) {
   return out;
 }
 
+// 시험용: 등록된 모든 기기로 시험 알림 한 번 보내기 (편집기에서 직접 실행)
+function pushTest() {
+  var tk = ScriptApp.getOAuthToken(), push = fbGet_('/push', tk) || {}, members = fbGet_('/members', tk) || {}, out = [];
+  Object.keys(push).forEach(function (mid) { Object.keys(push[mid] || {}).forEach(function (k) { var t = (push[mid][k] || {}).t; if (!t) return;
+    out.push(((members[mid] || {}).name || mid) + ': ' + sendFcm_(t, '시험 알림 · 5팀 영업관리', '앱이 꺼져 있어도 이렇게 알림이 옵니다.', 'test|' + Date.now(), false, tk)); }); });
+  console.log(out.join('\n') || '등록된 기기 없음'); return out;
+}
+
+
 // 틱톡: 아이디 → 공개 프로필 임베드 화면의 영상 목록 중 그날 올린 것 (영상 번호 앞부분이 올린 시각)
 function ttDay(u, date) {
   var day = date || today_(), user = String(u).replace(/^.*tiktok\.com\//, '').split(/[\/?]/)[0].replace(/^@/, '');
