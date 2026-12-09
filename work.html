@@ -2042,7 +2042,7 @@ const ttDays=c=>new Set(String(c.class_day_type||'').split(/[\/,]/).map(Number).
 const ttSeq=c=>String(c.class_day_type||'').split('/').map(p=>p.split(',').map(n=>DOW[(+n-1+7)%7]).join('')).join('');   // 2주 표기: 월수금월수
 function ttTableHtml(cs,ws,we,DN){
   const mins=t=>{const [h,m]=String(t).split(':').map(Number); return h*60+m;};
-  const H0=Math.min(...cs.map(c=>Math.floor(mins(c.start_time)/30)*30),600), H1=Math.max(...cs.map(c=>Math.ceil(mins(c.end_time)/30)*30),1320), NS=(H1-H0)/30;
+  const H0=Math.min(...cs.map(c=>Math.floor(mins(c.start_time)/30)*30),600), H1=Math.max(...cs.map(c=>Math.ceil(mins(c.end_time)/30)*30)+30,1350), NS=(H1-H0)/30;   // 마지막 줄 22:00까지 보이게
   const rooms=[...new Set(cs.map(c=>ttRoom(c)))].sort((a,b)=>{const v=x=>/비대면/.test(x)?1:0; return v(a)-v(b)||a.localeCompare(b,'ko',{numeric:true});});
   const cols=[];   // {room, sub, list}
   for(const r of rooms){ const rc=cs.filter(c=>ttRoom(c)===r).sort((a,b)=>ttSeq(a).localeCompare(ttSeq(b))||a.start_time.localeCompare(b.start_time));

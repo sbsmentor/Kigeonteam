@@ -2146,7 +2146,7 @@ async function pushRegister(){try{if(pushReg||!me||!('Notification' in window)||
   if(firebase.messaging.isSupported&&!firebase.messaging.isSupported())return;pushReg=true;
   const reg=await navigator.serviceWorker.ready,msg=firebase.messaging(),tok=await msg.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(!tok)return;
   const k=apiKey('push',tok);await R(`push/${me}/${k}`).set({t:tok,at:Date.now(),ua:navigator.userAgent.slice(0,120)});
-  msg.onMessage(p=>{try{const n=(p&&p.notification)||{};reg.showNotification(n.title||'5팀 영업관리',{body:n.body||'',icon:'icon-192.png',tag:(p.data&&p.data.tag)||undefined,renotify:true,data:{url:location.pathname+'#calendar'}})}catch(e){}})}catch(e){pushReg=false;console.warn('push',e)}}
+  msg.onMessage(p=>{try{const n=(p&&p.notification)||{};reg.showNotification(n.title||'5팀 영업관리',{body:n.body||'',vibrate:[300,120,300,120,300],icon:'icon-192.png',tag:(p.data&&p.data.tag)||undefined,renotify:true,data:{url:location.pathname+'#calendar'}})}catch(e){}})}catch(e){pushReg=false;console.warn('push',e)}}
 setTimeout(pushRegister,6000);setInterval(pushRegister,60000);
 // 알림 제목: '김기은 - 게임원화 상담' (과목은 메모 첫 칸에서 하나만, '학과' 뗌)
 const evSubj=e=>{const ty=e.type||'';for(const p of String(e.memo||'').split(/\s*[·,/(]\s*/)){const x=p.replace(/학과$/,'').replace(/^게임프로그램$/,'게임프로그래밍').trim();if(x&&x!==ty&&!/회수|^\d|메인/.test(x))return x}return ''};
@@ -2154,7 +2154,7 @@ const evPushTitle=e=>{const n=(S.members[e.owner]||{}).name||'';return `${n?n+' 
 function evNotify(show,t){try{if(!('Notification' in window)||Notification.permission!=='granted')return;let sent={};try{sent=JSON.parse(localStorage.getItem('team5_evnoti_'+t)||'{}')}catch(e){}let ch=false;
   show.filter(x=>x.th<999).forEach(x=>{const key=x.k+'|'+x.th;if(sent[key])return;sent[key]=Date.now();ch=true;
     const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=evPushTitle(x.e),body=`${evaLeft(x.left)} · ${x.e.time} ${x.e.name||''}`;
-    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,requireInteraction:x.th<=10,data:{url:location.pathname+'#calendar'}};
+    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,vibrate:[300,120,300,120,300],requireInteraction:x.th<=10,data:{url:location.pathname+'#calendar'}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)).catch(()=>{try{new Notification(title,opt)}catch(e){}});else try{new Notification(title,opt)}catch(e){}});
   if(ch)try{localStorage.setItem('team5_evnoti_'+t,JSON.stringify(sent))}catch(e){}}catch(e){}}
 setInterval(()=>{if(me){ckAlarm();evAlarm();preOff();if(curPage==='calendar')rerender()}},20000);

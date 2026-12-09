@@ -252,7 +252,7 @@ function pushTick() {
 }
 function sendFcm_(token, title, body, tag, sticky, tk) {
   var msg = { message: { token: token, notification: { title: title, body: body },
-    webpush: { notification: { icon: SITE + 'icon-192.png', badge: SITE + 'icon-192.png', tag: tag, renotify: true, requireInteraction: !!sticky }, fcm_options: { link: SITE + '#calendar' } },
+    webpush: { notification: { icon: SITE + 'icon-192.png', badge: SITE + 'icon-192.png', tag: tag, renotify: true, requireInteraction: !!sticky, vibrate: [300, 120, 300, 120, 300] }, fcm_options: { link: SITE + '#calendar' } },
     data: { url: SITE + '#calendar', tag: tag } } };
   var r = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/kigeonteam/messages:send', { method: 'post', contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + tk, 'x-goog-user-project': 'kigeonteam' }, payload: JSON.stringify(msg), muteHttpExceptions: true });

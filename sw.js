@@ -23,5 +23,5 @@ self.addEventListener('notificationclick', e => {
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: e.data && e.data.text() }; }
   const n = d.notification || d; const title = n.title || '5팀 영업관리';
-  e.waitUntil(self.registration.showNotification(title, { body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: n.tag || undefined, data: { url: (d.data && d.data.url) || './#calendar' } }));
+  e.waitUntil(self.registration.showNotification(title, { body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: n.tag || (d.data && d.data.tag) || undefined, renotify: true, vibrate: [300, 120, 300, 120, 300], data: { url: (d.data && d.data.url) || './#calendar' } }));
 });
