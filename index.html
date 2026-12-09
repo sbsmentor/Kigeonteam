@@ -366,25 +366,28 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 #ckAlarm .cka-bar b{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:2px;white-space:nowrap;color:#f04452;background:#ffeeee;border-radius:999px;padding:5px 11px}#ckAlarm .cka-bar b::before{content:'';width:6px;height:6px;border-radius:50%;background:#f04452;animation:evd 1s ease-in-out infinite}
 #ckAlarm .cka-bar button{border:0;border-radius:999px;background:#191f28;color:#fff;font-weight:700;font-size:13px;padding:7px 14px;cursor:pointer;white-space:nowrap}
 /* 일정 알림: 1시간·30분·10분 전 (소리 없이 · 토스풍 카드) */
-#evAlm{position:fixed;bottom:24px;right:20px;max-height:calc(100vh - 120px);overflow-y:auto;padding:4px;z-index:9997;display:flex;flex-direction:column;gap:10px;width:340px;max-width:calc(100vw - 24px)}
-.eva{position:relative;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-radius:20px;padding:16px 18px 14px;box-shadow:0 8px 32px rgba(0,27,55,.14),0 1px 3px rgba(0,27,55,.06);overflow:hidden;animation:evin .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes evin{from{transform:translateY(-10px) scale(.98);opacity:0}}
-.eva .evtop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.eva .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ac);background:var(--acb);border-radius:999px;padding:4px 10px 4px 9px}
-.eva .chip i{width:6px;height:6px;border-radius:50%;background:var(--ac)}
-.eva.t10 .chip i{animation:evd 1s ease-in-out infinite}@keyframes evd{50%{opacity:.25}}
-.eva .ty{font-size:12.5px;color:#8b95a1;font-weight:600}
-.eva .x{margin-left:auto;border:0;background:none;color:#b0b8c1;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
-.eva .t{font-size:17px;font-weight:700;color:#191f28;letter-spacing:-.3px}.eva .t em{font-style:normal;color:#4e5968;font-weight:600;margin-right:6px}
-.eva .m{font-size:13px;color:#8b95a1;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#evAlm>*{flex:none}   /* 카드가 여러 개여도 눌려서 버튼이 잘리지 않게 (넘치면 목록이 스크롤) */
-.eva-all{flex:none;display:flex;align-items:center;justify-content:space-between;background:#191f28;color:#fff;border-radius:14px;padding:10px 14px;font-size:14px}.eva-all button{border:0;border-radius:9px;background:#ffd84d;color:#191f28;font-weight:800;font-family:inherit;padding:6px 12px;cursor:pointer}
-.eva .eva-act{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
-.eva .eva-act button{border:0;border-radius:10px;font-weight:700;font-size:13px;padding:8px 13px;cursor:pointer;background:#f2f4f6;color:#4e5968}
-.eva .eva-act button.ok{background:#191f28;color:#fff;padding:8px 16px}
-.eva .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--ac);opacity:.85}
-@media (max-width:760px){#evAlm{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:12px;left:12px;width:auto;max-height:55vh}}
-#evAlm .eva{animation:evUp .35s cubic-bezier(.2,.9,.3,1.2)}@keyframes evUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#evAlm{position:fixed;bottom:22px;right:22px;z-index:9997;width:372px;max-width:calc(100vw - 24px);background:rgba(25,31,40,.94);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);color:#fff;border-radius:22px;box-shadow:0 18px 48px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.06) inset;overflow:hidden;animation:evUp .4s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes evUp{from{transform:translateY(30px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+#evAlm .ea-h{display:flex;align-items:center;gap:8px;padding:14px 14px 10px 16px}
+#evAlm .ea-bell{width:26px;height:26px;border-radius:8px;background:#ffd84d;color:#191f28;display:grid;place-items:center}#evAlm .ea-bell .ico{vertical-align:0}
+#evAlm .ea-h b{font-size:15px;font-weight:800;flex:1}#evAlm .ea-h b em{font-style:normal;color:#ffd84d;margin-left:2px}
+#evAlm .ea-h button{border:0;border-radius:999px;font:700 12.5px/1 inherit;padding:7px 11px;cursor:pointer;background:rgba(255,255,255,.1);color:#e5e8eb}#evAlm .ea-h button:hover{background:rgba(255,255,255,.18)}
+#evAlm .ea-h .ea-all{background:#ffd84d;color:#191f28}#evAlm .ea-h .ea-noti{background:#3182f6;color:#fff}
+#evAlm .ea-l{max-height:min(56vh,430px);overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:6px}
+#evAlm.min .ea-l{display:none}
+#evAlm .ea-i{flex:none;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border-radius:16px;padding:11px 10px 11px 12px;position:relative;transition:opacity .2s,transform .2s}
+#evAlm .ea-i::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--ac)}
+#evAlm .ea-i.t999::before{background:rgba(255,255,255,.25)}
+#evAlm .ea-i.out{opacity:0;transform:translateX(30px)}
+#evAlm .ea-tm{width:58px;flex:none;text-align:center}#evAlm .ea-tm b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px}
+#evAlm .ea-tm span{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px;background:var(--acb);color:var(--ac)}
+#evAlm .ea-i.t999 .ea-tm span{background:rgba(255,255,255,.1);color:#b0b8c1}
+#evAlm .ea-i.t10 .ea-tm span{animation:evd 1s ease-in-out infinite}@keyframes evd{50%{opacity:.35}}
+#evAlm .ea-bd{flex:1;min-width:0}#evAlm .ea-nm{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#evAlm .ea-nm small{font-size:12px;color:#8b95a1;font-weight:600;margin-left:6px}
+#evAlm .ea-sub{font-size:12px;color:#8b95a1;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#evAlm .ea-sub i{font-style:normal;color:#c9d6ee;font-weight:700;margin-right:6px}
+#evAlm .ea-ac{display:flex;gap:6px;flex:none}#evAlm .ea-ac button{width:34px;height:34px;border-radius:12px;border:0;display:grid;place-items:center;cursor:pointer}
+#evAlm .ea-ok{background:#fff;color:#191f28}#evAlm .ea-ok:hover{background:#ffd84d}#evAlm .ea-jl{background:rgba(255,255,255,.1);color:#e5e8eb}
+@media (max-width:760px){#evAlm{bottom:calc(84px + env(safe-area-inset-bottom));right:10px;left:10px;width:auto}#evAlm .ea-l{max-height:46vh}}
 #ckAlarm .cka-bar small{font-weight:600;opacity:.75}
 .cki small{font-size:11px;color:var(--sub);font-weight:500}
 .ckp{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff1e6;color:#d9480f;margin-left:6px}.vbbox{padding:12px 0;border-bottom:1px solid var(--line)}.vbh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.vbh b{font-size:15px}.vbh .muted{font-size:12px}.vbh .vbres{margin-left:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1981,14 +1984,30 @@ function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()
   let box=$('evAlm');
   if(!show.length){if(box)box.remove();if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}
   if(!box){box=document.createElement('div');box.id='evAlm';document.body.appendChild(box)}
-  const sig=show.map(x=>x.k+'|'+x.left).join();if(box.dataset.sig!==sig){box.dataset.sig=sig;
-    box.innerHTML=(show.length>1?`<div class="eva-all"><b>오늘 일정 ${show.length}건</b><button data-evall>모두 확인</button></div>`:'')+show.map(x=>`<div class="eva t${x.th}" style="--ac:${EVA_COL[x.th][0]};--acb:${EVA_COL[x.th][1]}"><div class="evtop"><span class="chip"><i></i>${evaLeft(x.left)}</span><span class="ty">${esc(x.e.type||'일정')}</span><button class="x" data-evok="${x.k}" title="닫기">×</button></div>
-      <div class="t"><em>${esc(x.e.time)}</em>${esc(x.e.name||'')}${x.e.owner&&x.e.owner!==me?` <small style="color:var(--sub2);font-weight:600">· ${esc((S.members[x.e.owner]||{}).name||'')}</small>`:''}</div>${x.e.memo||x.e.phone?`<div class="m">${esc([x.e.memo,x.e.phone].filter(Boolean).join(' · '))}</div>`:''}
-      <div class="eva-act">${x.e.inq?`<button data-evjl="${x.id}" data-pid="${x.pid}">상담일지</button>`:''}<button class="ok" data-evok="${x.k}">확인</button></div>${x.th<999?`<div class="bar" style="width:${Math.max(4,Math.round((1-x.left/x.th)*100))}%"></div>`:''}</div>`).join('');
-    const all=box.querySelector('[data-evall]');if(all)all.onclick=()=>{const a=evaAck(t);show.forEach(x=>a[x.k]=Date.now());try{localStorage.setItem('team5_evalm_'+t,JSON.stringify(a))}catch(e){}evAlarm()};
-    box.querySelectorAll('[data-evok]').forEach(b=>b.onclick=()=>{const a=evaAck(t);a[b.dataset.evok]=Date.now();try{localStorage.setItem('team5_evalm_'+t,JSON.stringify(a))}catch(e){}evAlarm()});
-    box.querySelectorAll('[data-evjl]').forEach(b=>b.onclick=()=>openJournal(b.dataset.pid,b.dataset.evjl))}
-  const f=show[0];if(!show.some(x=>x.th<999)){if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}if(!evaBlink){let on=0;evaBlink=setInterval(()=>{on^=1;const g=$('evAlm');if(!g){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle;return}document.title=on?`⏰ ${(g.querySelector('.chip')||{}).textContent||''} · ${(g.querySelector('.eva .t')||{}).textContent||''}`:baseTitle},800)}}
+  const notiOk=('Notification' in window)&&Notification.permission==='granted',notiAsk=('Notification' in window)&&Notification.permission==='default';
+  const sig=show.map(x=>x.k+'|'+x.left).join()+'|'+notiOk+'|'+(box.classList.contains('min')?1:0);if(box.dataset.sig!==sig){box.dataset.sig=sig;
+    const mins=box.classList.contains('min');
+    box.innerHTML=`<div class="ea-h"><span class="ea-bell">${svgI('clock',16)}</span><b>오늘 일정 <em>${show.length}</em></b>${notiAsk?`<button class="ea-noti" data-evnoti>알림 켜기</button>`:''}<button class="ea-min" data-evmin title="${mins?'펼치기':'접기'}">${mins?'펼치기':'접기'}</button>${show.length>1?`<button class="ea-all" data-evall>모두 확인</button>`:''}</div>
+    <div class="ea-l">${show.map(x=>{const c=EVA_COL[x.th],ow=x.e.owner&&x.e.owner!==me?(S.members[x.e.owner]||{}).name||'':'';
+      return `<div class="ea-i t${x.th}" style="--ac:${c[0]};--acb:${c[1]}">
+        <div class="ea-tm"><b>${esc(x.e.time||'미정')}</b><span>${evaLeft(x.left)}</span></div>
+        <div class="ea-bd"><div class="ea-nm">${esc(x.e.name||'')}${ow?`<small>${esc(ow)}</small>`:''}</div><div class="ea-sub"><i>${esc(x.e.type||'일정')}</i>${x.e.memo||x.e.phone?esc([x.e.memo,x.e.phone].filter(Boolean).join(' · ')):''}</div></div>
+        <div class="ea-ac">${x.e.inq?`<button class="ea-jl" data-evjl="${x.id}" data-pid="${x.pid}" title="상담일지">${svgI('doc',15)}</button>`:''}<button class="ea-ok" data-evok="${x.k}" title="확인 (다시 안 뜸)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>`}).join('')}</div>`;
+    const save=a=>{try{localStorage.setItem('team5_evalm_'+t,JSON.stringify(a))}catch(e){}};
+    const all=box.querySelector('[data-evall]');if(all)all.onclick=()=>{const a=evaAck(t);show.forEach(x=>a[x.k]=Date.now());save(a);evAlarm()};
+    box.querySelectorAll('[data-evok]').forEach(b=>b.onclick=()=>{const a=evaAck(t);a[b.dataset.evok]=Date.now();save(a);const it=b.closest('.ea-i');if(it){it.classList.add('out');setTimeout(evAlarm,220)}else evAlarm()});
+    box.querySelectorAll('[data-evjl]').forEach(b=>b.onclick=()=>openJournal(b.dataset.pid,b.dataset.evjl));
+    const mb=box.querySelector('[data-evmin]');if(mb)mb.onclick=()=>{box.classList.toggle('min');box.dataset.sig='';evAlarm()};
+    const nb=box.querySelector('[data-evnoti]');if(nb)nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}box.dataset.sig='';evAlarm()}}
+  evNotify(show,t);
+  if(!show.some(x=>x.th<999)){if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}if(!evaBlink){let on=0;evaBlink=setInterval(()=>{on^=1;const g=$('evAlm');if(!g){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle;return}const i=g.querySelector('.ea-i');document.title=on&&i?`⏰ ${i.querySelector('.ea-tm span').textContent} · ${i.querySelector('.ea-nm').childNodes[0].textContent}`:baseTitle},800)}}
+// 시스템 알림(윈도우·휴대폰 상단): 1시간·30분·10분 전에 한 번씩 · 누르면 우리 사이트가 열림 (사이트·앱이 켜져 있을 때)
+function evNotify(show,t){try{if(!('Notification' in window)||Notification.permission!=='granted')return;let sent={};try{sent=JSON.parse(localStorage.getItem('team5_evnoti_'+t)||'{}')}catch(e){}let ch=false;
+  show.filter(x=>x.th<999).forEach(x=>{const key=x.k+'|'+x.th;if(sent[key])return;sent[key]=Date.now();ch=true;
+    const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=`${evaLeft(x.left)} · ${x.e.time} ${x.e.name||''}${ow}`,body=[x.e.type,x.e.memo,x.e.phone].filter(Boolean).join(' · ');
+    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,requireInteraction:x.th<=10,data:{url:location.pathname+'#calendar'}};
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)).catch(()=>{try{new Notification(title,opt)}catch(e){}});else try{new Notification(title,opt)}catch(e){}});
+  if(ch)try{localStorage.setItem('team5_evnoti_'+t,JSON.stringify(sent))}catch(e){}}catch(e){}}
 setInterval(()=>{if(me){ckAlarm();evAlarm();preOff();if(curPage==='calendar')rerender()}},20000);
 setTimeout(()=>{try{evAlarm()}catch(e){}},3000);setTimeout(()=>{try{evAlarm()}catch(e){}},8000);
 const repTyping=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#view')&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')};
