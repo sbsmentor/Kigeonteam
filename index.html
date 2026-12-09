@@ -29,7 +29,7 @@ button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit;font-size:14px}
 .hidden{display:none!important}
 .edu-tr{display:grid;grid-template-columns:72px 1fr minmax(60px,140px) 40px 52px;align-items:center;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer}.edu-tr:hover,.edu-tr.on{background:#f2f6ff}.edu-bar{height:8px;background:#eef0f3;border-radius:5px;overflow:hidden}.edu-bar i{display:block;height:100%;background:var(--grad)}.edu-pc{font-weight:700;font-size:13px;text-align:right}.edu-cd{font-size:12px;font-weight:700;color:var(--blue);text-align:right}
-.edu-wk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}.edu-wk button{min-width:0;padding:6px 0!important;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:13px;color:var(--sub2)}.edu-wk button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.edu-wk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:10px}.edu-wk button{min-width:0;padding:6px 0!important;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:13px;color:var(--sub2)}.edu-wk button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .edu-days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}.edu-days button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-weight:700;font-size:13px;color:var(--sub2)}.edu-days button.done{color:var(--green);border-color:#bfe6cf;background:#f1fbf5}.edu-days button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .edu-it{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line)}.edu-it:first-child{border-top:0}.edu-cb{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #c9cfd6;background:#fff;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;padding:0}.edu-it.ck .edu-cb{background:var(--green);border-color:var(--green)}.edu-it.ck .edu-tx{color:var(--sub)}.edu-nt{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:var(--sub2);background:#f6f7f9;border-radius:8px;padding:7px 10px;white-space:pre-wrap}.edu-tx{flex:1;min-width:0;font-size:14.5px;line-height:1.45}.edu-it .btn{flex:none}
 .edu-ld,.edu-qp{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;vertical-align:1px;color:#1b5fd1;background:#e8f3ff}.edu-qp{color:var(--green);background:#e9f8ef}.edu-it.lead .edu-cb{border-style:dashed;cursor:default}
@@ -2338,7 +2338,7 @@ RENDER.daily=function(v){
     try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('저장했습니다. 팀장 화면에 바로 보입니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
 };
 // ── 신입교육: 30일 온보딩 체크리스트 · 교육자료 · 퀴즈 ──
-const EDU_DAYS=[["팀장 개별면담 / 팀 미팅 예정", "사업부 계약, 인트라넷, 메신저 생성", "공통 교육", "사업부 기본 교육", "퇴근 전 관리자 면담"], ["인트라넷 및 메신저 생성여부 체크", "공통 교육", "마케팅 교육 / 벤치마킹 블로그 선별", "블로그,SNS,지식인 개설", "블로그 피드백"], ["사업부 기본 교육", "과정 교육 진행 (아트웍)", "아트웍 블로그 작성", "블로그 피드백", "금일 교육 취지, 익일 업무 사전 전달"], ["아트웍 복습", "과정 교육 진행 (게임원화)", "게임원화 블로그 작성", "블로그 피드백", "면담 및 익일 업무 전달"], ["게임원화 복습", "과정 교육 진행 (웹툰)", "웹툰 블로그 작성", "블로그 피드백", "교육 보고서 제출 및 피드백"], ["1주차 업무관련 면담", "웹툰 복습", "과정 교육 진행 (이모티콘)", "이모티콘 블로그 작성 및 피드백", "지식인 3건 이상 작성"], ["블로그,지식인,SNS 교육", "과정 교육 진행 (게임그래픽)", "게임그래픽 블로그 작성", "블로그 피드백", "지식인 3건 이상 작성"], ["게임그래픽 복습", "과정 교육 진행 (게임기획)", "게임기획 블로그 작성 및 피드백", "지식인 3건 이상 작성", "저녁 가벼운 식사"], ["게임기획 복습", "과정 교육 진행 (유니티)", "유니티 관련 블로그 작성 및 피드백", "지식인 3건 이상 작성", "AI 활용 교육"], ["유니티 복습", "과정 교육 진행 (언리얼)", "언리얼 블로그 작성 및 피드백", "지식인 3건 이상 작성", "면담 및 익일 업무 전달"], ["2주차 업무관련 면담", "과정 교육 진행 (웹소설)", "웹소설 블로그 작성", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["웹소설 복습", "과정 교육 진행 (단과)", "단과 블로그 작성 및 피드백", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "DB규정 교육", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "저녁 가벼운 식사"], ["블로그 작성 및 지식인 작성", "과정 교육 진행 (희망과목)", "컨택 교육", "인트라넷 교육", "익일 업무 전달"], ["블로그 작성 및 지식인 작성", "개인문의 유입 점검", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "면담 및 익일 업무 전달"], ["3주차 업무관련 면담", "블로그 작성 및 지식인 작성", "DB 컨택", "컨택 피드백", "상담 청취"], ["블로그 작성 및 지식인 작성", "수강생 컨택 교육", "컨택", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["4주차 업무관련 면담", "블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "웹툰 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 기본기 교육(사전 준비, 마인드)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 흐름 교육(실전)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 청취", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["5주차 업무관련 면담", "블로그 작성 및 지식인 작성", "원서작성+상담 마무리 교육", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "견적서 작성 및 비용 안내 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 롤플레잉", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "수강생 관리 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "마인드교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"]];
+const EDU_DAYS=[["팀장 개별면담 / 팀 미팅 예정", "사업부 계약, 인트라넷, 메신저 생성", "공통 교육", "사업부 기본 교육", "퇴근 전 관리자 면담"], ["인트라넷 및 메신저 생성여부 체크", "공통 교육", "마케팅 교육 / 벤치마킹 블로그 선별", "블로그,SNS,지식인 개설", "블로그 피드백"], ["사업부 기본 교육", "과정 교육 진행 (아트웍)", "아트웍 블로그 작성", "블로그 피드백", "금일 교육 취지, 익일 업무 사전 전달"], ["아트웍 복습", "과정 교육 진행 (게임원화)", "게임원화 블로그 작성", "블로그 피드백", "면담 및 익일 업무 전달"], ["게임원화 복습", "과정 교육 진행 (웹툰)", "웹툰 블로그 작성", "블로그 피드백", "교육 보고서 제출 및 피드백"], ["1주차 업무관련 면담", "웹툰 복습", "과정 교육 진행 (이모티콘)", "이모티콘 블로그 작성 및 피드백", "지식인 3건 이상 작성"], ["블로그,지식인,SNS 교육", "과정 교육 진행 (게임그래픽)", "게임그래픽 블로그 작성", "블로그 피드백", "지식인 3건 이상 작성"], ["게임그래픽 복습", "과정 교육 진행 (게임기획)", "게임기획 블로그 작성 및 피드백", "지식인 3건 이상 작성", "저녁 가벼운 식사"], ["게임기획 복습", "과정 교육 진행 (유니티)", "유니티 관련 블로그 작성 및 피드백", "지식인 3건 이상 작성", "AI 활용 교육"], ["유니티 복습", "과정 교육 진행 (언리얼)", "언리얼 블로그 작성 및 피드백", "지식인 3건 이상 작성", "면담 및 익일 업무 전달"], ["2주차 업무관련 면담", "과정 교육 진행 (웹소설)", "웹소설 블로그 작성", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["웹소설 복습", "과정 교육 진행 (단과)", "단과 블로그 작성 및 피드백", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "DB규정 교육", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "저녁 가벼운 식사"], ["블로그 작성 및 지식인 작성", "과정 교육 진행 (희망과목)", "컨택 교육", "인트라넷 교육", "익일 업무 전달"], ["블로그 작성 및 지식인 작성", "개인문의 유입 점검", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "면담 및 익일 업무 전달"], ["3주차 업무관련 면담", "블로그 작성 및 지식인 작성", "DB 컨택", "컨택 피드백", "상담 청취"], ["블로그 작성 및 지식인 작성", "수강생 컨택 교육", "컨택", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["4주차 업무관련 면담", "블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "웹툰 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 기본기 교육(사전 준비, 마인드)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 흐름 교육(실전)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 청취", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["5주차 업무관련 면담", "블로그 작성 및 지식인 작성", "원서작성+상담 마무리 교육", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "견적서 작성 및 비용 안내 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 롤플레잉", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "수강생 관리 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "마인드교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["6주차 업무관련 면담", "경력 전환 준비 면담 (목표 설정)", "DB 컨택", "단독 상담 진행", "컨택 · 상담 피드백"], ["블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "상담 녹취 보고서 제출", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "가망 고객 재컨택 정리", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "출근보고 · 퇴근보고 직접 작성", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "주간 실적 점검 (컨택 · 상담확보 · 등록)", "DB 컨택", "단독 상담 진행", "교육 보고서 제출 및 피드백"], ["7주차 업무관련 면담", "블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "컨택 · 상담 피드백"], ["블로그 작성 및 지식인 작성", "등록 딜 제안 점검", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "교육자료 퀴즈 전체 복습", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "상담 녹취 보고서 제출", "피드백 및 익일 업무 전달"], ["경력 전환 최종 면담", "교육 보고서 최종 제출", "DB 컨택", "단독 상담 진행", "마무리 피드백"]];
 const EDU_SHEET_RULE='https://docs.google.com/spreadsheets/d/1fL_sBYeUc3VmPRWmfTT-GEI5eck8zxcxu3tgD4lfl9Y';
 const EDU_SHEET_FEE='https://docs.google.com/spreadsheets/d/14LCE7PxYxOLYkAPMhNoWWKtXRO954bOfL3HfV3XyON0';
 // 순서가 곧 우선순위 (먼저 맞는 분류로 연결)
@@ -2551,7 +2551,7 @@ const eduIsTrainee=id=>!!(eduData().trainees||{})[id];
 const eduChk=(id,d,i)=>!!((((eduData().prog||{})[id]||{})[d]||{})[i]);
 const eduDayDone=(id,d)=>eduDays()[d-1].every((_,i)=>eduChk(id,d,i));
 const eduProg=id=>{let a=0,t=0;eduDays().forEach((it,di)=>it.forEach((_,i)=>{t++;if(eduChk(id,di+1,i))a++}));return{a,t,p:t?Math.round(a/t*100):0}};
-const eduCurDay=id=>{for(let d=1;d<=30;d++)if(!eduDayDone(id,d))return d;return 30};
+const eduCurDay=id=>{const n=eduDays().length;for(let d=1;d<=n;d++)if(!eduDayDone(id,d))return d;return n};
 const eduQuizOk=(id,k)=>{const q=eduDoc(k).quiz||[];if(!q.length)return true;const r=((eduData().qres||{})[id]||{})[k];return!!(r&&r.ok)};
 function eduMd(t){
   const ln=String(t||'').split('\n');let h='',ul=false;
@@ -2663,11 +2663,11 @@ function eduListHtml(adm,tr){
     h+=`<div class="dadd"><select class="inp" id="eduAddSel">${cand.map(([id,m])=>`<option value="${id}">${esc(m.name)} ${esc(m.role||'')}</option>`).join('')}</select><button class="btn sm" id="eduAdd">신입 지정</button>${eduWho&&eduIsTrainee(eduWho)?`<button class="btn sm ghost" id="eduDel">지정 해제</button>`:''}</div></div>`;}
   }
   if(!eduWho||!eduIsTrainee(eduWho))return h;
-  const id=eduWho,days=eduDays();
+  const id=eduWho,days=eduDays();eduNotesSub(id);
   if(!eduDay)eduDay=eduCurDay(id);
   const wk=Math.ceil(eduDay/5);
   const okD=((eduData().ok||{})[id]||{});
-  h+=`<div class="card"><div class="edu-wk">${[1,2,3,4,5,6].map(w=>`<button class="${wk===w?'on':''}" data-ewk="${w}">${w}주</button>`).join('')}</div>
+  h+=`<div class="card"><div class="edu-wk">${Array.from({length:Math.ceil(days.length/5)},(_,k)=>k+1).map(w=>`<button class="${wk===w?'on':''}" data-ewk="${w}">${w}주</button>`).join('')}</div>
     <div class="edu-days">${[1,2,3,4,5].map(i=>{const d=(wk-1)*5+i,done=eduDayDone(id,d);return `<button class="${eduDay===d?'on':''}${done?' done':''}" data-eday="${d}">${d}일차${done?' ✓':''}</button>`}).join('')}</div>`;
   const items=days[eduDay-1];
   h+=`<div class="edu-items">${items.map((t,i)=>{const c=eduChk(id,eduDay,i),k=eduCatOf(t),qz=k&&/교육/.test(t)&&(eduDoc(k).quiz||[]).length&&!eduQuizOk(id,k);
@@ -2749,6 +2749,11 @@ function eduEditPlan(d){
 function eduEx(t){
   const sub=(t.match(/\(([^)]+)\)/)||[])[1]||(t.match(/^(\S+)( 관련)? (복습|블로그)/)||[])[1]||'',nm=t.replace(/\s*\(.*\)/,'');
   const R=[
+    [/경력 전환/,'경력 전환을 앞두고 ○○를 이번 목표로 잡았고, ○○가 아직 부족하다.'],
+    [/단독 상담/,'단독 상담에서 ○○ 질문에 답이 막혀서 다음엔 ○○로 답하겠다.'],
+    [/출근보고/,'출근보고를 직접 쓰면서 오늘 가망 금액을 ○○로 잡았다.'],
+    [/실적 점검/,'이번 주 컨택 ○건, 상담확보 ○건이라 ○○를 늘리겠다.'],
+    [/등록 딜/,'등록 딜을 제안할 때 ○○ 조건을 먼저 꺼내야 한다는 걸 느꼈다.'],
     [/벤치마킹/,'벤치마킹할 블로그를 고르면서 ○○ 블로그가 잘 되는 이유를 알게 됐다.'],
     [/블로그,지식인,SNS 교육/,'블로그·지식인·SNS 교육에서 ○○를 어떻게 올려야 하는지 배웠다.'],
     [/블로그 작성 및 지식인 작성/,'오늘 블로그 ○건, 지식인 ○건을 쓰면서 ○○가 어려웠다.'],
@@ -2790,10 +2795,12 @@ function eduEx(t){
 }
 const EDU_NOTE_MIN=20;
 const eduNoteOn=()=>(S.members[me]||{}).name==='이기건';
-const eduNoteOf=(id,d,i)=>{const x=((((eduData().prog||{})[id]||{})[d]||{})[i]);return x&&typeof x==='object'?(x.note||''):''};
+const EDU_NOTES={};
+function eduNotesSub(id){if(!eduNoteOn()||!id||EDU_NOTES[id])return;EDU_NOTES[id]={};db.ref('team5notes/'+id).on('value',s=>{EDU_NOTES[id]=s.val()||{};if(curPage==='edu')rerender()},()=>{})}
+const eduNoteOf=(id,d,i)=>String(((EDU_NOTES[id]||{})[d]||{})[i]||'');
 function eduNote(id,d,i,t){
   const was=eduChk(id,d,i),cur=eduNoteOf(id,d,i);
-  openModal(`<h3 style="margin:0 0 4px">${d}일차 · ${esc(t)}</h3><p class="muted" style="margin:0 0 12px">느낀점을 ${EDU_NOTE_MIN}자 이상 쓰고 저장하면 체크됩니다.</p>
+  openModal(`<h3 style="margin:0 0 4px">${d}일차 · ${esc(t)}</h3><p class="muted" style="margin:0 0 12px">느낀점을 ${EDU_NOTE_MIN}자 이상 쓰고 저장하면 체크됩니다. 느낀점은 이기건 팀장님만 볼 수 있습니다.${was&&!eduNoteOn()?' 이미 저장한 느낀점은 다시 보이지 않으며, 새로 쓰면 바뀝니다.':''}</p>
     <textarea class="inp ta" id="enT" rows="6" style="height:auto;padding:12px;font-size:14.5px;line-height:1.6" placeholder="${esc(eduEx(t))}">${esc(cur)}</textarea>
     <div class="muted" id="enC" style="text-align:right;margin-top:4px"></div>
     <div class="row-actions" style="margin-top:10px"><button class="btn" id="enS">저장하기</button>${was?'<button class="btn danger" id="enD">체크 해제</button>':''}<button class="btn ghost" id="eduX">닫기</button></div>`,'mid');
@@ -2801,9 +2808,9 @@ function eduNote(id,d,i,t){
   ta.addEventListener('input',cnt);cnt();ta.focus();
   $('eduX').onclick=closeModal;
   $('enS').onclick=async()=>{const n=ta.value.trim();if(n.length<EDU_NOTE_MIN)return;
-    try{await R(`edu/prog/${id}/${d}/${i}`).set({at:Date.now(),by:me,note:n});toast('저장했습니다.');closeModal()}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+    try{await db.ref(`team5notes/${id}/${d}/${i}`).set(n);await R(`edu/prog/${id}/${d}/${i}`).set({at:Date.now(),by:me});toast('저장했습니다.');closeModal()}catch(e){toast('저장하지 못했습니다: '+e.message)}};
   if($('enD'))$('enD').onclick=async()=>{if(!confirm('체크를 해제하면 느낀점도 지워집니다. 해제할까요?'))return;
-    try{await R(`edu/prog/${id}/${d}/${i}`).set(null);closeModal()}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+    try{await db.ref(`team5notes/${id}/${d}/${i}`).set(null);await R(`edu/prog/${id}/${d}/${i}`).set(null);closeModal()}catch(e){toast('저장하지 못했습니다: '+e.message)}};
 }
 function eduBind(v,adm){
   v.querySelectorAll('[data-edoc]').forEach(b=>b.onclick=()=>eduOpenDoc(b.dataset.edoc));
