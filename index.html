@@ -865,7 +865,7 @@ function route(){
 }
 
 // ── 모달 ──
-function openModal(html,size){$('modalBox').style.maxWidth=size==='wide'?'720px':size==='mid'?'540px':'';$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');const f=$('modalBox').querySelector('input');if(f)f.focus()}
+function openModal(html,size){$('modalBox').style.maxWidth=size==='wide'?'720px':size==='mid'?'540px':'';$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');histPush('modal');const f=$('modalBox').querySelector('input');if(f&&!IS_MOB)f.focus()}
 // 확인 창 (삭제 등) → 확인 누르면 true
 function askConfirm(title,msg,okText){return new Promise(res=>{let el=$('cfm');if(!el){el=document.createElement('div');el.id='cfm';document.body.appendChild(el)}
   el.innerHTML=`<div class="cfb" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${msg?`<p>${msg}</p>`:''}<div class="row-actions"><button class="btn ghost" id="cfNo">취소</button><button class="btn danger" id="cfOk">${esc(okText||'삭제')}</button></div></div>`;
@@ -880,7 +880,25 @@ async function deleteEvent(pid,id,errEl){const x=(S.cal[pid]||{})[id]||{},xc=x.c
   if(!await askConfirm('일정을 삭제하시겠습니까?',`<b>${esc(x.name||'')}</b> · ${md(x.date||'')} ${esc(x.time||'')} ${esc(x.type||'')}${lk?`<br>연결된 회수 일정(${md(lk.date)})도 같이 지워집니다.`:''}<br>삭제하면 되돌릴 수 없습니다.`))return false;
   const u={[`cal/${pid}/${id}`]:null};if(lk)u[`cal/${xc.colPid}/${id}_col`]=null;if(x.inq&&x.owner)u[`members/${x.owner}/inqHide/${x.inq}`]=true;   // 인트라넷에서 가져온 상담을 지우면 다시 넣지 않음
   try{await db.ref(ROOT).update(u);toast('삭제했습니다.');return true}catch(er){err('삭제하지 못했습니다: '+er.message);return false}}
-function closeModal(){$('modal').classList.add('hidden');route()}
+function closeModal(){$('modal').classList.add('hidden');histPop('modal');route()}
+// ── 휴대폰 뒤로가기: 창·자료 화면은 닫고, 첫 화면에서는 "한 번 더 누르면 종료됩니다" ──
+const IS_MOB=(()=>{try{return matchMedia('(max-width:760px)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return false}})();
+let histSkip=0,exitAt=0;
+function histPush(kind){if(!IS_MOB)return;try{if(!(history.state&&history.state.kg===kind))history.pushState({kg:kind},'')}catch(e){}}
+function histPop(kind){if(!IS_MOB)return;try{if(history.state&&history.state.kg===kind){histSkip++;history.back()}}catch(e){}}
+if(IS_MOB){
+  try{history.replaceState({kg:'root'},'');history.pushState({kg:'guard'},'')}catch(e){}
+  window.addEventListener('popstate',e=>{
+    if(histSkip){histSkip--;return}
+    if(!$('modal').classList.contains('hidden')){$('modal').classList.add('hidden');route();return}
+    if($('nav')&&$('nav').classList.contains('open')){$('nav').classList.remove('open');histPush('guard');return}
+    if(typeof eduTab!=='undefined'&&curPage==='edu'&&(eduTab==='doc'||eduTab==='subj')){eduTab=eduTab==='doc'?(eduBackTab||'docs'):'docs';route();window.scrollTo(0,0);return}
+    if(e.state&&e.state.kg==='root'){
+      if(Date.now()-exitAt<2000){history.back();return}
+      exitAt=Date.now();toast('한 번 더 누르면 종료됩니다.');try{history.pushState({kg:'guard'},'')}catch(_){}
+    }
+  });
+}
 function moneyInputs(root){root.querySelectorAll('input.money').forEach(i=>{i.addEventListener('input',()=>{const n=toNum(i.value);i.value=i.value.trim()===''?'':won(n);i.dispatchEvent(new Event('calc'))})})}
 
 // ── 매출 계산 ──
@@ -2679,14 +2697,14 @@ function eduSubjCards(){
   return `<h4 class="edu-sh">과목 교육자료</h4><p class="muted">과목별 수업 순서 · 수업 결과물 · 상담 때 확인할 점 · 반별 커리큘럼 PDF</p><div class="edu-docs">${EDU_SUBJ.map(([k,n,kid])=>`<div role="button" tabindex="0" class="edu-dc${kid?'':' edu-none'}" data-esubj="${k}"><b>${n}</b><span class="muted">${kid?'교육자료 · 커리큘럼 PDF':'준비 중'}</span></div>`).join('')}</div>`;
 }
 function eduSubjBind(v){
-  v.querySelectorAll('[data-esubj]').forEach(el=>{const go=()=>{const s=EDU_SUBJ.find(x=>x[0]===el.dataset.esubj);if(!s||!s[2]){toast('준비 중입니다.');return}eduSubj=s[0];eduTab='subj';route()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
+  v.querySelectorAll('[data-esubj]').forEach(el=>{const go=()=>{const s=EDU_SUBJ.find(x=>x[0]===el.dataset.esubj);if(!s||!s[2]){toast('준비 중입니다.');return}eduSubj=s[0];eduTab='subj';histPush('doc');route()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
 }
 function eduSubjRender(v){
   const s=EDU_SUBJ.find(x=>x[0]===eduSubj);
   if(!s){eduTab='docs';route();return}
   const [k,n,kid]=s;
   v.innerHTML=`<div class="es"><div class="es-top"><button class="btn sm ghost" id="esBack">‹ 교육자료</button></div><div id="esBody"><p class="muted">${esc(n)} 교육자료를 여는 중…</p></div></div>`;
-  $('esBack').onclick=()=>{eduTab='docs';eduSubj=null;route()};
+  $('esBack').onclick=()=>{histPop('doc');eduTab='docs';eduSubj=null;route()};
   const body=$('esBody');
   if(!((eduData().fkeys)||{})[kid]){
     body.innerHTML=amAdmin()?`<div class="es-blk"><h3>열쇠 등록이 필요합니다</h3><p class="muted">이 과목 자료를 여는 열쇠가 아직 등록되지 않았습니다. 받은 열쇠(${esc(kid)})를 붙여넣고 저장하면 팀원 모두 열 수 있습니다.</p><div class="dadd"><input class="inp" id="esKey" placeholder="열쇠 붙여넣기" style="flex:1"><button class="btn sm" id="esKeySave">저장</button></div></div>`:`<div class="es-blk"><p class="muted">아직 열 수 없습니다. 팀장이 자료 열쇠를 등록하면 열립니다.</p></div>`;
@@ -2778,7 +2796,7 @@ function eduDocsHtml(){
 }
 const EDU_LOOK={common:['book','#3182f6'],biz:['users','#5b5ff7'],mkt:['news','#e8590c'],ai:['pen','#7b61ff'],db:['db','#0ca678'],intra:['doc','#1c7ed6'],fee:['won','#d98a00'],stu:['cap','#2f9e44'],contact:['phone','#d6336c'],consult:['chart','#1971c2'],course:['book','#f08c00'],mind:['clock','#495057']};
 let eduDocK=null,eduBackTab='docs';
-function eduOpenDoc(k){eduDocK=k;if(eduTab!=='doc')eduBackTab=eduTab;eduTab='doc';route();window.scrollTo(0,0)}
+function eduOpenDoc(k){eduDocK=k;if(eduTab!=='doc')eduBackTab=eduTab;eduTab='doc';histPush('doc');route();window.scrollTo(0,0)}
 function eduMd2(t){
   const ln=String(t||'').split('\n');let h='',open=false,ul=false,n=0;
   const inl=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -2809,7 +2827,7 @@ function eduDocPage(v){
     ${d.body?eduMd2(d.body):'<section class="ed-sec"><p class="muted">아직 자료가 없습니다.</p></section>'}${links}
     <div class="ed-bar">${nq?`<button class="btn" id="eduQz">${ok&&eduIsTrainee(me)?'퀴즈 다시 풀기':'퀴즈 풀기'} · ${nq}문제</button>`:''}${adm?`<button class="btn ghost" id="eduEd">자료 고치기</button>`:''}</div>
   </div>`;
-  $('edBack').onclick=()=>{eduTab=eduBackTab||'docs';route();window.scrollTo(0,0)};
+  $('edBack').onclick=()=>{histPop('doc');eduTab=eduBackTab||'docs';route();window.scrollTo(0,0)};
   if($('eduQz'))$('eduQz').onclick=()=>eduQuiz(k);
   if($('eduEd'))$('eduEd').onclick=()=>eduEditDoc(k);
 }
