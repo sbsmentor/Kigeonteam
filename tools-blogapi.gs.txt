@@ -9,6 +9,8 @@ function doGet(e) {
     else if (p.yt) out = { posts: ytDay(p.yt, p.date) };
     else if (p.tt) out = { posts: ttDay(p.tt, p.date) };
     else if (p.ig) out = { posts: igDay(p.ig, p.date) };
+    else if (p.clip) out = { posts: clipDay(p.clip, p.date) };
+    else if (p.clipdbg) out = clipDbg(p.clipdbg);
     else if (p.kin) out = kinDay(p.kin);
     else if (p.news) out = newsAll();
     else out = { error: 'url 또는 blog 를 넣어 주세요' };
@@ -120,6 +122,25 @@ function ttDay(u, date) {
   }
   return out;
 }
+
+// 네이버 클립: 프로필 주소(clip.naver.com/@아이디) → 그날 올린 클립
+// (1단계) clipDbg: 클립 프로필 화면이 어떤 모양으로 오는지 확인용. 확인 뒤 clipDay를 맞춰 넣음
+function clipUser_(u) { return decodeURIComponent(String(u)).replace(/^.*clip\.naver\.com\//, '').split(/[\/?#]/)[0].replace(/^@?/, ''); }
+function clipFetch_(url) {
+  return UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true,
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'ko-KR,ko;q=0.9' } });
+}
+function clipDbg(u) {
+  var user = clipUser_(u), r = clipFetch_('https://clip.naver.com/@' + user + '?tab=all&filter=all'), h = r.getContentText('UTF-8');
+  var uniq = function (a) { var s = {}, o = []; (a || []).forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
+  var around = function (k) { var i = h.indexOf(k); return i < 0 ? '' : h.slice(Math.max(0, i - 300), i + 900); };
+  return { user: user, code: r.getResponseCode(), len: h.length, title: (h.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '',
+    links: uniq(h.match(/https?:\/\/[\w.-]*naver\.com\/[^"'\s<>]{0,120}/g)).slice(0, 40),
+    keys: uniq(h.match(/"(?:[a-zA-Z]*(?:[Cc]lip|[Mm]edia|[Vv]ideo|[Cc]ontent)[a-zA-Z]*(?:No|Id|ID|Key|Url|Date|At|Time))"/g)).slice(0, 60),
+    scripts: uniq(h.match(/<script[^>]+src="[^"]+"/g)).slice(0, 20), states: uniq(h.match(/__NEXT_DATA__|__APOLLO_STATE__|__PRELOADED_STATE__|__INITIAL_STATE__|window\.__[A-Z_]+/g)),
+    sample: around('"clipNo"') || around('mediaId') || around('/clip/') || h.slice(0, 2500) };
+}
+function clipDay(u, date) { throw new Error('네이버 클립은 형식 확인 중입니다'); }
 
 // 인스타그램: 아이디 → 공개 프로필 임베드 화면의 최근 게시물 중 그날 직접 올린 것 (공동작업자로 초대된 글 제외)
 function igDay(u, date) {

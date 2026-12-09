@@ -2233,11 +2233,11 @@ function kdLine(){const t=todayStr();ensureDaily(t);const hm=x=>{const d=new Dat
     return `<div class="vrow2">${'<span class="vname" style="--oc:'+memCol(id)[1]+'">'+esc(m.name)+'</span>'}<span class="rstat${c}">${esc(s)}</span><small class="muted" style="margin-left:auto">${k?hm(k.at)+' 확인':''}</small></div>`};
   return `<div class="card vcard" style="margin-bottom:12px"><div class="vch"><b>업무도우미 자동 올리기</b><span class="muted" style="font-size:12px;margin-left:8px">각자 PC에서 각자 계정으로 · 오늘 기준</span></div>${membersOn(t).map(row).join('')}</div>`}
 let virLoading=null;
-async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.K});
+async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K});virErrs=[];
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
   try{for(const [k,[id,m]] of list.entries()){show(`${m.name} 불러오는 중… (${k+1}/${list.length})`);const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
       await virSave(d,id,virMerge(virOf(d,id),got))}
-    toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
+    toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`+(virErrs.length?` · 못 불러온 곳: ${[...new Set(virErrs)].join(' / ')}`:''))}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
 function renderViral(v,tabH,d){
   const ms=membersOn(d),can=id=>(id===me||amAdmin())&&(S.members[id]||{}).active!==false;
   const tag=id=>`<span class="vname" style="--oc:${memCol(id)[1]}">${esc((S.members[id]||{}).name||'')}</span>`;
@@ -2297,16 +2297,21 @@ function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';con
   const reg=W[0].replace(/(에서는|에서|으로|에|의|은|는)$/,'');return (reg&&reg!==hw&&!/학원/.test(reg)&&reg.length<=4?reg:'')+hw}
 async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})})}return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
 async function igDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?ig='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
+// 블로그 도구 호출: 오류면 한 번 더, 그래도 안 되면 virErrs에 남겨 화면에 알림 (예전엔 조용히 0건 처리)
+let virErrs=[];
+async function vApi(q,label){for(let k=0;k<2;k++){try{const r=await fetch(blogApi+'?'+q).then(x=>x.json());if(!r.error)return r.posts||[];if(k)virErrs.push(label+': '+r.error)}catch(e){if(k)virErrs.push(label+': '+e.message)}}return []}
+async function clipDay(us,d){const out=[];for(const u of us){(await vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')).forEach(p=>p.url&&out.push(p.url))}return out}
 async function ttDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
-async function ytDay(chs,d){const out=[];for(const c of chs){const r=await fetch(blogApi+'?yt='+encodeURIComponent(c)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}return out}
+async function ytDay(chs,d){const out=[];for(const c of chs){(await vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)).forEach(p=>p.url&&out.push(p.url))}return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
 // 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈 (목록 날짜는 질문 날짜라서)
-const virSrc=m=>({L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),T:String(m.tt||'').split(/[,\s]+/).filter(Boolean),I:String(m.ig||miOf(m).insta||'').split(/[,\s]+/).filter(x=>/^@?[\w.]+$|instagram\.com\//.test(x)),K:m.kin||''});
-async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K}=virSrc(m),out={blog:[],sns:[],kin:[]};
+const virSrc=m=>({C:String(m.clip||'').split(/[,\s]+/).filter(Boolean),L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),T:String(m.tt||'').split(/[,\s]+/).filter(Boolean),I:String(m.ig||miOf(m).insta||'').split(/[,\s]+/).filter(x=>/^@?[\w.]+$|instagram\.com\//.test(x)),K:m.kin||''});
+async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc(m),out={blog:[],sns:[],kin:[]};
   if(L.length)out.blog=await blogDay(L,d);
   if(Y.length)out.sns=await ytDay(Y,d);
   if(T.length)out.sns=out.sns.concat(await ttDay(T,d));
   if(I.length)out.sns=out.sns.concat(await igDay(I,d));
+  if(C.length)out.sns=out.sns.concat(await clipDay(C,d));
   if(K){const list=await kinList(K),seen=Object.assign({},m.kinSeen||{}),upd={};
     list.forEach(k=>{if(!seen[k.docId]&&d===todayStr()){seen[k.docId]=d;upd[`members/${who}/kinSeen/${k.docId}`]=d}if(seen[k.docId]===d)out.kin.push(k.url)});
     if(Object.keys(upd).length){await R('').update(upd);m.kinSeen=seen}}
@@ -2374,9 +2379,9 @@ function renderInbox(v,tabH,d){
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
   if($('virAll'))$('virAll').onclick=async()=>{const b=$('virAll');b.disabled=true;b.textContent='불러오는 중…';let n=0;
-    try{for(const [id,m] of membersOn(d)){const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.K))continue;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
+    virErrs=[];try{for(const [id,m] of membersOn(d)){const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K))continue;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
         const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}
-      toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`)}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
+      toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`+(virErrs.length?` · 못 불러온 곳: ${[...new Set(virErrs)].join(' / ')}`:''))}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
   if($('tamCopy'))$('tamCopy').onclick=()=>{const t=k==='viral'?teamViralText(d):teamAmText(d);
     openModal(`<h1 style="font-size:17px">${k==='viral'?'바이럴방 보고':'팀장방 보고'}</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · ${k==='viral'?'각자 저장한 바이럴 보고를 모아 자동 작성':'팀원 캘린더의 상담·회수·추가 일정으로 자동 작성'}</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">${svgI('copy',15)} 복사</button></div>`);
     $('mCancel').onclick=closeModal;
@@ -3633,14 +3638,16 @@ RENDER.admin=function(v){
         <div class="vbrow"><span class="vbl">유튜브</span><input class="inp" data-vf="yt" data-vb="${id}" placeholder="유튜브 채널 주소 (예: youtube.com/@아이디)" value="${esc(m.yt||'')}"></div>
         <div class="vbrow"><span class="vbl">인스타</span><input class="inp" data-vf="ig" data-vb="${id}" placeholder="${esc(miOf(m).insta?'비우면 멘토 정보의 인스타 사용: '+String(miOf(m).insta).replace(/^https?:\/\/(www\.)?/,''):'인스타 주소 또는 아이디 (예: instagram.com/아이디)')}" value="${esc(m.ig||'')}"></div>
         <div class="vbrow"><span class="vbl">틱톡</span><input class="inp" data-vf="tt" data-vb="${id}" placeholder="틱톡 주소 또는 아이디 (예: tiktok.com/@아이디)" value="${esc(m.tt||'')}"></div>
+        <div class="vbrow"><span class="vbl">네이버 클립</span><input class="inp" data-vf="clip" data-vb="${id}" placeholder="네이버 클립 프로필 주소 (예: clip.naver.com/@아이디)" value="${esc(m.clip?'clip.naver.com/@'+m.clip:'')}"></div>
         <div class="vbrow"><span class="vbl">지식인</span><input class="inp" data-vf="kin" data-vb="${id}" placeholder="지식인 프로필 주소 (kin.naver.com/profile/...?u=...)" value="${esc(m.kin||'')}"></div></div>`).join('')}
-      <p class="muted" style="margin:10px 0 0;font-size:12px">· 블로그·유튜브·인스타·틱톡: 그날 올린 글·영상이 바이럴 보고에 자동으로 들어갑니다.<br>· 지식인: 등록한 순간까지의 답변은 '이미 본 것'으로 치고, 그 뒤로 새로 단 답변이 그날 바이럴 보고에 들어갑니다.<br>· 쓰레드는 외부에서 게시물 목록을 읽을 수 없어 자동으로 불러오지 못합니다. 바이럴 보고에 링크를 붙여 넣어 주세요.</p></div>`;
+      <p class="muted" style="margin:10px 0 0;font-size:12px">· 블로그·유튜브·인스타·틱톡·네이버 클립: 그날 올린 글·영상이 [불러오기] 때 바이럴 보고에 들어갑니다.<br>· 지식인: 등록한 순간까지의 답변은 '이미 본 것'으로 치고, 그 뒤로 새로 단 답변이 그날 바이럴 보고에 들어갑니다.<br>· 쓰레드는 외부에서 게시물 목록을 읽을 수 없어 자동으로 불러오지 못합니다. 바이럴 보고에 링크를 붙여 넣어 주세요.</p></div>`;
     bindTabs();
     const ids=t=>String(t||'').split(/[,\s]+/).map(x=>{const m=x.match(/blog\.naver\.com\/([\w-]+)/)||x.match(/^([\w-]+)$/);return m?m[1]:''}).filter(Boolean);
     v.querySelectorAll('[data-vb]').forEach(i=>i.addEventListener('change',async()=>{const id=i.dataset.vb,f=i.dataset.vf;let val;
       if(f==='blogs'){const L=ids(i.value);i.value=L.join(', ');val=L.length?L.join(', '):null}
       else if(f==='ig'){val=i.value.trim()?decodeURIComponent(i.value.trim()).split(/[,\s]+/).map(x=>x.replace(/^.*instagram\.com\//,'').split(/[\/?]/)[0].replace(/^@/,'')).filter(Boolean).join(', '):null;i.value=val||''}
       else if(f==='tt'){val=i.value.trim()?decodeURIComponent(i.value.trim()).split(/[,\s]+/).map(x=>x.replace(/^.*tiktok\.com\//,'').split(/[\/?]/)[0].replace(/^@?/,'@')).filter(x=>x.length>1).join(', '):null;i.value=val||''}
+      else if(f==='clip'){val=i.value.trim()?decodeURIComponent(i.value.trim()).replace(/^.*clip\.naver\.com\//,'').split(/[\/?#]/)[0].replace(/^@/,'')||null:null;i.value=val?'clip.naver.com/@'+val:''}
       else if(f==='yt'){val=i.value.trim()?decodeURIComponent(i.value.trim()).replace(/^https?:\/\/(www\.|m\.)?youtube\.com\//,'').split(/[\/?]/)[0]:null;i.value=val||''}
       else{const m=i.value.match(/[?&]u=([^&\s]+)/);val=m?decodeURIComponent(m[1]):(i.value.trim()||null)}
       try{await R(`members/${id}/${f}`).set(val);
