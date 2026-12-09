@@ -238,6 +238,8 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .rr-box.dead{animation:rrshake .5s}@keyframes rrshake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .rr-st{text-align:center;margin:12px 0 4px}.rr-turn{font-size:20px}.rr-st .muted{font-size:12.5px;margin-top:4px}.rr-bang{font-size:34px;font-weight:900;color:#e5484d}.rr-who{font-size:22px}.rr-pull{font-size:18px;padding:14px 26px}
 .rr-log{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.rr-log span{font-size:12px;background:#f2f4f6;border-radius:999px;padding:3px 10px}.rr-log span.h{background:#fde8e8;color:#e5484d;font-weight:700}
+.ln-box{text-align:center;margin:10px 0 6px;padding:26px 10px;border-radius:16px;background:linear-gradient(135deg,#fff4e5,#ffe8cc)}.ln-slot{font-size:34px;font-weight:900;color:#d9480f;min-height:44px}.ln-slot.roll{color:#adb5bd}.ln-sub{font-size:14px;color:#6b7684;margin-top:6px}
+.ln-ck{display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px;margin:4px 0}.ln-ed{margin-top:12px}.ln-ed summary{cursor:pointer;font-size:13px;font-weight:700;color:#4e5968}
 .gm-in{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gm-in label,.gm label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}.gm-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.gm-btns .muted{font-size:12px}
 .gm-wrap{overflow-x:auto}.gm-svg{width:100%;height:auto;display:block}.gm-svg .gl2{stroke:#adb5bd;stroke-width:3;stroke-linecap:round}.gm-svg .gp{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3000;stroke-dashoffset:3000;animation:gmd 1.6s ease forwards}@keyframes gmd{to{stroke-dashoffset:0}}
 .gm-svg .gt{fill:#fff;font-size:14px;font-weight:700}.gm-svg .gt2{font-size:13px;font-weight:700;fill:#191f28}.gm-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gm-res span{border:2px solid;border-radius:999px;padding:4px 12px;font-size:13px}
@@ -1695,34 +1697,35 @@ function rrHtml(){const G=RR,n=G.names.length,cur=G.names[G.shot%n],a=360/G.N;
   return `<div class="rr-box${G.dead!=null?' dead':''}"><svg viewBox="0 0 220 220" class="rr-cyl" style="transform:rotate(${-G.shot*a}deg)"><circle cx="110" cy="110" r="100" class="rbody"/>${ch}<circle cx="110" cy="110" r="16" class="rhub"/></svg><div class="rr-ptr">▲</div></div>
     <div class="rr-st">${G.dead!=null?`<div class="rr-bang">💥 탕!</div><div class="rr-who"><b>${esc(G.dead)}</b> 당첨 ☕</div>`:`<div class="rr-turn">${G.shot+1}번째 · <b>${esc(cur)}</b> 차례</div><div class="muted">총 ${G.N}칸 중 1발 · 한 사람당 ${G.per}번씩 · 누구나 확률 1/${n}</div>`}</div>
     <div class="rr-log">${G.log.map((x,i)=>`<span class="${x.hit?'h':''}">${i+1}. ${esc(x.who)} ${x.hit?'💥':'철컥'}</span>`).join('')}</div>`}
-function gmWheelHtml(){const R0=RL;if(!R0)return '';const n=R0.items.length,cols=['#3182f6','#ffd43b','#16a974','#e5484d','#8b5cf6','#0ea5e9','#fd7e14','#d6336c','#12b886','#868e96'];
-  const seg=(i)=>{const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2,x0=150+140*Math.cos(a0),y0=150+140*Math.sin(a0),x1=150+140*Math.cos(a1),y1=150+140*Math.sin(a1),am=(a0+a1)/2;
-    return `<path d="M150,150 L${x0},${y0} A140,140 0 ${n<=2?1:0} 1 ${x1},${y1}Z" fill="${cols[i%cols.length]}"/><text x="${150+90*Math.cos(am)}" y="${150+90*Math.sin(am)+5}" text-anchor="middle" class="wt" transform="rotate(${am*180/Math.PI+90} ${150+90*Math.cos(am)} ${150+90*Math.sin(am)})">${esc(R0.items[i].slice(0,6))}</text>`};
-  return `<div class="wh-wrap"><div class="wh-ptr">▼</div><svg viewBox="0 0 300 300" class="wh-svg" id="whSvg" style="transform:rotate(${R0.deg}deg)">${n===1?`<circle cx="150" cy="150" r="140" fill="${cols[0]}"/><text x="150" y="155" text-anchor="middle" class="wt">${esc(R0.items[0])}</text>`:R0.items.map((_,i)=>seg(i)).join('')}<circle cx="150" cy="150" r="22" fill="#fff"/></svg></div>
-    <div class="wh-win" id="whWin">${R0.win!=null?`☕ <b>${esc(R0.items[R0.win])}</b> 당첨!`:'&nbsp;'}</div>`}
+const LUNCH_DEF=['한식뷔페','돈가스','백반','제육볶음','국밥','순대국','김치찌개','부대찌개','짜장면·짬뽕','감자탕','뼈해장국','칼국수','닭갈비','수육','고기덮밥','쌀국수','라멘','햄버거','김치볶음밥','냉면'];
+const lnGet=()=>{try{const v=JSON.parse(localStorage.getItem('kg_lunch')||'null');return Array.isArray(v)&&v.length?v:LUNCH_DEF.slice()}catch(_){return LUNCH_DEF.slice()}};
+const lnHist=()=>{try{return JSON.parse(localStorage.getItem('kg_lunch_h')||'[]')}catch(_){return []}};
+let LN={spin:false,pick:null,noRecent:true};
 RENDER.game=function(v){
   if(!RR)RR=rrNew(gmDefNames().length>=2?gmDefNames():['참가자1','참가자2'])
-  if(!RL)RL={items:gmDefNames(),deg:0,win:null,spin:false};
-  v.innerHTML=`<div class="seg" style="margin-bottom:14px"><button class="${gmTab==='rr'?'on':''}" data-gmt="rr">러시안룰렛</button><button class="${gmTab==='wheel'?'on':''}" data-gmt="wheel">돌림판</button></div>
+  v.innerHTML=`<div class="seg" style="margin-bottom:14px"><button class="${gmTab==='rr'?'on':''}" data-gmt="rr">러시안룰렛</button><button class="${gmTab==='lunch'?'on':''}" data-gmt="lunch">점심 뽑기</button></div>
   ${gmTab==='rr'?`<div class="card gm"><label>참가자 <span class="muted">(한 줄에 한 명 · 순서는 무작위로 섞임)</span></label><textarea class="inp" id="rrN" rows="4">${esc(RR.names.join('\n'))}</textarea>
     <div class="gm-btns"><button class="btn" id="rrNew">새 게임 (탄창 다시 섞기)</button></div>
     ${rrHtml()}
     <div class="gm-btns" style="justify-content:center"><button class="btn rr-pull" id="rrPull"${RR.dead!=null?' disabled':''}>🔫 방아쇠 당기기</button></div></div>`
-  :`<div class="card gm"><label>돌림판 칸 <span class="muted">(한 줄에 하나 · 이름이나 메뉴)</span></label><textarea class="inp" id="whI" rows="4">${esc(RL.items.join('\n'))}</textarea>
-    <div class="gm-btns"><button class="btn" id="whGo"${RL.spin?' disabled':''}>돌리기</button><button class="btn ghost" id="whSet">칸 적용</button></div>${gmWheelHtml()}</div>`}`;
+  :`<div class="card gm"><div class="ln-box"><div class="ln-slot" id="lnSlot">${LN.pick?esc(LN.pick):'오늘 점심은?'}</div><div class="ln-sub" id="lnSub">${LN.pick?'🍚 오늘은 이걸로':'&nbsp;'}</div></div>
+    <div class="gm-btns" style="justify-content:center"><button class="btn rr-pull" id="lnGo"${LN.spin?' disabled':''}>🎲 점심 뽑기</button></div>
+    <label class="ln-ck"><input type="checkbox" id="lnNo"${LN.noRecent?' checked':''}> 최근 2번 나온 메뉴 빼기</label>
+    ${lnHist().length?`<div class="rr-log">${lnHist().slice(0,5).map(x=>`<span>${esc(x.d.slice(5).replace('-','/'))} ${esc(x.m)}</span>`).join('')}</div>`:''}
+    <details class="ln-ed"><summary>메뉴 고치기 (${lnGet().length}개)</summary><textarea class="inp" id="lnI" rows="6">${esc(lnGet().join('\n'))}</textarea><div class="gm-btns"><button class="btn ghost" id="lnSave">메뉴 저장</button><button class="btn ghost" id="lnReset">기본 메뉴로</button></div></details></div>`}`;
   v.querySelectorAll('[data-gmt]').forEach(b=>b.onclick=()=>{gmTab=b.dataset.gmt;route()});
   if(gmTab==='rr'){
     $('rrNew').onclick=()=>{const nm=gmLines($('rrN').value);if(nm.length<2){toast('참가자를 2명 이상 넣어 주세요.');return}if(nm.length>20){toast('참가자는 20명까지 됩니다.');return}RR=rrNew(nm);route()};
     $('rrPull').onclick=()=>{if(RR.dead!=null)return;const n=RR.names.length,who=RR.names[RR.shot%n],hit=RR.shot===RR.bullet;RR.log.push({who,hit});
       if(hit){RR.dead=who;try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(_){}}else{try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}}RR.shot++;route()};
   }else{
-    $('whSet').onclick=()=>{const it=gmLines($('whI').value);if(it.length<2){toast('칸을 2개 이상 넣어 주세요.');return}RL={items:it.slice(0,12),deg:0,win:null,spin:false};route()};
-    $('whGo').onclick=()=>{const it=gmLines($('whI').value);if(it.length<2){toast('칸을 2개 이상 넣어 주세요.');return}
-      if(it.join('|')!==RL.items.join('|'))RL={items:it.slice(0,12),deg:0,win:null,spin:false};
-      const n=RL.items.length,win=gmRand(n),cur=((RL.deg%360)+360)%360,target=360-((win+0.5)/n*360);
-      const add=360*5+((target-cur+360)%360);RL.spin=true;RL.win=null;const svg=$('whSvg');$('whWin').innerHTML='&nbsp;';$('whGo').disabled=true;
-      svg.style.transition='transform 4.2s cubic-bezier(.12,.8,.18,1)';RL.deg+=add;requestAnimationFrame(()=>{svg.style.transform=`rotate(${RL.deg}deg)`});
-      setTimeout(()=>{RL.spin=false;RL.win=win;if(curPage==='game'){$('whWin').innerHTML=`☕ <b>${esc(RL.items[win])}</b> 당첨!`;$('whGo').disabled=false;try{navigator.vibrate&&navigator.vibrate(200)}catch(_){}}},4300)}}};
+    $('lnNo').onchange=e=>{LN.noRecent=e.target.checked};
+    $('lnSave').onclick=()=>{const it=gmLines($('lnI').value);if(it.length<2){toast('메뉴를 2개 이상 넣어 주세요.');return}try{localStorage.setItem('kg_lunch',JSON.stringify(it))}catch(_){}toast('메뉴를 저장했습니다.');route()};
+    $('lnReset').onclick=()=>{try{localStorage.removeItem('kg_lunch')}catch(_){}route()};
+    $('lnGo').onclick=()=>{if(LN.spin)return;const all=lnGet(),rec=lnHist().slice(0,2).map(x=>x.m);let pool=LN.noRecent?all.filter(m=>!rec.includes(m)):all;if(pool.length<1)pool=all;
+      const pick=pool[gmRand(pool.length)];LN.spin=true;LN.pick=null;$('lnGo').disabled=true;$('lnSub').innerHTML='&nbsp;';const el=$('lnSlot');el.classList.add('roll');
+      let t=0,d=50;const step=()=>{el.textContent=all[gmRand(all.length)];t+=d;d=Math.min(260,d*1.12);if(t<2600)setTimeout(step,d);else{el.textContent=pick;el.classList.remove('roll');LN.spin=false;LN.pick=pick;
+        const h=lnHist();h.unshift({d:todayStr(),m:pick});try{localStorage.setItem('kg_lunch_h',JSON.stringify(h.slice(0,10)))}catch(_){}try{navigator.vibrate&&navigator.vibrate(150)}catch(_){}if(curPage==='game')route()}};step()}}};
 
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
