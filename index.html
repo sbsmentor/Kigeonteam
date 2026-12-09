@@ -36,7 +36,7 @@ input,select{font-family:inherit;font-size:14px}
 .edu-qz{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#b25e00;background:#fff4e0;border-radius:6px;padding:1px 6px;vertical-align:1px;text-decoration:none}
 .edu-ok{margin-top:12px;background:#f1fbf5;border:1px solid #bfe6cf;border-radius:12px;padding:12px 14px;font-size:13.5px}.edu-ok b{color:var(--green);margin-right:6px}.edu-ok div{margin-top:6px;white-space:pre-wrap}
 .edu-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.edu-dc{cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px;box-shadow:0 4px 14px rgba(25,31,40,.05)}.edu-dc:hover{border-color:var(--blue)}.edu-dc.edu-none b{color:var(--sub)}
-.edu-body{max-height:60vh;overflow:auto;font-size:14px;line-height:1.65}.edu-body h4{margin:16px 0 6px;font-size:15px}.edu-body h4:first-child{margin-top:0}.edu-body ul{margin:0;padding-left:18px}.edu-body p{margin:4px 0}.edu-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.edu-links a{background:var(--sky);color:var(--blue);font-weight:700;font-size:13px;border-radius:9px;padding:8px 12px;text-decoration:none}
+.edu-body{max-height:60vh;overflow:auto;font-size:14px;line-height:1.65}.edu-body h4{margin:16px 0 6px;font-size:15px}.edu-body h4:first-child{margin-top:0}.edu-body ul{margin:0;padding-left:18px}.edu-body .edu-img{display:block;width:100%;max-width:720px;height:auto;border-radius:12px;border:1px solid var(--line);margin:10px 0 14px}.edu-body p{margin:4px 0}.edu-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.edu-links a{background:var(--sky);color:var(--blue);font-weight:700;font-size:13px;border-radius:9px;padding:8px 12px;text-decoration:none}
 .edu-q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.edu-q b{display:block;margin-bottom:6px;font-size:14px}.edu-q label{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;cursor:pointer}.edu-q.bad{border-color:#f3c4c6;background:#fff6f6}
 .edu-sh{margin:22px 0 4px;font-size:16px}.edu-sh+p{margin:0 0 10px}
 .es{max-width:1100px}.es-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}.es-hd h2{margin:4px 0 4px;font-size:24px}.es-hd p{margin:0}
@@ -2361,46 +2361,61 @@ function eduCatOf(t){if(/개설$|업무관련 면담|익일 업무|피드백$|�
 const EDU_VIDEO=['교육 영상 (예전 인트라넷 · 로그인 필요)','http://game.koreagroupware.com/module/module.asp'];
 const EDU_DEF={
  common:{body:'',links:[EDU_VIDEO]},
- mkt:{body:`## 목표
-- 블로그 · SNS 글로 상담 문의(DB 유입)를 만든다
+ mkt:{body:`## 왜 하나요
+- 블로그 · SNS · 지식인 글로 상담 문의(DB 유입)를 만든다
+- 내 gn-005 상담폼으로 들어온 문의는 개인DB([강남개인])로 잡힌다
 
-## 키워드
-- 넓은 키워드보다 지역 + 과목 롱테일 (예: 강남게임그래픽학원, 서초게임기획학원)
-- 지역 키워드는 서울 다른 지역까지 써도 되지만, 글의 지점은 항상 강남점
-- 글은 AEO(답변 엔진 최적화) 기준으로 쓴다
+## 블로그 한 편 쓰는 순서
+- 1) 과목 + 지역 키워드 정하기 (예: 강남게임그래픽학원, 서초게임기획학원)
+- 2) 제목 쓰기 — 글마다 다른 틀로 (전부 같은 모양 금지)
+- 3) 첫 문단 위에 이미지 넣기
+- 4) 아래 '글 구성' 순서대로 본문 쓰기 (2,500 ~ 3,200자, 가운데 정렬)
+- 5) 본문에 글 주제에 맞는 gn-005 링크 넣기
+- 6) 글 맨 아래 정해진 순서대로 붙이기
+- 7) 해시태그 넣고 발행
+- 8) 발행한 링크를 팀 사이트 [멘토 › 업무보고 › 바이럴]에 올리기
 
 ## 글 구성
-- 질문으로 시작 → 통계 → 문제 짚기 → 학원의 해결 힌트 → 수료생 후기 → 무료 상담 안내
-- 2,500 ~ 3,200자, 첫 문단 위에 이미지
-- 정보를 다 주지 않고 상담 문의로 이어지게 쓴다
-- 제목은 글마다 다른 틀로 (전부 같은 모양 금지)
-- 글은 가운데 정렬
+![블로그 글 구성 6단계](edufiles/mkt/flow.svg)
+- 정보를 다 주지 않고 "자세한 건 상담에서"로 이어지게 쓴다
+- 다른 지역 키워드로 써도 글의 지점은 항상 강남점
+- 글은 AEO(답변 엔진 최적화) 기준 — 질문에 바로 답하는 문장을 넣는다
 
-## 링크
-- 게임 관련 글: sbsgameoffice.co.kr
-- 웹툰 · 웹소설 관련 글: sbswebtoonstudy.com
+## 링크 — 옛 주소는 쓰지 않기
+![글 주제별 링크](edufiles/mkt/links.svg)
+- 게임 글: https://gn-005.sbsgameacademy.com
+- 웹툰 · 웹소설 글: https://gn-005.sbswebtoon.com
+- 입시 원화 · 웹툰 글: https://gn-005.koreagamewebtoon.com
 
-## 글 맨 아래 (순서대로)
-- 강남점 주소 → ▶ 상담 · 오시는 길 링크 → sbsgameoffice.co.kr 링크 카드 → 고지문 → 지점 플레이스(5개씩)
-- 고지문: 에스비에스(SBS)아카데미게임학원 / 제11805호 / 게임·그래픽 / 수강료(홈페이지참조)
-- 고지문에는 수강료 안내 페이지 링크를 넣고, 다른 문장과 붙이지 말고 따로 한 줄로, 가장 작은 글씨로
+## 글 맨 아래
+![글 맨 아래 순서](edufiles/mkt/bottom.svg)
+- 고지문은 다른 문장(상담 안내 · 해시태그)과 같은 칸에 붙이지 않는다
+- 고지문 문구 안에 수강료 안내 페이지 링크를 넣는다
+- 지점 플레이스: SBS아카데미게임학원 전 지점 16곳을 장소 창 하나에 5곳씩 나눠 넣는다
 
 ## 해시태그
-- 블로그 20~30개 (줄바꿈), Threads 20개 (띄어쓰기)
-- 큰 키워드 + 중간 키워드 + 작은(틈새) 키워드를 섞고, #강남게임학원 같은 브랜드 태그를 맨 위에
+![해시태그 3층](edufiles/mkt/tags.svg)
+- 브랜드 태그(#강남게임학원)를 맨 위에
+- 큰 키워드 + 중간 키워드 + 작은(롱테일) 키워드를 섞는다
 
 ## 사진
 - 실제 사람 얼굴은 모두 블러
 - 그림 · 포스터 속 캐릭터는 블러하지 않음
 
 ## Threads
-- 블로그 올린 날 같은 주제로 올림
-- 단정형 말투 (~입니다 / ~겁니다)`,links:[['수강료 안내 페이지 (고지문 링크)','http://sbsgameoffice.co.kr/2025/customer/tuition-info.asp']],quiz:[
-  ['게임 관련 글에 넣는 링크는?',['sbsgameoffice.co.kr','sbswebtoonstudy.com'],0],
-  ['웹툰 · 웹소설 관련 글에 넣는 링크는?',['sbsgameoffice.co.kr','sbswebtoonstudy.com'],1],
+- 블로그 올린 날 같은 주제로 올린다
+- 단정형 말투 (~입니다 / ~겁니다), 해시태그 20개 띄어쓰기
+
+## 지식인
+- 체크리스트 기준 하루 3건 → 2주차부터 10건
+- 작성한 링크는 바이럴 보고에 올린다`,links:[['게임 사이트 (gn-005)','https://gn-005.sbsgameacademy.com'],['웹툰·웹소설 사이트 (gn-005)','https://gn-005.sbswebtoon.com'],['입시 사이트 (gn-005)','https://gn-005.koreagamewebtoon.com'],['수강료 안내 (고지문 링크)','https://gn-005.sbsgameacademy.com/2025/customer/tuition-info.asp']],quiz:[
+  ['게임 관련 글에 넣는 링크는?',['gn-005.sbsgameacademy.com','sbsgameoffice.co.kr','gn-005.sbswebtoon.com'],0],
+  ['웹툰 · 웹소설 관련 글에 넣는 링크는?',['sbswebtoonstudy.com','gn-005.sbswebtoon.com','gn-005.koreagamewebtoon.com'],1],
+  ['입시 원화 · 웹툰 글에 넣는 링크는?',['gn-005.koreagamewebtoon.com','gn-005.sbsgameacademy.com'],0],
   ['다른 지역 키워드로 글을 쓸 때 글의 지점은?',['그 지역 지점','항상 강남점'],1],
   ['사진 속 실제 사람 얼굴은?',['그대로 둔다','모두 블러한다'],1],
-  ['고지문은 어떻게 넣나요?',['다른 문장 끝에 붙여서','따로 한 줄로, 가장 작은 글씨로'],1]
+  ['고지문은 어떻게 넣나요?',['해시태그 줄에 붙여서','따로 한 줄로, 가장 작은 글씨로'],1],
+  ['블로그 글 맨 아래 첫 번째로 넣는 것은?',['강남점 주소','해시태그','고지문'],0]
  ]},
  ai:{body:`## 수업
 - 강남점 수업은 AI를 활용해서 진행한다 (상담 때 안내할 수 있음)
@@ -2613,6 +2628,7 @@ function eduMd(t){
   ln.forEach(l=>{
     if(/^\s*-\s+/.test(l)){if(!ul){h+='<ul>';ul=true}h+='<li>'+inl(l.replace(/^\s*-\s+/,''))+'</li>';return}
     if(ul){h+='</ul>';ul=false}
+    const im=l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);if(im){h+='<img class="edu-img" loading="lazy" alt="'+esc(im[1])+'" src="'+esc(im[2])+'">';return}
     if(/^##\s+/.test(l))h+='<h4>'+inl(l.replace(/^##\s+/,''))+'</h4>';
     else if(l.trim())h+='<p>'+inl(l)+'</p>';
   });
