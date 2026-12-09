@@ -28,6 +28,25 @@ body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit;font-size:14px}
 .hidden{display:none!important}
+.edu-dc .ed-dci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);margin-bottom:4px}.edu-dc.edu-none .ed-dci{filter:grayscale(1);opacity:.6}
+.ed-page{max-width:760px;margin:0 auto;padding-bottom:90px}
+.ed-back{border:0;background:none;font-weight:700;color:var(--sub2);font-size:14px;padding:4px 0 12px;cursor:pointer}
+.ed-hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#191f28));color:#fff;border-radius:20px;padding:22px 20px;margin-bottom:14px;box-shadow:0 8px 24px color-mix(in srgb,var(--c) 30%,transparent)}
+.ed-hero small{opacity:.8;font-size:12px;font-weight:700}.ed-hero h2{margin:2px 0 8px;font-size:22px;line-height:1.3}
+.ed-ic{flex:none;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);display:grid;place-items:center}.ed-ic .ico{stroke:#fff}
+.ed-tags{display:flex;flex-wrap:wrap;gap:6px}.ed-tags span{background:rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700}.ed-tags span.ok{background:#fff;color:var(--green)}
+.ed-sec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 4px 14px rgba(25,31,40,.04)}
+.ed-sec h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px;line-height:1.35}
+.ed-n{flex:none;width:26px;height:26px;border-radius:8px;background:var(--c);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.ed-sec p{margin:6px 0;font-size:15px;line-height:1.65}
+.ed-ul{list-style:none;margin:0;padding:0}.ed-ul li{position:relative;padding:7px 0 7px 18px;font-size:15px;line-height:1.6;border-top:1px dashed #eef0f3}.ed-ul li:first-child{border-top:0}.ed-ul li:before{content:'';position:absolute;left:2px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.ed-sec a{color:var(--blue);word-break:break-all}
+.ed-step{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:6px 0;background:#f8f9fb;border-radius:12px;font-size:15px;line-height:1.55}.ed-step i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--c);color:var(--c);font-weight:800;font-size:13px;display:grid;place-items:center}
+.ed-sec .edu-img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:4px 0 12px}
+.ed-links{display:flex;flex-direction:column;gap:8px}.ed-links a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:13px 14px;border-radius:12px;background:#f5f8ff;border:1px solid #dde8ff;text-decoration:none}.ed-links b{color:var(--text);font-size:15px}.ed-links small{grid-column:1;color:var(--sub);font-size:12px;word-break:break-all}.ed-links em{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;color:var(--blue)}
+.ed-bar{display:flex;gap:8px;margin-top:16px}.ed-bar .btn{flex:1;height:48px;font-size:15px}.ed-bar .btn:not(.ghost){background:var(--c)}
+@media(max-width:760px){.ed-page{padding-bottom:150px}.ed-hero{border-radius:18px;padding:18px 16px}.ed-hero h2{font-size:20px}.ed-sec{padding:16px 14px;border-radius:14px}.ed-bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:40;margin:0;padding:10px 14px;background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(6px)}.ed-bar:empty{display:none}}
+
 .edu-tr{display:grid;grid-template-columns:72px 1fr minmax(60px,140px) 40px 52px;align-items:center;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer}.edu-tr:hover,.edu-tr.on{background:#f2f6ff}.edu-bar{height:8px;background:#eef0f3;border-radius:5px;overflow:hidden}.edu-bar i{display:block;height:100%;background:var(--grad)}.edu-pc{font-weight:700;font-size:13px;text-align:right}.edu-cd{font-size:12px;font-weight:700;color:var(--blue);text-align:right}
 .edu-wk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:10px}.edu-wk button{min-width:0;padding:6px 0!important;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:13px;color:var(--sub2)}.edu-wk button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .edu-days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}.edu-days button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-weight:700;font-size:13px;color:var(--sub2)}.edu-days button.done{color:var(--green);border-color:#bfe6cf;background:#f1fbf5}.edu-days button.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -2717,6 +2736,7 @@ RENDER.edu=function(v){
   const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료']]);
   let h=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${eduTab===k?'on':''}" data-etab="${k}">${n}</button>`).join('')}</div>`;
   if(eduTab==='subj'){eduSubjRender(v);return}
+  if(eduTab==='doc'){eduDocPage(v);return}
   if(eduTab==='docs')h+=eduDocsHtml()+eduSubjCards();else h+=eduListHtml(adm,tr);
   v.innerHTML=h;
   v.querySelectorAll('[data-etab]').forEach(b=>b.onclick=()=>{eduTab=b.dataset.etab;route()});
@@ -2753,15 +2773,43 @@ function eduListHtml(adm,tr){
 function eduDocsHtml(){
   const adm=amAdmin();
   return `<div class="edu-docs">${EDU_CATS.map(([k,n])=>{const d=eduDoc(k),has=d.body||(d.links||[]).length,nq=(d.quiz||[]).length,ok=eduQuizOk(me,k);
-    return `<div role="button" tabindex="0" class="edu-dc${has?'':' edu-none'}" data-edoc="${k}"><b>${n}</b><span class="muted">${has?(nq?`퀴즈 ${nq}문제${nq&&ok&&eduIsTrainee(me)?' · 통과':''}`:'자료'):(adm?'비어 있음 · 눌러서 작성':'준비 중')}</span></div>`}).join('')}</div>`;
+    const [ic,col]=EDU_LOOK[k]||['book','#3182f6'];
+    return `<div role="button" tabindex="0" class="edu-dc${has?'':' edu-none'}" style="--c:${col}" data-edoc="${k}"><span class="ed-dci">${svgI(ic,18)}</span><b>${n}</b><span class="muted">${has?(nq?`퀴즈 ${nq}문제${nq&&ok&&eduIsTrainee(me)?' · 통과':''}`:'자료'):(adm?'비어 있음 · 눌러서 작성':'준비 중')}</span></div>`}).join('')}</div>`;
 }
-function eduOpenDoc(k){
-  const d=eduDoc(k),adm=amAdmin(),nq=(d.quiz||[]).length,ok=eduQuizOk(me,k);
-  const body=d.body?eduMd(d.body):'<p class="muted">아직 자료가 없습니다.</p>';
-  const links=(d.links||[]).length?`<div class="edu-links">${d.links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ›</a>`).join('')}</div>`:'';
-  openModal(`<h3 style="margin:0 0 12px">${esc(EDU_CAT_NAME[k])}</h3><div class="edu-body">${body}${links}</div>
-    <div class="row-actions" style="margin-top:16px">${nq?`<button class="btn" id="eduQz">${ok&&eduIsTrainee(me)?'퀴즈 다시 풀기':'퀴즈 풀기'} (${nq}문제)</button>`:''}${adm?`<button class="btn ghost" id="eduEd">자료 고치기</button>`:''}<button class="btn ghost" id="eduX">닫기</button></div>`,'wide');
-  $('eduX').onclick=closeModal;
+const EDU_LOOK={common:['book','#3182f6'],biz:['users','#5b5ff7'],mkt:['news','#e8590c'],ai:['pen','#7b61ff'],db:['db','#0ca678'],intra:['doc','#1c7ed6'],fee:['won','#d98a00'],stu:['cap','#2f9e44'],contact:['phone','#d6336c'],consult:['chart','#1971c2'],course:['book','#f08c00'],mind:['clock','#495057']};
+let eduDocK=null,eduBackTab='docs';
+function eduOpenDoc(k){eduDocK=k;if(eduTab!=='doc')eduBackTab=eduTab;eduTab='doc';route();window.scrollTo(0,0)}
+function eduMd2(t){
+  const ln=String(t||'').split('\n');let h='',open=false,ul=false,n=0;
+  const inl=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const endUl=()=>{if(ul){h+='</ul>';ul=false}};
+  const sec=(title)=>{endUl();if(open)h+='</section>';n++;h+=`<section class="ed-sec"><h3><span class="ed-n">${n}</span>${inl(title)}</h3>`;open=true};
+  ln.forEach(l=>{
+    if(/^##\s+/.test(l)){sec(l.replace(/^##\s+/,''));return}
+    if(!open&&l.trim())sec('');
+    const im=l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
+    if(im){endUl();h+=`<img class="edu-img" loading="lazy" alt="${esc(im[1])}" src="${esc(im[2])}">`;return}
+    const st=l.match(/^\s*-\s+(\d+)\)\s*(.*)$/);
+    if(st){endUl();h+=`<div class="ed-step"><i>${st[1]}</i><span>${inl(st[2])}</span></div>`;return}
+    if(/^\s*-\s+/.test(l)){if(!ul){h+='<ul class="ed-ul">';ul=true}h+='<li>'+inl(l.replace(/^\s*-\s+/,''))+'</li>';return}
+    endUl();if(l.trim())h+='<p>'+inl(l)+'</p>';
+  });
+  endUl();if(open)h+='</section>';
+  return h.replace(/<h3><span class="ed-n">\d+<\/span><\/h3>/g,'');
+}
+function eduDocPage(v){
+  const k=eduDocK;if(!k||!EDU_CAT_NAME[k]){eduTab='docs';route();return}
+  const d=eduDoc(k),adm=amAdmin(),nq=(d.quiz||[]).length,ok=eduQuizOk(me,k),[ic,col]=EDU_LOOK[k]||['book','#3182f6'];
+  const secs=(d.body.match(/^##\s+/gm)||[]).length;
+  const links=(d.links||[]).length?`<section class="ed-sec"><h3><span class="ed-n" style="background:${col}">↗</span>바로가기</h3><div class="ed-links">${d.links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(String(u).replace(/^https?:\/\//,'').slice(0,44))}</small><em>›</em></a>`).join('')}</div></section>`:'';
+  v.innerHTML=`<div class="ed-page" style="--c:${col}">
+    <button class="ed-back" id="edBack">‹ ${eduBackTab==='list'?'체크리스트':'교육자료'}</button>
+    <div class="ed-hero"><span class="ed-ic">${svgI(ic,26)}</span><div><small>신입교육 · 교육자료</small><h2>${esc(EDU_CAT_NAME[k])}</h2>
+      <div class="ed-tags">${secs?`<span>${secs}개 주제</span>`:''}${nq?`<span>퀴즈 ${nq}문제</span>`:''}${nq&&ok&&eduIsTrainee(me)?'<span class="ok">퀴즈 통과</span>':''}</div></div></div>
+    ${d.body?eduMd2(d.body):'<section class="ed-sec"><p class="muted">아직 자료가 없습니다.</p></section>'}${links}
+    <div class="ed-bar">${nq?`<button class="btn" id="eduQz">${ok&&eduIsTrainee(me)?'퀴즈 다시 풀기':'퀴즈 풀기'} · ${nq}문제</button>`:''}${adm?`<button class="btn ghost" id="eduEd">자료 고치기</button>`:''}</div>
+  </div>`;
+  $('edBack').onclick=()=>{eduTab=eduBackTab||'docs';route();window.scrollTo(0,0)};
   if($('eduQz'))$('eduQz').onclick=()=>eduQuiz(k);
   if($('eduEd'))$('eduEd').onclick=()=>eduEditDoc(k);
 }
