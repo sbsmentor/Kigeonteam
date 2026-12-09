@@ -485,7 +485,10 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .vsec{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.vsl{font-size:12px;font-weight:800;color:var(--sub2)}
 .vrow2{display:flex;align-items:center;gap:6px}.vrow2 .vlink{flex:1;min-width:0;font-size:13px;color:#3182f6;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vrow2 .inp{margin:0;padding:6px 8px;height:auto;font-size:13px}.vrow2 .vkw{width:150px;flex:none}.vrow2 .vch2{width:76px;flex:none}.vch2.low{border-color:#e03131;color:#e03131;background:#fff5f5}
 .vman{margin-top:8px;padding:12px;background:#f7f8fa;border-radius:10px}.vman label{font-size:12px;font-weight:700;color:var(--sub2);margin-top:6px}.vman .ta{margin:2px 0 0}
-@media (max-width:760px){.vgrid{grid-template-columns:1fr}.vrow2 .vkw{width:110px}}
+@media (max-width:760px){.vgrid{grid-template-columns:minmax(0,1fr)}.vgrid>*{min-width:0}.vrow2 .vkw{width:110px}
+ .vrow2{flex-wrap:wrap;row-gap:4px;padding:6px 0;border-bottom:1px dashed #eef0f3}.vrow2 .vlink{flex:1 1 calc(100% - 70px)}.vrow2 .vkw{flex:1 1 auto;width:auto;min-width:0}.vrow2 .vch2{width:84px}
+ .vwrap pre,.vwrap textarea,.vwrap .vprev{white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;max-width:100%}
+ .vch{flex-wrap:wrap}.vch .btn{margin-left:auto}}
 .vrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.vrow .inp{margin:0}.vrow .vurl{flex:1 1 auto;min-width:0}.vrow .vkw{width:170px;flex:none}.vrow .vch{width:90px;flex:none}
 .vch.low{border-color:#e03131;color:#e03131;background:#fff5f5}
 .vx{border:0;background:none;color:var(--sub);font-size:15px;cursor:pointer;padding:4px 6px}.vx:hover{color:var(--red)}
@@ -1401,7 +1404,7 @@ async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(
 function hmDue(t){try{const x=JSON.parse(localStorage.getItem('kn_home_due')||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}catch(e){}return null}
 const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
 function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
-function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:!!(ry.viral||virOf(y,id))}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
+function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:virDone(y,id)}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
 // ══ 홈 · 업계 뉴스 (게임·웹툰·웹소설): 블로그 도구(구글 앱스 스크립트)가 구글 뉴스에서 모아 줌 · 20분마다 새로 ══
 let NEWS=null,newsTab='game',newsIng=false,newsAll=false;try{const c=JSON.parse(localStorage.getItem('kg_news')||'null');if(c&&c.at)NEWS=c}catch(e){}
 const NEWS_TABS=[['game','게임'],['toon','웹툰 · 웹소설'],['anime','애니메이션']];
@@ -2110,7 +2113,7 @@ function ckNeeded(d,mid){const m=S.members[mid]||{};if(!m.name||m.role==='팀장
 function ckState(d,mid){const x=((S.daily||{})[d]||{})[mid]||{},c=x.chk||{},r=x.rep||{};
   const t=todayStr(),nowM=new Date().getHours()*60+new Date().getMinutes(),free=afterDuty(d,mid);
   const ry=((((S.daily||{})[addD(d,-1)]||{})[mid]||{}).rep)||{};   // 바이럴보고는 전날 바이럴 보고를 했는지로 봄
-  return CK_ITEMS.map(([k,n,auto,rk,dl])=>{const done=!!(c[k]||(auto&&r[auto])||(rk==='viral'?(ry.viral||virOf(addD(d,-1),mid)):(rk&&r[rk])));
+  return CK_ITEMS.map(([k,n,auto,rk,dl])=>{const done=!!(c[k]||(auto&&r[auto])||(rk==='viral'?virDone(addD(d,-1),mid):(rk&&r[rk])));
     return {k,n,auto,done,dl:free?null:dl,late:!done&&!free&&!!dl&&(d<t||(d===t&&nowM>=dl))}})}   // 바이럴보고는 양식 나오기 전까지 직접 체크
 async function ckClick(k){const t=todayStr(),it=ckState(t,me).find(x=>x.k===k);if(!it)return;
   if(it.auto&&!it.done){repTab=it.auto;repWho=me;repDate=t;location.hash='daily';return}
@@ -2256,6 +2259,9 @@ let inboxKind=null;
 const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 // ── 바이럴 보고 ── daily/{날짜}/{mid}/vir = {blog:[{url,kw,chars}], sns:[url], kin:[url]}
 const virDrafts={};
+// 바이럴 보고 했는지 = 불러오기/작성으로 그날 글이 1건 이상 있음 (이름이 있으면 체크) · 예전 방식으로 글만 써 둔 보고도 인정
+const virCnt=x=>x?((x.blog||[]).length+(x.sns||[]).length+(x.kin||[]).length):0;
+const virDone=(d,id)=>{const x=virOf(d,id);if(x)return virCnt(x)>0;return !!((((((S.daily||{})[d]||{})[id]||{}).rep)||{}).viral)};
 const virOf=(d,mid)=>((((S.daily||{})[d]||{})[mid]||{}).vir)||null;
 const virLines=t=>String(t||'').split(/\s+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
 function virText(m,x){const L=[`${m.name} ${m.role||''}`.trim()];x=x||{};const b=x.blog||[],sn=x.sns||[],k=x.kin||[];
@@ -2266,7 +2272,7 @@ function teamViralText(d){const M=membersOn(d);return ['게임강남 5팀','',''
 // 바이럴 보고: 한 화면에 팀 전체. [불러오기] → 블로그·유튜브·지식인 자동, 틀린 것만 고치고, 인스타 등은 [수기 작성]
 let virManual=null,virLoadedOnce={};
 async function virSave(d,id,x){const m=S.members[id]||{};S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:x});
-  await R(`daily/${d}/${id}`).update({vir:x,'rep/viral':{text:virText(m,x),at:Date.now()}})}
+  await R(`daily/${d}/${id}`).update({vir:x,'rep/viral':virCnt(x)?{text:virText(m,x),at:Date.now()}:null})}
 // ── 바이럴 → 업무도우미 '마케팅 활동' 자동 올리기 (확장 프로그램 2.4 이상) ──
 // 내 것만 올림: 업무도우미는 로그인한 사람 이름으로만 기록되기 때문. 이미 올라간 글은 업무도우미가 알아서 건너뜀
 // 업무도우미 로그인이 풀려 있으면 확장 프로그램이 이 PC에 모아 두었다가, 업무도우미에 로그인하는 순간 자동으로 올림
@@ -2444,7 +2450,7 @@ function teamAmText(d){const ev=repEvents(d,'all').sort((a,b)=>(a[1].time||'99')
 function renderInbox(v,tabH,d){
   if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
   const dy=(S.daily||{})[d]||{},k=inboxKind,ms=membersOn(d),tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
-  const has=id=>((dy[id]||{}).rep||{})[k]||(k==='viral'&&virOf(d,id)),done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
+  const has=id=>k==='viral'?virDone(d,id):((dy[id]||{}).rep||{})[k],done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
       <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k==='viral'&&blogApi?`<button class="btn ghost sm" id="virAll">${svgI('down',15)} ${md(d)} 불러오기</button>`:''}${k==='am'?`<button class="btn sm" id="tamCopy">${svgI('copy',15)} 팀장방 보고</button>`:''}</div></div>
