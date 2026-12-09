@@ -13,6 +13,7 @@ function doGet(e) {
     else if (p.clipdbg) out = clipDbg(p.clipdbg);
     else if (p.kin) out = kinDay(p.kin);
     else if (p.news) out = newsAll();
+    else if (p.pushq) out = { r: pushQ_() };
     else out = { error: 'url 또는 blog 를 넣어 주세요' };
   } catch (err) { out = { error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
@@ -221,7 +222,23 @@ function fbPatch_(path, obj, tk) {
 function subjOf_(e) { var ps = String(e.memo || '').split(/\s*[·,\/(]\s*/);
   for (var i = 0; i < ps.length; i++) { var x = ps[i].replace(/학과$/, '').replace(/^게임프로그램$/, '게임프로그래밍').trim(); if (x && x !== e.type && !/회수|^\d|메인/.test(x)) return x; } return ''; }
 function leftText_(l) { return l < 60 ? l + '분 후' : Math.floor(l / 60) + '시간' + (l % 60 ? ' ' + (l % 60) + '분' : '') + ' 후'; }
+// 팀원이 일정을 새로 넣으면 사이트가 /pushQ 에 넣고 ?pushq=1 을 부름 → 바로 팀장 휴대폰으로 보냄 (5분 알림 때도 남은 것 처리)
+function pushQ_() {
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(15000)) return 'busy';
+  try {
+    var tk = ScriptApp.getOAuthToken(), q = fbGet_('/pushQ', tk) || {}, keys = Object.keys(q); if (!keys.length) return 'none';
+    var del = {}; keys.forEach(function (k) { del[k] = null; }); fbPatch_('/pushQ', del, tk);   // 먼저 지우고 보냄 (두 번 안 가게)
+    var push = fbGet_('/push', tk) || {}, n = 0;
+    keys.forEach(function (k) { var x = q[k] || {}; if (Date.now() - (x.at || 0) > 3600000) return;
+      (x.to || []).forEach(function (mid) { var toks = push[mid] || {};
+        Object.keys(toks).forEach(function (tkey) { var t = (toks[tkey] || {}).t; if (!t) return;
+          var res = sendFcm_(t, x.title || '일정 등록', x.body || '', 'new|' + k, false, tk); n++;
+          if (res === 'gone') { var o = {}; o[tkey] = null; fbPatch_('/push/' + mid, o, tk); } }); }); });
+    return 'sent ' + n;
+  } finally { lock.releaseLock(); }
+}
 function pushTick() {
+  try { pushQ_(); } catch (e) { console.log('pushQ ' + e); }
   var tk = ScriptApp.getOAuthToken(), now = new Date();
   var today = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd'), nowM = +Utilities.formatDate(now, 'Asia/Seoul', 'H') * 60 + +Utilities.formatDate(now, 'Asia/Seoul', 'm');
   var periods = fbGet_('/periods', tk) || {}, pid = null;
