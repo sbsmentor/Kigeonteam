@@ -2839,6 +2839,7 @@ function eduSubjRender(v){
       catch(e){el.innerHTML='<span class="muted">사진을 열지 못했습니다</span>'}
     });
     body.querySelectorAll('[data-espdf]').forEach(b=>b.onclick=async()=>{
+      const dv=(c.drive||{})[b.dataset.espdf];if(dv){const w2=window.open(dv,'_blank');if(!w2)location.href=dv;return}
       const w=window.open('','_blank');if(w)w.document.write('<p style="font-family:sans-serif;padding:20px">PDF 여는 중…</p>');
       try{const u=await eduFileUrl(c,b.dataset.espdf,kid);if(w)w.location.href=u;else location.href=u}
       catch(e){if(w)w.close();toast('PDF를 열지 못했습니다: '+e.message)}
