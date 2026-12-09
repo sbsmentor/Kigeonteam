@@ -183,24 +183,26 @@ function test() {
 // ?news=1 → { game:[...], webtoon:[...], novel:[...], at }
 var NEWS_Q = { game: '게임업계 OR 게임사 OR 신작 게임', toon: '웹툰 OR 웹소설', anime: '애니메이션' };
 function newsAll() {
-  var c = CacheService.getScriptCache(), hit = c.get('news_v2');
+  var c = CacheService.getScriptCache(), hit = c.get('news_v3');
   if (hit) return JSON.parse(hit);
   var out = { at: new Date().toISOString() };
   Object.keys(NEWS_Q).forEach(function (k) { try { out[k] = newsOf(NEWS_Q[k]); } catch (e) { out[k] = []; } });
-  try { c.put('news_v2', JSON.stringify(out), 1200); } catch (e) {}
+  try { c.put('news_v3', JSON.stringify(out), 1200); } catch (e) {}
   return out;
 }
 function newsOf(q) {
   var u = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:3d') + '&hl=ko&gl=KR&ceid=KR:ko';
   var x = XmlService.parse(UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getContentText('UTF-8'));
-  var items = x.getRootElement().getChild('channel').getChildren('item'), L = [];
-  for (var i = 0; i < items.length && L.length < 15; i++) {
+  var items = x.getRootElement().getChild('channel').getChildren('item'), L = [], seen = {};
+  for (var i = 0; i < items.length; i++) {
     var it = items[i], src = it.getChild('source'), t = it.getChildText('title') || '';
     var s = src ? src.getText() : '';
     if (s && t.slice(-(s.length + 3)) === ' - ' + s) t = t.slice(0, -(s.length + 3));   // 제목 끝 '- 언론사' 떼기
+    var k = t.replace(/[^가-힣A-Za-z0-9]/g, '').slice(0, 18); if (seen[k]) continue; seen[k] = 1;   // 같은 기사 중복 제거
     L.push({ t: t, u: it.getChildText('link'), s: s, d: new Date(it.getChildText('pubDate')).toISOString() });
   }
-  return L;
+  L.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });   // 최신순
+  return L.slice(0, 40);
 }
 
 // ── 일정 알림(앱이 꺼져 있어도): 5분마다 오늘 일정을 보고 1시간·30분·10분 전에 휴대폰·PC로 푸시 ──

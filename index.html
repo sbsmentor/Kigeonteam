@@ -204,6 +204,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .nw-l a{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;row-gap:2px;padding:10px 2px;color:inherit;text-decoration:none}.nw-l a:hover span{text-decoration:underline}
 .nw-l i{grid-row:span 2;font-style:normal;font-weight:800;color:#3182f6;font-size:14px;line-height:1.45}.nw-l span{font-size:14.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nw-l em{font-style:normal;font-size:12px;color:#8b95a1}
+.nw-more{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7f9fc;color:#3182f6;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 #instBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;background:#191f28;color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#instBar img{width:40px;height:40px;border-radius:10px}#instBar div{flex:1;min-width:0}#instBar b{display:block;font-size:14px}#instBar small{font-size:12px;color:#c9d6ee}#instBar button{border:0;border-radius:10px;font-weight:800;font-family:inherit;cursor:pointer}#instGo{background:#ffd84d;color:#191f28;padding:8px 14px}#instX{background:none;color:#8b95a1;font-size:16px;padding:6px}
 .hm-q{font-size:.8em;font-weight:800;line-height:1.4;word-break:keep-all}.hm-qs{font-size:12px;opacity:.7;margin:-4px 0 6px}
 .hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:34px;font-weight:900;letter-spacing:-1px;margin:4px 0 10px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
@@ -1367,16 +1368,16 @@ const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
 function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
 function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:!!(ry.viral||virOf(y,id))}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
 // ══ 홈 · 업계 뉴스 (게임·웹툰·웹소설): 블로그 도구(구글 앱스 스크립트)가 구글 뉴스에서 모아 줌 · 20분마다 새로 ══
-let NEWS=null,newsTab='game',newsIng=false;try{const c=JSON.parse(localStorage.getItem('kg_news')||'null');if(c&&c.at)NEWS=c}catch(e){}
+let NEWS=null,newsTab='game',newsIng=false,newsAll=false;try{const c=JSON.parse(localStorage.getItem('kg_news')||'null');if(c&&c.at)NEWS=c}catch(e){}
 const NEWS_TABS=[['game','게임'],['toon','웹툰 · 웹소설'],['anime','애니메이션']];
 function newsAgo(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));if(m<60)return m+'분 전';const h=Math.round(m/60);if(h<24)return h+'시간 전';return Math.round(h/24)+'일 전'}
 function newsHtml(){const L=NEWS&&Array.isArray(NEWS[newsTab])?NEWS[newsTab]:null;
   return `<div class="nw-h"><h3>${svgI('news',18)} 업계 뉴스</h3><div class="seg nw-seg">${NEWS_TABS.map(([k,n])=>`<button class="${newsTab===k?'on':''}" data-nw="${k}">${n}</button>`).join('')}</div></div>
-   ${L&&L.length?`<ol class="nw-l">${L.slice(0,10).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>`
+   ${L&&L.length?`<ol class="nw-l">${L.slice(0,newsAll?L.length:10).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>${L.length>10?`<button class="nw-more" data-nwm>${newsAll?'접기':`더보기 (${L.length-10}개 더)`}</button>`:''}`
    :`<div class="empty" style="padding:18px;text-align:center;color:#8b95a1">${NEWS&&NEWS.err?esc(NEWS.err):'뉴스 불러오는 중…'}</div>`}`}
-function newsBind(){const el=$('hmNews');if(!el)return;el.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;el.innerHTML=newsHtml();newsBind()})}
-async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS.got&&NEWS.toon&&Date.now()-NEWS.got<20*60000)return;newsIng=true;
-  try{const r=await fetch(blogApi+'?news=1').then(x=>x.json());if(r&&r.game){NEWS=Object.assign(r,{got:Date.now()});try{localStorage.setItem('kg_news',JSON.stringify(NEWS))}catch(e){}}
+function newsBind(){const el=$('hmNews');if(!el)return;el.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;newsAll=false;el.innerHTML=newsHtml();newsBind()});const mb=el.querySelector('[data-nwm]');if(mb)mb.onclick=()=>{newsAll=!newsAll;el.innerHTML=newsHtml();newsBind()}}
+async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS.got&&NEWS.toon&&NEWS.v3&&Date.now()-NEWS.got<20*60000)return;newsIng=true;
+  try{const r=await fetch(blogApi+'?news=1').then(x=>x.json());if(r&&r.game){NEWS=Object.assign(r,{got:Date.now(),v3:r.game.length>15});try{localStorage.setItem('kg_news',JSON.stringify(NEWS))}catch(e){}}
     else if(!NEWS||!NEWS.game)NEWS={err:'뉴스 기능을 켜려면 블로그 도구(앱스 스크립트)를 새 버전으로 배포해야 합니다.'}}
   catch(e){if(!NEWS||!NEWS.game)NEWS={err:'뉴스를 불러오지 못했습니다.'}}
   finally{newsIng=false;const el=$('hmNews');if(el){el.innerHTML=newsHtml();newsBind()}}}
