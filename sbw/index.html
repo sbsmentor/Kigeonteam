@@ -1512,7 +1512,7 @@ function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)r
     let out;try{if(!/^\/api\//.test(String(q.url)))throw new Error('허용되지 않은 주소');
       const o={method:q.o.m||'GET',headers:q.o.h||{}};
       if(q.o.fd){const fd=new FormData();q.o.fd.forEach(x=>x.blob?fd.append(x.k,new Blob([x.text||''],{type:x.type||''}),x.name||'file'):fd.append(x.k,x.v==null?'':x.v));o.body=fd}else if(q.o.b!=null)o.body=q.o.b;
-      const r=await K._fetch(q.url,o),t=await r.text();   // 줄 세우기(apiQueue)를 거치지 않음: 잠긴 PC에선 크롬이 대기 타이머를 1분 단위로 늦춰 휴대폰 요청이 밀림out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음'}
+      const r=await K._fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음'}
     catch(e){out={status:0,err:String(e.message||e).slice(0,200),at:Date.now()}}
     try{await R(`kgr/${me}/${k}`).set(out)}catch(_){}R(`kgq/${me}/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
@@ -2364,7 +2364,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
     L.push(`총 가망 ${fmtMan(tot)} / 확정 ${fmtMan(fix)}`,'');
     if(mids.length)L.push('■ 목표');mids.forEach(m=>{const g=(dy[m]||{}).goal||{};L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${g.contact||0} · 생성 ${g.gen||0} → 상담확보 ${g.made||0}`)});
   }else{
-    L.push(`[${nm} 퇴근보고] ${md(d)}(${w})`,'');
+    L.push(`[${nm} 퇴근보고]`,`${md(d)}(${w})`,'');
     // 오늘 일정마다 결과 한 줄: "14시 전경민 상담 → COD 100만 (잔액 170만)"
     const resOf=e=>{const c=e.cs||{};
       if(isCol(e)){if(c.collect==='완납')return `회수 완료 ${fmtMan(man(c.got))}만`;if(c.collect==='COD유지')return `COD 유지${c.left!=null?` (잔액 ${fmtMan(man(c.left))}만)`:''}`;if(c.collect==='환불')return '환불';return '결과 미입력'}
