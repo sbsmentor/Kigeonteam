@@ -4325,6 +4325,10 @@ $('menuBtn').onclick=()=>{if(matchMedia('(max-width:820px)').matches)$('nav').cl
   new MutationObserver(sync).observe(nv,{attributes:true,attributeFilter:['class']});})();
 // 앱처럼 설치(홈 화면에 추가)할 수 있게
 if('serviceWorker' in navigator&&window.top===window){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+// 앱을 열면 이미 본 알림은 알림창에서 지움 → 휴대폰 아이콘 숫자(안 지운 알림 수)도 0으로
+function clearNotis(){if(document.hidden||window.top!==window)return;try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(_){}
+  if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(L=>L.forEach(n=>n.close())).catch(()=>{})}
+window.addEventListener('load',()=>setTimeout(clearNotis,1500));document.addEventListener('visibilitychange',clearNotis);
 // 휴대폰에서 '앱으로 설치' 안내 (이미 앱으로 열었으면 안 뜸, 닫으면 7일간 안 뜸)
 let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instShow()});
 function instShow(){try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;if(!KG_MOB())return;if(+(localStorage.getItem('kg_instNo')||0)>Date.now())return;if($('instBar'))return;
