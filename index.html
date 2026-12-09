@@ -594,6 +594,27 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   .brref-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.brref-g>div{min-width:0}
   .brm2{grid-template-columns:52px minmax(0,1fr) 84px!important}.brm2 b{font-size:13px}
 }
+/* ── 화면 정리 (2026-12): 휴대폰 보기 ── */
+.seg{scrollbar-width:none;-ms-overflow-style:none}.seg::-webkit-scrollbar{display:none}
+@media(min-width:1400px){body:has(#evAlm:not(.min)) #app>main{padding-right:394px}}
+@media(max-width:760px){#evAlm .ea-l{max-height:30vh}}
+.hm-rp{white-space:nowrap}
+@media(max-width:760px){
+  .hm-kc{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}
+  .hm-kc small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .hm-tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:14px 0}
+  .hm-tr>b{grid-column:1/-1;display:flex;align-items:baseline;gap:6px}
+  .hm-tr b small{display:inline}
+  .hm-tr span[data-l]{font-weight:800;font-size:15px}
+  .hm-tr span[data-l]:before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--sub);margin-bottom:2px}
+  .hm-tr .hm-trp{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+  .rsn{position:relative;padding-right:28px!important}
+  .rsn .rtx{flex-basis:100%;color:var(--sub2)}
+  .rsn .red{position:absolute;right:8px;top:10px;margin:0}
+  .ctb{padding:5px 10px;font-size:12px}
+  .mcg small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.4}
+}
+
 </style>
 </head>
 <body>
@@ -1376,7 +1397,7 @@ RENDER.home=function(v){
     ${lead?`<div class="card hm-tm"><h3>팀원 오늘 현황 <span class="muted">팀장에게만 보임</span></h3>
       <div class="hm-th"><span>이름</span><span>오늘 일정</span><span>다음컨택 DB</span><span>연락할 수강생</span><span>보고</span></div>
       ${team.length?team.map(([id,tm])=>{const E=hmEvents(t,id),L2=E.filter(([,e])=>!e.done).length,r=hmRep(t,id),h=((((S.daily||{})[t]||{})[id]||{}).hm)||{};
-        return `<div class="hm-tr"><b>${esc(tm.name)}<small>${esc(tm.role||'')}</small></b><span>${E.length}건 <em>남은 ${L2}</em></span><span>${h.nct!=null?h.nct+'건':'—'}</span><span>${h.due!=null?h.due+'명':'—'}</span><span>${rp(r.am,'출근')}${rp(r.pm,'퇴근')}${rp(r.viral,'바이럴')}</span></div>`}).join(''):'<div class="empty">팀원이 없습니다.</div>'}
+        return `<div class="hm-tr"><b>${esc(tm.name)}<small>${esc(tm.role||'')}</small></b><span data-l="오늘 일정">${E.length}건 <em>남은 ${L2}</em></span><span data-l="다음컨택 DB">${h.nct!=null?h.nct+'건':'—'}</span><span data-l="연락할 수강생">${h.due!=null?h.due+'명':'—'}</span><span class="hm-trp">${rp(r.am,'출근')}${rp(r.pm,'퇴근')}${rp(r.viral,'바이럴')}</span></div>`}).join(''):'<div class="empty">팀원이 없습니다.</div>'}
       <div class="muted" style="font-size:12px;margin-top:10px">다음컨택 DB·연락할 수강생은 팀원이 오늘 홈이나 수강생관리를 연 뒤에 보입니다.</div></div>`:''}
   </div>`;
   newsBind();newsLoad();
