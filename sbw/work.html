@@ -3037,6 +3037,7 @@ async function cLoad(spec){ if(CLOADING) return;
     const raw=spec.search?await fetchList({...cRange(),type:spec.type,q:spec.q,max:1000,lab:'검색 결과'}):await cRaw(spec.who);
     CS=raw.map(toS); CSEL=null; $('cPvW').classList.remove('open');
     if(!spec.search) CSC[spec.who]=CS;
+    try{ const r=KWIN.snapLoad?await KWIN.snapLoad('lastnote'):null; if(r&&r.data){ const c=loadN(); for(const k in r.data){ const x=r.data[k]; if(x&&(!c[k]||(+c[k].cnt||0)<(+x.cnt||0))) c[k]=x; } saveN(c); } }catch(_){}
     const cache=loadN();
     for(let i=0;i<CS.length;i+=100){ try{ const part=CS.slice(i,i+100); const d=await post('sv/c01/student-contact/unmask',{students:part.map(s=>({siteCode:'02',studentNo:s.no})),targets:['phone']}); ((d&&d.list)||[]).forEach(r=>{ const o=CS.find(s=>String(s.no)===String(r.student_no)); if(o&&r.smart_phone) o.phone=r.smart_phone; }); }catch(e){ if(STOP) throw e; } cSt(`전화번호 불러오는 중… ${Math.min(i+100,CS.length)}/${CS.length}`); }
     const need=[];
@@ -3047,6 +3048,7 @@ async function cLoad(spec){ if(CLOADING) return;
       try{ const L=await lastNote(s.no,'1'); s.notes['1']=L; s.last=L.length?Math.max(...L.map(n=>+n.reg_date||0)):null; s.checked=true; cache[s.no]={cnt:s.cnt,last:s.last}; saveN(cache); }
       catch(e){ if(STOP) throw e; s.checked=true; s.err=e.message||'확인 실패'; }
       k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall(); }
+    try{ if(KWIN.snapSave) KWIN.snapSave('lastnote',loadN()); }catch(_){}
     drawCall(); const H=hLoad(), V=CS.filter(s=>!H.has(String(s.no)));
     if(!spec.search&&spec.who==='me'){ try{ P.localStorage.setItem('sbw_kn_home_due',JSON.stringify({d:ymd(new Date()),who:ME().name,n:V.filter(isDue).length,L:V.filter(isDue).slice(0,40).map(s2=>({no:String(s2.no),n:s2.name,p:s2.phone||'',c:s2.dept||s2.course||''})),at:Date.now()})); }catch(_){} }   // 홈 '오늘 연락할 수강생'
     if(!spec.search){ try{ if(KWIN.snapSave) KWIN.snapSave('stu_'+spec.who,{list:stuSlim(CS)}); }catch(_){} }
