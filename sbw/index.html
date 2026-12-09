@@ -498,6 +498,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .ev.done{opacity:.45;text-decoration:line-through}.csr.late{box-shadow:inset 4px 0 0 #e5484d;background:#fff8f8}.ev.late{background:#fff0f0;box-shadow:inset 0 0 0 1px #ffc9c9}.ev.late:after{content:'결과?';margin-left:4px;font-size:10px;font-weight:800;color:#e5484d}
 .cod-r{display:grid;grid-template-columns:44px 1fr auto;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:10px;margin-bottom:6px;background:#f7f8fa;font-size:13.5px}.cod-r>span:nth-child(3){grid-column:2}.cod-r>span:nth-child(4){grid-column:3;grid-row:1}.cod-s{grid-column:3;font-size:12px;font-weight:700;color:var(--blue)}.cod-r.late{background:#fff0f0}.cod-r.late .cod-s,.cod-r.none .cod-s{color:#e03131}
 .rsn-g{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.rsn-g span{background:#f2f4f6;border-radius:999px;padding:5px 11px;font-size:12.5px}.rsn-g span.no{background:#fff0f0;color:#e03131}.rsn-g b{margin-left:3px}
+.hm-edu{cursor:pointer}.edh-r{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin-top:8px}.edh-p{font-weight:800;color:var(--blue)}.edh-bar{grid-column:1/-1;height:8px;border-radius:99px;background:#eef1f4;overflow:hidden}.edh-bar em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4dabf7,#3182f6)}
 .dupw{display:block;color:#e03131;font-size:12px;font-weight:700;margin-top:4px}.qr .dupw{display:inline;margin:0}
 .hm-late{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff0f0;border:1px solid #ffc9c9;color:#c92a2a;font-weight:700;cursor:pointer}.hm-late b{font-size:18px}.hm-late span{margin-left:auto;font-size:12.5px;font-weight:600;color:#e03131}.tl .cardx.done{opacity:.5}.tl .cardx.done .n{text-decoration:line-through}
 .mbadge.ck{background:#fff1e6;color:#d9480f;margin-right:4px}.mbadge.ck+.mbadge{margin-left:0}
@@ -1613,6 +1614,11 @@ function weekStats(t){const mon=addD(t,-((dowOf(t)+6)%7)-7),sun=addD(mon,6),days
   days.forEach(d=>{const w=dowOf(d);if(w===0||w===6)return;const dy=(S.daily||{})[d]||{};if(!Object.values(dy).some(v=>((v||{}).rep||{}).am))return;
     mem.forEach(([id,m])=>{if(isAdmin(id)||(m.joined&&m.joined>d)||offOf(d,id))return;if(!((dy[id]||{}).rep||{}).am)st[id].miss++})});
   return {mon,sun,mem,st}}
+// F2 신입 체크리스트 진척 (신입 본인 · 팀장)
+function eduHomeCard(){const tr=eduTrainees(),mine=eduIsTrainee(me),list=mine?tr.filter(([id])=>id===me):amAdmin()?tr:[];if(!list.length)return '';
+  const row=([id])=>{const pr=eduProg(id),cd=eduCurDay(id),it=eduDays()[cd-1]||[],dn=it.filter((_,i)=>eduChk(id,cd,i)).length;
+    return `<div class="edh-r"><b>${esc((S.members[id]||{}).name||'')}</b><span class="muted">${cd}일차 진행 중 · ${dn}/${it.length}개 완료</span><span class="edh-p">${pr.p}%</span><i class="edh-bar"><em style="width:${pr.p}%"></em></i></div>`};
+  return `<div class="card hm-edu" data-go="edu"><h3>${mine?'내 신입교육':'신입 교육 진척'} <span class="muted">눌러서 체크리스트 ›</span></h3>${list.map(row).join('')}</div>`}
 function weekCard(t){const W=weekStats(t),adm=amAdmin(),rows=W.mem.filter(([id])=>adm||id===me);if(!rows.length)return '';
   const tot=rows.reduce((a,[id])=>a+W.st[id].m,0),md2=x=>`${+x.slice(5,7)}/${+x.slice(8)}`;
   return `<div class="card wk"><h3>지난주 요약 <span class="muted">${md2(W.mon)}~${md2(W.sun)} · 총매출 ${fmtMan(man(tot))}만</span></h3>
@@ -1650,6 +1656,7 @@ RENDER.home=function(v){
       :`<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>`}
     </div>
     ${(()=>{let n=0;Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.owner===me&&evLate(e))n++}));return n?`<div class="hm-late" data-go="consult">⚠ 결과 안 넣은 일정 <b>${n}</b>건<span>매출 리스트에서 넣기 ›</span></div>`:''})()}
+    ${eduHomeCard()}
     ${callCard(t,ev,savedHm,due)}
     ${weekCard(t)}
     <div class="hm-r2">
