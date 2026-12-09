@@ -1702,6 +1702,7 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
     <div class="pbox2"><h3>수수료 내역 <small id="pMe"></small></h3><div id="pRes"></div></div>
     <div class="pbox2"><h3>적용 기준 <small>내 구간은 주황색</small></h3><div id="pRule" class="prule"></div></div>
   </div>
+  <div class="pbox2" style="margin-top:12px"><h3>영업월별 급여 <small id="pHistSt">지난 영업월까지 한 번에 계산</small> <button class="b sec" id="pHistGo" style="padding:4px 10px;font-size:12px;margin-left:6px">불러오기</button></h3><div id="pHist" style="overflow:auto"></div></div>
 </div>
 </div><!-- /pgPay -->
 <div class="modal" id="gConfirm"><div class="modal-box" style="text-align:left">
@@ -2825,9 +2826,32 @@ async function payLoadRemote(){ const me=ME(); if(!me.no) return pSt('로그인 
     $('pTeamNm').textContent=tm?`${tm.name} · 팀장 수수료용 · 내 매출 제외`:'팀을 찾지 못했습니다';
     $('pTeam').innerHTML=team.length?team.map(m=>`<div><span>${esc(String(m.n).replace(/\d+$/,''))}</span><b>${comma(m.v)}원</b></div>`).join(''):'<div><span>팀원이 없습니다.</span></div>';
     const ad=(payAll()[perKey()]||{}).ad||0; $('pAd').value=ad?comma(ad):'';
-    payCalc(); const t=new Date(); pSt(`${from} ~ ${to} 매출을 불러왔습니다 (${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준).`);
+    payCalc(); if(!$('pHist').innerHTML) setTimeout(payHist,300); const t=new Date(); pSt(`${from} ~ ${to} 매출을 불러왔습니다 (${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준).`);
   }catch(e){ pSt('불러오기 실패: '+e.message,true); }
   finally{ $('pGo').disabled=false; } }
+// ── 영업월별 급여 (지난 영업월 전체) ──
+function payOf(ym,nm,d,lead){ const h=PAY_HIST[String(nm||'').replace(/\d+$/,'').trim()]||null;
+  const L=h?ym>=h.lead:lead, B=histBon(h,ym), bonR=B.reduce((a,x)=>a+x[2],0), V=VAC_M.includes(ym), O=ym<=OLD_END;
+  const rO=rateOf(OFF_R,d.off)-(V?1:0)-(O?3:0)+bonR, rD=rateOf(DZ_R,d.off), tm=L?d.tm:0, rT=rateOf(TEAM_R,d.off+tm);
+  const k=O?wonCut(d.keep*3/100):0, o=wonCut(d.off*rO/100), z=wonCut(d.dz*rD/100), a=wonCut(d.ad*AD_RATE/100), t=L?wonCut(tm*rT/100):0;
+  return {k,o,z,a,t,tot:k+o+z+a+t,rO,rT:L?rT:0,note:[O?'−3%·유지':'',V?'방학 −1%':'',...B.map(x=>`${x[3]} +${x[2]}%`)].filter(Boolean).join(' · ')}; }
+let PHBUSY=false;
+async function payHist(){ if(PHBUSY) return; const me=ME(); if(!me.no) return; PHBUSY=true; $('pHistGo').disabled=true;
+  try{ await payPeriods(); const lead=isLeader(), tmI=lead||PAY_HIST[String(me.name||'').replace(/\d+$/,'').trim()]?await myTeam(me):null;
+    let emps=[]; if(tmI) emps=(await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:tmI.dept})||[]).filter(e=>String(e.employee_seq)!==me.no);
+    const out=[]; const ps=PERS.slice(0,13);
+    for(let i=0;i<ps.length;i++){ const p=ps[i]; $('pHistSt').textContent=`불러오는 중… ${i+1}/${ps.length}`;
+      const d=await req('POST','op/sl/sl0a03/person/list',{siteCode:'02',placeSeq:6,fromDate:p.sales_start_date,toDate:p.sales_end_date,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null}); const rows=(d&&d.rows)||[];
+      const mine=rows.find(r=>String(r.sales_man_seq)===me.no)||{}; const tm=emps.reduce((a,e)=>{ const r=rows.find(x=>String(x.sales_man_seq)===String(e.employee_seq)); return a+(r?+r.real_amount||0:0); },0);
+      const key=p.sales_start_date+'|'+p.sales_end_date, ym=p.sales_start_date.slice(0,7);
+      const v={off:+mine.real_amount||0,dz:+mine.goodjob_amt||0,keep:+mine.sale_amount||0,ad:(payAll()[key]||{}).ad||0,tm};
+      out.push({p,ym,v,r:payOf(ym,me.name,v,lead)}); }
+    const c=n=>n?comma(n):'<span style="color:#c3ccd6">0</span>';
+    $('pHist').innerHTML=`<table class="slt" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>영업월</th><th>순매출</th><th>오프라인</th><th>유지수수료</th><th>따즈아</th><th>개인광고자</th><th>팀장</th><th>합계 (세전)</th><th>적용</th></tr>${out.map(({p,ym,v,r})=>`<tr><td style="white-space:nowrap"><b>${+ym.slice(5)}월</b> <small style="color:#8a97a6">${ym.slice(2,4)}년 · ${p.sales_start_date.slice(5).replace('-','/')}~${p.sales_end_date.slice(5).replace('-','/')}</small></td><td class="num">${c(v.off)}</td><td class="num">${c(r.o)} <small>${r.rO}%</small></td><td class="num">${c(r.k)}</td><td class="num">${c(r.z)}</td><td class="num">${c(r.a)}</td><td class="num">${c(r.t)}${r.rT?` <small>${r.rT}%</small>`:''}</td><td class="num"><b>${comma(r.tot)}</b></td><td style="font-size:12px;color:#6b7a8c">${r.note}</td></tr>`).join('')}</table><div style="font-size:12px;color:#8a97a6;margin-top:6px">팀장 수수료는 지금 팀원 기준으로 계산합니다 (지난 영업월에 팀원이 달랐으면 그 달 팀장 수수료는 실제와 다를 수 있음). 개인광고자는 영업월마다 위 칸에 넣은 금액을 씁니다.</div>`;
+    const t=new Date(); $('pHistSt').textContent=`${ps.length}개 영업월 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준`;
+  }catch(e){ $('pHistSt').textContent='불러오기 실패: '+e.message; }
+  finally{ PHBUSY=false; $('pHistGo').disabled=false; } }
+$('pHistGo').onclick=payHist;
 $('pGo').onclick=payLoadRemote;
 $('pPer').addEventListener('change',payLoadRemote);
 $('pAd').addEventListener('input',e=>{ const t=e.target, n=num(t.value); t.value=n?comma(n):''; const all=payAll(); all[perKey()]=Object.assign(all[perKey()]||{},{ad:n}); try{P.localStorage.setItem(PAYK,JSON.stringify(all))}catch(_){} payCalc(); });
