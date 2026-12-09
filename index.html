@@ -2563,7 +2563,7 @@ const EDU_DEF={
 - 엑스퍼트 계정은 신고를 당해도 일반 계정과 다르게 방어가 가능
 
 출처(지식인): 지식IN 활용방안 교육파일`,links:[['게임 사이트 (gn-005)','https://gn-005.sbsgameacademy.com'],['웹툰·웹소설 사이트 (gn-005)','https://gn-005.sbswebtoon.com'],['입시 사이트 (gn-005)','https://gn-005.koreagamewebtoon.com'],['수강료 안내 (고지문 링크)','https://gn-005.sbsgameacademy.com/2025/customer/tuition-info.asp']]},
- ai:{body:`## 이렇게 쓰면 됩니다
+ ai:{at:1796801745429,body:`## 이렇게 쓰면 됩니다
 - AI(ChatGPT · Claude 등)는 초안을 빨리 만드는 도구 — 최종 확인과 수정은 멘토가 한다
 - 수강료 · 커리큘럼 · 규정처럼 사실이 필요한 내용은 AI 답을 그대로 쓰지 않고 통합시트 · 커리큘럼 PDF · 규정집으로 확인한다
 - 학생 이름 · 연락처는 지우고 넣는다 (예: "20대 남자, 게임기획 문의")
@@ -2663,7 +2663,7 @@ const EDU_DEF={
 ## 팀 사이트 사용
 - 휴대폰에서 사이트를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있음
 - 홈의 [알림 켜기]를 누르면 캘린더 일정 1시간·30분·10분 전에 알림이 옴`,links:[EDU_VIDEO,['게임강남 규정집',EDU_SHEET_RULE],['게임강남 통합시트 (디보휴·교육·당직)',EDU_SHEET_FEE]]},
- db:{body:`## DB 기본
+ db:{at:1796801745429,body:`## DB 기본
 - 실수강자(이름 / 연락처)를 모두 갖춘 DB만 인정
 - 모든 권한은 인트라넷 기입메모(일지) 기준, 쌍방 소통 내용이 명확해야 인정 — 일지와 녹취를 우선으로 판단
 - 최초컨택은 반드시 유/무선 전화로만, 생성 이전 문자 · 카톡 금지
@@ -3061,7 +3061,7 @@ const EDU_DEF={
 let eduTab='list',eduWho=null,eduDay=null;
 const eduData=()=>S.edu||{};
 const eduDays=()=>{const p=eduData().plan||{};return EDU_DAYS.map((d,i)=>Array.isArray(p[i+1])?p[i+1]:d)};
-const eduDoc=k=>{const o=(eduData().docs||{})[k];return Object.assign({body:'',links:[]},o||EDU_DEF[k]||{},{quiz:[]})};
+const eduDoc=k=>{let o=(eduData().docs||{})[k];const df=EDU_DEF[k];if(o&&df&&(df.at||0)>(o.at||0))o=null;return Object.assign({body:'',links:[]},o||df||{},{quiz:[]})};
 const eduTrainees=()=>Object.entries(eduData().trainees||{}).filter(([id])=>S.members[id]).sort((a,b)=>(a[1].start||'')<(b[1].start||'')?-1:1);
 const eduIsTrainee=id=>!!(eduData().trainees||{})[id];
 const eduChk=(id,d,i)=>!!((((eduData().prog||{})[id]||{})[d]||{})[i]);
