@@ -2763,7 +2763,8 @@ const TEAM_R=[[6000,1],[8000,2],[12000,3],[Infinity,4]];
 const AD_RATE=5;
 // 영업월별 개인 이력 (영업월 = 시작일이 든 달): 팀장 수수료 시작 영업월, 요율 추가(선임 등)
 const PAY_HIST={'이기건':{lead:'2026-06',bon:[['2026-01','2026-05',0.5,'선임'],['2026-10','2026-10',1,'10월 추가']]}};
-const VAC_M=['2025-12','2026-06'];   // 방학기간으로 계산된 영업월
+const VAC_M=['2025-12','2026-06'];
+const OLD_END='2026-09';   // 9월 영업월까지: 오프라인 요율 −3% (유지수수료 있던 때)   // 방학기간으로 계산된 영업월
 const perYm=()=>String(perKey()||'').slice(0,7);
 const myHist=()=>PAY_HIST[String((PD&&PD.nm)||'').replace(/\d+$/,'').trim()]||null;
 const histBon=(h,ym)=>h?h.bon.filter(([a,b])=>a<=ym&&ym<=b):[];
@@ -2780,13 +2781,13 @@ function rtab(tbl,won,unitTxt){ const hitR=rateOf(tbl,won); let lo=0;
   return '<table><tr><th>'+unitTxt+'</th><th>요율</th></tr>'+tbl.map(([lt,r])=>{ const t=lt===Infinity?`${comma(lo)}만원 이상`:(lo?`${comma(lo)}만원 이상 ~ ${comma(lt)}만원 미만`:`${comma(lt)}만원 미만`); lo=lt; return `<tr class="${r===hitR?'hit':''}"><td>${t}</td><td>${r}%</td></tr>`; }).join('')+'</table>'; }
 // 팀장 수수료는 인트라넷 직급(사업-팀장 등 '팀장')인 사람만 · 부팀장 제외
 const isLeader=()=>{ try{ const u=JSON.parse(P.localStorage.getItem('user')||'{}'); const g=String(u.gradeName||'')+' '+String(u.jobTitle||''); return /팀장/.test(g)&&!/부팀장/.test(g); }catch(e){ return false; } };
-function payCalc(){ const H=myHist(), YM=perYm(), LEAD=H?(PD&&YM>=H.lead):isLeader(), BON=histBon(H,YM), bonR=BON.reduce((a,x)=>a+x[2],0), bonT=BON.map(x=>`${x[3]} +${x[2]}%`).join(' · '), VAC=VAC_M.includes(YM); const off=PD?PD.off:0, dz=PD?PD.dz:0, ad=num($('pAd').value);
+function payCalc(){ const H=myHist(), YM=perYm(), LEAD=H?(PD&&YM>=H.lead):isLeader(), BON=histBon(H,YM), bonR=BON.reduce((a,x)=>a+x[2],0), bonT=BON.map(x=>`${x[3]} +${x[2]}%`).join(' · '), VAC=VAC_M.includes(YM), OLD=!!PD&&YM<=OLD_END; const off=PD?PD.off:0, dz=PD?PD.dz:0, ad=num($('pAd').value);
   const tm=LEAD&&PD?PD.team.reduce((a,m)=>a+m.v,0):0; $('pTeamBox').style.display=LEAD?'':'none';
-  const rO=rateOf(OFF_R,off)-(VAC?1:0)+bonR, rD=rateOf(DZ_R,off), teamTot=off+tm, rT=rateOf(TEAM_R,teamTot);
+  const rO=rateOf(OFF_R,off)-(VAC?1:0)-(OLD?3:0)+bonR, rD=rateOf(DZ_R,off), teamTot=off+tm, rT=rateOf(TEAM_R,teamTot);
   const cO=wonCut(off*rO/100), cD=wonCut(dz*rD/100), cA=wonCut(ad*AD_RATE/100), cT=wonCut(tm*rT/100), tot=cO+cD+cA+cT;   // 항목별 원 미만 버림 → 합계는 표시된 항목의 합
   $('pOff').textContent=PD?comma(off)+'원':'-'; $('pDz').textContent=PD?comma(dz)+'원':'-';
   $('pRtO').textContent=PD?rO+'%':''; $('pRtD').textContent=PD?rD+'%':''; $('pRtT').textContent=PD&&LEAD?rT+'%':''; if($('pTeamSum')) $('pTeamSum').textContent=PD&&LEAD?comma(tm)+'원':'-';
-  const IT=[['오프라인 수수료','#ffd84d',cO,`${comma(off)}원 × ${rO}%${VAC?' (방학기간 −1%)':''}${bonR?` (${bonT} 포함)`:''}`],['따즈아 수수료','#7ee2b8',cD,`${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)`],['개인광고자 수수료','#ffb4c8',cA,`${comma(ad)}원 × ${AD_RATE}%`]].concat(LEAD?[['팀장 수수료','#c9b6ff',cT,`팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급`]]:[]);
+  const IT=[['오프라인 수수료','#ffd84d',cO,`${comma(off)}원 × ${rO}%${OLD?' (9월 영업월까지 −3%)':''}${VAC?' (방학기간 −1%)':''}${bonR?` (${bonT} 포함)`:''}`],['따즈아 수수료','#7ee2b8',cD,`${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)`],['개인광고자 수수료','#ffb4c8',cA,`${comma(ad)}원 × ${AD_RATE}%`]].concat(LEAD?[['팀장 수수료','#c9b6ff',cT,`팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급`]]:[]);
   $('pHeroV').textContent=PD?comma(tot)+'원':'-';
   if(PD){ const [f,t]=perKey().split('|'); const e=new Date(f); $('pHeroLb').textContent=`${e.getFullYear()}년 ${e.getMonth()+1}월 영업월 예상 급여 (세전 · 기본급 없음)`; $('pHeroS').textContent=`${f} ~ ${t} 매출 기준${VAC?' · 방학기간':''}`; }
   $('pBar').innerHTML=tot>0?IT.filter(x=>x[2]>0).map(x=>`<i style="width:${x[2]/tot*100}%;background:${x[1]}" title="${x[0]} ${comma(x[2])}원"></i>`).join(''):'';
@@ -2796,7 +2797,7 @@ function payCalc(){ const H=myHist(), YM=perYm(), LEAD=H?(PD&&YM>=H.lead):isLead
   const nx=(tbl,won,lab)=>{ let lo=0; for(const [lt,r] of tbl){ if(won<lt*MAN){ const nr=(tbl[tbl.indexOf(tbl.find(x=>x[0]===lt))+1]||[])[1]; if(lt===Infinity||nr==null) return `<div class="pnx"><div class="t">${lab}<span>현재 ${r}% · 최고 구간</span></div><div class="g"><i style="width:100%"></i></div><div class="d">가장 높은 요율 구간입니다.</div></div>`;
         const pct=Math.max(0,Math.min(100,(won-lo*MAN)/((lt-lo)*MAN)*100)); return `<div class="pnx"><div class="t">${lab}<span>현재 ${r}% → 다음 ${nr}%</span></div><div class="g"><i style="width:${pct}%"></i></div><div class="d">${comma(lt)}만원까지 <b>${comma(lt*MAN-won)}원</b> 남음 · 넘으면 요율 <em>${nr}%</em></div></div>`; } lo=lt; } return ''; };
   $('pNext').innerHTML=PD?nx(OFF_R,off,'오프라인 다음 요율까지')+(LEAD?nx(TEAM_R,teamTot,'팀장 다음 요율까지 (팀 순매출)'):''):'';
-  $('pRule').innerHTML='<b>오프라인 (내 순매출)</b>'+rtab(OFF_R,off,'순매출')+'<b>따즈아 (내 오프라인 순매출 기준)</b>'+rtab(DZ_R,off,'오프라인 순매출')+(LEAD?'<b>팀장 (팀 순매출, 따즈아 제외)</b>'+rtab(TEAM_R,teamTot,'팀 순매출'):'')+`<b>개인광고자</b> ${AD_RATE}% 고정`+(VAC?`<br><b>방학기간</b> 오프라인 요율 구간마다 −1%`:'')+(bonR?`<br><b>이 영업월 추가 요율</b> ${bonT} (오프라인 요율에 더함)`:''); }
+  $('pRule').innerHTML='<b>오프라인 (내 순매출)</b>'+rtab(OFF_R,off,'순매출')+'<b>따즈아 (내 오프라인 순매출 기준)</b>'+rtab(DZ_R,off,'오프라인 순매출')+(LEAD?'<b>팀장 (팀 순매출, 따즈아 제외)</b>'+rtab(TEAM_R,teamTot,'팀 순매출'):'')+`<b>개인광고자</b> ${AD_RATE}% 고정`+(OLD?`<br><b>9월 영업월까지</b> 오프라인 요율 구간마다 −3%`:'')+(VAC?`<br><b>방학기간</b> 오프라인 요율 구간마다 −1%`:'')+(bonR?`<br><b>이 영업월 추가 요율</b> ${bonT} (오프라인 요율에 더함)`:''); }
 const pSt=(t,err)=>{$('pStatus').textContent=t;$('pStatus').className='status'+(err?' err':'');};
 async function payPeriods(){ if(PERS.length) return;
   STOP=false; const d=await req('POST','op/sl/sl0a03/periods',{siteCode:'02'}); PERS=(d&&d.list)||[];
