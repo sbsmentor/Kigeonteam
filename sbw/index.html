@@ -2358,7 +2358,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
   const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=callMembers(team?membersOn(d).map(x=>x[0]):[who]);
   const ev=repEvents(d,who),[tot,fix]=expSum(ev);
   if(kind==='am'){
-    L.push(`[${nm} 출근보고] ${md(d)}(${w})`,'');
+    L.push(`[${nm} 출근보고]`,`${md(d)}(${w})`,'');
     if(ps){const rem=Math.max(0,ps.tg-ps.net),days=ps.left+1;L.push('■ 영업월 현황',`목표 ${fmtMan(man(ps.tg))} / 순매출 ${fmtMan(man(ps.net))} (${ps.tg?(ps.net/ps.tg*100).toFixed(1):'0'}%)`,`마감 D-${days} · 남은 ${fmtMan(man(rem))} → 하루 필요 ${fmtMan(man(rem/days))}`,'')}
     L.push('■ 금일 예정 (추가·상담·회수)');ev.length?ev.forEach(([,e])=>L.push(expLine(e))):L.push('없음');
     L.push(`총 가망 ${fmtMan(tot)} / 확정 ${fmtMan(fix)}`,'');
@@ -2542,7 +2542,7 @@ async function blogFetch(key,url){if(!blogApi)return;const dr=virDrafts[key];if(
     if(curPage==='daily'&&repTab==='viral'){if(!repTyping())route();else if(window.virRefresh)virRefresh()}}catch(e){}}
 // 저장된 보고 글을 읽기 쉽게: 핵심 숫자 칩 + 항목별 칸 + 일정 줄 정리 (글을 고쳤어도 읽을 수 있는 만큼만)
 function repView(text,kind,who){
-  const lines=String(text).replace(/^\[[^\]]*\][^\n]*\n+/,'').split('\n');
+  const lines=String(text).replace(/^\[[^\]]*\][^\n]*\n+(\d{1,2}\/\d{1,2}\([^)\n]*\)[^\n]*\n+)?/,'').split('\n');
   const g=(re,i=1)=>{const m=text.match(re);return m?m[i]:null};
   const chips=[];
   if(kind==='am'){const r=g(/순매출 [\d,]+ \(([\d.]+)%\)/),need=g(/하루 필요 ([\d,]+)/),ex=text.match(/총 가망 ([\d,]+) \/ 확정 ([\d,]+)/),mk=g(/상담확보 (\d+)/);
