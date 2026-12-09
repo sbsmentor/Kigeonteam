@@ -321,6 +321,18 @@ function remind_(tk, today, nowM, cal, members, push, sent, mark, admins) {
   }
   return n;
 }
+// 시험용: 알림 없이 지난주 요약·내일 리마인드 미발송 목록만 미리 보기 (편집기에서 직접 실행)
+function previewRemind() {
+  var tk = ScriptApp.getOAuthToken(), today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), out = [];
+  [['team5'], ['sbw']].forEach(function (r) { FB = 'https://kigeonteam-default-rtdb.firebaseio.com/' + r[0];
+    var members = fbGet_('/members', tk) || {}, admins = Object.keys(members).filter(function (id) { var m = members[id] || {}; return m.active !== false && ['원장', '부장', '팀장'].indexOf(m.role) >= 0; });
+    var active = Object.keys(members).filter(function (id) { var m = members[id] || {}; return (!m.joined || m.joined <= today) && (m.left ? today <= m.left : m.active !== false); });
+    var mon = ymdAdd_(today, -((+Utilities.formatDate(new Date(), 'Asia/Seoul', 'u')) - 1)), wk = weekly_(tk, ymdAdd_(mon, -7), ymdAdd_(mon, -1), members, active, admins);
+    var tm = ymdAdd_(today, 1), tcal = calFor_(tm, tk), L = [];
+    Object.keys(tcal).forEach(function (id) { var e = tcal[id] || {}; if (e.date !== tm || e.done || e.rmd || e.cs || ['상담', '재상담'].indexOf(e.type) < 0) return; L.push(((members[e.owner] || {}).name || '') + ' ' + (e.time || '') + ' ' + (e.name || '')); });
+    out.push('[' + r[0] + '] ' + (wk ? wk.title + '\n' + wk.body : '요약 없음') + '\n내일 리마인드 안 보냄: ' + (L.join(' / ') || '없음')); });
+  FB = 'https://kigeonteam-default-rtdb.firebaseio.com/team5'; console.log(out.join('\n\n')); return out;
+}
 function ymdAdd_(d, k) { var t = new Date(d + 'T12:00:00+09:00'); t.setDate(t.getDate() + k); return Utilities.formatDate(t, 'Asia/Seoul', 'yyyy-MM-dd'); }
 var CAL_C_ = {};
 function calOfPid_(pid, tk) { if (!CAL_C_[FB + pid]) CAL_C_[FB + pid] = fbGet_('/cal/' + pid, tk) || {}; return CAL_C_[FB + pid]; }
