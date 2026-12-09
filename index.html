@@ -227,6 +227,8 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .gd-ims{display:flex;gap:10px;flex-wrap:wrap;flex:0 0 auto;max-width:52%}.gd-im{margin:0;width:200px}.gd-im img{width:100%;border:1px solid var(--line,#e5e8eb);border-radius:12px;cursor:zoom-in;display:block}.gd-im figcaption{font-size:12px;color:#8b95a1;margin-top:4px;text-align:center}
 .gd-tb{width:100%;border-collapse:collapse;font-size:13.5px}.gd-tb th,.gd-tb td{border-bottom:1px solid #eef0f3;padding:8px 6px;text-align:left;vertical-align:top}.gd-tb th{color:#6b7684;font-size:12.5px}
 @media (max-width:820px){.gd-b{flex-direction:column}.gd-ims{max-width:none;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.gd-im{flex:0 0 62%;width:auto}}
+.wk{margin-top:14px}.wk h3{font-size:16px;margin:0 0 10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.wk h3 .muted{font-size:12.5px;font-weight:500}.wk-t{width:100%;border-collapse:collapse;font-size:13.5px}.wk-t th{color:#8b95a1;font-size:12px;font-weight:600;text-align:right;padding:4px 6px}.wk-t td{text-align:right;padding:7px 6px;border-top:1px solid #eef0f3}.wk-t td:first-child,.wk-t th:first-child{text-align:left}.wk-t td.bad{color:#e5484d;font-weight:700}
+.cl-s{flex:none;font-size:12px;font-weight:700;color:#1b64da;background:#e8f3ff;border-radius:999px;padding:6px 10px;text-decoration:none}
 .cslk{background:#e9f9f1;color:#0f7a52;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
 .cl{margin-top:14px}.cl h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 10px}.cl h3 em{font-style:normal;background:#e8f3ff;color:#1b64da;border-radius:999px;padding:1px 9px;font-size:13px}.cl h3 .muted{margin-left:auto;font-size:12px;font-weight:500}
 .cl-l{display:flex;flex-direction:column;max-height:420px;overflow:auto}.cl-r{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line,#eef0f3)}.cl-r:first-child{border-top:0}
@@ -1458,7 +1460,7 @@ function callCard(t,ev,saved,due){relayListen();const L=callItems(t,ev,saved,due
   const RL=((S.relay||{})[me])||{},jobOf=x=>{if(!x.db)return null;let j=null;for(const v of Object.values(RL))if(v&&v.inq===x.db.no&&v.d===t&&(!j||v.at>j.at))j=v;return j};
   const row=x=>{const r=R0[x.k],h=telHref(x.p),ask=!r&&CALL_PEND===x.k,jb=jobOf(x);
     return `<div class="cl-r${r?' done':''}${ask?' ask':''}"><b class="cl-t">${esc(x.tm||'—')}</b><div class="cl-m"><span><i>${esc(x.n||'(이름 없음)')}</i>${x.s?` · ${esc(x.s)}`:''}</span><em>${esc(x.tag)}${r?` · ${r.r==='통화'?'✓ 통화함':'부재'}`:''}${jb?` · <b class="rl-${jb.st}">${jb.st==='ok'?'인트라넷 기록됨':jb.st==='err'?'인트라넷 실패: '+esc(jb.err||''):'회사 PC로 보내는 중'}</b>`:''}</em></div>${x.db?`<button class="cl-w" data-clw="${esc(x.db.no)}" title="인트라넷에 기록">✎</button>`:''}
-      ${ask?`<div class="cl-a"><button class="btn sm" data-clr="통화" data-k="${esc(x.k)}">통화함</button><button class="btn ghost sm" data-clr="부재" data-k="${esc(x.k)}">부재</button></div>`:r?`<button class="cl-u" data-clu="${esc(x.k)}" title="되돌리기">↺</button>`:h?`<a class="cl-c" href="${h}" data-clk="${esc(x.k)}" aria-label="전화">📞</a>`:'<span class="cl-c off" title="번호 없음">—</span>'}</div>`};
+      ${ask?`<div class="cl-a"><button class="btn sm" data-clr="통화" data-k="${esc(x.k)}">통화함</button><button class="btn ghost sm" data-clr="부재" data-k="${esc(x.k)}">부재</button></div>`:r?`<button class="cl-u" data-clu="${esc(x.k)}" title="되돌리기">↺</button>`:h?`<a class="cl-s" href="${h.replace('tel:','sms:')}">문자</a><a class="cl-c" href="${h}" data-clk="${esc(x.k)}" aria-label="전화">📞</a>`:'<span class="cl-c off" title="번호 없음">—</span>'}</div>`};
   CALL_DB={};L.forEach(x=>{if(x.db)CALL_DB[x.db.no]=x});
   return `<div class="card cl"><h3>오늘 전화할 사람 <em>${left.length}</em><span class="muted">${done.length?`완료 ${done.length}`:'📞 누르면 바로 전화'}</span></h3><div class="cl-l">${left.map(row).join('')}${done.map(row).join('')}</div></div>`}
 function bindCall(v){const t=todayStr();
@@ -1543,6 +1545,21 @@ async function relayRun(){const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.read
       }catch(e){await R(`relay/${me}/${k}`).update({st:'err',err:String(e.message||e).slice(0,120),doneAt:Date.now()})}}
   }catch(e){}finally{RL_BUSY=0}}
 setInterval(relayRun,60000);window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(relayRun,5000)});
+// ══ 지난주 요약 (홈 카드) — 월요일 알림과 같은 기준: 상담(방문)·등록(상담 완납·COD)·추가·총매출(신규+추가+회수)·출근보고 누락(평일·휴무 제외) ══
+function weekStats(t){const mon=addD(t,-((dowOf(t)+6)%7)-7),sun=addD(mon,6),days=[];for(let d=mon;d<=sun;d=addD(d,1))days.push(d);
+  Object.keys(S.periods||{}).forEach(pid=>{const p=S.periods[pid];if(p&&p.start<=sun&&mon<=p.end)ensureCal(pid)});days.forEach(ensureDaily);
+  const mem=membersOn(sun),st={};mem.forEach(([id])=>st[id]={c:0,r:0,a:0,m:0,miss:0});
+  for(const k in S.cal)for(const id in (S.cal[k]||{})){const e=S.cal[k][id]||{},c=e.cs||{},s=st[e.owner];if(!s||!e.date||e.date<mon||e.date>sun)continue;
+    if((e.type==='상담'||e.type==='재상담')&&c.visit==='방문')s.c++;
+    if(c.result==='완납'||c.result==='COD'){if(e.type==='추가')s.a++;else if(e.type==='상담'||e.type==='재상담')s.r++}}
+  mem.forEach(([id])=>{days.forEach(d=>{const x=dayMoney(d,id);st[id].m+=(x.nw||0)+(x.ad||0)+(x.col||0)})});
+  days.forEach(d=>{const w=dowOf(d);if(w===0||w===6)return;const dy=(S.daily||{})[d]||{};if(!Object.values(dy).some(v=>((v||{}).rep||{}).am))return;
+    mem.forEach(([id,m])=>{if(isAdmin(id)||(m.joined&&m.joined>d)||offOf(d,id))return;if(!((dy[id]||{}).rep||{}).am)st[id].miss++})});
+  return {mon,sun,mem,st}}
+function weekCard(t){const W=weekStats(t),adm=amAdmin(),rows=W.mem.filter(([id])=>adm||id===me);if(!rows.length)return '';
+  const tot=rows.reduce((a,[id])=>a+W.st[id].m,0),md2=x=>`${+x.slice(5,7)}/${+x.slice(8)}`;
+  return `<div class="card wk"><h3>지난주 요약 <span class="muted">${md2(W.mon)}~${md2(W.sun)} · 총매출 ${fmtMan(man(tot))}만</span></h3>
+    <table class="wk-t"><tr><th></th><th>상담</th><th>등록</th><th>추가</th><th>총매출</th>${adm?'<th>보고 누락</th>':''}</tr>${rows.map(([id,m])=>{const s=W.st[id];return `<tr><td><b>${esc(m.name)}</b></td><td>${s.c}</td><td>${s.r}</td><td>${s.a}</td><td>${fmtMan(man(s.m))}만</td>${adm?`<td class="${s.miss?'bad':''}">${isAdmin(id)?'—':s.miss+'회'}</td>`:''}</tr>`}).join('')}</table></div>`}
 RENDER.home=function(v){
   const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);ensureDaily(addD(t,-1));if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
   const due=hmDue(t);if(due){const H0=((((S.daily||{})[t]||{})[me]||{}).hm||{});if(H0.due!==due.n||(due.L&&JSON.stringify(H0.dueL||[])!==JSON.stringify(due.L)))try{R(`daily/${t}/${me}/hm`).update({due:due.n,dueL:due.L||null}).catch(()=>{})}catch(_){}}
@@ -1576,6 +1593,7 @@ RENDER.home=function(v){
       :`<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>`}
     </div>
     ${callCard(t,ev,savedHm,due)}
+    ${weekCard(t)}
     <div class="hm-r2">
       <div class="card hm-ev"><h3>오늘 일정 <span class="muted">누르면 열림</span></h3>${ev.length?ev.map(([eid,e,ep])=>{const c=ETYPES[e.type]||ETYPES['교육']||['#f2f4f6','#4e5968'];return `<div class="hm-e${e.done?' done':''}" data-hev="${eid}" data-hpid="${ep}" style="--c:${c[1]}"><b>${esc(e.time||'미정')}</b><span class="tg" style="background:${c[0]};color:${c[1]}">${esc(e.type||'')}</span><span class="nm">${esc(e.name||'')}</span>${e.memo?`<span class="mm">${esc(e.memo)}</span>`:''}${e.done?'<span class="dn">완료</span>':''}</div>`}).join(''):'<div class="hm-empty">오늘 잡힌 일정이 없습니다.<br><b>지금 전화 돌려서 하나 만들자.</b></div>'}</div>
       <div class="hm-side">
