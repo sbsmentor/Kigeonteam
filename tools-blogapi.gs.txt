@@ -237,7 +237,14 @@ function pushQ_() {
     return 'sent ' + n;
   } finally { lock.releaseLock(); }
 }
+// 5팀(team5)과 손병운(sbw) 사이트 둘 다 알림: 경로·주소만 바꿔 같은 처리
 function pushTick() {
+  var base = 'https://kigeonteam-default-rtdb.firebaseio.com', site0 = 'https://sbsmentor.github.io/Kigeonteam/', out = [];
+  [['team5', site0], ['sbw', site0 + 'sbw/']].forEach(function (r) { FB = base + '/' + r[0]; SITE = r[1];
+    try { out.push(r[0] + ' ' + pushTickRoot_()); } catch (e) { console.log('pushTick ' + r[0] + ' ' + e); } });
+  FB = base + '/team5'; SITE = site0; return out.join(' / ');
+}
+function pushTickRoot_() {
   try { pushQ_(); } catch (e) { console.log('pushQ ' + e); }
   var tk = ScriptApp.getOAuthToken(), now = new Date();
   var today = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd'), nowM = +Utilities.formatDate(now, 'Asia/Seoul', 'H') * 60 + +Utilities.formatDate(now, 'Asia/Seoul', 'm');
