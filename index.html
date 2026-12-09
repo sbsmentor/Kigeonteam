@@ -2208,6 +2208,19 @@ function kdMsg(r){if(!r)return '';if(r.state==='sent')return r.sent?` · 업무�
 function kdAfter(r){if(r&&r.state==='queued'){if(!$('modal').classList.contains('hidden'))return;
   openModal(`<h3>업무도우미 로그인이 필요합니다</h3><p style="font-size:14px;line-height:1.7;color:var(--sub2);margin:10px 0">업무도우미 로그인이 풀려 있어서 바이럴 <b>${r.n}건</b>을 이 PC에 모아 두었습니다.<br>업무도우미에 로그인하는 순간 자동으로 '마케팅 활동'에 올라갑니다. (로그인은 12시간 유지)</p><div class="row-actions"><a class="btn" href="${KD_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center" id="kdGo">업무도우미 열어서 로그인</a><button class="btn ghost" id="mCancel">나중에</button></div>`);
   $('mCancel').onclick=closeModal;$('kdGo').onclick=()=>setTimeout(closeModal,300)}}
+// 사이트를 열어 두기만 해도: 최근 7일 내 바이럴 중 업무도우미에 아직 안 보낸 것을 자동으로 보냄 (열 때 + 10분마다)
+// → 팀장이 팀 전체를 불러와도, 팀원 PC에서 사이트가 열리면 팀원 본인 계정으로 올라감
+let kdAutoIng=false;
+async function kdAuto(){const ds=document.documentElement.dataset;if(kdAutoIng||!me||!db||!ds.kgwExt||verLow(ds.kgwExtVer||'0','2.4'))return;kdAutoIng=true;let sent=0,queued=0;
+  try{for(let i=0;i<7;i++){const d=addD(todayStr(),-i);let x=null;try{x=(await R(`daily/${d}/${me}/vir`).once('value')).val()}catch(e){}
+      if(!x)continue;S.daily=S.daily||{};S.daily[d]=S.daily[d]||{};S.daily[d][me]=Object.assign({},S.daily[d][me],{vir:x});
+      const sig=[...(x.blog||[]).map(o=>o&&o.url),...(x.sns||[]),...(x.kin||[])].filter(Boolean).sort().join(' '),k='kdDone_'+me+'_'+d;
+      let old='';try{old=localStorage.getItem(k)||''}catch(e){}if(!sig||sig===old)continue;
+      const r=await kdPush(d,me);if(!r)continue;if(r.state==='sent'){sent+=r.sent||0}else if(r.state==='queued'){queued=Math.max(queued,r.n||0)}else continue;
+      try{localStorage.setItem(k,sig)}catch(e){}}
+    if(sent)toast(`바이럴 ${sent}건을 업무도우미에 자동으로 올렸습니다.`);else if(queued)toast('업무도우미 로그인이 풀려 있어 바이럴을 모아 두었습니다. 업무도우미에 로그인하면 자동으로 올라갑니다.')}
+  finally{kdAutoIng=false}}
+setTimeout(kdAuto,8000);setInterval(kdAuto,10*60000);
 let virLoading=null;
 async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.K});
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
