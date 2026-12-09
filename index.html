@@ -747,6 +747,7 @@ const authPw=pw=>'k5:'+pw;   // Firebase 인증은 6자 이상이 필요해서 �
 let db=null,auth=null;
 try{firebase.initializeApp(firebaseConfig);db=firebase.database();auth=firebase.auth();}catch(e){console.error(e)}
 const R=p=>db.ref(ROOT+'/'+p);
+const RQ=p=>db.ref('rq/'+ROOT+'/'+me+'/'+p);   // 본인만 읽고 쓰는 칸 (회사 PC 중계 요청·응답) — 규칙: rq/{사이트}/{팀원}
 
 // ── 기본값 (해당 경로가 비어 있을 때 한 번만 저장) ──
 const DEFAULT_PERIODS={
@@ -1454,7 +1455,7 @@ function callItems(t,ev,saved,due){const L=[];
   const seen=new Set();return L.filter(x=>{const id=x.n+'|'+String(x.p).replace(/\D/g,'');if(x.n&&seen.has(id))return false;seen.add(id);return true})
     .sort((a,b)=>(a.tm||'99:99').localeCompare(b.tm||'99:99'))}
 let RL_ON=null;function relayListen(){if(!me||RL_ON===me)return;RL_ON=me;S.relay={};S.relayAlive={};
-  R('relay/'+me).on('value',x=>{S.relay[me]=x.val()||{};if(curPage==='home')rerender()},()=>{});R('relayAlive/'+me).on('value',x=>{S.relayAlive[me]=x.val()||0},()=>{})}
+  RQ('relay').on('value',x=>{S.relay[me]=x.val()||{};if(curPage==='home')rerender()},()=>{});R('relayAlive/'+me).on('value',x=>{S.relayAlive[me]=x.val()||0},()=>{})}
 function callCard(t,ev,saved,due){relayListen();const L=callItems(t,ev,saved,due);if(!L.length)return '';
   const R0=((((S.daily||{})[t]||{})[me]||{}).call)||{},left=L.filter(x=>!R0[x.k]),done=L.filter(x=>R0[x.k]);
   const RL=((S.relay||{})[me])||{},jobOf=x=>{if(!x.db)return null;let j=null;for(const v of Object.values(RL))if(v&&v.inq===x.db.no&&v.d===t&&(!j||v.at>j.at))j=v;return j};
@@ -1490,7 +1491,7 @@ function relayForm(x){if(!x||!x.db)return;const t=todayStr(),al=relayAliveTxt();
     if(!date)return $('rlErr').textContent='다음컨택일을 넣어 주세요.';if(tm===null)return $('rlErr').textContent='시간은 14:00처럼 넣어 주세요.';
     if(code==='11'&&!tm)return $('rlErr').textContent='상담예정은 시간이 필요합니다.';if(!tx)return $('rlErr').textContent='컨택내용을 적어 주세요.';
     const job={at:Date.now(),d:t,st:'wait',inq:x.db.no,a:x.db.a||'1',sc:x.db.sc||'02',pl:x.db.pl||'6',name:x.n,code,res:(RL_RES.find(r=>r[1]===code)||[''])[0],date,tm:tm||'',tx};
-    try{await R('relay/'+me).push(job);closeModal();toast(al.ok?'회사 PC로 보냈습니다. 1분 안에 인트라넷에 저장됩니다.':'보냈습니다. 회사 PC가 켜지면 인트라넷에 저장됩니다.')}catch(e){$('rlErr').textContent='보내지 못했습니다: '+e.message}}}
+    try{await RQ('relay').push(job);closeModal();toast(al.ok?'회사 PC로 보냈습니다. 1분 안에 인트라넷에 저장됩니다.':'보냈습니다. 회사 PC가 켜지면 인트라넷에 저장됩니다.')}catch(e){$('rlErr').textContent='보내지 못했습니다: '+e.message}}}
 // 회사 PC 쪽: 연결돼 있으면 1분마다 '살아 있음' 표시 + 쌓인 요청 처리
 let RL_BUSY=0,RL_SELF=0,RL_USER_PUT='',RL_DEV='';try{RL_DEV=localStorage.getItem('kg_dev')||'';if(!RL_DEV){RL_DEV=Math.random().toString(36).slice(2,10);localStorage.setItem('kg_dev',RL_DEV)}}catch(_){RL_DEV='x'+Math.random()}
 // ── 실시간 중계: 휴대폰·집의 인트라넷 요청을 kgq/{나} 에 넣으면, 인트라넷에 연결된 '내' 회사 PC 창이 대신 요청하고 kgr/{나} 에 답을 넣음 ──
@@ -1498,7 +1499,7 @@ async function relayFetch(url,opt){opt=opt||{};const tag=x=>Object.prototype.toS
   Object.entries(opt.headers||{}).forEach(([k,v])=>{if(v!=null)o.h[String(k).replace(/[.#$\/\[\]]/g,'_')]=String(v)});
   if(tag(opt.body)==='[object FormData]'){o.fd=[];for(const [k,v] of opt.body.entries()){if(v&&typeof v==='object'&&typeof v.text==='function')o.fd.push({k,blob:1,text:await v.text(),type:v.type||'',name:v.name||'file'});else o.fd.push({k,v:String(v)})}}
   else if(opt.body!=null)o.b=String(opt.body);
-  const ref=R('kgq/'+me).push(),rr=R('kgr/'+me+'/'+ref.key);
+  const ref=RQ('kgq').push(),rr=RQ('kgr/'+ref.key);
   return new Promise((res,rej)=>{let done=0;const fin=()=>{done=1;clearTimeout(to);rr.off()};
     const to=setTimeout(()=>{if(done)return;fin();ref.remove().catch(()=>{});rej(new Error('회사 PC가 응답하지 않습니다 (PC가 꺼졌거나 인트라넷 창이 닫혔을 수 있음)'))},90000);
     rr.on('value',sn=>{const v=sn.val();if(!v||done)return;fin();rr.remove().catch(()=>{});
@@ -1507,15 +1508,15 @@ async function relayFetch(url,opt){opt=opt||{};const tag=x=>Object.prototype.toS
     ref.set({at:Date.now(),url:String(url),o}).catch(e=>{if(done)return;fin();rej(new Error('회사 PC로 보내지 못했습니다: '+e.message))})})}
 let KQ_ON=null;
 function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)return;if(!relayMeOk().ok)return;KQ_ON=me;
-  R('kgq/'+me).on('child_added',async sn=>{const k=sn.key,q=sn.val(),K=window.KGW;if(!q||!q.o||!K.ready||KGR()||!relayMeOk().ok)return;
-    if(Date.now()-(q.at||0)>95000){R(`kgq/${me}/${k}`).remove().catch(()=>{});return}
-    const tr=await R(`kgq/${me}/${k}/st`).transaction(v=>v?undefined:'run');if(!tr.committed)return;
+  RQ('kgq').on('child_added',async sn=>{const k=sn.key,q=sn.val(),K=window.KGW;if(!q||!q.o||!K.ready||KGR()||!relayMeOk().ok)return;
+    if(Date.now()-(q.at||0)>95000){RQ(`kgq/${k}`).remove().catch(()=>{});return}
+    const tr=await RQ(`kgq/${k}/st`).transaction(v=>v?undefined:'run');if(!tr.committed)return;
     let out;try{if(!/^\/api\//.test(String(q.url)))throw new Error('허용되지 않은 주소');
       const o={method:q.o.m||'GET',headers:q.o.h||{}};
       if(q.o.fd){const fd=new FormData();q.o.fd.forEach(x=>x.blob?fd.append(x.k,new Blob([x.text||''],{type:x.type||''}),x.name||'file'):fd.append(x.k,x.v==null?'':x.v));o.body=fd}else if(q.o.b!=null)o.body=q.o.b;
       const r=await K._fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음'}
     catch(e){out={status:0,err:String(e.message||e).slice(0,200),at:Date.now()}}
-    try{await R(`kgr/${me}/${k}`).set(out)}catch(_){}R(`kgq/${me}/${k}`).remove().catch(()=>{})})}
+    try{await RQ(`kgr/${k}`).set(out)}catch(_){}RQ(`kgq/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
 let RLM_ON=null,RLM_A=0,RLM_U='',RLM_D='',RLM_DL=0;
 function rlModeTick(){const K=window.KGW;if(!me||!K)return;
@@ -1529,20 +1530,20 @@ setInterval(rlModeTick,15000);setTimeout(rlModeTick,1500);setTimeout(rlModeTick,
 function relayMeOk(){try{const u=JSON.parse(window.KGW.user()||'{}');return {ok:!!u.name&&hmNm(u.name)===hmNm((S.members[me]||{}).name),no:String(u.employeeNo||''),nm:u.name||''}}catch(e){return {ok:false}}}
 async function relayRun(){const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
   try{RL_SELF=Date.now();R('relayAlive/'+me).set(Date.now()).catch(()=>{});R('relayDev/'+me).set(RL_DEV).catch(()=>{});if(K._user&&K._user!==RL_USER_PUT){RL_USER_PUT=K._user;R('relayUser/'+me).set(K._user).catch(()=>{})}kqListen();
-    const all=(await R('relay/'+me).get()).val()||{};
+    const all=(await RQ('relay').get()).val()||{};
     for(const [k,j] of Object.entries(all)){if(!j)continue;
-      if(j.st!=='wait'){if(Date.now()-(j.at||0)>7*864e5)R(`relay/${me}/${k}`).remove().catch(()=>{});continue}
+      if(j.st!=='wait'){if(Date.now()-(j.at||0)>7*864e5)RQ(`relay/${k}`).remove().catch(()=>{});continue}
       // 먼저 잡기 (창이 두 개 열려 있어도 한 번만 저장)
-      const tr=await R(`relay/${me}/${k}/st`).transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)continue;
+      const tr=await RQ(`relay/${k}/st`).transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)continue;
       try{const x={inquiry_no:+j.inq,asis_db_no:+j.a||1,site_code:j.sc||'02',place_no:+j.pl||6};
         const cnt=async()=>{const d=await intraPost('st/a02/search/getInqDbDtlInfo',x);const ri=(d&&d.resultInfo)||{},r1=Array.isArray(ri.result01)?ri.result01[0]:ri.result01;if(!r1)throw new Error('인트라넷에서 이 DB를 찾지 못함 (저장 안 함)');return (ri.result02||[]).length};
         const before=await cnt();
         const body={...x,counsel_result:j.code,result_memo:j.tm||'',reservation_datetime:j.date+' '+(j.tm?j.tm+':00':'00:00:00'),memo_write_datetime:j.date,counsel_hour_minute:j.tm?j.tm.replace(':',''):null,counsel_content:'',counsel_memo:j.tx,mentor_no:who.no,reg_emp_no:who.no,mod_emp_no:who.no};
         const d=await intraPost('st/a02/save/setInqDbConsOnlyInfo',body);if(d&&d.status&&d.status!=='OK')throw new Error(d.msg||'저장 실패');
         const after=await cnt();if(after<before+1)throw new Error('저장 후 인트라넷에서 확인되지 않음');
-        await R(`relay/${me}/${k}`).update({st:'ok',doneAt:Date.now(),by:who.nm});
+        await RQ(`relay/${k}`).update({st:'ok',doneAt:Date.now(),by:who.nm});
         try{jlAuto&&delete JL[String(j.inq)]}catch(_){}
-      }catch(e){await R(`relay/${me}/${k}`).update({st:'err',err:String(e.message||e).slice(0,120),doneAt:Date.now()})}}
+      }catch(e){await RQ(`relay/${k}`).update({st:'err',err:String(e.message||e).slice(0,120),doneAt:Date.now()})}}
   }catch(e){}finally{RL_BUSY=0}}
 setInterval(relayRun,60000);window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(relayRun,5000)});
 // ══ 지난주 요약 (홈 카드) — 월요일 알림과 같은 기준: 상담(방문)·등록(상담 완납·COD)·추가·총매출(신규+추가+회수)·출근보고 누락(평일·휴무 제외) ══
