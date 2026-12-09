@@ -1969,19 +1969,20 @@ function openQuick(date){
   mountOff($('qDate'),$('qOff'),me,true);   // 일정 추가 창에서는 '휴무' 버튼 하나, 누르면 펼침
   const rows=()=>[...box.querySelectorAll('.qrow')];
   const parse=()=>rows().map((r,i)=>[i+1,r.querySelector('.qline').value,r.querySelector('.qphone'),r]).filter(([,l])=>l.trim()).map(([n,l,ph,r])=>{const q=parseQuick(l);if(!q.err&&CS_TYPES[q.type])q.phone=fmtPhone(ph.value);
-    if(!q.err&&q.type==='환불'){const a=toNum(r.querySelector('.qamt').value),dd=toNum(r.querySelector('.qded').value);q.ref={paidAmt:a||null,deduct:dd||null,refund:Math.max(0,a-dd)||null,reason:r.querySelector('.qwhy').value.trim()||null}}return [n,q]});
-  const prev=()=>{const P=parse();$('qPrev').innerHTML=P.length?P.map(([n,q])=>q.err?`<div class="qr bad">${n}번째 줄: ${esc(q.err)}</div>`:`<div class="qr"><b>${q.time||'미정'}</b><span>${esc(q.name)}</span>${q.type?`<span class="qt">${esc(q.type)}</span>`:''}${q.phone?`<span>${esc(q.phone)}</span>`:''}${q.memo?`<span class="muted">${esc(q.memo)}</span>`:''}</div>`).join(''):'';$('evErr').textContent=''};
+    if(!q.err&&q.type==='환불'){const a=toNum(r.querySelector('.qamt').value),dd=toNum(r.querySelector('.qded').value);q.ref={paidAmt:a||null,deduct:dd||null,refund:Math.max(0,a-dd)||null,reason:r.querySelector('.qwhy').value.trim()||null}}
+    if(!q.err&&EXPT[q.type]){const amt=toNum(r.querySelector('.qea').value),pv=r.querySelector('.qep').value.trim(),pct=pv===''?null:Math.min(100,toNum(pv));if(amt||pct!=null)q.exp={amt:amt||null,pct}}return [n,q]});
+  const prev=()=>{const P=parse();$('qPrev').innerHTML=P.length?P.map(([n,q])=>q.err?`<div class="qr bad">${n}번째 줄: ${esc(q.err)}</div>`:`<div class="qr"><b>${q.time||'미정'}</b><span>${esc(q.name)}</span>${q.type?`<span class="qt">${esc(q.type)}</span>`:''}${q.phone?`<span>${esc(q.phone)}</span>`:''}${q.exp?`<span class="muted">가망 ${q.exp.amt?fmtMan(q.exp.amt)+'만':''}${q.exp.pct!=null?' '+q.exp.pct+'%':''}</span>`:''}${q.memo?`<span class="muted">${esc(q.memo)}</span>`:''}</div>`).join(''):'';$('evErr').textContent=''};
   let lastAdv=0;
   const addLine=(after)=>{
     const row=document.createElement('div');row.className='qrow';
-    row.innerHTML='<input class="inp qline" autocomplete="off"><input class="inp qphone hidden" placeholder="전화번호" inputmode="tel" autocomplete="off"><div class="qref hidden"><label><span>등록금액</span><input class="inp r money qamt" inputmode="numeric"></label><i>−</i><label><span>공제금</span><input class="inp r money qded" inputmode="numeric"></label><b class="qnet">실 환불 0원</b><label class="w"><span>환불 사유</span><input class="inp qwhy"></label></div>';
+    row.innerHTML='<input class="inp qline" autocomplete="off"><input class="inp qphone hidden" placeholder="전화번호" inputmode="tel" autocomplete="off"><div class="qref hidden"><label><span>등록금액</span><input class="inp r money qamt" inputmode="numeric"></label><i>−</i><label><span>공제금</span><input class="inp r money qded" inputmode="numeric"></label><b class="qnet">실 환불 0원</b><label class="w"><span>환불 사유</span><input class="inp qwhy"></label></div><div class="qref qexp hidden"><label><span>예상금액(만원)</span><input class="inp r qea" inputmode="numeric" placeholder="예: 300"></label><label><span>확률(%)</span><input class="inp r qep" inputmode="numeric" placeholder="예: 70"></label></div>';
     if(after)after.after(row);else box.appendChild(row);
-    const el=row.querySelector('.qline'),ph=row.querySelector('.qphone'),rf=row.querySelector('.qref');phoneInput(ph);moneyInputs(row);
+    const el=row.querySelector('.qline'),ph=row.querySelector('.qphone'),rf=row.querySelector('.qref:not(.qexp)'),qx=row.querySelector('.qexp');phoneInput(ph);moneyInputs(row);
     const net=()=>{const a=toNum(row.querySelector('.qamt').value),dd=toNum(row.querySelector('.qded').value);row.querySelector('.qnet').textContent='실 환불 '+won(Math.max(0,a-dd))+'원'};
-    const showPh=()=>{const q=parseQuick(el.value),ok=q&&!q.err;ph.classList.toggle('hidden',!(ok&&CS_TYPES[q.type]));rf.classList.toggle('hidden',!(ok&&q.type==='환불'))};
+    const showPh=()=>{const q=parseQuick(el.value),ok=q&&!q.err;ph.classList.toggle('hidden',!(ok&&CS_TYPES[q.type]));rf.classList.toggle('hidden',!(ok&&q.type==='환불'));qx.classList.toggle('hidden',!(ok&&EXPT[q.type]))};
     el.oninput=()=>{showPh();prev()};ph.addEventListener('input',prev);rf.querySelectorAll('input').forEach(i=>{i.addEventListener('input',()=>{net();prev()});i.addEventListener('calc',()=>{net();prev()})});
     const next=()=>{const nx=row.nextElementSibling;if(nx&&!nx.querySelector('.qline').value.trim()){nx.querySelector('.qline').focus();return}addLine(row).focus()};
-    const chain=()=>[el,ph,...rf.querySelectorAll('input')].filter(i=>!i.classList.contains('hidden')&&!i.closest('.hidden'));
+    const chain=()=>[el,ph,...rf.querySelectorAll('input'),...qx.querySelectorAll('input')].filter(i=>!i.classList.contains('hidden')&&!i.closest('.hidden'));
     const adv=(from)=>{if(!el.value.trim())return;showPh();const c=chain(),k=c.indexOf(from||el);if(k>=0&&c[k+1]){c[k+1].focus();return}next()};
     const keys=(ev,isPh)=>{
       // 한글 입력 중 엔터: 글자 확정이 끝난 뒤 다음 칸으로 (윈도우·맥 모두 한 번만 넘어가게)
@@ -1991,7 +1992,7 @@ function openQuick(date){
       else if(ev.key==='Backspace'&&!isPh&&!el.value&&rows().length>1){ev.preventDefault();const pv=row.previousElementSibling||row.nextElementSibling;row.remove();pv.querySelector('.qline').focus();prev()}
       else if(ev.key==='ArrowDown'&&row.nextElementSibling){ev.preventDefault();row.nextElementSibling.querySelector('.qline').focus()}
       else if(ev.key==='ArrowUp'&&row.previousElementSibling){ev.preventDefault();row.previousElementSibling.querySelector('.qline').focus()}};
-    el.onkeydown=ev=>keys(ev,false);ph.onkeydown=ev=>keys(ev,true);rf.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>keys(ev,true));
+    el.onkeydown=ev=>keys(ev,false);ph.onkeydown=ev=>keys(ev,true);rf.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>keys(ev,true));qx.querySelectorAll('input').forEach(i=>{i.onkeydown=ev=>keys(ev,true);i.addEventListener('input',prev)});
     return el};
   addLine().focus();
   $('mCancel').onclick=closeModal;
@@ -2002,7 +2003,7 @@ function openQuick(date){
     if(!P.length){$('evErr').textContent='일정을 한 줄 이상 써 주세요.';return}
     const bad=P.find(([,q])=>q.err);if(bad){$('evErr').textContent=bad[0]+'번째 줄: '+bad[1].err;return}
     const u={},now=Date.now();P.forEach(([,q],i)=>{const o={date:d,time:q.time,type:q.type,name:q.name,memo:q.memo,owner:me,updatedAt:now+i};if(q.phone)o.phone=q.phone;
-      if(q.ref){const c={};for(const k in q.ref)if(q.ref[k]!=null)c[k]=q.ref[k];if(Object.keys(c).length)o.cs=c}u[`cal/${np}/${R('cal/'+np).push().key}`]=o});
+      if(q.ref){const c={};for(const k in q.ref)if(q.ref[k]!=null)c[k]=q.ref[k];if(Object.keys(c).length)o.cs=c}if(q.exp){o.exp={amt:q.exp.amt,pct:q.exp.pct};if(o.exp.amt==null)delete o.exp.amt;if(o.exp.pct==null)delete o.exp.pct}u[`cal/${np}/${R('cal/'+np).push().key}`]=o});
     try{await db.ref(ROOT).update(u);ensureCal(np);closeModal();toast(P.length+'건 저장했습니다.');notifyNewEv(Object.entries(u).map(([k,o])=>({...o,_go:k.slice(4)})))}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
 }
@@ -2067,6 +2068,7 @@ function openEventEdit(id,date,pid){
     <label>시간 (24시간 · 14:00처럼 입력, 비우면 시간 미정)</label><input class="inp" id="eTime" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(e.time||'')}">
     <label>종류</label><input class="inp" id="eType" autocomplete="off" value="${esc(e.type||'')}">
     <div id="ePhWrap" class="${CS_TYPES[e.type]||e.type==='면접'?'':'hidden'}"><label>전화번호</label><input class="inp" id="ePhone" inputmode="tel" value="${esc(e.phone||'')}"></div>
+    <div id="eExWrap" class="${EXPT[e.type]?'':'hidden'}"><label>예상금액 · 확률 <span class="muted">출근보고 가망과 같은 값 · 100%면 확정</span></label><div style="display:flex;gap:6px;align-items:center"><input class="inp r" id="eExAmt" inputmode="numeric" placeholder="예: 300" style="max-width:130px" value="${(e.exp||{}).amt!=null?esc(String(e.exp.amt)):''}"><span class="muted">만원</span><input class="inp r" id="eExPct" inputmode="numeric" placeholder="예: 70" style="max-width:90px" value="${(e.exp||{}).pct!=null?esc(String(e.exp.pct)):''}"><span class="muted">%</span></div></div>
     <div id="eRfWrap" class="${e.type==='환불'?'':'hidden'}"><label>등록금액 − 공제금 = <b id="eRfNet">실 환불 ${won((e.cs||{}).refund||0)}원</b></label>
       <div style="display:flex;gap:6px"><input class="inp r money" id="eRfAmt" placeholder="등록금액" inputmode="numeric" value="${(e.cs||{}).paidAmt?won(e.cs.paidAmt):''}"><input class="inp r money" id="eRfDed" placeholder="공제금" inputmode="numeric" value="${(e.cs||{}).deduct?won(e.cs.deduct):''}"></div>
       <label>환불 사유</label><input class="inp" id="eRfWhy" value="${esc((e.cs||{}).reason||'')}"></div>
@@ -2085,7 +2087,7 @@ function openEventEdit(id,date,pid){
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   phoneInput($('ePhone'));moneyInputs($('modalBox'));
   if($('eIvSt')){if($('eType').value.trim()==='면접')ivCheckUI();['eNm','eDate','ePhone'].forEach(k=>$(k)&&$(k).addEventListener('change',()=>{if($('eType').value.trim()==='면접')ivCheckUI()}))}
-  $('eType').addEventListener('input',()=>{const t=$('eType').value.trim();if(t==='면접')ivCheckUI();$('ePhWrap').classList.toggle('hidden',!CS_TYPES[t]&&t!=='면접');$('eRfWrap').classList.toggle('hidden',t!=='환불');$('eIvWrap').classList.toggle('hidden',t!=='면접')});
+  $('eType').addEventListener('input',()=>{const t=$('eType').value.trim();if(t==='면접')ivCheckUI();$('ePhWrap').classList.toggle('hidden',!CS_TYPES[t]&&t!=='면접');$('eRfWrap').classList.toggle('hidden',t!=='환불');$('eExWrap').classList.toggle('hidden',!EXPT[t]);$('eIvWrap').classList.toggle('hidden',t!=='면접')});
   const rfNet=()=>{$('eRfNet').textContent='실 환불 '+won(Math.max(0,toNum($('eRfAmt').value)-toNum($('eRfDed').value)))+'원'};['eRfAmt','eRfDed'].forEach(k=>{$(k).addEventListener('input',rfNet);$(k).addEventListener('calc',rfNet)});
   $('mCancel').onclick=closeModal;
   if($('evDone'))$('evDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}};
@@ -2100,6 +2102,7 @@ function openEventEdit(id,date,pid){
     if(e.done){data.done=true;data.doneAt=e.doneAt||Date.now()}
     if(data.type==='환불'){const a=toNum($('eRfAmt').value),dd=toNum($('eRfDed').value),why=$('eRfWhy').value.trim();
       const c=Object.assign({},e.cs||{},{paidAmt:a||null,deduct:dd||null,refund:Math.max(0,a-dd)||null,reason:why||null});Object.keys(c).forEach(k=>{if(c[k]==null)delete c[k]});data.cs=Object.keys(c).length?c:undefined;if(!data.cs)delete data.cs}
+    if(EXPT[data.type]){const amt=toNum($('eExAmt').value),pv=$('eExPct').value.trim(),pct=pv===''?null:Math.min(100,toNum(pv));if(amt||pct!=null){data.exp={};if(amt)data.exp.amt=amt;if(pct!=null)data.exp.pct=pct}else data.exp=null}
     const ph=fmtPhone($('ePhone').value);if(ph&&(CS_TYPES[data.type]||data.type==='면접'))data.phone=ph;
     if(data.type==='면접'){const g=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;data.ivType=g('eIvT')||'멘토';data.ivMethod=g('eIvM')||'방문';data.ivRound=g('eIvR')||'1차';
       if($('eIvReg')&&$('eIvReg').checked){
@@ -2323,6 +2326,7 @@ function repEvents(d,who){const out=[];for(const k in S.cal)for(const id in (S.c
   return out.sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1)}
 const hhmm=t=>t?(t.endsWith(':00')?(+t.slice(0,2))+'시':(+t.slice(0,2))+'시'+t.slice(3)):'시간미정';
 const colDue=e=>{if(!isCol(e))return null;const ci=colInfo(e);return ci&&ci.due!=null?man(ci.due):null};   // 회수: 원래 상담의 COD 잔액(만원)
+const EXPT={'추가':1,'재상담':1,'회수':1};   // 캘린더 일정 창에서 예상금액·확률을 넣는 종류 (상담은 100만원·50% 고정)
 const expOf=e=>{if(e.type==='상담')return {amt:100,pct:50};   // 상담은 항상 가망 100만원 · 50%
   const cd=colDue(e);if(cd!=null)return {amt:cd,pct:(e.exp||{}).pct};return e.exp||{}};
 function expLine(e){const x=expOf(e),m=S.members[e.owner]||{};return [hhmm(e.time),e.name||'',x.amt?fmtMan(x.amt):'',m.name||'',e.type,x.pct!=null&&x.pct!==''?x.pct+'%':''].filter(Boolean).join(' ')}
@@ -4035,7 +4039,7 @@ RENDER.consult=function(v){
         ${(()=>{const ci=isCol(e)?colInfo(e):null,ph=e.phone||(ci&&ci.o.phone)||'';
           const phc=`<span class="num">${ph?`<a class="tel" href="tel:${esc(ph.replace(/\D/g,''))}" onclick="event.stopPropagation()">${esc(ph)}</a>`:'<span class="muted">—</span>'}</span>`;
           if(e.type==='환불')return phc+refCells(e);
-          if(!isCol(e)&&!(e.type==='회수'&&c.collect))return phc+`<span>${visitPill(c)}</span><span>${resultPill(c)}</span><span class="r num">${c.amount?won(c.amount):'—'}</span>`;
+          if(!isCol(e)&&!(e.type==='회수'&&c.collect))return phc+`<span>${visitPill(c)}</span><span>${resultPill(c)}</span><span class="r num">${c.amount?won(c.amount):e.exp&&e.exp.amt&&!c.result?`<span class="muted">가망 ${fmtMan(e.exp.amt)}만${e.exp.pct!=null?' · '+e.exp.pct+'%':''}</span>`:'—'}</span>`;
           return phc+colCells(e,ci)})()}
         <span class="c">${amAdmin()?`<button class="okb${c.ok?' on':''}" data-ok="${id}">${c.ok?'✓ 확인':'확인'}</button>`:(c.ok?'<span class="cpill g">✓ 확인</span>':'<span class="muted">대기</span>')}</span>
       </div>${csOpen===id?`<div class="csf" id="csForm"></div>`:''}`}).join(''):csView==='day'?`<div class="empty">오늘(${md(tdy)}) 일정이 없습니다.<br><b>영업월로 보기</b>를 누르면 이 영업월 전체가 나옵니다.</div>`:'<div class="empty">이 영업월에 추가·회수·상담 일정이 없습니다.<br>영업 캘린더에 이 종류로 일정을 쓰면 여기에 나옵니다.</div>'}
@@ -4132,7 +4136,7 @@ function drawCsForm(pid,id){
   box.innerHTML=`<div class="cstop${showRep?'':' one'}"><div class="csgrid${showRep?' two':''}"><div class="csl">
     <div class="frow"><span class="fl">방문</span>${chip('visit','방문')}${chip('visit','취소')}</div>
     ${d.visit==='방문'?`<div class="frow"><span class="fl">결과</span>${chip('result','완납')}${chip('result','COD')}${chip('result','미등록')}</div>`:''}
-    ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):''}"${own?'':' disabled'}><span class="muted">원</span></div>`:''}
+    ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):e.exp&&e.exp.amt&&e.type!=='상담'?won(e.exp.amt*10000):''}"${own?'':' disabled'}><span class="muted">원</span></div>`:''}
     ${d.visit==='방문'&&d.result==='COD'?`<div class="frow"><span class="fl">입금액</span><input class="inp r money" id="csPaid" inputmode="numeric" style="max-width:200px" value="${d.paid?won(d.paid):''}"${own?'':' disabled'}><span class="muted">원 · 잔액 <b id="csBal">${won(Math.max(0,(d.amount||0)-(d.paid||0)))}</b>원</span></div>`:''}
     ${d.visit==='취소'||d.result==='미등록'?`<div class="frow"><span class="fl">사유</span><input class="inp" id="csReason" value="${esc(d.reason||'')}"${own?'':' disabled'}></div>`:''}
     ${needCol?`<div class="frow"><span class="fl">회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">저장하면 담당자 캘린더에 "회수" 일정이 생깁니다</span></div>`:''}
