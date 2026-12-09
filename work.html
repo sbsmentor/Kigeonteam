@@ -134,6 +134,14 @@ a.tel{color:#1b64da;text-decoration:none;font-weight:700}a.tel:hover{text-decora
 .tt-side .kv{display:grid;grid-template-columns:72px 1fr;gap:6px 8px;font-size:13px;margin:12px 0}.tt-side .kv span{color:#8b95a1}
 .tt-side table{width:100%;border-collapse:collapse;font-size:12.5px}.tt-side th,.tt-side td{border-bottom:1px solid #eef2f7;padding:6px 4px;text-align:left}.tt-side th{color:#8b95a1;font-weight:700}
 .tt-side tr.me td{background:#fff4ea;font-weight:700}
+/* 휴대폰 시간표 목록: 과목·요일시간만 보이고, 누르면 아래에서 기간·인원·강사·명단이 올라옴 */
+@media (max-width:760px){
+ .ttl{min-width:0!important;width:100%;table-layout:fixed}.ttl th:nth-child(n+3),.ttl td:nth-child(n+3){display:none}
+ .ttl th:first-child,.ttl td:first-child{width:56%}.ttl td{white-space:normal!important;word-break:keep-all;padding:11px 10px!important;font-size:13.5px;line-height:1.4}
+ .ttl tr[data-n]{cursor:pointer}.ttl tr[data-n]:active td{background:#eef4ff}.ttl .ttgh td{display:table-cell!important}
+ .tt-side{position:fixed!important;left:0;right:0;bottom:0;top:auto;width:auto!important;max-height:78vh;z-index:80;border:0!important;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(25,31,40,.25);padding:18px 16px calc(24px + env(safe-area-inset-bottom))!important}
+ .tt-side .x{font-size:28px;padding:0 4px}.tt-side h2{font-size:18px;padding-right:36px;word-break:keep-all}.tt-side .kv{grid-template-columns:64px 1fr;font-size:14.5px;gap:8px}
+}
 .itt-wrap{padding:0 18px 20px}
 .ttros{flex:1;overflow:auto;background:#fff;font-family:'Malgun Gothic','Dotum',sans-serif}.ttros[hidden]{display:none}
 .ttros .hd{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #d9dee5;flex-wrap:wrap;position:sticky;top:0;background:#fff;z-index:3}.ttros h1{font-size:16px;margin:0}
