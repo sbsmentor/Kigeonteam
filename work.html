@@ -1797,7 +1797,7 @@ function req(method,path,body,form){
   const run=async()=>{
     if(STOP) throw new Error('중지됨 — '+STOP_WHY);
     const offl=!KGW.ready&&KWIN.apiOffline&&KWIN.apiOffline();   // 휴대폰·집: 저장본에서 읽으니 간격 없이 바로
-    if(!offl&&KGW.mode!=='r'){ const wait=lastReq+GAP-Date.now(); if(wait>0) await sleep(wait); lastReq=Date.now(); }
+    if(!offl){ const wait=lastReq+GAP-Date.now(); if(wait>0) await sleep(wait); lastReq=Date.now(); }
     const tok=P.localStorage.getItem('accessToken')||'';
     const opt={method,headers:{'Authorization':'Bearer '+tok}};
     if(method==='GET'){} else if(form) opt.body=form; else {opt.headers['Content-Type']='application/json'; opt.body=JSON.stringify(body);}
@@ -1813,7 +1813,6 @@ function req(method,path,body,form){
     if(code!=='OK'){ const er=new Error((j&&j.errorCode&&j.errorCode.message)||(j&&j.message)||'조회 실패'); er.code=code||(j&&j.code)||''; er.status=r.status; er.body=j; throw er; }
     return j.data;
   };
-  if(KGW.mode==='r') return run();   // 휴대폰(회사 PC 중계): 줄 세우지 않음 — 동시에 여러 개 가능
   const p=chain.then(run,run); chain=p.catch(()=>{}); return p;
 }
 const setStatus=(t,err)=>{$('status').textContent=t;$('status').className='status'+(err?' err':'');};
@@ -3063,11 +3062,11 @@ async function cLoad(spec){ if(CLOADING) return;
     const need=[];
     CS.forEach(s=>{ if(s.limit==null){s.checked=true;} else if(s.cnt===0){s.last=null;s.checked=true;} else if(cache[s.no]&&cache[s.no].cnt===s.cnt){s.last=cache[s.no].last;s.checked=true;} else need.push(s); });
     drawCall();
-    let k=0; const list=CS, Q=need.slice(), NW=KGW.mode==='r'?4:1;   // 휴대폰(회사 PC 중계)은 4개씩 동시에
-    const one=async s=>{ try{ const L=await lastNote(s.no,'1'); s.notes['1']=L; s.last=L.length?Math.max(...L.map(n=>+n.reg_date||0)):null; s.checked=true; cache[s.no]={cnt:s.cnt,last:s.last}; saveN(cache); }
+    let k=0; const list=CS;
+    for(const s of need){ if(CS!==list) break;   // 다른 담당·검색으로 바뀌면 멈춤
+      try{ const L=await lastNote(s.no,'1'); s.notes['1']=L; s.last=L.length?Math.max(...L.map(n=>+n.reg_date||0)):null; s.checked=true; cache[s.no]={cnt:s.cnt,last:s.last}; saveN(cache); }
       catch(e){ if(STOP) throw e; s.checked=true; s.err=e.message||'확인 실패'; }
-      k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall(); };
-    await Promise.all(Array.from({length:NW},async()=>{ while(Q.length&&CS===list){ await one(Q.shift()); } }));
+      k++; cSt(`학사일지 확인 중… ${k}/${need.length}`); if(k%5===0) drawCall(); }
     try{ if(KWIN.snapSave) KWIN.snapSave('lastnote',loadN()); }catch(_){}
     drawCall(); const H=hLoad(), V=CS.filter(s=>!H.has(String(s.no)));
     if(!spec.search&&spec.who==='me'){ try{ P.localStorage.setItem('kn_home_due',JSON.stringify({d:ymd(new Date()),who:ME().name,n:V.filter(isDue).length,L:V.filter(isDue).slice(0,40).map(s2=>({no:String(s2.no),n:s2.name,p:s2.phone||'',c:s2.dept||s2.course||''})),at:Date.now()})); }catch(_){} }   // 홈 '오늘 연락할 수강생'
