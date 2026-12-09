@@ -754,6 +754,7 @@ let me=null,curPage=null,selPeriod=null,dashPid=null;   // dashPid: 대시보드
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(Math.round(Number(n)||0)).toLocaleString('ko-KR');
+const telL=p=>{p=String(p||'').trim();const n=p.replace(/[^0-9+]/g,'');return !p||/\*/.test(p)||n.length<8?esc(p):`<a class="tel" href="tel:${n}" onclick="event.stopPropagation()">${esc(p)}</a>`};   // 누르면 전화
 const pct=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'—';
 const toNum=v=>Number(String(v==null?'':v).replace(/[^\d.-]/g,''))||0;
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2000)};
@@ -1767,7 +1768,7 @@ function renderDrawer(){
 }
 function dayInner(d,list){const t=todayStr(),du=(S.duty||{})[d];return `${du?`<div style="display:flex;margin-bottom:12px;font-size:12px">${dutyHtml(du).replace(/ title="[^"]*"/,'')}</div>`:''}${(()=>{const o=Object.entries((S.off||{})[d]||{}).filter(([id])=>S.members[id]&&(calView==='team'||id===me));
       return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px">${o.map(([id,x])=>`<span class="offc" style="--oc:${memCol(id)[1]};display:inline-block;margin:0">${esc(S.members[id].name)} ${esc(x.kind)}</span>`).join('')}<button class="offb" data-droff="${d}" style="padding:4px 10px;font-size:12px">＋ 휴무</button></div>`})()}
-    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${evNote(e)?`<div class="mm en">${esc(evNote(e))}</div>`:''}${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
+    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${evNote(e)?`<div class="mm en">${esc(evNote(e))}</div>`:''}${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}${e.phone?`<div class="mm">${telL(e.phone)}</div>`:''}</div></div>`}).join('')
       :`<div class="empty">${d===t?'오늘':'이날'} ${calView==='me'?'내':'팀'} 일정이 없습니다.</div>`}
     ${calView==='me'?`<button class="abtn" data-dadd="${d}" style="width:100%;margin-top:6px">＋ 이 날짜에 일정 추가</button>`:''}
 `}
@@ -4027,7 +4028,6 @@ function openContact(pid,id){
 
 // ══════════ 관리 (이기건 전용) ══════════
 // ── 멘토: 지금 팀에 있는 사람만, 순서대로 (팀장 → 멘토) · 팀 시트 Mentor 탭 정보 ──
-const telL=p=>{p=String(p||'').trim();const n=p.replace(/[^0-9+]/g,'');return !p||/\*/.test(p)||n.length<8?esc(p):`<a class="tel" href="tel:${n}" onclick="event.stopPropagation()">${esc(p)}</a>`};   // 누르면 전화
 const MI_F=[['ext','내선번호'],['phone','개인번호'],['blog','블로그'],['insta','인스타'],['kinName','지식인'],['game','게임URL'],['webtoon','웹툰URL'],['ipsi','입시URL'],['cpc','CPC URL'],['mbti','MBTI'],['birth','생일']];
 const MI_LINK=['blog','insta','game','webtoon','ipsi','cpc'];   // 여러 개 가능 (줄바꿈으로 구분)
 // 처음 값 = 2-3팀 영업리스트 Mentor 탭 (화면에서 고치면 그 값이 우선)
