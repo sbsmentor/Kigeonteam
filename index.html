@@ -2347,7 +2347,9 @@ const EDU_CATS=[
 ];
 const EDU_CAT_NAME=Object.fromEntries(EDU_CATS.map(([k,n])=>[k,n]));
 function eduCatOf(t){if(/개설$|업무관련 면담|익일 업무|피드백$|보고서 제출/.test(t)&&!/지식인|SNS/.test(t))return null;const c=EDU_CATS.find(([,,r])=>r.test(t));return c?c[0]:null}
+const EDU_VIDEO=['교육 영상 (예전 인트라넷 · 로그인 필요)','http://game.koreagroupware.com/module/module.asp'];
 const EDU_DEF={
+ common:{body:'',links:[EDU_VIDEO]},
  biz:{body:`## 출근·근무
 - 출근은 9시 30분까지 (월요일 포함)
 - 당직 다음 날은 11시 출근
@@ -2378,7 +2380,7 @@ const EDU_DEF={
 
 ## 팀 사이트 사용
 - 휴대폰에서 사이트를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있음
-- 홈의 [알림 켜기]를 누르면 캘린더 일정 1시간·30분·10분 전에 알림이 옴`,links:[['게임강남 규정집',EDU_SHEET_RULE],['게임강남 통합시트 (디보휴·교육·당직)',EDU_SHEET_FEE]]},
+- 홈의 [알림 켜기]를 누르면 캘린더 일정 1시간·30분·10분 전에 알림이 옴`,links:[EDU_VIDEO,['게임강남 규정집',EDU_SHEET_RULE],['게임강남 통합시트 (디보휴·교육·당직)',EDU_SHEET_FEE]]},
  db:{body:`## DB 유형은 '담당메모'로 구분
 - 출처가 아니라 담당메모 기준: 공식 · 대표 · 내사 · 단과 · 기타 · 페북 · 행사 · 예약 · HRD · 토스 · 착신 · 인계 · 입시 · AI아카데미 · KDT
 - 공식 묶음에 페북 · 행사 · 기타 · HRD · 인계 · KDT · AI는 넣지 않음
@@ -2455,7 +2457,7 @@ const EDU_DEF={
 
 ## 안내할 때
 - 취업 연계 협약사는 'SBS아카데미게임학원 협약사'로 표기 (강남점 협약사 아님)
-- 국비과정 수강생은 개강안내 필요 없음`,quiz:[
+- 국비과정 수강생은 개강안내 필요 없음`,links:[EDU_VIDEO],quiz:[
   ['게임원화 등록 전에 들어야 하는 과목은?',['아트웍','웹툰','게임기획','없음'],0],
   ['유료 4개월 + 무료수강권 2개면 수업 기간은?',['4개월','5개월','6개월','8개월'],2],
   ['웹소설 오전반은 언제 있나요?',['평일 오전','토요일 오전','일요일 오전','없음'],2],
