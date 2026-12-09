@@ -2554,9 +2554,8 @@ function eduMd(t){
 }
 RENDER.edu=function(v){
   const adm=amAdmin(),tr=eduTrainees();
-  if(!eduWho||!S.members[eduWho])eduWho=eduIsTrainee(me)?me:(tr[0]||[])[0]||null;
-  if(!adm&&eduIsTrainee(me))eduWho=me;
-  const showList=adm||eduIsTrainee(me);
+  if(!eduWho||!S.members[eduWho]||!eduIsTrainee(eduWho))eduWho=eduIsTrainee(me)?me:(tr[0]||[])[0]||null;
+  const showList=true;
   if(!showList&&eduTab==='list')eduTab='docs';
   const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료']]);
   let h=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${eduTab===k?'on':''}" data-etab="${k}">${n}</button>`).join('')}</div>`;
@@ -2567,11 +2566,12 @@ RENDER.edu=function(v){
 };
 function eduListHtml(adm,tr){
   let h='';
-  if(adm){
+  {
     h+=`<div class="card"><h3>신입 진행 현황 <span class="muted">신입을 누르면 그 사람 체크리스트</span></h3>`;
-    h+=tr.length?tr.map(([id,t])=>{const p=eduProg(id),cd=eduCurDay(id),m=S.members[id];return `<div class="edu-tr${eduWho===id?' on':''}" data-ewho="${id}"><b>${esc(m.name)}</b><span class="muted">${t.start?esc(t.start)+' 시작':''}</span><span class="edu-bar"><i style="width:${p.p}%"></i></span><span class="edu-pc">${p.p}%</span><span class="edu-cd">${p.a>=p.t?'완료':cd+'일차'}</span></div>`}).join(''):'<p class="muted" style="margin:0">지정된 신입이 없습니다. 아래에서 지정하세요.</p>';
+    h+=tr.length?tr.map(([id,t])=>{const p=eduProg(id),cd=eduCurDay(id),m=S.members[id];return `<div class="edu-tr${eduWho===id?' on':''}" data-ewho="${id}"><b>${esc(m.name)}</b><span class="muted">${t.start?esc(t.start)+' 시작':''}</span><span class="edu-bar"><i style="width:${p.p}%"></i></span><span class="edu-pc">${p.p}%</span><span class="edu-cd">${p.a>=p.t?'완료':cd+'일차'}</span></div>`}).join(''):(adm?'<p class="muted" style="margin:0">지정된 신입이 없습니다. 아래에서 지정하세요.</p>':'<p class="muted" style="margin:0">지금 교육 중인 신입이 없습니다.</p>');
+    if(!adm){h+='</div>'}else{
     const cand=sortedMembers().filter(([id])=>!eduIsTrainee(id));
-    h+=`<div class="dadd"><select class="inp" id="eduAddSel">${cand.map(([id,m])=>`<option value="${id}">${esc(m.name)} ${esc(m.role||'')}</option>`).join('')}</select><button class="btn sm" id="eduAdd">신입 지정</button>${eduWho&&eduIsTrainee(eduWho)?`<button class="btn sm ghost" id="eduDel">지정 해제</button>`:''}</div></div>`;
+    h+=`<div class="dadd"><select class="inp" id="eduAddSel">${cand.map(([id,m])=>`<option value="${id}">${esc(m.name)} ${esc(m.role||'')}</option>`).join('')}</select><button class="btn sm" id="eduAdd">신입 지정</button>${eduWho&&eduIsTrainee(eduWho)?`<button class="btn sm ghost" id="eduDel">지정 해제</button>`:''}</div></div>`;}
   }
   if(!eduWho||!eduIsTrainee(eduWho))return h;
   const id=eduWho,days=eduDays();
@@ -2583,7 +2583,7 @@ function eduListHtml(adm,tr){
   const items=days[eduDay-1];
   h+=`<div class="edu-items">${items.map((t,i)=>{const c=eduChk(id,eduDay,i),k=eduCatOf(t),qz=k&&/교육/.test(t)&&(eduDoc(k).quiz||[]).length&&!eduQuizOk(id,k);
     const lead=/교육/.test(t),qp=k&&lead&&(eduDoc(k).quiz||[]).length&&eduQuizOk(id,k);
-    return `<div class="edu-it${c?' ck':''}${lead&&!adm?' lead':''}"><button class="edu-cb" data-eck="${i}" aria-label="완료"${lead&&!adm?' disabled':''}>${c?'✓':''}</button><span class="edu-tx">${esc(t)}${lead?'<span class="edu-ld">팀장 교육</span>':''}${qz?'<span class="edu-qz">퀴즈 미통과</span>':''}${qp?'<span class="edu-qp">퀴즈 통과</span>':''}${eduNoteOf(id,eduDay,i)?`<span class="edu-nt">${esc(eduNoteOf(id,eduDay,i))}</span>`:''}</span>${k?`<button class="btn sm ghost" data-edoc="${k}">자료</button>`:''}</div>`}).join('')}</div>`;
+    return `<div class="edu-it${c?' ck':''}${lead&&!adm?' lead':''}"><button class="edu-cb" data-eck="${i}" aria-label="완료"${(lead&&!adm)||(id!==me&&!adm)?' disabled':''}>${c?'✓':''}</button><span class="edu-tx">${esc(t)}${lead?'<span class="edu-ld">팀장 교육</span>':''}${qz?'<span class="edu-qz">퀴즈 미통과</span>':''}${qp?'<span class="edu-qp">퀴즈 통과</span>':''}${eduNoteOn()&&eduNoteOf(id,eduDay,i)?`<span class="edu-nt">${esc(eduNoteOf(id,eduDay,i))}</span>`:''}</span>${k?`<button class="btn sm ghost" data-edoc="${k}">자료</button>`:''}</div>`}).join('')}</div>`;
   const ok=okD[eduDay];
   if(ok)h+=`<div class="edu-ok"><b>팀장 확인</b> ${new Date(ok.at).toLocaleDateString('ko-KR')}${ok.memo?`<div>${esc(ok.memo)}</div>`:''}${adm?` <a href="#" id="eduOkDel">확인 취소</a>`:''}</div>`;
   else if(adm)h+=`<div class="dadd"><input class="inp" id="eduMemo" placeholder="피드백 (선택)"><button class="btn sm" id="eduOk">${eduDay}일차 확인</button></div>`;
@@ -2700,6 +2700,7 @@ function eduEx(t){
   return '예) '+(r?r[1]:'○○를 하면서 ○○를 알게 됐다.');
 }
 const EDU_NOTE_MIN=20;
+const eduNoteOn=()=>(S.members[me]||{}).name==='이기건';
 const eduNoteOf=(id,d,i)=>{const x=((((eduData().prog||{})[id]||{})[d]||{})[i]);return x&&typeof x==='object'?(x.note||''):''};
 function eduNote(id,d,i,t){
   const was=eduChk(id,d,i),cur=eduNoteOf(id,d,i);
