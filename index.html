@@ -589,6 +589,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   .csr>:nth-child(1){grid-area:tm;font-weight:700}.csr>:nth-child(2){grid-area:ow;text-align:right}.csr>:nth-child(3){grid-area:nm}.csr>:nth-child(4){grid-area:ph}
   .csr>:nth-child(5){grid-area:vs}.csr>:nth-child(6){grid-area:rs;min-width:0}.csr>:nth-child(7){grid-area:am;text-align:right}.csr>:nth-child(8){grid-area:ok;text-align:right}
   .csr .nm .ell{margin-top:2px}
+  .csr>:nth-child(6){overflow:hidden}.csr .resl .cpill{white-space:normal;overflow-wrap:anywhere;line-height:1.35;border-radius:10px}.csr>:nth-child(7){white-space:nowrap}
 }
 @media (max-width:820px){
   nav{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:.2s}
@@ -2055,7 +2056,7 @@ function colCells(e,ci){const c=e.cs||{},from=ci?`${md(ci.o.date)} ${esc(ci.o.ty
   return `<span>${csPill('예정','n')}</span><span class="resl">${ci&&ci.due!=null?csPill('회수 예정 '+won(ci.due),'n'):csPill('회수 예정','n')}<span class="muted">${from}</span></span><span class="r num"><span class="muted">${ci&&ci.due!=null?won(ci.due):'—'}</span></span>`}
 function visitPill(cs){return cs.visit==='방문'?csPill('방문','g'):cs.visit==='취소'?csPill('취소','r'):csPill('예정','n')}
 function resultPill(cs){if(!cs.result)return '<span class="muted">—</span>';
-  const pill=cs.result==='완납'?csPill('완납','g'):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/${won(Math.max(0,cs.amount-(cs.paid||0)))})`:'COD','b'):cs.result==='환불'?csPill('환불','r'):csPill('미등록','r');   // COD(입금액/잔액)
+  const pill=cs.result==='완납'?csPill('완납','g'):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/<wbr>${won(Math.max(0,cs.amount-(cs.paid||0)))})`:'COD','b'):cs.result==='환불'?csPill('환불','r'):csPill('미등록','r');   // COD(입금액/잔액)
   return `<span class="resl">${pill}${cs.detail?`<span class="muted">${esc(cs.detail)}</span>`:''}</span>`}
 // ── 회수 줄: 원래 상담과 연결 (e.link = 원래 일정 id, e.linkPid = 그 영업월) ──
 // 연결 일정 쓰기: 이미 있는 일정이면 날짜·이름 같은 칸만 바꾸고, 그 일정에 적은 결과(cs)·완료·컨택은 그대로 둠
