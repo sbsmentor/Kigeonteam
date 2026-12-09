@@ -35,7 +35,7 @@ input,select{font-family:inherit;font-size:14px}
 .edu-ld,.edu-qp{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;vertical-align:1px;color:#1b5fd1;background:#e8f3ff}.edu-qp{color:var(--green);background:#e9f8ef}.edu-it.lead .edu-cb{border-style:dashed;cursor:default}
 .edu-qz{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#b25e00;background:#fff4e0;border-radius:6px;padding:1px 6px;vertical-align:1px;text-decoration:none}
 .edu-ok{margin-top:12px;background:#f1fbf5;border:1px solid #bfe6cf;border-radius:12px;padding:12px 14px;font-size:13.5px}.edu-ok b{color:var(--green);margin-right:6px}.edu-ok div{margin-top:6px;white-space:pre-wrap}
-.edu-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.edu-dc{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px;box-shadow:0 4px 14px rgba(25,31,40,.05)}.edu-dc:hover{border-color:var(--blue)}.edu-dc.empty b{color:var(--sub)}
+.edu-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.edu-dc{cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px;box-shadow:0 4px 14px rgba(25,31,40,.05)}.edu-dc:hover{border-color:var(--blue)}.edu-dc.empty b{color:var(--sub)}
 .edu-body{max-height:60vh;overflow:auto;font-size:14px;line-height:1.65}.edu-body h4{margin:16px 0 6px;font-size:15px}.edu-body h4:first-child{margin-top:0}.edu-body ul{margin:0;padding-left:18px}.edu-body p{margin:4px 0}.edu-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.edu-links a{background:var(--sky);color:var(--blue);font-weight:700;font-size:13px;border-radius:9px;padding:8px 12px;text-decoration:none}
 .edu-q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.edu-q b{display:block;margin-bottom:6px;font-size:14px}.edu-q label{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;cursor:pointer}.edu-q.bad{border-color:#f3c4c6;background:#fff6f6}
 .edu-home{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;border-color:#cfe0ff;background:#f5f9ff}.edu-home b{display:block;font-size:16px;margin-bottom:2px}
@@ -2593,7 +2593,7 @@ function eduListHtml(adm,tr){
 function eduDocsHtml(){
   const adm=amAdmin();
   return `<div class="edu-docs">${EDU_CATS.map(([k,n])=>{const d=eduDoc(k),has=d.body||(d.links||[]).length,nq=(d.quiz||[]).length,ok=eduQuizOk(me,k);
-    return `<button class="edu-dc${has?'':' empty'}" data-edoc="${k}"><b>${n}</b><span class="muted">${has?(nq?`퀴즈 ${nq}문제${nq&&ok&&eduIsTrainee(me)?' · 통과':''}`:'자료'):(adm?'비어 있음 · 눌러서 작성':'준비 중')}</span></button>`}).join('')}</div>`;
+    return `<div role="button" tabindex="0" class="edu-dc${has?'':' empty'}" data-edoc="${k}"><b>${n}</b><span class="muted">${has?(nq?`퀴즈 ${nq}문제${nq&&ok&&eduIsTrainee(me)?' · 통과':''}`:'자료'):(adm?'비어 있음 · 눌러서 작성':'준비 중')}</span></div>`}).join('')}</div>`;
 }
 function eduOpenDoc(k){
   const d=eduDoc(k),adm=amAdmin(),nq=(d.quiz||[]).length,ok=eduQuizOk(me,k);
