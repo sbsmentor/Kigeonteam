@@ -1512,7 +1512,7 @@ function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)r
     let out;try{if(!/^\/api\//.test(String(q.url)))throw new Error('허용되지 않은 주소');
       const o={method:q.o.m||'GET',headers:q.o.h||{}};
       if(q.o.fd){const fd=new FormData();q.o.fd.forEach(x=>x.blob?fd.append(x.k,new Blob([x.text||''],{type:x.type||''}),x.name||'file'):fd.append(x.k,x.v==null?'':x.v));o.body=fd}else if(q.o.b!=null)o.body=q.o.b;
-      const r=await K.fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음'}
+      const r=await K._fetch(q.url,o),t=await r.text();   // 줄 세우기(apiQueue)를 거치지 않음: 잠긴 PC에선 크롬이 대기 타이머를 1분 단위로 늦춰 휴대폰 요청이 밀림out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음'}
     catch(e){out={status:0,err:String(e.message||e).slice(0,200),at:Date.now()}}
     try{await R(`kgr/${me}/${k}`).set(out)}catch(_){}R(`kgq/${me}/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
