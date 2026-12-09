@@ -2636,7 +2636,7 @@ function eduMd(t){
 }
 
 // ── 과목 교육자료: 내용·사진·커리큘럼 PDF는 암호화해서 저장소(edufiles/)에 두고, 로그인한 팀원만 Firebase에서 열쇠(edu/fkeys)를 받아 엶 ──
-const EDU_SUBJ=[['aw','게임아트웍','aw1'],['gw','게임원화','b2'],['gg','게임그래픽','b2'],['gp','게임기획','b2'],['prog','게임프로그래밍','b2'],['qa','게임QA','b2'],['wt','웹툰','b2'],['wn','웹소설'],['wtpd','웹툰PD'],['wnpd','웹소설PD'],['vac','방학특강']];
+const EDU_SUBJ=[['aw','게임아트웍','aw1'],['gw','게임원화','b2'],['gg','게임그래픽','b2'],['gp','게임기획','b2'],['prog','게임프로그래밍','b2'],['qa','게임QA','b2'],['wt','웹툰','b2'],['wn','웹소설','b2'],['wtpd','웹툰PD'],['wnpd','웹소설PD'],['vac','방학특강']];
 let eduSubj=null;const eduKeyC={},eduCC={},eduUrlC={};
 async function eduKeyOf(kid){
   if(eduKeyC[kid])return eduKeyC[kid];
