@@ -1881,7 +1881,7 @@ function openQuick(date){
     const bad=P.find(([,q])=>q.err);if(bad){$('evErr').textContent=bad[0]+'번째 줄: '+bad[1].err;return}
     const u={},now=Date.now();P.forEach(([,q],i)=>{const o={date:d,time:q.time,type:q.type,name:q.name,memo:q.memo,owner:me,updatedAt:now+i};if(q.phone)o.phone=q.phone;
       if(q.ref){const c={};for(const k in q.ref)if(q.ref[k]!=null)c[k]=q.ref[k];if(Object.keys(c).length)o.cs=c}u[`cal/${np}/${R('cal/'+np).push().key}`]=o});
-    try{await db.ref(ROOT).update(u);ensureCal(np);closeModal();toast(P.length+'건 저장했습니다.');notifyNewEv(Object.values(u))}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
+    try{await db.ref(ROOT).update(u);ensureCal(np);closeModal();toast(P.length+'건 저장했습니다.');notifyNewEv(Object.entries(u).map(([k,o])=>({...o,_go:k.slice(4)})))}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
 }
 // 캘린더에서 일정을 누르면: 인트라넷 문의DB에서 불러온 상담(inq)은 상담일지 먼저, 나머지는 일정 수정
@@ -1894,14 +1894,19 @@ const JL={};   // inq번호 → {at,list}
 async function inqJournals(e,force){
   const K=window.KGW,no=String(e.inq||'');if(!no)return null;
   const c=JL[no];if(c&&!force&&Date.now()-c.at<300000)return c.list;
-  if(!K.ready&&!apiOffline())throw new Error('인트라넷에 연결되면 볼 수 있습니다 (회사 PC · 자동연결)');
+  if(!K.ready){   // 휴대폰·집: 회사 PC가 저장해 둔 상담일지
+    const sv=(await R('inqJl/'+no).once('value').catch(()=>null));const v=sv&&sv.val();if(v&&v.list){JL[no]={at:Date.now(),list:v.list,saved:v.at};return v.list}
+    if(!apiOffline())throw new Error('아직 저장된 상담일지가 없습니다. 회사 PC가 인트라넷에 연결되면 자동으로 저장됩니다.')}
   const tryA=[...new Set([String(e.inqA||''),'1','2'].filter(Boolean))];let last='';
   for(const a of tryA){const r=await K.fetch('/api/st/a02/search/getInqDbDtlInfo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inquiry_no:+no,asis_db_no:+a,site_code:'02',place_no:6})});
     let j=null;try{j=await r.json()}catch(x){}
-    if(j&&j.errorCode&&j.errorCode.code==='OK'){const ri=(j.data&&j.data.resultInfo)||{};const L=(ri.result02||[]).slice().sort((x,y)=>(+y.reg_date||0)-(+x.reg_date||0));JL[no]={at:Date.now(),list:L};return L}
+    if(j&&j.errorCode&&j.errorCode.code==='OK'){const ri=(j.data&&j.data.resultInfo)||{};const L=(ri.result02||[]).slice().sort((x,y)=>(+y.reg_date||0)-(+x.reg_date||0));JL[no]={at:Date.now(),list:L};if(!r.fromSnap)jlSave(no,L);return L}
     last=(j&&j.errorCode&&j.errorCode.message)||('조회 실패 '+r.status)}
   throw new Error(last||'조회 실패');
 }
+// 상담일지 저장 (회사 PC에서 불러올 때마다) → 휴대폰·집에서 실시간으로 봄
+const JL_F=['reg_date','type','result_name','mentor_name','reservation_datetime','counsel_memo','counsel_content','result_memo'];
+function jlSave(no,L){try{const list=(L||[]).slice(0,30).map(j=>{const o={};JL_F.forEach(k=>{if(j[k]!=null&&j[k]!=='')o[k]=j[k]});return o});R('inqJl/'+no).set({at:Date.now(),list}).catch(()=>{})}catch(_){}}
 const jlBr=t=>inqDec(String(t||'')).replace(/<br\s*\/?>/gi,'\n').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
 const jlDt=v=>{if(!v)return '';const d=new Date(typeof v==='number'||/^\d+$/.test(v)?+v:String(v).replace(' ','T'));if(isNaN(d))return esc(String(v));const p=n=>String(n).padStart(2,'0');return `${String(d.getFullYear()).slice(2)}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 function jlHtml(L){
@@ -1911,8 +1916,13 @@ function jlHtml(L){
 }
 async function jlFill(el,e,force){
   if(!el)return;el.innerHTML='<div class="jle">인트라넷 상담일지 불러오는 중…</div>';
-  try{const L=await inqJournals(e,force);if(el.isConnected)el.innerHTML=jlHtml(L)}catch(er){if(el.isConnected)el.innerHTML=`<div class="jle err">${esc(er.message)}</div>`}
+  try{const L=await inqJournals(e,force);const c=JL[String(e.inq)]||{};if(el.isConnected)el.innerHTML=(c.saved?jlSavedH(c.saved):'')+jlHtml(L)}catch(er){if(el.isConnected)el.innerHTML=`<div class="jle err">${esc(er.message)}</div>`}
 }
+const jlSavedH=at=>{const d=new Date(at),p=n=>String(n).padStart(2,'0');return `<div class="jle" style="padding:4px 2px 8px;text-align:left">회사 PC 저장본 · ${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())} 기준 (바뀌면 바로 갱신)</div>`};
+// 휴대폰·집: 저장본이 바뀌면 열린 상담일지 창도 바로 바뀜
+function jlLive(e){const no=String(e.inq||'');if(!no||window.KGW.ready)return;const ref=R('inqJl/'+no);let first=true;
+  const cb=s=>{const box=$('jlBox');if(!box||!box.isConnected){ref.off('value',cb);return}if(first){first=false;return}const v=s.val();if(v&&v.list){JL[no]={at:Date.now(),list:v.list,saved:v.at};box.innerHTML=jlSavedH(v.at)+jlHtml(v.list)}};
+  ref.on('value',cb)}
 function openJournal(pid,id){
   const e=(S.cal[pid]||{})[id];if(!e)return;const ed=e.owner===me||amAdmin(),who=(S.members[e.owner]||{}).name||'';
   openModal(`<h1 style="font-size:18px">상담일지 · ${esc(e.name||'')}</h1><p class="sub">${esc(who)} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type||'')}${e.memo?' · '+esc(e.memo):''}</p>
@@ -1922,7 +1932,7 @@ function openJournal(pid,id){
   $('mCancel').onclick=closeModal;$('jlRe').onclick=()=>jlFill($('jlBox'),e,true);
   if($('jlEdit'))$('jlEdit').onclick=()=>openEventEdit(id,null,pid);
   if($('jlDone'))$('jlDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('jlErr').textContent='저장하지 못했습니다: '+er.message}};
-  jlFill($('jlBox'),e);
+  jlFill($('jlBox'),e);jlLive(e);
 }
 function openEventEdit(id,date,pid){
   if(!id)return openQuick(date);
@@ -1981,7 +1991,7 @@ function openEventEdit(id,date,pid){
         catch(er){$('mSave').disabled=false;$('evErr').textContent='면접일지 등록 실패: '+er.message+' (체크를 끄면 일정만 저장됩니다)';return}}}
     try{
       if(id){const u={};u[`cal/${np}/${id}`]=data;if(np!==pid)u[`cal/${pid}/${id}`]=null;await db.ref(ROOT).update(u)}
-      else{await R('cal/'+np).push(data);notifyNewEv([data])}
+      else{const nr=R('cal/'+np).push();await nr.set(data);notifyNewEv([{...data,_go:np+'/'+nr.key}])}
       ensureCal(np);closeModal();toast('저장했습니다.');
     }catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
@@ -2168,7 +2178,7 @@ const DOW_K=['일','월','화','수','목','금','토'];
 function notifyNewEv(list){try{const L=(list||[]).filter(e=>e&&e.owner&&!isAdmin(e.owner));if(!L.length)return;
   const now=Date.now(),u={};L.slice(0,20).forEach((e,i)=>{const to=Object.keys(S.members||{}).filter(id=>id!==e.owner&&(S.members[id]||{}).active!==false&&isAdmin(id));if(!to.length)return;
     const d=new Date(e.date+'T00:00:00'),n=(S.members[e.owner]||{}).name||'';
-    u['pushQ/'+R('pushQ').push().key]={at:now+i,to,title:`${n} - 일정 등록`,body:`${+e.date.slice(5,7)}/${+e.date.slice(8)}(${DOW_K[d.getDay()]})${e.time?' '+e.time:''} ${[evSubj(e),e.type].filter(Boolean).join(' ')} · ${e.name||''}`.trim()}});
+    u['pushQ/'+R('pushQ').push().key]={at:now+i,to,go:e._go||'',title:`${n} - 일정 등록`,body:`${+e.date.slice(5,7)}/${+e.date.slice(8)}(${DOW_K[d.getDay()]})${e.time?' '+e.time:''} ${[evSubj(e),e.type].filter(Boolean).join(' ')} · ${e.name||''}`.trim()}});
   if(!Object.keys(u).length)return;db.ref(ROOT).update(u).then(()=>{const api=blogApi;if(api)fetch(api+'?pushq=1',{mode:'no-cors'}).catch(()=>{})}).catch(()=>{})}catch(_){}}
 // 알림 제목: '김기은 - 게임원화 상담' (과목은 메모 첫 칸에서 하나만, '학과' 뗌)
 const evSubj=e=>{const ty=e.type||'';for(const p of String(e.memo||'').split(/\s*[·,/(]\s*/)){const x=p.replace(/학과$/,'').replace(/^게임프로그램$/,'게임프로그래밍').trim();if(x&&x!==ty&&!/회수|^\d|메인/.test(x))return x}return ''};
@@ -2177,7 +2187,7 @@ function evNotify(show,t){try{if(!('Notification' in window)||Notification.permi
   if(pushReg)return;   // 서버 알림(휴대폰)을 받는 기기는 서버가 30분 전에 한 번만 보냄
   show.filter(x=>x.left!=null&&x.left<=30).forEach(x=>{const key=x.k+'|30';if(sent[key])return;sent[key]=Date.now();ch=true;
     const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=evPushTitle(x.e),body=`${evaLeft(x.left)} ${x.e.time}`;
-    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,vibrate:[300,120,300,120,300],requireInteraction:false,data:{url:location.pathname+'#calendar'}};
+    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,vibrate:[300,120,300,120,300],requireInteraction:false,data:{url:location.pathname+'?ev='+x.pid+'/'+x.id+'#calendar'}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)).catch(()=>{try{new Notification(title,opt)}catch(e){}});else try{new Notification(title,opt)}catch(e){}});
   if(ch)try{localStorage.setItem('team5_evnoti_'+t,JSON.stringify(sent))}catch(e){}}catch(e){}}
 setInterval(()=>{if(me){ckAlarm();evAlarm();preOff();if(curPage==='calendar')rerender()}},20000);
@@ -3690,16 +3700,23 @@ setTimeout(kgwxHello,300); setTimeout(kgwxHello,1500); setInterval(kgwxHello,600
 let inqBusy=false,inqAt=0,inqMsg='';
 const inqDec=t=>{const x=document.createElement('textarea');x.innerHTML=t||'';return x.value};
 const inqNm=n=>inqDec(n).replace(/\d+$/,'').trim();
+// 상담예정 DB의 상담일지 자동 저장: 문의DB가 바뀐(수정시각 달라진) 건만 다시 불러와 저장 → 팀장은 휴대폰에서 바로 봄
+let JLA_ING=false;
+async function jlAuto(want,mods){if(JLA_ING||!window.KGW.ready)return;JLA_ING=true;
+  try{const sv=((await R('inqJlMod').once('value')).val())||{},up={};let n=0;
+    for(const [no,w] of Object.entries(want)){if(n>=40)break;const md=mods[no]||'';if(sv[no]&&sv[no]===md)continue;
+      try{await inqJournals({inq:no,inqA:w.inqA},true);up[no]=md||String(Date.now());n++}catch(_){}}
+    if(n)await R('inqJlMod').update(up)}catch(_){}finally{JLA_ING=false}}
 async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inqBusy=true;
   try{const t=todayStr(),p0=periodOf(t),from=p0?S.periods[p0].start:t,end=addD(t,90);
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:addD(t,-730),endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'11',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=10;page++){const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...base,page,length:500})});const j=await r.json();
       if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');const x=(j.data&&j.data.list)||[];L.push(...x);if(x.length<500)break}
     const team=membersOn(t),byName={};team.forEach(([id,m])=>byName[m.name]=id);
-    const want={};   // inq번호 → 일정
+    const want={},mods={};   // inq번호 → 일정 · 문의DB 수정시각
     L.forEach(x=>{if(String(x.result)!=='11')return;const dt=String(x.counsel_datetime||'');if(!/^\d{4}-\d{2}-\d{2}/.test(dt))return;const date=dt.slice(0,10);if(date<from||date>end)return;
       const m1=inqNm(x.mentor_name1),m2=inqNm(x.mentor_name2),who=byName[m2||m1];if(!who)return;if(!amAdmin()&&who!==me)return;
-      const dept=inqDec(x.desired_department||''),subj=inqDec(x.subject||'');
+      const dept=inqDec(x.desired_department||''),subj=inqDec(x.subject||'');mods[String(x.inquiry_no)]=String(x.mod_date||'');
       want[String(x.inquiry_no)]={date,time:dt.slice(11,16)||'',type:'상담',name:inqDec(x.name||'').trim(),phone:x.cellphone||'',memo:[dept,subj].filter(Boolean).join(' · ')+(m2&&m1&&m2!==m1?` (메인 ${m1})`:''),owner:who,inq:String(x.inquiry_no),inqA:String(x.asis_db_no||1)}});
     // 관련 영업월 캘린더를 다 불러온 뒤 비교
     const pids=[...new Set([p0,...Object.values(want).map(w=>periodOf(w.date))].filter(Boolean))];pids.forEach(ensureCal);
@@ -3711,7 +3728,7 @@ async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inq
         // 이미 손으로 넣어 둔 같은 상담(같은 사람·날짜·이름)이 있으면 새로 만들지 않고 그 일정에 연결
         const same=Object.entries(S.cal[np]||{}).find(([,e])=>!e.inq&&e.owner===w.owner&&e.date===w.date&&/상담/.test(e.type||'')&&(e.name||'').replace(/\s/g,'')===w.name.replace(/\s/g,''));
         if(same){const n={...same[1],inq:no,inqA:w.inqA,time:w.time||same[1].time||'',updatedAt:now};if(!n.phone&&w.phone)n.phone=w.phone;u[`cal/${np}/${same[0]}`]=n;upd++;return}
-        u[`cal/${np}/${(old[no]||[]).length?`inq${no}d${w.date.replace(/-/g,'')}`:`inq${no}`}`]={...w,updatedAt:now};add++;newEv.push(w);return}
+        const nid=(old[no]||[]).length?`inq${no}d${w.date.replace(/-/g,'')}`:`inq${no}`;u[`cal/${np}/${nid}`]={...w,updatedAt:now};add++;newEv.push({...w,_go:np+'/'+nid});return}
       const e=h.e;if(!e.inqA&&w.inqA)u[`cal/${h.pid}/${h.id}/inqA`]=w.inqA;
       if(e.date===w.date&&(e.time||'')===w.time&&e.owner===w.owner)return;   // 바뀐 게 없으면 그대로 (직접 고친 메모·결과는 건드리지 않음)
       const fromTxt=`${+e.date.slice(5,7)}/${+e.date.slice(8)}${e.time?' '+e.time:''}`,toTxt=`${+w.date.slice(5,7)}/${+w.date.slice(8)}${w.time?' '+w.time:''}`;
@@ -3730,6 +3747,7 @@ async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inq
         if(/완납|COD|국비|상담완료|세미나/.test(rn)){if(e.inqSt!==rn){u[P+'/inqSt']=rn;del++}return}
         u[P+'/cs']={visit:'취소',reason:`${rn} (인트라넷)`,auto:1};u[P+'/done']=true;u[P+'/doneAt']=now;u[P+'/inqSt']=rn;del++})}
     if(Object.keys(u).length){await db.ref(ROOT).update(u);notifyNewEv(newEv)}
+    jlAuto(want,mods);
     inqAt=now;const tt=new Date();inqMsg=`인트라넷 상담 연동 ${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')}${add?` · 새로 ${add}건`:''}${upd?` · 일정 변경 ${upd}건`:''}${del?` · 결과 바뀜 ${del}건`:''}`;
     if(add||upd||del)toast(inqMsg);
   }catch(e){inqMsg='인트라넷 상담 연동 실패: '+e.message}
@@ -4329,6 +4347,14 @@ $('menuBtn').onclick=()=>{if(matchMedia('(max-width:820px)').matches)$('nav').cl
   new MutationObserver(sync).observe(nv,{attributes:true,attributeFilter:['class']});})();
 // 앱처럼 설치(홈 화면에 추가)할 수 있게
 if('serviceWorker' in navigator&&window.top===window){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+// 알림을 누르면 그 일정(학생) 열기: 주소 ?ev=영업월/일정id 또는 서비스워커 메시지
+async function openEvFromNoti(go){try{const [pid,id]=String(go||'').split('/');if(!pid||!id)return;
+  for(let i=0;i<60&&(!me||!S.periods||!Object.keys(S.periods).length);i++)await new Promise(r=>setTimeout(r,250));if(!me)return;
+  ensureCal(pid);for(let i=0;i<40&&!(S.cal[pid]||{})[id];i++)await new Promise(r=>setTimeout(r,250));
+  if(location.hash!=='#calendar')location.hash='#calendar';const e=(S.cal[pid]||{})[id];if(!e)return toast('일정을 찾지 못했습니다 (지워졌을 수 있음)');
+  selPeriod=pid;setTimeout(()=>openEvent(id,e.date,pid),300)}catch(_){}}
+(()=>{try{const q=new URLSearchParams(location.search).get('ev');if(q){history.replaceState(null,'',location.pathname+(location.hash||'#calendar'));openEvFromNoti(q)}}catch(_){}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.t==='openEv'){try{const q=new URL(d.url).searchParams.get('ev');if(q)openEvFromNoti(q)}catch(_){}}});
 // 앱을 열면 이미 본 알림은 알림창에서 지움 → 휴대폰 아이콘 숫자(안 지운 알림 수)도 0으로
 function clearNotis(){if(document.hidden||window.top!==window)return;try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(_){}
   if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(L=>L.forEach(n=>n.close())).catch(()=>{})}

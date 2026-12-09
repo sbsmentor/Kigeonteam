@@ -1,5 +1,5 @@
 // 5팀 영업관리 앱(홈 화면에 설치) — 화면은 항상 최신 버전을 먼저 받고, 인터넷이 끊겼을 때만 마지막 화면을 보여 줌
-const C = 'kg5-shell-v1';
+const C = 'kg5-shell-v1';   // v2: 알림 누르면 그 일정 열기
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -15,7 +15,7 @@ self.addEventListener('notificationclick', e => {
   const url = new URL((e.notification.data && e.notification.data.url) || './#calendar', self.location.href).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     const c = cs.find(x => x.url.startsWith(self.registration.scope));
-    if (c) return c.focus().then(w => (w && 'navigate' in w && !w.url.includes('#calendar')) ? w : w).catch(() => self.clients.openWindow(url));
+    if (c) { try { c.postMessage({ t: 'openEv', url }); } catch (x) {} return c.focus().catch(() => self.clients.openWindow(url)); }   // 열린 창이면 그 일정을 열라고 알림
     return self.clients.openWindow(url);
   }));
 });

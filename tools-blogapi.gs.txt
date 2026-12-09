@@ -232,7 +232,7 @@ function pushQ_() {
     keys.forEach(function (k) { var x = q[k] || {}; if (Date.now() - (x.at || 0) > 3600000) return;
       (x.to || []).forEach(function (mid) { var toks = push[mid] || {};
         Object.keys(toks).forEach(function (tkey) { var t = (toks[tkey] || {}).t; if (!t) return;
-          var res = sendFcm_(t, x.title || '일정 등록', x.body || '', 'new|' + k, false, tk); n++;
+          var res = sendFcm_(t, x.title || '일정 등록', x.body || '', 'new|' + k, false, tk, x.go || ''); n++;
           if (res === 'gone') { var o = {}; o[tkey] = null; fbPatch_('/push/' + mid, o, tk); } }); }); });
     return 'sent ' + n;
   } finally { lock.releaseLock(); }
@@ -259,7 +259,7 @@ function pushTick() {
       var body = leftText_(left) + ' ' + e.time;   // 예: 28분 후 19:00   // 잠금화면에 보이니 전화번호는 넣지 않음
       var toks = push[mid] || {};
       Object.keys(toks).forEach(function (tkey) { var t = (toks[tkey] || {}).t; if (!t) return;
-        var res = sendFcm_(t, title, body, key, false, tk); n++;
+        var res = sendFcm_(t, title, body, key, false, tk, pid + '/' + id); n++;
         if (res === 'gone') fbPatch_('/push/' + mid, (function () { var o = {}; o[tkey] = null; return o; })(), tk);
       });
     });
@@ -267,10 +267,11 @@ function pushTick() {
   if (Object.keys(mark).length) fbPatch_('/pushSent/' + today, mark, tk);
   return 'sent ' + n;
 }
-function sendFcm_(token, title, body, tag, sticky, tk) {
+function sendFcm_(token, title, body, tag, sticky, tk, go) {
+  var link = SITE + (go ? '?ev=' + encodeURIComponent(go) : '') + '#calendar';   // 누르면 그 일정(학생) 열기
   var msg = { message: { token: token, notification: { title: title, body: body },
-    webpush: { notification: { icon: SITE + 'icon-192.png', badge: SITE + 'icon-192.png', tag: tag, renotify: true, requireInteraction: !!sticky, vibrate: [300, 120, 300, 120, 300] }, fcm_options: { link: SITE + '#calendar' } },
-    data: { url: SITE + '#calendar', tag: tag } } };
+    webpush: { notification: { icon: SITE + 'icon-192.png', badge: SITE + 'icon-192.png', tag: tag, renotify: true, requireInteraction: !!sticky, vibrate: [300, 120, 300, 120, 300] }, fcm_options: { link: link } },
+    data: { url: link, tag: tag } } };
   var r = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/kigeonteam/messages:send', { method: 'post', contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + tk, 'x-goog-user-project': 'kigeonteam' }, payload: JSON.stringify(msg), muteHttpExceptions: true });
   var c = r.getResponseCode(); if (c === 200) return 'ok';
