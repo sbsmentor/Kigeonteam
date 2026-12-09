@@ -30,6 +30,16 @@ input,select{font-family:inherit;font-size:14px}
 .hidden{display:none!important}
 .edu-dc .ed-dci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);margin-bottom:4px}.edu-dc.edu-none .ed-dci{filter:grayscale(1);opacity:.6}
 .ed-page{max-width:760px;margin:0 auto;padding-bottom:90px}
+/* 신입교육 휴대폰 가독성: 단어 중간에서 줄 안 끊기 · 여백 줄여 글 폭 넓히기 · '자료 고치기'는 화면에 고정하지 않음 */
+.ed-page,.edu-list,#view .edu-tr,#view .edu-it{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #view .ed-page:has(.only-ed){padding-bottom:24px}
+ #view .ed-sec{padding:14px 12px}
+ #view .ed-step{gap:10px;padding:10px;font-size:15px;line-height:1.6}
+ #view .ed-warn{padding:10px;font-size:14.5px}
+ .ed-bar.only-ed{position:static!important;background:none!important;border:0!important;padding:0!important;margin-top:14px!important}
+ .ed-bar.only-ed .btn{height:42px;font-size:14px}
+}
 .ed-back{border:0;background:none;font-weight:700;color:var(--sub2);font-size:14px;padding:4px 0 12px;cursor:pointer}
 .ed-hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#191f28));color:#fff;border-radius:20px;padding:22px 20px;margin-bottom:14px;box-shadow:0 8px 24px color-mix(in srgb,var(--c) 30%,transparent)}
 .ed-hero small{opacity:.8;font-size:12px;font-weight:700}.ed-hero h2{margin:2px 0 8px;font-size:22px;line-height:1.3}
@@ -45,6 +55,18 @@ input,select{font-family:inherit;font-size:14px}
 .ed-sec .edu-img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:4px 0 12px}
 .ed-links{display:flex;flex-direction:column;gap:8px}.ed-links a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:13px 14px;border-radius:12px;background:#f5f8ff;border:1px solid #dde8ff;text-decoration:none}.ed-links b{color:var(--text);font-size:15px}.ed-links small{grid-column:1;color:var(--sub);font-size:12px;word-break:break-all}.ed-links em{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;color:var(--blue)}
 .ed-bar{display:flex;gap:8px;margin-top:16px}.ed-bar .btn{flex:1;height:48px;font-size:15px}.ed-bar .btn:not(.ghost){background:var(--c)}
+.ed-tip{background:color-mix(in srgb,var(--c) 10%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 35%,#fff);border-radius:14px;padding:12px 14px;margin:2px 0 12px}
+.ed-tip small{display:block;font-size:12px;font-weight:800;color:var(--c);margin-bottom:4px}
+.ed-tip div{font-size:16.5px;font-weight:700;line-height:1.55;color:var(--text)}
+.ed-warn{display:flex;gap:8px;align-items:flex-start;background:#fff4f4;border:1.5px solid #ffd2d2;color:#b42318;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px;font-weight:700;line-height:1.55}
+.ed-tb{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0}
+.ed-tr{display:grid;grid-template-columns:minmax(96px,34%) 1fr;border-top:1px solid #eef0f3}
+.ed-tr:first-child{border-top:0}
+.ed-td{padding:10px 12px;font-size:15px;line-height:1.55}
+.ed-td.k{background:#f7f8fa;font-weight:800;color:var(--text)}
+.ed-ul li{font-size:15.5px}
+.ed-sec h3{font-size:18px}
+
 @media(max-width:760px){.ed-page{padding-bottom:150px}.ed-hero{border-radius:18px;padding:18px 16px}.ed-hero h2{font-size:20px}.ed-sec{padding:16px 14px;border-radius:14px}.ed-bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:40;margin:0;padding:10px 14px;background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(6px)}.ed-bar:empty{display:none}}
 
 .edu-tr{display:grid;grid-template-columns:72px 1fr minmax(60px,140px) 40px 52px;align-items:center;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer}.edu-tr:hover,.edu-tr.on{background:#f2f6ff}.edu-bar{height:8px;background:#eef0f3;border-radius:5px;overflow:hidden}.edu-bar i{display:block;height:100%;background:var(--grad)}.edu-pc{font-weight:700;font-size:13px;text-align:right}.edu-cd{font-size:12px;font-weight:700;color:var(--blue);text-align:right}
@@ -192,6 +214,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .nw-l a{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;row-gap:2px;padding:10px 2px;color:inherit;text-decoration:none}.nw-l a:hover span{text-decoration:underline}
 .nw-l i{grid-row:span 2;font-style:normal;font-weight:800;color:#3182f6;font-size:14px;line-height:1.45}.nw-l span{font-size:14.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nw-l em{font-style:normal;font-size:12px;color:#8b95a1}
+.nw-more{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7f9fc;color:#3182f6;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 #instBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;background:#191f28;color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#instBar img{width:40px;height:40px;border-radius:10px}#instBar div{flex:1;min-width:0}#instBar b{display:block;font-size:14px}#instBar small{font-size:12px;color:#c9d6ee}#instBar button{border:0;border-radius:10px;font-weight:800;font-family:inherit;cursor:pointer}#instGo{background:#ffd84d;color:#191f28;padding:8px 14px}#instX{background:none;color:#8b95a1;font-size:16px;padding:6px}
 .hm-q{font-size:.8em;font-weight:800;line-height:1.4;word-break:keep-all}.hm-qs{font-size:12px;opacity:.7;margin:-4px 0 6px}
 .hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:34px;font-weight:900;letter-spacing:-1px;margin:4px 0 10px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
@@ -202,6 +225,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .ico{display:inline-block;vertical-align:-3px;flex:none}#nav a .ico{margin-right:4px;opacity:.85}#pageTitle .ico{vertical-align:-3px;margin-right:2px}.hm-ic .ico{color:var(--ic)}.hm-go button i .ico{color:#3182f6}
 .hm-ic{width:48px;height:48px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--ic) 13%,#fff)}
 .hm-kc small{font-size:12.5px;color:var(--sub2);font-weight:600}.hm-kc b{font-size:28px;font-weight:900;letter-spacing:-.5px;line-height:1.15}.hm-kc b em{font-style:normal;font-size:14px;font-weight:700;margin-left:2px;color:var(--sub2)}.hm-kc b.red{color:var(--red)}.hm-kc span{font-size:12px;color:var(--sub2)}
+.hm-miss{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:12.5px;color:#e5484d;font-weight:700;line-height:1.35}.hm-kc .hm-miss span{white-space:normal;word-break:keep-all;color:#e5484d;font-size:12.5px}.hm-kc .hm-miss i{font-style:normal;color:#191f28;font-weight:800;margin-right:5px}
 .hm-rps{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.hm-rp{font-size:12.5px;font-weight:800;color:#8b95a1;background:#f2f4f6;border-radius:999px;padding:4px 10px}.hm-rp.ok{color:#0f8a5f;background:#e3f7ee}
 .hm-r2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}.hm-ev h3,.hm-tm h3{margin:0 0 12px}
 .hm-e{position:relative;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:12px;cursor:pointer;font-size:14px;margin-bottom:6px;background:#f8f9fb}
@@ -229,6 +253,10 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .brnav{margin-left:4px}.brnav button[disabled]{opacity:.3;cursor:default}
 .brhero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;background:linear-gradient(135deg,#1b64da,#5b5ff7);color:#fff;border-radius:18px;padding:24px 28px;margin-bottom:16px;box-shadow:0 10px 26px rgba(49,130,246,.25)}
 .brh-l small{font-size:13px;color:#dbe8ff;font-weight:600}.brh-l b{display:block;font-size:38px;font-weight:800;letter-spacing:-1px;margin:6px 0 4px;font-variant-numeric:tabular-nums}.brh-l b em{font-style:normal;font-size:18px;margin-left:4px;opacity:.8}.brh-s{font-size:12.5px;color:#dbe8ff}
+.bgoal{margin-bottom:16px}.bg-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.bg-h h3{margin:0}.bg-h h3 b{color:#3182f6;margin-left:6px}
+.bg-bar{position:relative;height:12px;border-radius:99px;background:#eef2f7;margin:14px 0 8px;overflow:visible}.bg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3182f6,#5b5ff7)}.bg-bar em{position:absolute;top:-4px;width:2px;height:20px;background:#191f28;border-radius:2px}
+.bg-p{font-size:13px;color:#4e5968}.bg-p b{color:#191f28}.bg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}.bg-g div{background:#f7f9fc;border-radius:12px;padding:12px 14px}.bg-g span{display:block;font-size:12px;color:#8b95a1}.bg-g b{font-size:18px;font-variant-numeric:tabular-nums}.bg-g b.pos{color:#1e8e5a}.bg-g b.neg{color:#e5484d}.bg-g small{display:block;font-size:11.5px;color:#8b95a1;margin-top:2px}
+@media(max-width:760px){.bg-g{grid-template-columns:repeat(2,minmax(0,1fr))}.bg-g b{font-size:15px}}
 .brh-r{display:flex;gap:10px;flex-wrap:wrap}.brh-r div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 16px;min-width:120px}.brh-r span{display:block;font-size:12px;color:#dbe8ff}.brh-r b{font-size:18px;font-variant-numeric:tabular-nums}.brh-r b.neg{color:#ffd0d0}
 .brrow{display:grid;grid-template-columns:2fr 1fr;gap:16px}
 .brsh-top{display:flex;align-items:center;gap:24px;margin:6px 0 16px}
@@ -402,7 +430,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .ev{position:relative;border-radius:6px;padding:2px 6px 2px 9px;margin-bottom:3px;font-size:11.5px;line-height:1.5;background:#f7f8fa;color:#333d4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
 .ev b{color:var(--c);font-weight:800;margin-right:3px}
-.ev .et{color:var(--sub);font-size:11px}
+.ev .et{color:var(--sub);font-size:11px}.ev .et.en{color:#e5484d;font-weight:700}.cardx .mm.en{color:#e5484d;font-weight:700}
 .ev .em{font-size:11px;color:var(--sub)}
 .ev .av{display:inline-block;margin-right:4px;font-size:9.5px;font-weight:800;color:#fff;background:var(--c);border-radius:999px;padding:0 5px;line-height:15px;vertical-align:1px}
 .cnt{font-size:10.5px;font-weight:800;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:1px 6px;cursor:pointer}
@@ -457,7 +485,11 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .vsec{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.vsl{font-size:12px;font-weight:800;color:var(--sub2)}
 .vrow2{display:flex;align-items:center;gap:6px}.vrow2 .vlink{flex:1;min-width:0;font-size:13px;color:#3182f6;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vrow2 .inp{margin:0;padding:6px 8px;height:auto;font-size:13px}.vrow2 .vkw{width:150px;flex:none}.vrow2 .vch2{width:76px;flex:none}.vch2.low{border-color:#e03131;color:#e03131;background:#fff5f5}
 .vman{margin-top:8px;padding:12px;background:#f7f8fa;border-radius:10px}.vman label{font-size:12px;font-weight:700;color:var(--sub2);margin-top:6px}.vman .ta{margin:2px 0 0}
-@media (max-width:760px){.vgrid{grid-template-columns:1fr}.vrow2 .vkw{width:110px}}
+@media (max-width:760px){.vgrid{grid-template-columns:minmax(0,1fr)}.vgrid>*{min-width:0}.vrow2 .vkw{width:110px}
+ .vrow2{flex-wrap:wrap;row-gap:4px;padding:6px 0;border-bottom:1px dashed #eef0f3}.vrow2 .vlink{flex:1 1 calc(100% - 70px)}.vrow2 .vkw{flex:1 1 0;width:auto;min-width:0}.vrow2 .vch2{flex:none}.vrow2>button,.vrow2>.x{flex:none}.vrow2 .vch2{width:84px}
+ .vwrap pre,.vwrap textarea,.vwrap .vprev{white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;max-width:100%}
+ .vch{flex-wrap:wrap}.vch .btn{margin-left:auto}
+ .repgrid{grid-template-columns:minmax(0,1fr)!important}.repgrid>*{min-width:0}.vwrap .tamt a,.vwrap .vtx a{word-break:break-all}}
 .vrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.vrow .inp{margin:0}.vrow .vurl{flex:1 1 auto;min-width:0}.vrow .vkw{width:170px;flex:none}.vrow .vch{width:90px;flex:none}
 .vch.low{border-color:#e03131;color:#e03131;background:#fff5f5}
 .vx{border:0;background:none;color:var(--sub);font-size:15px;cursor:pointer;padding:4px 6px}.vx:hover{color:var(--red)}
@@ -572,6 +604,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   .csr>:nth-child(1){grid-area:tm;font-weight:700}.csr>:nth-child(2){grid-area:ow;text-align:right}.csr>:nth-child(3){grid-area:nm}.csr>:nth-child(4){grid-area:ph}
   .csr>:nth-child(5){grid-area:vs}.csr>:nth-child(6){grid-area:rs;min-width:0}.csr>:nth-child(7){grid-area:am;text-align:right}.csr>:nth-child(8){grid-area:ok;text-align:right}
   .csr .nm .ell{margin-top:2px}
+  .csr>:nth-child(6){overflow:hidden}.csr .resl .cpill{white-space:normal;overflow-wrap:anywhere;line-height:1.35;border-radius:10px}.csr>:nth-child(7){white-space:nowrap}
 }
 @media (max-width:820px){
   nav{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:.2s}
@@ -747,6 +780,7 @@ let me=null,curPage=null,selPeriod=null,dashPid=null;   // dashPid: 대시보드
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(Math.round(Number(n)||0)).toLocaleString('ko-KR');
+const telL=p=>{p=String(p||'').trim();const n=p.replace(/[^0-9+]/g,'');return !p||/\*/.test(p)||n.length<8?esc(p):`<a class="tel" href="tel:${n}" onclick="event.stopPropagation()">${esc(p)}</a>`};   // 누르면 전화
 const pct=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'—';
 const toNum=v=>Number(String(v==null?'':v).replace(/[^\d.-]/g,''))||0;
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2000)};
@@ -793,11 +827,13 @@ function subscribe(){
       S.periods=s.val();if(!selPeriod||!S.periods[selPeriod])selPeriod=defaultPeriod();rerender();
     });
     R('targets').on('value',s=>{S.targets=s.val()||{};rerender()});
+    R('brGoal').on('value',s=>{S.brGoal=s.val()||{};if(curPage==='dashboard')rerender()},()=>{});   // 지점 결산 목표 (월별, 원)
     R('sales').on('value',s=>{S.sales=s.val()||{};rerender()});
     R('intraSales').on('value',s=>{S.intraSales=s.val()||{};rerender()},()=>{});   // 마지막으로 불러온 인트라넷 매출 (연결 안 된 PC에서도 보이게)
     R('duty').on('value',s=>{S.duty=s.val()||{};rerender()});
     R('off').on('value',s=>{S.off=s.val()||{};rerender();updateBadges()});
     R('memo/'+me).on('value',s=>{S.memo=s.val()||{};if(curPage==='memo'&&!memoTyping())rerender()},()=>{});
+    R('config/backup').on('value',s=>{S.backup=s.val()||null},()=>{});
     R('config/blogApi').on('value',s=>{blogApi=s.val()||BLOG_API_DEF;if(blogApi&&curPage==='home')setTimeout(()=>newsLoad(),0)});
   });
 }
@@ -842,7 +878,7 @@ function enterApp(){
 async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash='';location.reload()}
 
 // ── 메뉴·라우팅 ──
-const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴']];
+const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴'],['err','오류 기록']];
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
 const SL_TABS=[['consult','매출 리스트'],['plan','매출계획'],['fee','견적서']];
@@ -886,6 +922,7 @@ function buildMenu(){
   if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'&&a.id!=='mDash'&&a.id!=='mMg'&&a.id!=='mMt'));
 }
 function route(){
+  try{routeWatch()}catch(_){}
   const id=(location.hash||'#'+homePage()).slice(1);
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
@@ -903,7 +940,7 @@ function route(){
   document.title=page.title+' | 손병운';
   $('estWrap').classList.toggle('hidden',page.id!=='fee');$('workWrap').classList.toggle('hidden',page.id!=='work'&&page.id!=='manage'&&page.id!=='pay'&&page.id!=='salesst');$('view').classList.toggle('hidden',page.id==='fee'||page.id==='work'||page.id==='manage'||page.id==='pay'||page.id==='salesst');
   const v=$('view'),y=window.scrollY;v.innerHTML='';
-  if(RENDER[page.id])RENDER[page.id](v);
+  if(RENDER[page.id]){try{RENDER[page.id](v)}catch(err){console.error(err);logErr('화면 오류 ('+page.id+'): '+(err&&err.message||err),err&&err.stack,'render');v.innerHTML=`<div class="card" style="padding:20px"><b style="color:#e5484d">화면을 그리다 오류가 났습니다</b><div class="muted" style="margin-top:8px;font-size:12.5px;word-break:break-all">${esc(String(err&&err.message||err))}<br>${esc(String(err&&err.stack||'').split('\n').slice(1,3).join(' / '))}</div><div class="muted" style="margin-top:8px;font-size:12px">이 화면을 캡처해서 보내 주세요.</div></div>`}}
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
   window.scrollTo(0,y);
   updateBadges();
@@ -1320,6 +1357,22 @@ async function brmLoad(ym,force){const K=window.KGW;if(!K||BRM_ING[ym])return;if
   finally{delete BRM_ING[ym];if(curPage==='dashboard'&&dashTab==='br')rerender()}}
 const dashTabsH=()=>'';const dashTabsH0=()=>`<div class="seg dseg"><button class="${dashTab==='team'?'on':''}" data-dtab="team">우리 팀</button><button class="${dashTab==='br'?'on':''}" data-dtab="br">지점</button></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dtab]');if(!b||curPage!=='dashboard')return;e.preventDefault();if(dashTab!==b.dataset.dtab){dashTab=b.dataset.dtab;route()}});
+// 결산 목표: 하루 목표(목표÷말일) · 오늘까지 계획 대비 부족 · 남은 금액 ÷ 남은 일수(오늘 포함) = 하루 필요액
+function brGoalH(ym,net,cur,day,days){const g=+((S.brGoal||{})[ym]||0),adm=isAdmin(me),mm=+ym.slice(5);
+  const edit=adm?`<button class="btn ghost sm" id="bgEdit">${g?'목표 수정':'목표 설정'}</button>`:'';
+  if(!g)return `<div class="card bgoal"><div class="bg-h"><h3>${mm}월 결산 목표</h3>${edit}</div><div class="muted" style="padding:6px 0 2px">${adm?'목표를 설정하면 하루에 얼마씩 해야 하는지, 지금 얼마나 모자란지 나옵니다.':'아직 결산 목표가 없습니다.'}</div></div>`;
+  const rate=net/g*100,left=Math.max(0,g-net),plan=g/days*day,gap=net-plan,rem=cur?days-day+1:0,need=rem?left/rem:0,avg=day?net/day:0,proj=avg*days;
+  const cell=(k,v,c,s2)=>`<div><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b>${s2?`<small>${s2}</small>`:''}</div>`;
+  return `<div class="card bgoal"><div class="bg-h"><h3>${mm}월 결산 목표 <b>${won(g)}원</b></h3>${edit}</div>
+    <div class="bg-bar"><i style="width:${Math.max(0,Math.min(100,rate))}%"></i><em style="left:${Math.min(100,day/days*100)}%" title="오늘까지 계획"></em></div>
+    <div class="bg-p"><b>${rate.toFixed(1)}%</b> 달성 · 순매출 ${won(net)}원${cur?` · 오늘까지 계획 ${won(plan)}원 (${day}/${days}일)`:''}</div>
+    <div class="bg-g">${cell('하루 목표',won(g/days)+'원','',`${won(g)} ÷ ${days}일`)}
+      ${cell(cur?'오늘까지 계획 대비':'목표 대비',(gap>=0?'+':'−')+won(Math.abs(cur?gap:net-g))+'원',(cur?gap:net-g)>=0?'pos':'neg',(cur?gap:net-g)>=0?'초과':'모자람')}
+      ${cell('목표까지 남은 금액',won(left)+'원',left?'':'pos',left?'':'목표 달성')}
+      ${cur?cell('남은 기간 하루 필요',left?won(need)+'원':'0원','',`남은 ${rem}일 (오늘 포함)`):cell('하루 평균',won(avg)+'원','',`${days}일 기준`)}
+      ${cur?cell('지금 속도면 말일 예상',won(proj)+'원',proj>=g?'pos':'neg',`하루 평균 ${won(avg)}원`):''}</div></div>`}
+function brGoalSet(ym){const cur=+((S.brGoal||{})[ym]||0);const v=prompt(`${+ym.slice(5)}월 결산 목표 (만원 단위, 예: 50000 = 5억)\n비우면 목표 삭제`,cur?String(Math.round(cur/10000)):'');if(v===null)return;
+  const n=Math.round(Number(String(v).replace(/[^\d.]/g,''))*10000);R('brGoal/'+ym).set(n>0?n:null).catch(e=>alert('저장 실패: '+e.message))}
 function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym=brMonth;brmLoad(ym);
   const X=brmOf(ym),[yy,mm]=ym.split('-'),cur=ym===ymOf(t),Q=todayQuote();
   // 참조: 이 결산월에 걸친 영업월(이번 달이면 오늘이 든 영업월, 지난 달이면 말일이 든 영업월)
@@ -1330,8 +1383,9 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
   else{const net=X.pay-X.ret,by=X.by||{},tm=names.map(n=>({n,net:by[n]?by[n].pay-by[n].ret:0})).sort((a,b)=>b.net-a.net),tNet=tm.reduce((a,x)=>a+x.net,0),share=net>0?tNet/net*100:0;
     const day=cur?+t.slice(8):+X.t.slice(8),days=+X.t.slice(8);
     body=`<div class="brhero"><div class="brh-l"><small>${+yy}년 ${+mm}월 결산 · 지점 순매출</small><b>${won(net)}<em>원</em></b>
-        <div class="brh-s">${cur?`${+mm}월 1일 ~ ${day}일 · 말일까지 ${days-day}일`:`${+mm}월 1일 ~ ${days}일 마감`}</div></div>
+        <div class="brh-s">${cur?`${+mm}월 1일 ~ ${day}일 · 말일까지 ${days-day}일`:`${+mm}월 1일 ~ ${days}일 마감`}${X.at?` · ${(()=>{const d=new Date(X.at);return (ymd0(d)===t?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준${window.KGW&&window.KGW.ready?'':' (회사 PC 저장본)'}`:''}</div></div>
       <div class="brh-r"><div><span>매출</span><b>${won(X.pay)}</b></div><div><span>환불</span><b class="neg">${won(X.ret)}</b></div><div><span>환불율</span><b>${pct(X.ret,X.pay)}</b></div></div></div>
+    ${brGoalH(ym,net,cur,day,days)}
     <div class="brrow"><div class="card brshare"><h3>우리 팀 기여도 <span class="muted">결산 순매출 기준</span></h3>
         <div class="brsh-top"><div class="brring" style="--p:${Math.max(0,Math.min(100,share))}"><b>${net>0?share.toFixed(1):'—'}<small>${net>0?'%':''}</small></b></div>
           <div class="brsh-n"><div><span>우리 팀</span><b>${won(tNet)}</b></div><div><span>지점 전체</span><b>${won(net)}</b></div><div><span>나머지 팀</span><b>${won(net-tNet)}</b></div></div></div>
@@ -1344,7 +1398,7 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
     <div class="bar"><div class="left"><div class="pnav brnav"><button id="bmPrev">‹</button><div class="ptitle">${+yy}년 ${+mm}월 결산${cur?'<small>이번 달</small>':''}</div><button id="bmNext"${cur?' disabled':''}>›</button></div>
       <button class="btn ghost sm" id="bmRe">새로고침</button></div></div>${body}`;
   $('bmPrev').onclick=()=>{brMonth=ymAdd(ym,-1);route()};$('bmNext').onclick=()=>{if(!cur){brMonth=ymAdd(ym,1);route()}};
-  $('bmRe').onclick=()=>{brmLoad(ym,true);if(rpid)intraLoad(rpid,true)};}
+  $('bmRe').onclick=()=>{brmLoad(ym,true);if(rpid)intraLoad(rpid,true)};if($('bgEdit'))$('bgEdit').onclick=()=>brGoalSet(ym);}
 // ══════════ 홈 (로고 누르면 · 첫 화면) — 각자 오늘 할 일 · 내 숫자 · 바로가기 · (팀장) 팀원 오늘 현황 ══════════
 const HM={nct:null,pdb:null,ing:{}};
 const hmNm=n=>String(n||'').replace(/\d+$/,'').trim();
@@ -1352,7 +1406,7 @@ async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(
   try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
     const n=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}).length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
-    HM.nct={d:t,n,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm/nct`).set(n).catch(()=>{})}catch(_){}}
+    HM.nct={d:t,n,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update({nct:n,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
   catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
 async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
   try{const g=await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02',placeNo:'',domainGrpNo:'',domainGubun:'',url:''});const D=new Map();((g&&g.list)||[]).forEach(x=>{if(hmNm(x.user_name)===nm&&!D.has(x.domain_no))D.set(x.domain_no,x.url)});
@@ -1363,18 +1417,18 @@ async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(
 function hmDue(t){try{const x=JSON.parse(localStorage.getItem('sbw_kn_home_due')||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}catch(e){}return null}
 const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
 function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
-function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:!!(ry.viral||virOf(y,id))}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
+function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:virDone(y,id)}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
 // ══ 홈 · 업계 뉴스 (게임·웹툰·웹소설): 블로그 도구(구글 앱스 스크립트)가 구글 뉴스에서 모아 줌 · 20분마다 새로 ══
-let NEWS=null,newsTab='game',newsIng=false;try{const c=JSON.parse(localStorage.getItem('sbw_kg_news')||'null');if(c&&c.at)NEWS=c}catch(e){}
+let NEWS=null,newsTab='game',newsIng=false,newsAll=false;try{const c=JSON.parse(localStorage.getItem('sbw_kg_news')||'null');if(c&&c.at)NEWS=c}catch(e){}
 const NEWS_TABS=[['game','게임'],['toon','웹툰 · 웹소설'],['anime','애니메이션']];
 function newsAgo(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));if(m<60)return m+'분 전';const h=Math.round(m/60);if(h<24)return h+'시간 전';return Math.round(h/24)+'일 전'}
 function newsHtml(){const L=NEWS&&Array.isArray(NEWS[newsTab])?NEWS[newsTab]:null;
   return `<div class="nw-h"><h3>${svgI('news',18)} 업계 뉴스</h3><div class="seg nw-seg">${NEWS_TABS.map(([k,n])=>`<button class="${newsTab===k?'on':''}" data-nw="${k}">${n}</button>`).join('')}</div></div>
-   ${L&&L.length?`<ol class="nw-l">${L.slice(0,10).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>`
+   ${L&&L.length?`<ol class="nw-l">${L.slice(0,newsAll?L.length:10).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>${L.length>10?`<button class="nw-more" data-nwm>${newsAll?'접기':`더보기 (${L.length-10}개 더)`}</button>`:''}`
    :`<div class="empty" style="padding:18px;text-align:center;color:#8b95a1">${NEWS&&NEWS.err?esc(NEWS.err):'뉴스 불러오는 중…'}</div>`}`}
-function newsBind(){const el=$('hmNews');if(!el)return;el.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;el.innerHTML=newsHtml();newsBind()})}
-async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS.got&&NEWS.toon&&Date.now()-NEWS.got<20*60000)return;newsIng=true;
-  try{const r=await fetch(blogApi+'?news=1').then(x=>x.json());if(r&&r.game){NEWS=Object.assign(r,{got:Date.now()});try{localStorage.setItem('sbw_kg_news',JSON.stringify(NEWS))}catch(e){}}
+function newsBind(){const el=$('hmNews');if(!el)return;el.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;newsAll=false;el.innerHTML=newsHtml();newsBind()});const mb=el.querySelector('[data-nwm]');if(mb)mb.onclick=()=>{newsAll=!newsAll;el.innerHTML=newsHtml();newsBind()}}
+async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS.got&&NEWS.toon&&NEWS.v3&&Date.now()-NEWS.got<20*60000)return;newsIng=true;
+  try{const r=await fetch(blogApi+'?news=1').then(x=>x.json());if(r&&r.game){NEWS=Object.assign(r,{got:Date.now(),v3:r.game.length>15});try{localStorage.setItem('sbw_kg_news',JSON.stringify(NEWS))}catch(e){}}
     else if(!NEWS||!NEWS.game)NEWS={err:'뉴스 기능을 켜려면 블로그 도구(앱스 스크립트)를 새 버전으로 배포해야 합니다.'}}
   catch(e){if(!NEWS||!NEWS.game)NEWS={err:'뉴스를 불러오지 못했습니다.'}}
   finally{newsIng=false;const el=$('hmNews');if(el){el.innerHTML=newsHtml();newsBind()}}}
@@ -1387,7 +1441,9 @@ RENDER.home=function(v){
   const dleft=p?Math.round((new Date(p.end)-new Date(t))/864e5):null;
   const rp=(ok,l)=>`<span class="hm-rp${ok?' ok':''}">${ok?'✓ ':''}${l}</span>`;
   const savedHm=((((S.daily||{})[t]||{})[me]||{}).hm)||{};   // 회사에서 저장돼 있던 오늘 값 (집에서 읽기용)
-  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':(savedHm.nct!=null?savedHm.nct+'건':'인트라넷 연결 시'));
+  const hmT=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready?'…':(savedHm.nct!=null?savedHm.nct+'건':'—'));
+  const nctSub=HM.nct&&HM.nct.d===t&&!HM.nct.err?(window.KGW&&window.KGW.ready?'오늘 내 권한 DB':'회사 PC 저장본 기준'):window.KGW&&window.KGW.ready?'불러오는 중':savedHm.nct!=null?(savedHm.nctAt?hmT(savedHm.nctAt)+' 회사 PC 기준':'회사 PC 저장본'):'회사 PC에서 열면 나옴';
   const pdb=HM.pdb&&HM.pdb.d===t&&!HM.pdb.err?HM.pdb.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':'—');
   const lead=amAdmin();
   const team=lead?membersOn(t).filter(([id])=>id!==me):[];
@@ -1403,9 +1459,11 @@ RENDER.home=function(v){
     </div>
     <div class="hm-k">
       <button class="hm-kc" data-go="calendar">${ic(svgI('cal',24),'#3182f6')}<div><small>오늘 일정</small><b>${ev.length}<em>건</em></b><span>남은 ${left}건</span></div></button>
-      <button class="hm-kc" data-go="work:pgCt">${ic(svgI('phone',24),'#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>오늘 내 권한 DB</span></div></button>
+      <button class="hm-kc" data-go="work:pgCt">${ic(svgI('phone',24),'#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>${esc(nctSub)}</span></div></button>
       <button class="hm-kc" data-go="manage:pgCall">${ic(svgI('cap',24),'#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${(due?due.n:savedHm.due)?'red':''}">${due?due.n+'<em>명</em>':(savedHm.due!=null?savedHm.due+'<em>명</em>':'—')}</b><span>${(due||savedHm.due!=null)?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
-      <button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>
+      ${lead?(()=>{const miss=team.map(([id,tm])=>{const r=hmRep(t,id);return [tm.name,[['출근',r.am],['퇴근',r.pm],['바이럴',r.viral]].filter(x=>!x[1]).map(x=>x[0])]}).filter(x=>x[1].length),n=miss.reduce((a,x)=>a+x[1].length,0);
+        return `<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div style="min-width:0"><small>팀원 보고 누락</small><b class="${n?'red':''}">${n}<em>건</em></b>${miss.length?`<div class="hm-miss">${miss.map(([nm,L])=>`<span><i>${esc(nm)}</i>${L.join(' · ')}</span>`).join('')}</div>`:'<span>모두 보고함</span>'}</div></button>`})()
+      :`<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>`}
     </div>
     <div class="hm-r2">
       <div class="card hm-ev"><h3>오늘 일정 <span class="muted">누르면 열림</span></h3>${ev.length?ev.map(([eid,e,ep])=>{const c=ETYPES[e.type]||ETYPES['교육']||['#f2f4f6','#4e5968'];return `<div class="hm-e${e.done?' done':''}" data-hev="${eid}" data-hpid="${ep}" style="--c:${c[1]}"><b>${esc(e.time||'미정')}</b><span class="tg" style="background:${c[0]};color:${c[1]}">${esc(e.type||'')}</span><span class="nm">${esc(e.name||'')}</span>${e.memo?`<span class="mm">${esc(e.memo)}</span>`:''}${e.done?'<span class="dn">완료</span>':''}</div>`}).join(''):'<div class="hm-empty">오늘 잡힌 일정이 없습니다.<br><b>지금 전화 돌려서 하나 만들자.</b></div>'}</div>
@@ -1463,7 +1521,7 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
   <div class="card">
-    <h3>개인별 매출 ${needIntra&&!((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820)&&!(window.KGW&&window.KGW.ext()))&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준 · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
+    <h3>개인별 매출 ${needIntra&&!((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820)&&!(window.KGW&&window.KGW.ext()))&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준${window.KGW&&window.KGW.ready?'':' (회사 PC 저장본)'} · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
     <div class="tbl-wrap dashtbl"><table class="t">
       <thead><tr><th>이름</th><th>목표매출</th><th>총매출</th><th>신규</th><th>추가</th><th>환불</th><th>환불율</th><th>순매출</th><th>달성률</th></tr></thead>
       <tbody>
@@ -1582,9 +1640,11 @@ function evList(view,from,to){
   // 같은 날짜 안에서는 완료 안 한 일정 먼저, 그다음 시간순
   return out.sort((a,b)=>a[1].date!==b[1].date?(a[1].date<b[1].date?-1:1):(!!a[1].done-!!b[1].done)||((a[1].time||'00:00')<(b[1].time||'00:00')?-1:(a[1].time||'00:00')>(b[1].time||'00:00')?1:0));
 }
+// 인트라넷에서 바뀐 것 짧게: 취소 사유 · 일정 밀림 · 결과
+const evNote=e=>{const c=e.cs||{};if(c.visit==='취소'&&c.reason)return String(c.reason).replace(' (인트라넷)','');if(e.moved)return `밀림 (원래 ${e.moved.from})`;return e.inqSt||''};
 function evChip(id,e,pid){
   const c=evColor(e),who=S.members[e.owner],tip=[e.time||'시간 미정',e.name,e.type,e.memo].filter(Boolean).join(' · ');
-  return `<div class="ev${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc((e.done?'[완료] ':'')+tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}</div>`;
+  return `<div class="ev${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-ev="${id}" data-pid="${pid}"`:''} title="${esc((e.done?'[완료] ':'')+tip)}" style="--c:${c[1]}">${calView==='team'&&who?`<span class="av">${esc(short(who.name))}</span>`:''}<b>${e.time?esc(e.time):'미정'}</b>${esc(e.name||'')}${e.type?` <span class="et">${esc(e.type)}</span>`:''}${evNote(e)?` <span class="et en">${esc(evNote(e))}</span>`:''}</div>`;
 }
 function stepPeriod(dir){const ps=sortedPeriods().map(x=>x[0]);const i=ps.indexOf(selPeriod);const j=Math.min(ps.length-1,Math.max(0,i+dir));if(j!==i){selPeriod=ps[j];route()}}
 // ── 상담 카톡 리마인드: 내 상담·재상담 중 내일 것(하루 종일)과 오늘 아직 안 한 것 → 확인 카톡 문구, 복사하면 완료 ──
@@ -1740,7 +1800,7 @@ function renderDrawer(){
 }
 function dayInner(d,list){const t=todayStr(),du=(S.duty||{})[d];return `${du?`<div style="display:flex;margin-bottom:12px;font-size:12px">${dutyHtml(du).replace(/ title="[^"]*"/,'')}</div>`:''}${(()=>{const o=Object.entries((S.off||{})[d]||{}).filter(([id])=>S.members[id]&&(calView==='team'||id===me));
       return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px">${o.map(([id,x])=>`<span class="offc" style="--oc:${memCol(id)[1]};display:inline-block;margin:0">${esc(S.members[id].name)} ${esc(x.kind)}</span>`).join('')}<button class="offb" data-droff="${d}" style="padding:4px 10px;font-size:12px">＋ 휴무</button></div>`})()}
-    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}</div></div>`}).join('')
+    ${list.length?list.map(([id,e,pid])=>{const c=evColor(e),who=S.members[e.owner];return `<div class="tl"><div class="tm${e.time?'':' na'}">${e.time?esc(e.time):'시간 미정'}</div><div class="cardx${calEdit(e)||e.inq?' can':''}${e.done?' done':''}" ${calEdit(e)||e.inq?`data-dev="${id}" data-pid="${pid}"`:''} style="--c:${c[1]};--cb:${c[0]}">${calEdit(e)?`<button class="ckb${e.done?' on':''}" data-done="${id}" data-pid="${pid}" title="${e.done?'완료 취소':'완료'}">✓</button>`:''}<div class="n">${esc(e.name||'')}</div><div class="s">${e.type?`<span class="tag">${esc(e.type)}</span>`:''}${calView==='team'&&who?esc(who.name):''}</div>${evNote(e)?`<div class="mm en">${esc(evNote(e))}</div>`:''}${e.memo?`<div class="mm">${esc(e.memo)}</div>`:''}${e.phone?`<div class="mm">${telL(e.phone)}</div>`:''}</div></div>`}).join('')
       :`<div class="empty">${d===t?'오늘':'이날'} ${calView==='me'?'내':'팀'} 일정이 없습니다.</div>`}
     ${calView==='me'?`<button class="abtn" data-dadd="${d}" style="width:100%;margin-top:6px">＋ 이 날짜에 일정 추가</button>`:''}
 `}
@@ -1839,7 +1899,7 @@ function openQuick(date){
     const bad=P.find(([,q])=>q.err);if(bad){$('evErr').textContent=bad[0]+'번째 줄: '+bad[1].err;return}
     const u={},now=Date.now();P.forEach(([,q],i)=>{const o={date:d,time:q.time,type:q.type,name:q.name,memo:q.memo,owner:me,updatedAt:now+i};if(q.phone)o.phone=q.phone;
       if(q.ref){const c={};for(const k in q.ref)if(q.ref[k]!=null)c[k]=q.ref[k];if(Object.keys(c).length)o.cs=c}u[`cal/${np}/${R('cal/'+np).push().key}`]=o});
-    try{await db.ref(ROOT).update(u);ensureCal(np);closeModal();toast(P.length+'건 저장했습니다.')}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
+    try{await db.ref(ROOT).update(u);ensureCal(np);closeModal();toast(P.length+'건 저장했습니다.');notifyNewEv(Object.entries(u).map(([k,o])=>({...o,_go:k.slice(4)})))}catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
 }
 // 캘린더에서 일정을 누르면: 인트라넷 문의DB에서 불러온 상담(inq)은 상담일지 먼저, 나머지는 일정 수정
@@ -1852,14 +1912,19 @@ const JL={};   // inq번호 → {at,list}
 async function inqJournals(e,force){
   const K=window.KGW,no=String(e.inq||'');if(!no)return null;
   const c=JL[no];if(c&&!force&&Date.now()-c.at<300000)return c.list;
-  if(!K.ready&&!apiOffline())throw new Error('인트라넷에 연결되면 볼 수 있습니다 (회사 PC · 자동연결)');
+  if(!K.ready){   // 휴대폰·집: 회사 PC가 저장해 둔 상담일지
+    const sv=(await R('inqJl/'+no).once('value').catch(()=>null));const v=sv&&sv.val();if(v&&v.list){JL[no]={at:Date.now(),list:v.list,saved:v.at};return v.list}
+    if(!apiOffline())throw new Error('아직 저장된 상담일지가 없습니다. 회사 PC가 인트라넷에 연결되면 자동으로 저장됩니다.')}
   const tryA=[...new Set([String(e.inqA||''),'1','2'].filter(Boolean))];let last='';
   for(const a of tryA){const r=await K.fetch('/api/st/a02/search/getInqDbDtlInfo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inquiry_no:+no,asis_db_no:+a,site_code:'02',place_no:6})});
     let j=null;try{j=await r.json()}catch(x){}
-    if(j&&j.errorCode&&j.errorCode.code==='OK'){const ri=(j.data&&j.data.resultInfo)||{};const L=(ri.result02||[]).slice().sort((x,y)=>(+y.reg_date||0)-(+x.reg_date||0));JL[no]={at:Date.now(),list:L};return L}
+    if(j&&j.errorCode&&j.errorCode.code==='OK'){const ri=(j.data&&j.data.resultInfo)||{};const L=(ri.result02||[]).slice().sort((x,y)=>(+y.reg_date||0)-(+x.reg_date||0));JL[no]={at:Date.now(),list:L};if(!r.fromSnap)jlSave(no,L);return L}
     last=(j&&j.errorCode&&j.errorCode.message)||('조회 실패 '+r.status)}
   throw new Error(last||'조회 실패');
 }
+// 상담일지 저장 (회사 PC에서 불러올 때마다) → 휴대폰·집에서 실시간으로 봄
+const JL_F=['reg_date','type','result_name','mentor_name','reservation_datetime','counsel_memo','counsel_content','result_memo'];
+function jlSave(no,L){try{const list=(L||[]).slice(0,30).map(j=>{const o={};JL_F.forEach(k=>{if(j[k]!=null&&j[k]!=='')o[k]=j[k]});return o});R('inqJl/'+no).set({at:Date.now(),list}).catch(()=>{})}catch(_){}}
 const jlBr=t=>inqDec(String(t||'')).replace(/<br\s*\/?>/gi,'\n').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
 const jlDt=v=>{if(!v)return '';const d=new Date(typeof v==='number'||/^\d+$/.test(v)?+v:String(v).replace(' ','T'));if(isNaN(d))return esc(String(v));const p=n=>String(n).padStart(2,'0');return `${String(d.getFullYear()).slice(2)}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 function jlHtml(L){
@@ -1869,8 +1934,13 @@ function jlHtml(L){
 }
 async function jlFill(el,e,force){
   if(!el)return;el.innerHTML='<div class="jle">인트라넷 상담일지 불러오는 중…</div>';
-  try{const L=await inqJournals(e,force);if(el.isConnected)el.innerHTML=jlHtml(L)}catch(er){if(el.isConnected)el.innerHTML=`<div class="jle err">${esc(er.message)}</div>`}
+  try{const L=await inqJournals(e,force);const c=JL[String(e.inq)]||{};if(el.isConnected)el.innerHTML=(c.saved?jlSavedH(c.saved):'')+jlHtml(L)}catch(er){if(el.isConnected)el.innerHTML=`<div class="jle err">${esc(er.message)}</div>`}
 }
+const jlSavedH=at=>{const d=new Date(at),p=n=>String(n).padStart(2,'0');return `<div class="jle" style="padding:4px 2px 8px;text-align:left">회사 PC 저장본 · ${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())} 기준 (바뀌면 바로 갱신)</div>`};
+// 휴대폰·집: 저장본이 바뀌면 열린 상담일지 창도 바로 바뀜
+function jlLive(e){const no=String(e.inq||'');if(!no||window.KGW.ready)return;const ref=R('inqJl/'+no);let first=true;
+  const cb=s=>{const box=$('jlBox');if(!box||!box.isConnected){ref.off('value',cb);return}if(first){first=false;return}const v=s.val();if(v&&v.list){JL[no]={at:Date.now(),list:v.list,saved:v.at};box.innerHTML=jlSavedH(v.at)+jlHtml(v.list)}};
+  ref.on('value',cb)}
 function openJournal(pid,id){
   const e=(S.cal[pid]||{})[id];if(!e)return;const ed=e.owner===me||amAdmin(),who=(S.members[e.owner]||{}).name||'';
   openModal(`<h1 style="font-size:18px">상담일지 · ${esc(e.name||'')}</h1><p class="sub">${esc(who)} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type||'')}${e.memo?' · '+esc(e.memo):''}</p>
@@ -1880,7 +1950,7 @@ function openJournal(pid,id){
   $('mCancel').onclick=closeModal;$('jlRe').onclick=()=>jlFill($('jlBox'),e,true);
   if($('jlEdit'))$('jlEdit').onclick=()=>openEventEdit(id,null,pid);
   if($('jlDone'))$('jlDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('jlErr').textContent='저장하지 못했습니다: '+er.message}};
-  jlFill($('jlBox'),e);
+  jlFill($('jlBox'),e);jlLive(e);
 }
 function openEventEdit(id,date,pid){
   if(!id)return openQuick(date);
@@ -1939,7 +2009,7 @@ function openEventEdit(id,date,pid){
         catch(er){$('mSave').disabled=false;$('evErr').textContent='면접일지 등록 실패: '+er.message+' (체크를 끄면 일정만 저장됩니다)';return}}}
     try{
       if(id){const u={};u[`cal/${np}/${id}`]=data;if(np!==pid)u[`cal/${pid}/${id}`]=null;await db.ref(ROOT).update(u)}
-      else await R('cal/'+np).push(data);
+      else{const nr=R('cal/'+np).push();await nr.set(data);notifyNewEv([{...data,_go:np+'/'+nr.key}])}
       ensureCal(np);closeModal();toast('저장했습니다.');
     }catch(er){$('evErr').textContent='저장하지 못했습니다: '+er.message}
   };
@@ -2027,7 +2097,7 @@ function colCells(e,ci){const c=e.cs||{},from=ci?`${md(ci.o.date)} ${esc(ci.o.ty
   return `<span>${csPill('예정','n')}</span><span class="resl">${ci&&ci.due!=null?csPill('회수 예정 '+won(ci.due),'n'):csPill('회수 예정','n')}<span class="muted">${from}</span></span><span class="r num"><span class="muted">${ci&&ci.due!=null?won(ci.due):'—'}</span></span>`}
 function visitPill(cs){return cs.visit==='방문'?csPill('방문','g'):cs.visit==='취소'?csPill('취소','r'):csPill('예정','n')}
 function resultPill(cs){if(!cs.result)return '<span class="muted">—</span>';
-  const pill=cs.result==='완납'?csPill('완납','g'):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/${won(Math.max(0,cs.amount-(cs.paid||0)))})`:'COD','b'):cs.result==='환불'?csPill('환불','r'):csPill('미등록','r');   // COD(입금액/잔액)
+  const pill=cs.result==='완납'?csPill('완납','g'):cs.result==='COD'?csPill(cs.amount?`COD(${won(cs.paid||0)}/<wbr>${won(Math.max(0,cs.amount-(cs.paid||0)))})`:'COD','b'):cs.result==='환불'?csPill('환불','r'):csPill('미등록','r');   // COD(입금액/잔액)
   return `<span class="resl">${pill}${cs.detail?`<span class="muted">${esc(cs.detail)}</span>`:''}</span>`}
 // ── 회수 줄: 원래 상담과 연결 (e.link = 원래 일정 id, e.linkPid = 그 영업월) ──
 // 연결 일정 쓰기: 이미 있는 일정이면 날짜·이름 같은 칸만 바꾸고, 그 일정에 적은 결과(cs)·완료·컨택은 그대로 둠
@@ -2058,7 +2128,7 @@ function ckNeeded(d,mid){const m=S.members[mid]||{};if(!m.name||m.role==='팀장
 function ckState(d,mid){const x=((S.daily||{})[d]||{})[mid]||{},c=x.chk||{},r=x.rep||{};
   const t=todayStr(),nowM=new Date().getHours()*60+new Date().getMinutes(),free=afterDuty(d,mid);
   const ry=((((S.daily||{})[addD(d,-1)]||{})[mid]||{}).rep)||{};   // 바이럴보고는 전날 바이럴 보고를 했는지로 봄
-  return CK_ITEMS.map(([k,n,auto,rk,dl])=>{const done=!!(c[k]||(auto&&r[auto])||(rk==='viral'?(ry.viral||virOf(addD(d,-1),mid)):(rk&&r[rk])));
+  return CK_ITEMS.map(([k,n,auto,rk,dl])=>{const done=!!(c[k]||(auto&&r[auto])||(rk==='viral'?virDone(addD(d,-1),mid):(rk&&r[rk])));
     return {k,n,auto,done,dl:free?null:dl,late:!done&&!free&&!!dl&&(d<t||(d===t&&nowM>=dl))}})}   // 바이럴보고는 양식 나오기 전까지 직접 체크
 async function ckClick(k){const t=todayStr(),it=ckState(t,me).find(x=>x.k===k);if(!it)return;
   if(it.auto&&!it.done){repTab=it.auto;repWho=me;repDate=t;location.hash='daily';return}
@@ -2101,7 +2171,7 @@ function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()
     <div class="ea-l">${show.map(x=>{const c=EVA_COL[x.th],ow=x.e.owner&&x.e.owner!==me?(S.members[x.e.owner]||{}).name||'':'';
       return `<div class="ea-i t${x.th}" style="--ac:${c[0]};--acb:${c[1]}">
         <div class="ea-tm"><b>${esc(x.e.time||'미정')}</b><span>${evaLeft(x.left)}</span></div>
-        <div class="ea-bd"><div class="ea-nm">${esc(x.e.name||'')}${ow?`<small>${esc(ow)}</small>`:''}</div><div class="ea-sub"><i>${esc(x.e.type||'일정')}</i>${x.e.memo||x.e.phone?esc([x.e.memo,x.e.phone].filter(Boolean).join(' · ')):''}</div></div>
+        <div class="ea-bd"><div class="ea-nm">${esc(x.e.name||'')}${ow?`<small>${esc(ow)}</small>`:''}</div><div class="ea-sub"><i>${esc(x.e.type||'일정')}</i>${x.e.memo?esc(x.e.memo):''}${x.e.phone?(x.e.memo?' · ':'')+telL(x.e.phone):''}</div></div>
         <div class="ea-ac">${x.e.inq?`<button class="ea-jl" data-evjl="${x.id}" data-pid="${x.pid}" title="상담일지">${svgI('doc',15)}</button>`:''}<button class="ea-ok" data-evok="${x.k}" title="확인 (다시 안 뜸)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>`}).join('')}</div>`;
     const save=a=>{try{localStorage.setItem('sbw_evalm_'+t,JSON.stringify(a))}catch(e){}};
     const all=box.querySelector('[data-evall]');if(all)all.onclick=()=>{const a=evaAck(t);show.forEach(x=>a[x.k]=Date.now());save(a);evAlarm()};
@@ -2119,12 +2189,23 @@ async function pushRegister(){try{if(pushReg||!me||!('Notification' in window)||
   if(firebase.messaging.isSupported&&!firebase.messaging.isSupported())return;pushReg=true;
   const reg=await navigator.serviceWorker.ready,msg=firebase.messaging(FBAPP),tok=await msg.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(!tok)return;
   const k=apiKey('push',tok);await R(`push/${me}/${k}`).set({t:tok,at:Date.now(),ua:navigator.userAgent.slice(0,120)});
-  msg.onMessage(p=>{try{const n=(p&&p.notification)||{};reg.showNotification(n.title||'손병운',{body:n.body||'',icon:'icon-192.png',tag:(p.data&&p.data.tag)||undefined,renotify:true,data:{url:location.pathname+'#calendar'}})}catch(e){}})}catch(e){pushReg=false;console.warn('push',e)}}
+  msg.onMessage(p=>{try{const n=(p&&p.notification)||{};reg.showNotification(n.title||'손병운',{body:n.body||'',vibrate:[300,120,300,120,300],icon:'icon-192.png',tag:(p.data&&p.data.tag)||undefined,renotify:true,data:{url:location.pathname+'#calendar'}})}catch(e){}})}catch(e){pushReg=false;console.warn('push',e)}}
 setTimeout(pushRegister,6000);setInterval(pushRegister,60000);
+// 팀원이 일정을 새로 넣으면 팀장(원장·부장·팀장) 휴대폰으로 바로 알림: pushQ에 넣고 블로그 도구가 바로 보냄
+const DOW_K=['일','월','화','수','목','금','토'];
+function notifyNewEv(list){try{const L=(list||[]).filter(e=>e&&e.owner&&!isAdmin(e.owner));if(!L.length)return;
+  const now=Date.now(),u={};L.slice(0,20).forEach((e,i)=>{const to=Object.keys(S.members||{}).filter(id=>id!==e.owner&&(S.members[id]||{}).active!==false&&isAdmin(id));if(!to.length)return;
+    const d=new Date(e.date+'T00:00:00'),n=(S.members[e.owner]||{}).name||'';
+    u['pushQ/'+R('pushQ').push().key]={at:now+i,to,go:e._go||'',title:`${n} - 일정 등록`,body:`${+e.date.slice(5,7)}/${+e.date.slice(8)}(${DOW_K[d.getDay()]})${e.time?' '+e.time:''} ${[evSubj(e),e.type].filter(Boolean).join(' ')} · ${e.name||''}`.trim()}});
+  if(!Object.keys(u).length)return;db.ref(ROOT).update(u).then(()=>{const api=blogApi;if(api)fetch(api+'?pushq=1',{mode:'no-cors'}).catch(()=>{})}).catch(()=>{})}catch(_){}}
+// 알림 제목: '김기은 - 게임원화 상담' (과목은 메모 첫 칸에서 하나만, '학과' 뗌)
+const evSubj=e=>{const ty=e.type||'';for(const p of String(e.memo||'').split(/\s*[·,/(]\s*/)){const x=p.replace(/학과$/,'').replace(/^게임프로그램$/,'게임프로그래밍').trim();if(x&&x!==ty&&!/회수|^\d|메인/.test(x))return x}return ''};
+const evPushTitle=e=>`${e.name||''} - ${evSubj(e)||e.type||'일정'}`;   // 예: 차이슬 - 웹툰
 function evNotify(show,t){try{if(!('Notification' in window)||Notification.permission!=='granted')return;let sent={};try{sent=JSON.parse(localStorage.getItem('sbw_evnoti_'+t)||'{}')}catch(e){}let ch=false;
-  show.filter(x=>x.th<999).forEach(x=>{const key=x.k+'|'+x.th;if(sent[key])return;sent[key]=Date.now();ch=true;
-    const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=`${evaLeft(x.left)} · ${x.e.time} ${x.e.name||''}${ow}`,body=[x.e.type,x.e.memo,x.e.phone].filter(Boolean).join(' · ');
-    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,requireInteraction:x.th<=10,data:{url:location.pathname+'#calendar'}};
+  if(pushReg)return;   // 서버 알림(휴대폰)을 받는 기기는 서버가 30분 전에 한 번만 보냄
+  show.filter(x=>x.left!=null&&x.left<=30).forEach(x=>{const key=x.k+'|30';if(sent[key])return;sent[key]=Date.now();ch=true;
+    const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=evPushTitle(x.e),body=`${evaLeft(x.left)} ${x.e.time}`;
+    const opt={body,tag:key,icon:'icon-192.png',badge:'icon-192.png',renotify:true,vibrate:[300,120,300,120,300],requireInteraction:false,data:{url:location.pathname+'?ev='+x.pid+'/'+x.id+'#calendar'}};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)).catch(()=>{try{new Notification(title,opt)}catch(e){}});else try{new Notification(title,opt)}catch(e){}});
   if(ch)try{localStorage.setItem('sbw_evnoti_'+t,JSON.stringify(sent))}catch(e){}}catch(e){}}
 setInterval(()=>{if(me){ckAlarm();evAlarm();preOff();if(curPage==='calendar')rerender()}},20000);
@@ -2193,6 +2274,9 @@ let inboxKind=null;
 const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 // ── 바이럴 보고 ── daily/{날짜}/{mid}/vir = {blog:[{url,kw,chars}], sns:[url], kin:[url]}
 const virDrafts={};
+// 바이럴 보고 했는지 = 불러오기/작성으로 그날 글이 1건 이상 있음 (이름이 있으면 체크) · 예전 방식으로 글만 써 둔 보고도 인정
+const virCnt=x=>x?((x.blog||[]).length+(x.sns||[]).length+(x.kin||[]).length):0;
+const virDone=(d,id)=>{const x=virOf(d,id);if(x)return virCnt(x)>0;return !!((((((S.daily||{})[d]||{})[id]||{}).rep)||{}).viral)};
 const virOf=(d,mid)=>((((S.daily||{})[d]||{})[mid]||{}).vir)||null;
 const virLines=t=>String(t||'').split(/\s+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
 function virText(m,x){const L=[`${m.name} ${m.role||''}`.trim()];x=x||{};const b=x.blog||[],sn=x.sns||[],k=x.kin||[];
@@ -2203,7 +2287,7 @@ function teamViralText(d){const M=membersOn(d);return ['게임강남 손병운',
 // 바이럴 보고: 한 화면에 팀 전체. [불러오기] → 블로그·유튜브·지식인 자동, 틀린 것만 고치고, 인스타 등은 [수기 작성]
 let virManual=null,virLoadedOnce={};
 async function virSave(d,id,x){const m=S.members[id]||{};S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:x});
-  await R(`daily/${d}/${id}`).update({vir:x,'rep/viral':{text:virText(m,x),at:Date.now()}})}
+  await R(`daily/${d}/${id}`).update({vir:x,'rep/viral':virCnt(x)?{text:virText(m,x),at:Date.now()}:null})}
 // ── 바이럴 → 업무도우미 '마케팅 활동' 자동 올리기 (확장 프로그램 2.4 이상) ──
 // 내 것만 올림: 업무도우미는 로그인한 사람 이름으로만 기록되기 때문. 이미 올라간 글은 업무도우미가 알아서 건너뜀
 // 업무도우미 로그인이 풀려 있으면 확장 프로그램이 이 PC에 모아 두었다가, 업무도우미에 로그인하는 순간 자동으로 올림
@@ -2381,7 +2465,7 @@ function teamAmText(d){const ev=repEvents(d,'all').sort((a,b)=>(a[1].time||'99')
 function renderInbox(v,tabH,d){
   if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
   const dy=(S.daily||{})[d]||{},k=inboxKind,ms=membersOn(d),tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
-  const has=id=>((dy[id]||{}).rep||{})[k]||(k==='viral'&&virOf(d,id)),done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
+  const has=id=>k==='viral'?virDone(d,id):((dy[id]||{}).rep||{})[k],done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
       <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
       <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k==='viral'&&blogApi?`<button class="btn ghost sm" id="virAll">${svgI('down',15)} ${md(d)} 불러오기</button>`:''}${k==='am'?`<button class="btn sm" id="tamCopy">${svgI('copy',15)} 팀장방 보고</button>`:''}</div></div>
@@ -2479,7 +2563,7 @@ RENDER.daily=function(v){
     try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('저장했습니다. 팀장 화면에 바로 보입니다.');route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
 };
 // ── 신입교육: 30일 온보딩 체크리스트 · 교육자료 · 퀴즈 ──
-const EDU_DAYS=[["팀장 개별면담 / 팀 미팅 예정", "사업부 계약, 인트라넷, 메신저 생성", "공통 교육", "사업부 기본 교육", "퇴근 전 관리자 면담"], ["인트라넷 및 메신저 생성여부 체크", "공통 교육", "마케팅 교육 / 벤치마킹 블로그 선별", "블로그,SNS,지식인 개설", "블로그 피드백"], ["사업부 기본 교육", "과정 교육 진행 (아트웍)", "아트웍 블로그 작성", "블로그 피드백", "금일 교육 취지, 익일 업무 사전 전달"], ["아트웍 복습", "과정 교육 진행 (게임원화)", "게임원화 블로그 작성", "블로그 피드백", "면담 및 익일 업무 전달"], ["게임원화 복습", "과정 교육 진행 (웹툰)", "웹툰 블로그 작성", "블로그 피드백", "교육 보고서 제출 및 피드백"], ["1주차 업무관련 면담", "웹툰 복습", "과정 교육 진행 (이모티콘)", "이모티콘 블로그 작성 및 피드백", "지식인 3건 이상 작성"], ["블로그,지식인,SNS 교육", "과정 교육 진행 (게임그래픽)", "게임그래픽 블로그 작성", "블로그 피드백", "지식인 3건 이상 작성"], ["게임그래픽 복습", "과정 교육 진행 (게임기획)", "게임기획 블로그 작성 및 피드백", "지식인 3건 이상 작성", "저녁 가벼운 식사"], ["게임기획 복습", "과정 교육 진행 (유니티)", "유니티 관련 블로그 작성 및 피드백", "지식인 3건 이상 작성", "AI 활용 교육"], ["유니티 복습", "과정 교육 진행 (언리얼)", "언리얼 블로그 작성 및 피드백", "지식인 3건 이상 작성", "면담 및 익일 업무 전달"], ["2주차 업무관련 면담", "과정 교육 진행 (웹소설)", "웹소설 블로그 작성", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["웹소설 복습", "과정 교육 진행 (단과)", "단과 블로그 작성 및 피드백", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "DB규정 교육", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "저녁 가벼운 식사"], ["블로그 작성 및 지식인 작성", "과정 교육 진행 (희망과목)", "컨택 교육", "인트라넷 교육", "익일 업무 전달"], ["블로그 작성 및 지식인 작성", "개인문의 유입 점검", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "면담 및 익일 업무 전달"], ["3주차 업무관련 면담", "블로그 작성 및 지식인 작성", "DB 컨택", "컨택 피드백", "상담 청취"], ["블로그 작성 및 지식인 작성", "수강생 컨택 교육", "컨택", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["4주차 업무관련 면담", "블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "웹툰 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 기본기 교육(사전 준비, 마인드)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 흐름 교육(실전)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 청취", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["5주차 업무관련 면담", "블로그 작성 및 지식인 작성", "원서작성+상담 마무리 교육", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "견적서 작성 및 비용 안내 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 롤플레잉", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "수강생 관리 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "마인드교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["6주차 업무관련 면담", "경력 전환 준비 면담 (목표 설정)", "DB 컨택", "단독 상담 진행", "컨택 · 상담 피드백"], ["블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "상담 녹취 보고서 제출", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "가망 고객 재컨택 정리", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "출근보고 · 퇴근보고 직접 작성", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "주간 실적 점검 (컨택 · 상담확보 · 등록)", "DB 컨택", "단독 상담 진행", "교육 보고서 제출 및 피드백"], ["7주차 업무관련 면담", "블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "컨택 · 상담 피드백"], ["블로그 작성 및 지식인 작성", "등록 딜 제안 점검", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "교육자료 퀴즈 전체 복습", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "상담 녹취 보고서 제출", "피드백 및 익일 업무 전달"], ["경력 전환 최종 면담", "교육 보고서 최종 제출", "DB 컨택", "단독 상담 진행", "마무리 피드백"]];
+const EDU_DAYS=[["팀장 개별면담 / 팀 미팅 예정", "사업부 계약, 인트라넷, 메신저 생성", "공통 교육", "사업부 기본 교육", "퇴근 전 관리자 면담"], ["인트라넷 및 메신저 생성여부 체크", "공통 교육", "마케팅 교육 / 벤치마킹 블로그 선별", "블로그,SNS,지식인 개설", "블로그 피드백"], ["사업부 기본 교육", "과정 교육 진행 (아트웍)", "아트웍 블로그 작성", "블로그 피드백", "금일 교육 취지, 익일 업무 사전 전달"], ["아트웍 복습", "과정 교육 진행 (게임원화)", "게임원화 블로그 작성", "블로그 피드백", "면담 및 익일 업무 전달"], ["게임원화 복습", "과정 교육 진행 (웹툰)", "웹툰 블로그 작성", "블로그 피드백", "교육 보고서 제출 및 피드백"], ["1주차 업무관련 면담", "웹툰 복습", "과정 교육 진행 (이모티콘)", "이모티콘 블로그 작성 및 피드백", "지식인 3건 이상 작성"], ["블로그,지식인,SNS 교육", "과정 교육 진행 (게임그래픽)", "게임그래픽 블로그 작성", "블로그 피드백", "지식인 3건 이상 작성"], ["게임그래픽 복습", "과정 교육 진행 (게임기획)", "게임기획 블로그 작성 및 피드백", "지식인 3건 이상 작성", "저녁 가벼운 식사"], ["게임기획 복습", "과정 교육 진행 (유니티)", "유니티 관련 블로그 작성 및 피드백", "지식인 3건 이상 작성", "AI 활용 교육"], ["유니티 복습", "과정 교육 진행 (언리얼)", "언리얼 블로그 작성 및 피드백", "지식인 3건 이상 작성", "면담 및 익일 업무 전달"], ["2주차 업무관련 면담", "과정 교육 진행 (웹소설)", "웹소설 블로그 작성", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["웹소설 복습", "과정 교육 진행 (단과)", "단과 블로그 작성 및 피드백", "지식인 10건 작성", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "DB규정 교육", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "저녁 가벼운 식사"], ["블로그 작성 및 지식인 작성", "과정 교육 진행 (희망과목)", "컨택 교육", "인트라넷 교육", "익일 업무 전달"], ["블로그 작성 및 지식인 작성", "개인문의 유입 점검", "컨택 녹취 파일 3건 청취", "녹취 보고서 제출", "면담 및 익일 업무 전달"], ["3주차 업무관련 면담", "블로그 작성 및 지식인 작성", "DB 컨택", "컨택 피드백", "상담 청취"], ["블로그 작성 및 지식인 작성", "수강생 컨택 교육", "컨택", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["4주차 업무관련 면담", "블로그 작성 및 지식인 작성", "게임 교육 진행", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "웹툰 교육 진행", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 기본기 교육(사전 준비, 마인드)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 흐름 교육(실전)", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 청취", "컨택 및 방법 작성", "컨택 피드백", "블로그 / 녹취, 교육 보고서 피드백"], ["5주차 업무관련 면담", "블로그 작성 및 지식인 작성", "원서작성+상담 마무리 교육", "컨택 및 방법 작성", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "견적서 작성 및 비용 안내 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "상담 롤플레잉", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "수강생 관리 교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["블로그 작성 및 지식인 작성", "마인드교육", "컨택 및 방법 작성", "상담 청취", "블로그 / 녹취, 교육 보고서 피드백"], ["6주차 업무관련 면담", "경력 전환 준비 면담 (목표 설정)", "DB 컨택", "단독 상담 진행", "컨택 · 상담 피드백"], ["블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "상담 녹취 보고서 제출", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "가망 고객 재컨택 정리", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "출근보고 · 퇴근보고 직접 작성", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "주간 실적 점검 (컨택 · 상담확보 · 등록)", "DB 컨택", "단독 상담 진행", "교육 보고서 제출 및 피드백"], ["7주차 업무관련 면담", "블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "컨택 · 상담 피드백"], ["블로그 작성 및 지식인 작성", "등록 딜 제안 점검", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "교육자료 전체 복습", "DB 컨택", "단독 상담 진행", "피드백 및 익일 업무 전달"], ["블로그 작성 및 지식인 작성", "DB 컨택", "단독 상담 진행", "상담 녹취 보고서 제출", "피드백 및 익일 업무 전달"], ["경력 전환 최종 면담", "교육 보고서 최종 제출", "DB 컨택", "단독 상담 진행", "마무리 피드백"]];
 const EDU_SHEET_RULE='https://docs.google.com/spreadsheets/d/1fL_sBYeUc3VmPRWmfTT-GEI5eck8zxcxu3tgD4lfl9Y';
 const EDU_SHEET_FEE='https://docs.google.com/spreadsheets/d/14LCE7PxYxOLYkAPMhNoWWKtXRO954bOfL3HfV3XyON0';
 // 순서가 곧 우선순위 (먼저 맞는 분류로 연결)
@@ -2489,7 +2573,6 @@ const EDU_CATS=[
   ['mkt','마케팅 (블로그·지식인·SNS)',/마케팅 교육|벤치마킹|지식인|SNS/],
   ['ai','AI 활용 교육',/AI 활용/],
   ['db','DB규정 교육',/DB규정/],
-  ['intra','인트라넷 교육',/인트라넷 교육/],
   ['fee','견적서·비용 안내',/견적서|비용 안내/],
   ['stu','수강생 관리',/수강생 관리|수강생 컨택/],
   ['contact','컨택 교육',/컨택|녹취 파일/],
@@ -2502,75 +2585,199 @@ function eduCatOf(t){if(/개설$|업무관련 면담|익일 업무|피드백$|�
 const EDU_VIDEO=['교육 영상 (예전 인트라넷 · 로그인 필요)','http://game.koreagroupware.com/module/module.asp'];
 const EDU_DEF={
  common:{body:'',links:[EDU_VIDEO]},
- mkt:{body:`## 왜 하나요
-- 블로그 · SNS · 지식인 글로 상담 문의(DB 유입)를 만든다
-- 내 gn-005 상담폼으로 들어온 문의는 개인DB([강남개인])로 잡힌다
+ mkt:{at:1796806180381,body:`## 📣 마케팅은 왜 하나요?
+> 블로그 · 지식인 · SNS에 글을 써서, 학원에 **상담 문의(DB)가 들어오게** 만드는 일이에요.
+- 내 gn-005 상담폼으로 들어온 문의는 **내 개인DB([강남개인])** 가 돼요
+- 글을 많이, 꾸준히 쓸수록 내 손님이 늘어나요
 
-## 블로그 한 편 쓰는 순서
-- 1) 과목 + 지역 키워드 정하기 (예: 강남게임그래픽학원, 서초게임기획학원)
-- 2) 제목 쓰기 — 글마다 다른 틀로 (전부 같은 모양 금지)
-- 3) 첫 문단 위에 이미지 넣기
-- 4) 아래 '글 구성' 순서대로 본문 쓰기 (2,500 ~ 3,200자, 가운데 정렬)
-- 5) 본문에 글 주제에 맞는 gn-005 링크 넣기
-- 6) 글 맨 아래 정해진 순서대로 붙이기
-- 7) 해시태그 넣고 발행
-- 8) 발행한 링크를 팀 사이트 [멘토 › 업무보고 › 바이럴]에 올리기
+## ✍️ 블로그 한 편 쓰는 순서
+> 키워드 정하기 → 제목 → 사진 → 본문 → 링크 → 맨 아래 정리 → 해시태그 → 발행 → 보고
+- 1) **키워드 정하기** — 과목 + 지역 (예: 강남게임그래픽학원, 서초게임기획학원)
+- 2) **제목 쓰기** — 글마다 다른 모양으로 (전부 같은 모양 금지)
+- 3) **사진 넣기** — 첫 문단 위에
+- 4) **본문 쓰기** — 2,500 ~ 3,200자, 가운데 정렬
+- 5) **링크 넣기** — 글 주제에 맞는 gn-005 주소
+- 6) **글 맨 아래 정리** — 정해진 순서대로
+- 7) **해시태그 넣고 발행**
+- 8) **보고하기** — 발행한 링크를 팀 사이트 [멘토 › 업무보고 › 바이럴]에 올리기
 
-## 글 구성
+## 🧱 글은 이렇게 짜요
 ![블로그 글 구성 6단계](edufiles/mkt/flow.svg)
-- 정보를 다 주지 않고 "자세한 건 상담에서"로 이어지게 쓴다
-- 다른 지역 키워드로 써도 글의 지점은 항상 강남점
-- 글은 AEO(답변 엔진 최적화) 기준 — 질문에 바로 답하는 문장을 넣는다
+- 정보를 **다 알려 주지 않아요** → "자세한 건 상담에서"로 끝내요
+- 다른 동네 키워드로 써도 **글 속 지점은 항상 강남점**
+- 질문에 **바로 답하는 문장**을 넣어요 (AEO)
 
-## 링크 — 옛 주소는 쓰지 않기
+## 🔗 링크는 이것만 써요
 ![글 주제별 링크](edufiles/mkt/links.svg)
-- 게임 글: https://gn-005.sbsgameacademy.com
-- 웹툰 · 웹소설 글: https://gn-005.sbswebtoon.com
-- 입시 원화 · 웹툰 글: https://gn-005.koreagamewebtoon.com
+| 게임 글 | https://gn-005.sbsgameacademy.com |
+| 웹툰 · 웹소설 글 | https://gn-005.sbswebtoon.com |
+| 입시 원화 · 웹툰 글 | https://gn-005.koreagamewebtoon.com |
+! 옛날 주소는 쓰지 않아요
 
-## 글 맨 아래
+## 📌 글 맨 아래 정리
 ![글 맨 아래 순서](edufiles/mkt/bottom.svg)
-- 고지문은 다른 문장(상담 안내 · 해시태그)과 같은 칸에 붙이지 않는다
-- 고지문 문구 안에 수강료 안내 페이지 링크를 넣는다
-- 지점 플레이스: SBS아카데미게임학원 전 지점 16곳을 장소 창 하나에 5곳씩 나눠 넣는다
+- **고지문**은 다른 문장(상담 안내 · 해시태그)과 **따로 한 줄**로
+- 고지문 문구 안에 **수강료 안내 페이지 링크**를 넣어요
+- **지점 플레이스**: SBS아카데미게임학원 전 지점 16곳을 장소 창 하나에 5곳씩 나눠 넣어요
 
-## 해시태그
+## #️⃣ 해시태그
 ![해시태그 3층](edufiles/mkt/tags.svg)
-- 브랜드 태그(#강남게임학원)를 맨 위에
-- 큰 키워드 + 중간 키워드 + 작은(롱테일) 키워드를 섞는다
+- 맨 위에 **브랜드 태그**(#강남게임학원)
+- **큰 키워드 + 중간 키워드 + 작은 키워드**를 섞어요
 
-## 사진
-- 실제 사람 얼굴은 모두 블러
-- 그림 · 포스터 속 캐릭터는 블러하지 않음
+## 📷 사진 규칙
+- **실제 사람 얼굴은 모두 블러**
+- 그림 · 포스터 속 캐릭터는 블러 안 해요
 
-## Threads
-- 블로그 올린 날 같은 주제로 올린다
-- 단정형 말투 (~입니다 / ~겁니다), 해시태그 20개 띄어쓰기
+## 🧵 Threads
+- 블로그 올린 날 **같은 주제로** 올려요
+- 말투는 딱 잘라서 (~입니다 / ~겁니다)
+- 해시태그 20개, 띄어쓰기로 구분
 
-## 지식인
-- 체크리스트 기준 하루 3건 → 2주차부터 10건
-- 작성한 링크는 바이럴 보고에 올린다`,links:[['게임 사이트 (gn-005)','https://gn-005.sbsgameacademy.com'],['웹툰·웹소설 사이트 (gn-005)','https://gn-005.sbswebtoon.com'],['입시 사이트 (gn-005)','https://gn-005.koreagamewebtoon.com'],['수강료 안내 (고지문 링크)','https://gn-005.sbsgameacademy.com/2025/customer/tuition-info.asp']],quiz:[
-  ['게임 관련 글에 넣는 링크는?',['gn-005.sbsgameacademy.com','sbsgameoffice.co.kr','gn-005.sbswebtoon.com'],0],
-  ['웹툰 · 웹소설 관련 글에 넣는 링크는?',['sbswebtoonstudy.com','gn-005.sbswebtoon.com','gn-005.koreagamewebtoon.com'],1],
-  ['입시 원화 · 웹툰 글에 넣는 링크는?',['gn-005.koreagamewebtoon.com','gn-005.sbsgameacademy.com'],0],
-  ['다른 지역 키워드로 글을 쓸 때 글의 지점은?',['그 지역 지점','항상 강남점'],1],
-  ['사진 속 실제 사람 얼굴은?',['그대로 둔다','모두 블러한다'],1],
-  ['고지문은 어떻게 넣나요?',['해시태그 줄에 붙여서','따로 한 줄로, 가장 작은 글씨로'],1],
-  ['블로그 글 맨 아래 첫 번째로 넣는 것은?',['강남점 주소','해시태그','고지문'],0]
- ]},
- ai:{body:`## 수업
-- 강남점 수업은 AI를 활용해서 진행한다 (상담 때 안내할 수 있음)
-- 평일 게임기획 수업에서는 AI로 게임 만들기 · 기획서 등을 배운다
+## 🙋 지식인 — 가장 빨리 효과가 나요
+> 질문한 사람에게 **바로 답해 줄 수 있어서**, 무료 마케팅 중 효과가 가장 빨라요.
+- 홍보 말고 **진짜 도움이 되는 답**을 쓰면 개인DB가 빨리 들어와요
+- 한 키워드에 블로그 + 지식인이 같이 보이면 내 링크가 여러 번 보여요
 
-## 영업
-- 팀원들이 AI로 만든 영상을 인스타에 올려 조회수 3만 이상, 개인DB 유입을 만든 사례가 있다`},
- mind:{body:`## 기세
-- 학생 · 학부모와 동등한 사람 대 사람 관계로 상담한다
+## 🪪 지식인 계정 · 등급
+| 메인 분야 | 웹툰 · 게임 · 시각디자인 (교육학문계열) |
+| 서브 분야 | 취업 · 대학(입시 · 진학) · 예체능 |
+| 계정 수 | 1명당 최대 3개 |
+| 등급 올리기 | 하루 20개 이상, 아침 · 점심 · 오후 3번 나눠서 |
+! **영웅 등급 전에는 홍보 글 금지** — 엑스퍼트로 바꾼 뒤부터 홍보 글을 써요
+! 영웅 이상에서 정지 · 경고가 한 번이라도 있으면 같은 주민번호 ID는 엑스퍼트가 안 돼요
+- 휴대폰으로 쓰면 PC의 자동 방지 문구가 안 떠요 → 앱 알림을 켜고 바로 답해요
 
-## 성장
-- 신입 교육은 보통 2달, 교육은 팀장이 직접 한다
-- 강남점 신입 멘토는 보통 입사 2개월 만에 경력멘토가 된다
-- 팀장 제안이 없으면 경력멘토에서 선임 · 책임 · 수석 순으로 올라간다`},
+## 📝 지식인 답변 쓰는 법
+- **관심 키워드 최대 20개** 등록 (진학 · 웹툰 · 웹소설 · 청강문화산업대 · 게임회사 등)
+- 질문 속 **궁금한 점 하나하나에** 정확하게 답해요
+- 자주 쓰는 글 · 사진(대학 종류 · 전형 등)은 저장해 두고 붙여 넣어요
+| 질문 · 내용 | 키워드 1번 |
+| 본문 | 키워드 2번, 1,000자 |
+! **같은 링크를 계속 쓰면 정지 사유** — 링크를 자주 바꿔요
+! 정지되는 가장 큰 이유는 IP가 아니라 **홍보 같은 답변**이에요
+- 팀 체크리스트: 하루 3건 → 2주차부터 10건, 쓴 링크는 바이럴 보고에 올려요
+
+## 🎖️ 엑스퍼트로 바꾸기
+- 엑스퍼트 신청 → 판매자 유형 **개인** → 상담 분야 체크 → 지식IN 등급 체크 → 활동명 → 한 줄 소개 → 태그(게임 · 웹툰 · 웹소설, 최대 5개) → 신청 완료
+- 엑스퍼트 계정은 신고를 당해도 일반 계정보다 **지키기 쉬워요**
+
+출처: 지식IN 활용방안 교육파일`,links:[['게임 사이트 (gn-005)','https://gn-005.sbsgameacademy.com'],['웹툰·웹소설 사이트 (gn-005)','https://gn-005.sbswebtoon.com'],['입시 사이트 (gn-005)','https://gn-005.koreagamewebtoon.com'],['수강료 안내 (고지문 링크)','https://gn-005.sbsgameacademy.com/2025/customer/tuition-info.asp']]},
+ ai:{at:1796806180381,body:`## 🤖 AI는 이렇게 써요
+> AI는 **초안을 빨리 만들어 주는 도우미**예요. 마지막 확인은 멘토가 해요.
+! 수강료 · 커리큘럼 · 규정은 AI 말을 믿지 말고 **통합시트 · 커리큘럼 PDF · 규정집**으로 확인해요
+! 학생 **이름 · 전화번호는 지우고** 넣어요 (예: "20대 남자, 게임기획 문의")
+
+## ✍️ 1. 블로그 초안
+> 마케팅 규칙을 **AI에게 같이 알려 줘야** 맞는 글이 나와요.
+- 요청 예: "강남게임기획학원 키워드로 네이버 블로그 글을 써 줘. 2,800자, 질문으로 시작, 정보는 다 주지 말고 '자세한 건 상담에서'로 끝내 줘. 강남점은 신논현역 7번 출구 도보 3분."
+- "제목 5개를 서로 다른 모양으로" 받아서 골라요
+- 받은 글에 **확인 안 된 숫자**(취업률 · 합격률 등)가 있으면 지워요
+
+## 🧵 2. Threads · 지식인
+- Threads: "위 블로그 글을 Threads용으로 5줄, ~입니다 말투, 해시태그 20개 띄어쓰기로"
+- 지식인: 질문을 붙여 넣고 "궁금한 점 3가지에 각각 답하고, '강남게임학원'을 본문에 2번 넣어 1,000자로"
+! 홍보처럼 보이면 지식인이 **정지**돼요 → 정보 위주로 다듬어요
+
+## 🗂️ 3. 상담 준비
+- 컨택 메모를 붙여 넣고 → "**목적 · 스케줄 · 집(평일/주말) · 상황(수강료 부담) · 우선순위**로 정리해 줘"
+- "이 학생이 등록을 망설일 **걸림돌**과 답변을 정리해 줘"
+- "상담 첫 질문(꿈)부터 마무리까지 **흐름**을 이 학생에 맞게 짜 줘"
+- 과목 교육자료 · 커리큘럼 PDF를 붙여 넣고 → "고등학생이 이해하기 쉽게 설명해 줘"
+
+## 💬 4. 카톡 · 안내 문구
+- "상담 전날 리마인드 카톡을 짧고 친근하게, 오시는 길(서초구 강남대로69길 8, 9층 인포데스크) 넣어서"
+- 개강안내 · 추가등록 안내 문구도 같은 방법으로
+! 처음 연락은 **반드시 전화** — 생성 전 문자 · 카톡 금지
+
+## 🎬 5. 영상 · 이미지
+- 팀원들이 **AI로 만든 영상**을 인스타에 올려 조회수 9.4만 이상, 개인DB를 만든 사례가 있어요
+- 클링(Kling) AI 같은 영상 AI로 과목별 **1분 홍보 영상**(취업 · 입시 · 취미)을 만들어요
+- 블로그 사진도 AI로 만들 수 있어요 — 실제 사람 사진은 **얼굴 블러**
+
+## 🏫 6. 상담 때 수업 이야기
+| 강남점 수업 | AI를 활용해서 진행 |
+| 게임기획(지바롬) | AI로 게임 만들기 · 기획서 — 직접 만든 게임으로 실력 증명 |
+| 평일 C++ | 2026.12 개편, Claude와 함께 하는 8개월 |
+| 평일 언리얼 | 6개월, 게프 선수강 없이 단독 수강 가능 |`},
+ mind:{at:1796806180381,body:`## 🔥 5팀은 기세로 갑니다
+> 확신 있는 멘토에게 학생이 등록합니다. 5팀은 **흔들리지 않는 기세**로 일합니다.
+- 학생 · 학부모와 **동등한 사람 대 사람**으로 상담합니다. 작아질 필요가 없습니다.
+- 학생은 과목만 보고 등록하지 않습니다. **나를 보고 등록합니다.**
+- 내가 가진 확신이 학생의 결심이 됩니다.
+
+## ☀️ 아침이 하루를 정합니다
+> 아침 10분이 하루 매출을 바꿉니다. **9시 40분 전에** 준비를 끝냅니다.
+| 9:30 | 출근 (월요일 포함, 당직 다음 날은 11시) |
+| 출근 직후 | 영업일지 → 출근보고 → 바이럴보고 → 블로그 → DB컨택 준비 |
+| 9:40 | 아침 업무 마감 |
+- 출근보고 '금일 예정'에는 추가 · 상담 · 회수를 적고, 마지막 줄은 **총 가망 / 확정**으로 마무리합니다.
+- 오늘 가망이 0이라면, 가망을 만드는 것부터 하루를 시작합니다.
+
+## 📞 전화는 꾸준함이 이깁니다
+> 한 통 더 거는 사람이 이깁니다. 단순하지만, 꾸준히 하는 사람은 많지 않습니다.
+- 전화를 안 받으면 **시간을 바꿔서 다시** 걸어 봅니다.
+- 구DB에도 매출이 있습니다. 끝까지 찾아보는 사람이 1등을 합니다.
+- 상담이 취소되면 그 시간에 **바로 다른 DB**에 전화합니다.
+- 오늘 못 한 전화는 **내일 아침 첫 번째로** 겁니다.
+
+## 📅 날짜를 정해 드립니다
+> 날짜가 없는 약속은 희망사항입니다. **내방 날짜까지 정해야** 약속입니다.
+- "생각해볼게요" → 부드럽게 **다음 날짜를 함께 정합니다.**
+- "알아보고 연락드릴게요" → 그 자리에서 **편한 날짜를 여쭤봅니다.**
+- "부모님이랑 상의할게요" → 부모님께 드릴 **자료를 보내 드리고 통화 시간을 잡습니다.**
+- 거절은 "지금은 아니다"라는 뜻입니다. 다음을 약속합니다.
+
+## ✍️ 기록이 매출이 됩니다
+- 기록하지 않은 상담은 다음으로 이어지지 않습니다. **상담 후 5분 안에** 적습니다.
+- 팀 캘린더가 채워질수록 매출도 함께 채워집니다.
+
+## 🎓 추가등록은 미리 준비합니다
+> 추가등록은 **종강 3개월 전부터** 준비합니다. 종강 때 시작하면 늦습니다.
+- 평소에 학생과 자주 연락해 두면 추가등록 이야기가 자연스러워집니다.
+- 종강 후 30일 동안은 담당 멘토에게 추가등록 권한이 있습니다.
+
+## 💪 핑계 대신 행동합니다
+> 숫자는 정직합니다. 말보다 **결과로 보여 줍니다.**
+- DB · 학생 · 상황을 탓하기보다, 지금 내가 할 수 있는 것을 찾습니다.
+- 핑계를 고민할 시간에 **멘트 하나를 더** 준비합니다.
+- 블로그를 꾸준히 써야 개인DB가 들어옵니다. 뿌린 만큼 거둡니다.
+- **시간 약속을 지키는 것**이 모든 일의 시작입니다.
+
+## 🏁 오늘 일은 오늘 마칩니다
+- 오늘 할 일을 내일로 미루면 그 기회는 다른 사람에게 갑니다.
+- 오늘 상담이 아직 없다면, 퇴근 전까지 1건을 만들어 봅니다.
+- 어제의 실적은 어제에 두고, 오늘은 새로 시작합니다.
+- 팀장이 말하기 전에 **내가 먼저** 움직입니다.
+
+## 🏃 5팀은 함께 달려 나가는 팀입니다
+> 5팀은 혼자 뛰지 않습니다. **팀장이 앞에서 길을 내고, 팀원들이 믿고 따라오며 함께 달립니다.**
+
+## 🪜 팀장이 올라온 계단
+| 2024년 10월 | 강남점 입사 |
+| 2024년 12월 | 경력멘토 — 초경력 첫 달(12월 영업월) 바로 **총매출 4,000만 원** |
+| 그 뒤 | **강남지점 총매출 1위** |
+| 2026년 1월 | 선임멘토 |
+| 2026년 6월 | 팀장 (입사 1년 8개월) |
+- 처음부터 잘한 게 아니라, **매일 배우고 고치면서** 올라왔습니다.
+- 지점의 교육일정표 · 업무분장표 · DB규정을 직접 만들었고, 규정을 가장 많이 다듬고 튜터링도 가장 많이 한 사람 중 한 명입니다.
+- 지금은 지점 팀장들이 받을 교육일정표까지 짭니다.
+
+## 👥 함께 달려온 길
+| 2026년 6월 | 팀장 혼자 시작한 팀, 김기은 멘토 합류 |
+| 2026년 8월 3일 ~ 10월 19일 | 김동혁 멘토, 신입으로 5팀에서 교육받으며 매출 |
+| 2026년 10월 20일 | 김동혁 멘토 경력멘토 진급, 3명이 함께 영업 |
+- 팀원들이 팀장을 믿고 **잘 따라옵니다**. 같은 방향을 보고 같이 뜁니다.
+- 김기은 멘토는 5팀으로 온 뒤 매출이 올랐습니다.
+- 김동혁 멘토는 5팀에서 신입 교육을 받고 매출을 내서 **경력멘토로 진급**했습니다.
+
+## 📚 5팀이 함께 성장하는 방법
+- **팀장이 직접 가르칩니다** — 신입 교육, 상담 피드백, 튜터링
+- **교육자료를 직접 만듭니다** — 이 신입교육 자료와 과목별 교육자료 모두 5팀이 만들었습니다
+- **매일 같은 루틴으로 쌓습니다** — 9시 30분 출근, 9시 40분까지 아침 업무, 출근보고 · 바이럴보고 · 블로그
+- **새로운 것을 먼저 해 봅니다** — AI로 만든 영상을 인스타에 올려 조회수 **9.4만 이상**, 개인DB를 만들었습니다
+- **도구도 직접 만듭니다** — 5팀 영업관리 사이트에서 출근보고 · 캘린더 · 교육까지 한곳에서 합니다
+> 어제보다 한 걸음 더, 혼자가 아니라 함께 — 그게 5팀입니다.`},
  biz:{body:`## 출근·근무
 - 출근은 9시 30분까지 (월요일 포함)
 - 당직 다음 날은 11시 출근
@@ -2602,49 +2809,230 @@ const EDU_DEF={
 ## 팀 사이트 사용
 - 휴대폰에서 사이트를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있음
 - 홈의 [알림 켜기]를 누르면 캘린더 일정 1시간·30분·10분 전에 알림이 옴`,links:[EDU_VIDEO,['게임강남 규정집',EDU_SHEET_RULE],['게임강남 통합시트 (디보휴·교육·당직)',EDU_SHEET_FEE]]},
- db:{body:`## DB 유형은 '담당메모'로 구분
-- 출처가 아니라 담당메모 기준: 공식 · 대표 · 내사 · 단과 · 기타 · 페북 · 행사 · 예약 · HRD · 토스 · 착신 · 인계 · 입시 · AI아카데미 · KDT
-- 공식 묶음에 페북 · 행사 · 기타 · HRD · 인계 · KDT · AI는 넣지 않음
-- 주말당직 · 평일당직 담당메모 건도 공식 · 단과로 인정
-- 페북 · 행사는 둘 다 같은 SNS 광고
+ db:{at:1796806180381,body:`## 📌 DB가 뭐예요?
+> DB는 **"상담받고 싶어요" 하고 남긴 사람의 연락처**예요. 누가 먼저, 얼마나 오래 연락할 수 있는지 정한 게 DB규정이에요.
+- **이름 + 연락처**가 둘 다 있어야 DB로 인정돼요
+- 모든 권한은 **인트라넷 일지**에 적힌 내용과 **녹취**로 판단해요 → 꼭 적어요
+- DB 종류는 출처가 아니라 **담당메모**로 나눠요
+- DB 순번 · 턴제한 · 배정현황은 자주 바뀌어요 → **규정집 시트**에서 확인
+! 처음 연락은 **반드시 전화로만** — 생성 전 문자 · 카톡 금지
 
-## 용어
-- 개인 · 추천 DB: 담당 구분 [강남개인] · [강남추천] 건
-- 생성DB: DB생성 · DB생산 · 종강생 · 휴학생 · 환불생 생성 건 (담당메모 '기타(DB생성)' 등)
-- 구DB: 재컨택 · 전화안받음 · 장기가망 · 상담완료 등 상태의 DB
+## 🎟️ 배정 순서 (배정턴)
+> DB마다 받는 **순서(턴)** 가 있고, 직급이 높은 사람부터 받아요.
+- 순서: **부장 → 팀장(팀 순번) → 경력(수석 > 책임 > 선임 > 경력 전환)**
+- 당직시간이 아니면 **팀부장님이 배정**하고 다우창에 바로 공유해요
+- 문의에 적힌 "10대 이상 · 40대 이상"은 **믿지 않아요** → 과목대로 배정하고, 전화로 나이를 확인한 뒤 다시 정해요
 
-## 상담결과별 권한일 (당일 포함)
-- 전화안받음: 배정 당일 포함 7일
-- 재컨택요망: 마지막 컨택 당일 포함 7일
-- 상담완료: 첫 상담완료 기준 30일 (그 뒤는 7일)
-- 관심없음: 즉시 (최초 유선 연결된 경우만)
-- 날짜미지정 · 지난 일자: 즉시 (권한 포기로 봄)
-- COD · 완납 DB는 권한 없음, 학사일지로 관리
+## 🗃️ DB 종류
+| 공식 | 기타 · 단과를 뺀 모든 과목 문의 (타지점 토스 포함) |
+| 대표 | 지점 대표번호(02-539-8555)로 온 문의 |
+| 입시 | 코리아 입시 홈페이지로 온 문의 (주말에 와도 입시턴) |
+| 내사 | 연락 없이 직접 찾아온 사람 (나이 말고 과목으로만 판단) |
+| 단과 | 11~13세(초4~초6) · 40~59세 · 단과과목 |
+| 예약 | 네이버 예약 (과목 · 나이 상관없이) |
+| HRD | 국비 담당자(내선 · 행정지원 시스템)로 온 국비문의 |
+| 토스 | 다른 지점 · 계열에서 넘어온 수강생 (팀장 이상만) |
+| 페북 | SNS 광고로 온 문의 (과목 상관없이) |
+| 행사 | 외부 행사로 온 문의 |
+| 기타 | 10세(초3) 이하 · 60세 이상 · 없는 과정 · 과목 없는 문의 |
+| 착신 | 착신정지 |
+| Ai | Ai인트라넷으로 온 문의 |
+| 당직 | 당직시간에 온 모든 문의 |
+| 개인 | 내 바이럴(개인URL · 전화 · 오픈카톡 · 네이버폼)로 온 문의 |
+| 추천 | 수강생 · DB가 추천해 준 사람 |
+- **단과과목**: 2D애니 · 프리랜서 · QA · 웹소설 · 웹소설PD · 웹소설 표지 · 이모티콘 · 스파인 · 라이브2D · 취미/단과+과목 · 문예창작 · AI+공식과정(국비지원조회)
+- **없는 과정(기타)**: 3D프린팅 · 블렌더 · 사업기획 · AI드로잉 · 웹드라마 · 배경원화 · 손그림 · 미술실기전형 · 스파인2d · 메타버스 · 로블록스 · 정보 빅데이터분석 · 서버 프로그래밍 · VR/AR · 프로게이머 · AI개발 · 손그림 만화 · 마야(애니회사 취업)
+- **기타에 들어가는 것**: 구직자 · 내배카 · 국취제 · 취업처럼 과목 없는 문의, 원하는 과목 없는 국비문의, 상담할 생각이 없거나 다시 연락받기 싫다는 대표문의
 
-## 생성 공통 원칙
-- 최초컨택은 반드시 유/무선 전화로만. 생성 전 문자 · 카톡 금지
-- 생성 권한 = 서브담당자 지정 + 다우 생성방 공유 + 일지 기입, 세 가지 모두
-- 생성은 DB 등록일(당일 포함) 7일 이후부터
-- 강남행사 DB, 담당메모 [게임강남] DB는 생성 대상 아님
-- 카톡은 상대가 답장해야 연결로 인정 (보내기만 · 카톡 남김은 미연결)
+## 📱 페북 · 행사턴 구분
+> 문의과목에 **[공지/이벤트]** 가 붙으면 **무조건 페북**이에요. (26.11.10부터)
+| 출처 sns | 무조건 페북 |
+| 출처 fb1 · dp | 공식 ([공지/이벤트]가 붙으면 페북) |
+| 출처 m.sns ~ 세미나 | 페북 |
+| 대표로 왔는데 "SNS 보고 왔어요" | 페북 |
+- **행사턴 출처**: 네이버웹툰 쿠키오븐, 페이스북(애니 덕후력 테스트 · 나에게 맞는 그림직업 · 웹툰만 보는 우리 아이 · 애니만 보는 우리 아이 · 게임퀴즈)
+- **페북턴 출처**: (강남) 아이패드 갤럭시탭 취미드로잉 클래스, 웹소설 작가 데뷔, 웹툰/웹소설 연령타겟팅(학생 · 통합), 페리도트 버추얼캐릭터 제작, 게임웹툰 진학, 이스트소프트 프론트엔드과정_KDT, (강남) 게임원화,일러스트,캐릭터디자이너 양성과정, AI 무료 웨비나
 
-## 다우 생성방 공유 (3줄)
-- 1줄: DB생성 또는 수강생생성
-- 2줄: 기존담당 > 생성자
-- 3줄: 이름 과목 번호 (띄어쓰기로 구분)
+## 🔎 헷갈리는 배정
+- 국비문의로 왔어도 **본원 과목이 찍혀 있으면 공식**
+- 공식으로 받고 전화해 보니 단과 · 기타 나이면 → 담당자 바꿔 배정하고 **공식 재배정**
+- **토스**: 넘어온 시간 기준, 처음 경로가 행사 · 페북이면 그 턴, 과목이 단과 · 기타면 그 턴, 당직은 당직턴
+- **3D프린팅**: 모델링하고 싶다 → 공식 / 프린터 사용법 · 자격증 → 기타
+- **일본만화 + 2D/3D애니** 같이 찍힘 → 먼저 공식, 2D애니만 원하면 단과 선배정 후 공식 재배정
+- **AI개발 · AI드로잉 + 공식과정**: 국비지원조회면 단과, 수강료 · 위치 조회면 공식
+- **손그림 만화만**(웹툰 안내 후) → 기타 / **마야로 애니회사 취업**, 게임그래픽은 싫다 → 기타
+- 초6이지만 **연나이 14세**면 중1로 보고 공식
+- **02번호**로 온 문의 → 과목대로 배정, 전화해서 문의가 아니면 삭제
+- 이름 · IP가 같은데 번호만 다름 → 이름이 같으면 **같은 사람**
+- 부모님 번호 · 아이 번호가 같은 IP로 와도 **순서대로 배정**, 전화로 확인되면 재배정 (학생 번호 받은 사람이 권한)
+- 네이버예약은 **예약한 시간** 기준, 늦게 확인했으면 턴 바꾸지 않고 다음 턴
 
-## 수강생 생성
-- 최신 학사일지(연결된 것) 기준 30일이 지난 건만 생성 가능
-- 재학생 · 휴학생(수강대기권 남음)은 생성 불가`,links:[['게임강남 규정집',EDU_SHEET_RULE]],quiz:[
-  ['전화안받음 DB의 권한일은?',['배정 당일 포함 7일','14일','30일','권한 없음'],0],
-  ['상담완료 DB의 첫 권한일은?',['7일','첫 상담완료 기준 30일','60일','즉시'],1],
-  ['최초컨택은 어떻게 해야 하나요?',['유/무선 전화로만','카톡','문자','아무 방법이나'],0],
-  ['다음 중 생성 권한 조건이 아닌 것은?',['서브담당자 지정','다우 생성방 공유','일지 기입','문자 먼저 보내기'],3],
-  ['카톡을 보내기만 하고 답장이 없으면?',['연결로 인정','미연결'],1],
-  ['생성은 DB 등록일(당일 포함) 며칠 이후부터 가능한가요?',['3일','7일','14일','30일'],1],
-  ['DB 유형은 무엇을 기준으로 구분하나요?',['출처','담당메모'],1],
-  ['수강생 생성은 최신 학사일지 기준 며칠이 지나야 하나요?',['7일','14일','30일','60일'],2]
- ]},
+## 🌙 당직 DB
+- 당직시간에 들어온 DB는 **모두 당직턴**에서 처리 (평일 · 주말)
+- 당직대표는 다음 날 업무 시작 전(평일 09:30 / 주말 09:50 / 공휴일 10:00)까지 **어제 당직자 권한** — 실제 통화 기록이 있어야 해요
+- 통화 기록 없는 당직대표가 공식으로 다시 오면 → 공식턴
+- 당직내사는 내사와 같지만 **그날 당직턴**으로
+- 당직기타는 그날 턴 안에서 맞춰 **보너스턴**으로
+- 평일당직 미배정 → 선배정 없음 / 주말당직 미배정 → **월요일 페북 선배정** (월요일이 공휴일이면 다음 날)
+
+## ⏳ 내 DB로 지킬 수 있는 기간 (오늘 포함)
+> 이 기간 안에는 **다른 사람이 연락할 수 없어요.** 기간이 지나면 '구DB'가 돼요.
+| 전화안받음 | 배정한 날부터 7일 |
+| 재컨택요망 | 마지막 통화한 날부터 7일 |
+| 상담완료 | 첫 상담한 날부터 30일, 그다음은 7일 |
+| 관심없음 | 바로 끝 (처음 통화가 연결된 경우만) |
+| 날짜미지정 · 지난 날짜 | 바로 끝 (권한 포기) |
+| COD · 완납 | 학사일지로 관리 (마지막 연락일부터 30일) |
+! 다음 연락 날짜를 **꼭 적어요** — 비워 두면 바로 권한이 없어져요
+
+## 🔄 선배정 · 재배정
+> 잘못 받은 DB는 **조건이 맞을 때만** 다시 배정해요.
+- 공식 전화 중 단과 · 기타로 확인되면 → 처음 전화한 사람이 **선배정**으로 받고 공식 **재배정**
+- 재배정은 **배정 7일 안에** 확인된 것만
+| 공식 · 대표 · 내사 · 단과 | 7일 안에 확인하고 재배정창 공유 |
+| 페북 · 행사 | 착신정지(착신턴) · 없는번호(삭제)만 |
+| 기타 | 어떤 경우에도 재배정 없음 |
+- 재배정하려면 **본원 확인 · 본인 확인 · 과정 확인** 3가지를 다 해야 해요
+- **삭제 후 재배정**: 본인 아님(학원명 · 과정명 · 이름 확인), 없는 번호, 컴퓨터 문의, 게임과 상관없는 과정(토익 · 네일 · 지게차 등)
+- 본인 아님: 카톡 친구추가 이름이 문의자와 같으면 정상, 친구추가가 안 되면 **녹취 필수**
+- **네이버예약 취소 · 연락두절** → 기타 배정 → 예약턴 재배정 / 통화 후 상담 취소 → 예약턴 정상
+- **악성문의**(이상한 이름 · 3번 이상 전화 안 받음) → 기타 배정 후 재배정
+- 기타로 받은 뒤 **같은 날 공식으로 또 와도** 먼저 들어온 기준으로 기타턴
+- **이름 없는 문의**(초성 · 이니셜)도 번호가 정상이면 그 턴에서 처리
+- **내배카 · 국비만 알아보려 했다**: 어떤 과정 찾는지 묻고, 모르겠다면 **6과목(기획 · 원화 · 그래픽 · 플밍 · 웹툰 · 웹소설)** 꼭 안내 → 다른 과정 원하면 재배정, 관심 있으면 상담
+- **명의도용**이라고 할 때: 본원 + 6과목 안내, 원하는 과정이 전혀 없으면 기타 배정 후 재배정
+- **다른 지역인데 잘못 눌렀다**(상대가 먼저): 가까운 지점 토스 안내 → 원하면 토스 · 삭제 후 재배정 / 싫다면 기타 선배정
+! 재배정 **안 되는** 경우: '상담비희망' · '대표취소', 대표카톡으로 "상담 취소해 주세요", "관심은 있는데 상담은 싫어요", 멘토가 먼저 "상담 원하지 않으시는 거죠?"라고 물은 경우
+- 턴을 되돌려야 하면: 뒤에 받은 DB가 없으면 되돌리고, 있으면 그 사람이 재배정
+
+## 🙋 "OOO 멘토님한테 받고 싶어요"
+> 상대가 **먼저 이름을 정확히** 말하고, **그 멘토에게 상담받고 싶다**고 하면 그 멘토 권한이에요.
+- 종강생 · COD · 중퇴생이 다시 문의했고 기존 담당자에게 권한이 없을 때 적용
+- "아니요" · "아무나 괜찮아요"라고 하면 → 인정 안 돼요
+! **멘토가 먼저** 이름을 꺼내면 인정 안 돼요
+- 말한 멘토가 퇴사했으면 → 원래 턴대로
+- 강남 종강생이 강남에 다시 문의 → 원래 관리창(디비창 · 학사일지)에서 관리
+- 강남 → 다른 지점 더블 → 강남에 다시 + 강남 멘토 언급 → 이때만 **개인**으로 인정
+- 권한 없는 DB · 수강생이 다시 와서 특정 멘토를 말하면 → 개인 DB
+- 강남의 오래된 이관휴학생(유료수강권 있음)이 다시 오면: 연락 기록 있으면 기존 담당자(1년만), 없으면 새로 받은 사람 — 기존원서로 관리, 매출 나면 추가원서
+- 퇴사자에게서 넘겨받은 수강생이 수강권을 남에게 넘긴 뒤 1년 넘게 관리 안 됐다가 다시 쓰고 싶다면 → 기타턴
+
+## 🆕 DB 생성 (구DB 다시 살리기)
+> 다른 사람의 권한이 **끝난 DB**에 내가 연락해서 **내 DB로 만드는 것**이에요.
+- 어디서: 인트라넷 › 사이트관리 › 공식 도메인 › DB 목록
+- 생성은 **DB 등록일(오늘 포함) 7일이 지난 뒤**부터
+- 내 권한이 생기려면 **3가지를 모두** 해요: ① 서브담당자 지정 ② 다우 생성방 공유 ③ 일지 기입
+! 3가지 중 하나라도 빠졌는데 기존 담당자와 연락이 이어지면 **생성 무효**
+- 내가 권한을 가지면 그때부터 **기존 담당자는 연락 금지**
+! 지금 일하는 사람이 직접 따낸 **개인 · 추천 DB는 생성 금지** (날짜미지정 · 지난 날짜는 가능, 퇴사자 DB는 가능)
+! 담당 멘토가 바뀔 때 생성 금지 기간에 만든 DB는 **무효** (예외 없음)
+- **순서**: 첫 통화(유/무선) → 서브담당자 기입(이름 심기) → 다우생성방 공유 (개인폰이면 DB정보 + 통화기록 캡처)
+- **상담을 잡았으면**: 첫 통화 → 다우생성방 공유 → 기존 DB 메모 '사업부더블_DB생성' → 생성 DB 출처 '기타(DB생산)'
+| 구DB | 기타(DB생성) |
+| 종강생 | 기타(종강생생성) |
+| 휴학생 | 기타(휴학생생성) |
+| COD | 기타(COD생성) |
+
+## 💬 다우 생성방에 올리는 모양 (3줄)
+| 1줄 | DB생성 또는 수강생생성 |
+| 2줄 | 기존담당 > 생성자 |
+| 3줄 | 이름 과목 번호 (띄어쓰기로 구분) |
+- DB생성은 서브멘토가 있으면 서브멘토 이름, 수강생생성은 등록한 사람 상관없이 멘토 이름
+
+## 🎓 수강생 생성
+- 어디서: 인트라넷 › 운영관리 › 수강생목록
+- **지금 수업 듣는 학생은 연락 금지**, 나머지는 조건이 맞으면 생성 가능
+- 생성하고 상담을 잡았으면 → 기존원서는 버리고 **새 DB로 관리**
+| COD (가등록) | 생성 가능 · 학사일지 기준 30일 |
+| 재학생 | 생성 불가 |
+| 휴학생 (수강권 남음) | 생성 불가 |
+| 무료과목만 남은 휴학생 | 멘토변경 된 학생만 · 퇴사자 멘토변경 후 30일 |
+| 따즈아만 등록 | 생성 가능 · 학사일지 기준 30일 |
+| 종강생 | 종강 후 30일 지나서 · 이후 학사일지 기준 30일 |
+| 환불생 | 환불 후 30일 지나서 · 이후 학사일지 기준 7일 |
+- 종강생 · 환불생 — **통화만** 됐으면: 첫 통화 → 다우생성방 공유 → 학사일지로 관리
+- 종강생 · 환불생 — **상담까지** 잡혔으면: 첫 통화 → 다우생성방 공유 → 기존원서 컨택금지 → DB 생성(상담예정)
+
+## 🧳 이관휴학생 생성
+- 1) 첫 통화 → 2) 다우생성방 공유 → 3) 매출 나기 전까지 **면담일지**로 관리 (상담 X)
+- 통화 내용은 수강생목록 › 학사일지, 일정은 내사일지 › 면담일지에 적어요
+- 4) 다시 다니겠다고 하면 인트라넷 **멘토변경** 특처 기입 → 5) 등록은 **추가등록 원서**로
+! 수강권이 남아 있으면 생성상담 인정 안 돼요
+
+## 🏷️ 출처 적는 법
+| 토스 | 토스(컴퓨터강남 2023-12-08 12:27) |
+| 대리문의 | 대리문의(홍길동 010-0000-0000) — 배울 사람 이름 · 번호 |
+| 네이버예약 | 네이버예약(2023-12-08 15:30) — 예약한 날짜 · 시간 |
+| 대표 | 대표(2023-12-08 15:00 홍길동) — 날짜 · 시간 · 받은 사람 |
+| 행사 | 페이스북(2023-12-08 오전 9:34:39 연령타게팅_만36세) |
+| 개인 | 개인(내선 · 오픈카톡 · 네이버폼 + 날짜 시간) |
+| 추천 | 디비추천(이름 번호) / 수강생추천(이름 번호) |
+- 출처 이름이 너무 길면 **뒤에서부터** 줄여요
+
+## 🏢 다른 지점 · 계열과 겹칠 때 (더블)
+> 같은 사람이 여러 곳에 문의하면 **먼저 연락한 사람**이 권한을 가져요.
+- 첫 통화한 날부터 **7일** (문자 대화 포함) — 인트라넷에 꼭 적어야 해요
+| 평일 18시 이후 연락 | 다음 날 10시까지 기입 |
+| 금 18시 이후 · 토 · 일 | 월요일 10시까지 기입 |
+| 대표 통화 | 09:00~19:00 안에 통화하고 3시간 안에 등록 |
+| 개인 · 추천 DB | 등록 후 3일, 통화되면 7일 |
+| 방문 상담 | 상담한 날부터 30일 |
+| 수료(종강) 후 | 30일 (담당자 퇴사 시 그 팀장에게) |
+| COD 등록 | 관리일지 기준 30일 |
+- 대표전화 연락 인정: **이름 · 과목 · 지점** 중 1가지 이상 확인
+- 업무시간 밖에 온 대표 · 개인 문의 → **먼저 들어온 문의**가 권한
+- 부모님이 약속을 잡아도 **배울 본인과 통화한 사람**이 먼저
+- 방문 상담은 **내사방문일지에 이름이 있어야** 인정 (인포 퇴근 후 상담은 다음 날 12시까지 등록)
+- 같이 온 친구도 이름 · 번호로 DB 등록 + 내사방문일지에 남겨야 인정
+- 내 DB가 다른 사람에게 등록됐으면 **등록일부터 3일 안에** 찾아올 수 있어요 (COD 포함)
+- 평일 18~22시 다른 지점 공식 · 대표로 오면 → 그 지점 선임에게 알려 확인, 1시간 안에 실제 통화가 확인되면 권한
+
+## 🗺️ 지점끼리 겹칠 때
+- 공식문의가 지점마다 있으면 **더 빨리 들어온 지점**
+- 첫 지점이 연락 실패 후 다른 지점에 대표문의가 오거나, 24시간 뒤 다른 지점에 문의가 오면 → **넘어가요** (연락 실패 = 부재, 이름 · 과목 · 지점 중 하나라도 확인 못 함)
+- 권한 있는 지점 말고 다른 지점은 **통화 금지** (걸리면 매출 이동 · 인사고과 반영)
+- 장기가망 · 관심없음 · 컨택금지 · 날짜미지정이면 **권한 포기** → 다른 지점으로
+- 중퇴(퇴 · 환불완료) 후 다른 지점에 문의 → 원래 지점이 학사일지 7일 권한
+- 지금 수강생 · COD는 **등록한 지점 담당자**에게 먼저 연결
+- 허락 없이 연락해서 매출이 나면 → 매출은 **권한 있던 지점**으로
+- 지점을 바꾸고 싶다 → 환불처럼 처리하고 바꿀 지점 공식사이트로 토스
+- **직접 찾아오면(내사)** 그 지점으로 권한이 넘어가요
+- 기존 수강생이 다른 지점에 찾아오면 → 그 지점이 **3일** 권한, 그 안에 결정하면 지점이동(학생 뜻이라는 증빙 필요)
+- 부모님이 A지점에 먼저, 학생이 B지점에 나중에 문의 → A지점 방문 후 DB 확보 시 A지점 내사
+- 무료수강권만 남음 + 3개월 넘게 출석 없음 + 학사일지 30일 기록 없음 → 3가지 다면 원래 지점 권한 없음
+- 다른 지점 상담 · 지점변경을 원하면 원래 담당자에게 연결, **2번** 요청하면 다른 지점 연결 (24시간은 원래 지점 권한, 수업 듣는 학생만)
+- 광고자 DB: 그 지점에 요청해서 광고자 매출 등록, COD 후 30일 안에 잔액 내면 광고자 매출
+- 다른 지점으로 토스 후 완납되면 개인 DB 주인이 광고자 요청 가능
+- 따즈아만 등록하면 한 달 권한 — 오프라인 · 온라인 따로 문의가 있으면 등록 전에 다른 지점에 꼭 알려요
+
+## 💻 컴퓨터(AIX) 계열과의 약속
+- 서로의 **핵심 과목은 마케팅하지 않아요** — 게임 쪽 금지 예: CG · 영화 · 영상 · 인테리어 · 애니메이션(만화영화) · 영상편집 · 유튜브
+- 컴퓨터 계열 DB는 컴퓨터로 토스, 토스한 지점은 꼭 재배정
+- 컴퓨터 과목만 말하면 컴퓨터 안내를 꼭 해 주고, 게임 과목도 원하면 양쪽 상담 가능하다고 안내
+! 다른 계열을 **절대 나쁘게 말하지 않아요**
+- 부정이 걸리면: 매출 전액 이동 + 전체 DB 제한(1회 1주 · 2회 2주 · 3회 한 달), 팀에서 3번이면 팀장 강등
+
+## 🚫 DB 제한 · 부정업무
+| 총매출 1500 미만 | 다음 달 단과 제한 |
+| 1300 미만 | 단과 · 대표 제한 |
+| 1000 미만 | 단과 · 대표 · 공식 제한 |
+- 전체 제한이어도 단과 · 대표 · 공식 말고 다른 턴은 순서대로 받아요
+- 경력 1~2개월 차(초경력)는 매출 제한 없음
+- 지점이동자: 수강생 보장받았으면 1개월, 못 받았으면 3개월 매출 제한 없음
+! 통화량 · 바이럴 **부정이 걸리면** 그날 DB 전체 제한(행사 포함)
+- 지각 · 업무량 실수로 공식 제한이 한 달에 3번 넘으면 그날 공식 전체 제한
+- **경력은 블로그 1건 필수** — 안 쓰면 공식 1건 제한
+- **비대면 상담은 상담이 아니라 컨택** → 디비창 재컨택으로 관리, 매출 나면 재컨택 → 완납
+- 휴대폰 통화는 **다우방 글 + 사진 한 세트**로, 그날 마감(평일 21:59:59 / 주말 18:59:59)까지 올려야 인정
+
+## 🆕 최근 바뀐 규정
+| 2026-10-22 | "DB 하나에 다른 담당자 3명까지" · "수강생목록 DB는 시도만 해도 3일 연락 금지" 규정 없앰 |
+| 2026-10-17 | 3주차까지 수납 1500 미만이면 4주차 환불 처리 불가 / 환불을 2주 넘게 보고 안 하면 공식 1회 제한 |
+| 2026-08-12 | 종강생 생성은 종강 30일 뒤부터 / '상담비희망' · '대표취소'는 재배정 불가 |
+| 2026-03-12 | 문예창작 DB → 26.02 영업까지 기타, 이후 단과 |
+- 전체 바뀐 기록은 규정집 시트 '[규정] 수정현황'에서 봐요
+
+출처: [게임강남] 규정집 구글시트 — 계열규정 · [DB] 배정규정 · 생성규정 · 선배정/재배정 · 출처기입 · [규정] 수정현황`,links:[["게임강남 규정집","https://docs.google.com/spreadsheets/d/1fL_sBYeUc3VmPRWmfTT-GEI5eck8zxcxu3tgD4lfl9Y"]]},
  intra:{body:`## 접속
 - 인트라넷(kegone.koreagroupware.com)은 회사에서만 접속됨
 
@@ -2658,104 +3046,224 @@ const EDU_DEF={
 - 상담완료 30일 권한은 인트라넷 '남은일수'와 따로 계산
 - 내사방문관리는 '실상담자' 기준. 메모에 "/ 이름"이 있으면 그 사람이 실제 상담자
 - 엑셀다운로드에는 상담메모 · 일지가 없음`},
- course:{body:`## 과목
+ course:{at:1796806180381,body:`## 📚 과목
+> 강남점에는 게임 · 웹툰 · 웹소설 과목이 있어요.
 - 아트웍 · 게임원화 · 게임그래픽 · 게임기획 · 게임프로그래밍 · 게임QA · 웹툰 · 웹툰PD · 웹소설 · 웹소설PD
+- 과목별 수업 순서 · 결과물 · 반별 커리큘럼 PDF는 아래 **과목 교육자료**에서 봐요
 
-## 등록 규칙
-- 게임원화 · 게임그래픽은 아트웍을 먼저 들어야 함
-- 수강 기간 = 유료 + 무료수강권 (4+2 = 수업 6개월)
-- 강사 면담 후 수준에 맞는 단계로 중간 투입 가능 → 커리큘럼 기간을 기본값으로 안내하지 않기
-- 게임원화 · 웹툰 과정은 단계 구분 없음
-- 취미로도 수강 가능, 처음 배우는 사람도 많음
-- 여러 과목 함께, 평일 · 주말 섞어서 수강 가능
-- 수업 요일은 2주 단위로 표기 (예: 월수금월수, 화목화목금)
+## 📋 등록 규칙
+| 먼저 들을 과목 | 게임원화 · 게임그래픽은 아트웍을 먼저 |
+| 평일 언리얼 | 게프 선수강 없이 단독 수강 가능 (2026.12 개편) |
+| 수강 기간 | 유료 + 무료수강권 (예: 4 + 2 = 수업 6개월) |
+| 요일 표기 | 2주 단위 (예: 월수금월수, 화목화목금) |
+- 강사 면담 후 **수준에 맞는 단계로 중간에** 들어갈 수 있어요
+! 커리큘럼 기간을 **"무조건 몇 개월"** 이라고 안내하지 않아요
+- 게임원화 · 웹툰은 **단계 구분이 없어요**
+- **취미로도** 들을 수 있고, 처음 배우는 사람도 많아요
+- 여러 과목을 같이, 평일 · 주말 섞어서 들을 수 있어요
 
-## 과목별 메모
-- 웹소설: 오전반은 일요일 오전뿐, 나머지는 저녁반. 평일반 · 주말반 강사가 다름
-- 게임기획(지바롬): 6단계 모두 들어야 함. 1~3단계 게임 하나 만들기, 4~6단계 심화. 입시생은 연강(예: 18시 · 20시)
-- 게임QA: 심화반 이후 헥토큐앤엠 기업연계반(채용 연계)
-- 수업은 AI를 활용해서 진행
+## 📝 과목별 메모
+| 웹소설 | 오전반은 일요일 오전뿐, 나머지는 저녁반. 평일 · 주말 강사가 달라요 |
+| 게임기획(지바롬) | 6단계 모두 들어야 해요. 1~3단계 게임 하나 만들기, 4~6단계 심화. 입시생은 연강(예: 18시 · 20시) |
+| 게임QA | 심화반 다음에 헥토큐앤엠 기업연계반(채용 연계) |
+| 수업 방식 | AI를 활용해서 진행 |
 
-## 안내할 때
-- 취업 연계 협약사는 'SBS아카데미게임학원 협약사'로 표기 (강남점 협약사 아님)
-- 국비과정 수강생은 개강안내 필요 없음`,links:[EDU_VIDEO],quiz:[
-  ['게임원화 등록 전에 들어야 하는 과목은?',['아트웍','웹툰','게임기획','없음'],0],
-  ['유료 4개월 + 무료수강권 2개면 수업 기간은?',['4개월','5개월','6개월','8개월'],2],
-  ['웹소설 오전반은 언제 있나요?',['평일 오전','토요일 오전','일요일 오전','없음'],2],
-  ['취업 연계 협약 게임사는 어떻게 표기하나요?',['강남점 협약사','SBS아카데미게임학원 협약사'],1],
-  ['커리큘럼 기간을 기본값으로 안내해도 되나요?',['된다','안 된다 (중간 투입 가능)'],1]
- ]},
- fee:{body:`## 수강료
-- 수강료는 통합시트 수강료 탭 기준
-- 평일반 · 주말반 금액이 다름
+## 🎮 게임은 이렇게 만들어져요
+> 게임은 여러 사람이 **같이** 만들어요. 회사 · 장르마다 조금씩 달라요.
+- 1) **아이디어 · 기획** — 어떤 게임을 만들지 (장르 · PC/콘솔/모바일 · 컨셉)
+- 2) **프로토타입** — 핵심 놀이만 빨리 만들어 재미있는지 확인 (재미없으면 여기서 버려요)
+- 3) **다시 만들어 보기** — 여러 번 고쳐 보며 팔릴 만한 방향 찾기
+- 4) **자세한 기획** — 일정 짜기, 세계관 · 캐릭터 · 퀘스트, 레벨 · 플레이 · UI
+- 5) **그림과 프로그래밍** — 컨셉 아트 · UI, 엔진에 넣기, 기획-그래픽-프로그램-테스트를 반복
+- 6) **폴리싱(다듬기)** — 그래픽 · 소리 · 밸런스 · 버그 고치기 · QA
+- 7) **출시** — 스팀 · 앱스토어 · 플레이스토어 · 콘솔, 그다음 광고
 
-## 혜택
-- % 할인이 아니라 무료수강권 지급 방식 (예: 6개월 중 무료수강권 2개)
-- 교육상품권: 5 · 10 · 20 · 30 · 40 · 50만원
-- 얼리버드 · 당일등록 혜택은 빨리 등록시키기 위한 명분
-- 같이 다닐 지인 · 친구를 추천하면 수강료 혜택
+## 👥 누가 무슨 일을 해요? (과목과 연결)
+| 게임기획 | 시스템 · 콘텐츠 · 레벨 · 시나리오 · UX/UI 설계 |
+| 아트웍 · 원화 · 그래픽 | 캐릭터 · 배경 · 몬스터 그림, 3D 모델, 애니메이션, 이펙트, UI 디자인 |
+| 게임프로그래밍 | 클라이언트 · 서버 |
+| 게임QA | 테스트 |
+| 리더 | PD(총책임) · PM(일정) · AD(그림 방향) · TD(프로그래밍 총괄) |
 
-## 견적서
-- 팀 사이트 [매출 › 견적서]에서 견적서 · 비교표 · 동의서 · 수강계획 작성`,links:[['게임강남 통합시트 (수강료 탭)',EDU_SHEET_FEE]],quiz:[
-  ['수강료 혜택은 어떤 방식인가요?',['% 할인','무료수강권 지급'],1],
-  ['다음 중 교육상품권 금액이 아닌 것은?',['5만원','15만원','30만원','50만원'],1],
-  ['평일반과 주말반 수강료는?',['같다','다르다'],1]
- ]},
- stu:{body:`## 연락 주기
-- 재학생: 전화나 카톡으로 1~2주에 한 번
-- 가등록(COD): 한 달 안에 연락
-- 중퇴 · 수료생: 연락이 잘 된 사람에게만 (안부인사 등)
+## 🏢 취업은 이렇게 도와줘요
+> **포트폴리오 → 이력서 · 자소서 → 모의면접 → 입사 지원**
+- 포트폴리오 4단계: 프로그램 · 기초 익히기 → 실무 응용 → 포트폴리오 만들기 → 완성 · 고치기
+- 이력서 · 자소서 **1:1 첨삭**, **모의면접**, **MOU 기업 취업 연계**
+- 입사 지원 순서: 서류 → 과제 → 면접 → 최종합격
+- 회사가 원하는 사람: **스스로 준비하는 사람, 실력 있는 사람, 소통 · 협업 잘하는 사람**
+- 포트폴리오만큼 **자기소개서와 면접 태도**도 중요해요
 
-## 관리 기준
-- 출석률 80% 이하면 이유 확인 · 면담 일정 잡기
-- 종강 2달 전부터 추가등록 연락
-- 종강 후 30일 동안은 담당 멘토에게 추가등록 권한
+## 📢 안내할 때 주의
+! 협약 게임사는 **"SBS아카데미게임학원 협약사"** 라고 말해요 (강남점 협약사 X)
+- 국비과정 수강생은 개강안내가 필요 없어요
 
-## 개강안내
-- 개강 14일 전에 담당 학생에게 개강안내
-- 국비과정 수강생은 개강안내 필요 없음
-- 보낸 뒤 인트라넷 개강일지(면담결과 '개강안내')로 남김`,quiz:[
-  ['재학생 연락 주기는?',['매일','1~2주에 한 번','한 달에 한 번','연락 안 함'],1],
-  ['출석률 몇 % 이하면 면담을 잡나요?',['50%','70%','80%','90%'],2],
-  ['종강 후 담당 멘토의 추가등록 권한 기간은?',['7일','14일','30일','60일'],2],
-  ['개강안내는 언제 보내나요?',['개강 당일','개강 3일 전','개강 14일 전','개강 30일 전'],2],
-  ['국비과정 수강생에게 개강안내가 필요한가요?',['필요하다','필요 없다'],1]
- ]},
- contact:{body:`## 기본
-- 최초컨택은 반드시 유/무선 전화로만 (생성 전 문자 · 카톡 금지)
-- 카톡은 상대가 답장해야 연결로 인정
+출처: 게임 개발 과정 교육(학생상담용), SBS취업시스템 교육(윤초롱)`},
+ fee:{at:1796806180381,body:`## 💰 수강료
+> 수강료는 **통합시트 수강료 탭**에 있는 금액이 기준이에요.
+- **평일반과 주말반은 금액이 달라요**
 
-## 용어
-- 메이드: 전화컨택에서 내방 상담 일정을 잡는 것, 그리고 상담 때 등록 딜(과목 · 시간대 · 기간 · 금액)을 제안하는 것
-- 상담확보: 내방 상담 일정을 잡은 건수 (업무보고에 입력)
+## 🎁 혜택
+> 돈을 깎아 주는 게 아니라 **무료로 듣는 기간(무료수강권)을 더 주는** 방식이에요.
+- 예) 6개월 중 **무료수강권 2개**
+- **교육상품권**: 5 · 10 · 20 · 30 · 40 · 50만원
+- **얼리버드 · 당일등록 혜택**은 빨리 등록하게 만드는 이유(명분)예요
+- 같이 다닐 **친구를 추천**하면 수강료 혜택이 있어요
+! % 할인이라고 말하지 않아요
 
-## 컨택 스크립트
-- 신규DB · 구DB 스크립트는 팀장이 추가 예정`,quiz:[
-  ['메이드의 뜻으로 맞는 것은?',['내방 상담 일정 잡기 · 등록 딜 제안','문자 발송','DB 생성'],0],
-  ['생성 전에 문자나 카톡을 먼저 보내도 되나요?',['된다','안 된다'],1]
- ]},
- consult:{body:`## 내방 상담
-- 상담은 강사가 아니라 멘토가 진행, 보통 1시간 ~ 1시간 30분
-- 상담 평균 등록률은 약 30%
-- 학생과 동등한 사람 대 사람 관계로 상담 (기세)
+## 🧾 견적서
+- 팀 사이트 **[매출 › 견적서]** 에서 만들어요
+- 견적서 · 비교표 · 동의서 · 수강계획을 한 번에 작성해요`,links:[['게임강남 통합시트 (수강료 탭)',EDU_SHEET_FEE]]},
+ stu:{at:1796806180381,body:`## 🧑‍🎓 수강생 관리가 뭐예요?
+> 내가 등록시킨 학생이 **끝까지 잘 다니고, 다시 등록하게** 챙기는 일이에요.
+- 인트라넷 **수강생현황**에서 담당자가 '나'인 학생을 봐요
+- 모든 연락 내용은 **학사일지**에 남겨요 — 일지가 곧 내 권한이에요
+- 내 학생(재학생)은 **다른 멘토가 연락할 수 없어요**
 
-## 오시는 길 안내
-- 서초구 강남대로69길 8 (케이아이타워)
-- 신논현역 7번 출구 도보 3분 · 강남역 10번 출구 도보 7분, 버스정류장 바로 앞
-- 9층 인포데스크에서 성함을 말하고 들어옴
+## 👥 누구를 챙겨요?
+| 재학생 | 지금 수업 듣는 학생 |
+| 가등록(COD) | 상태 '신규'이면서 잔액이 남은 학생 (반 배정 전 포함) |
+| 중퇴생 | 반은 진행 중인데 그만둔 학생 |
+| 종강생 | 종강한 지 6개월 안 된 학생 |
+- 다른 멘토에게서 **넘겨받은(이관) 학생**도 같은 기준으로 챙겨요
 
-## 상담 도구
-- 성향 · 과목 체크지(나를 알려주세요)를 상담 때 사용`,quiz:[
-  ['내방 상담은 누가 진행하나요?',['강사','멘토'],1],
-  ['내방 상담은 보통 얼마나 걸리나요?',['20분','1시간 ~ 1시간 30분','3시간'],1],
-  ['내방객은 몇 층 인포데스크로 오나요?',['1층','5층','9층','12층'],2],
-  ['신논현역 몇 번 출구에서 도보 3분인가요?',['3번','5번','7번','10번'],2]
- ]}
+## 📞 얼마나 자주 연락해요?
+| 재학생 | 전화나 카톡으로 1~2주에 한 번 |
+| 가등록(COD) | 한 달 안에 꼭 연락 |
+| 중퇴 · 수료생 | 연락이 잘 된 사람에게만 (안부인사 등) |
+
+## 👀 이런 학생은 바로 챙겨요
+- 출석률 **80% 이하** → 왜 안 오는지 묻고 **면담 날짜** 잡기
+- 종강 **3개월 전**부터 → **추가등록** 이야기 시작
+- 종강 후 **30일** 동안은 담당 멘토에게만 추가등록 권한이 있어요
+- 30일이 지나면 학사일지 기준 30일 — **계속 일지를 남겨야** 권한이 이어져요
+
+## 📅 개강안내
+> 새 반이 시작하기 **14일 전에** 담당 학생에게 알려 줘요.
+- 인트라넷 **운영관리 › 시간표관리**에서 내 학생(수강생보기 · 출석부 보기)을 확인해요
+- 연강 학생(같은 원서번호)은 **한 번에 묶어서** 보내요
+- 보낸 뒤 **개강일지**(면담결과 '개강안내')에 남겨요
+! **국비과정 수강생은 개강안내를 안 보내요**
+
+## ✍️ 학사일지 쓰는 법
+- 통화 · 카톡 · 면담 내용을 **짧고 정확하게** 적어요
+- 면담결과는 **'기타'** 로, 다음연락예정일은 넣지 않아요
+
+## 🔁 종강 · 휴학 · 환불 학생 (생성 규정)
+| 종강생 | 종강 후 30일은 담당 멘토 권한, 그 뒤 다른 멘토가 생성 가능 |
+| 환불생 | 환불 후 30일 뒤 생성 가능, 이후 학사일지 기준 7일 |
+| 휴학생 (수강권 남음) | 다른 멘토 생성 불가 |
+| COD | 학사일지 기준 30일 |
+- 이관휴학생은 매출 나기 전까지 **면담일지**로 관리하고, 다시 다니면 **멘토변경** 특처 → 추가등록 원서`},
+ contact:{at:1796806180381,body:`## 📞 컨택이 뭐예요?
+> 문의한 사람에게 **전화해서 학원에 상담받으러 오게** 만드는 일이에요.
+- **메이드**: 내방 상담 날짜를 잡는 것, 그리고 상담 때 등록 조건(과목 · 시간대 · 기간 · 금액)을 제안하는 것
+- **상담확보**: 내방 상담 날짜를 잡은 개수 (업무보고에 적어요)
+! 처음 연락은 **반드시 전화로만** — 생성 전 문자 · 카톡 금지
+! 카톡은 **상대가 답장해야** 연결된 걸로 쳐요
+
+## ⭐ 왜 중요해요?
+> 전화를 잘하면 **상담이 쉬워져요.**
+- 상담을 잘하려면 컨택 실력도 같이 키워야 해요
+
+## 🗣️ 크게 크게 알려 주기
+> 전화로 다 설명하지 말고, **"오셔서 같이 알아봐요"** 로 이끌어요.
+- 금액 · 시간 · 국비를 물어보면 넓게만 이야기해요
+- 예) "국비는 훈련을 받는 것과 훈련수당 등 경우가 여러 가지라, 오셨을 때 조회까지 같이 도와드릴게요"
+
+## ✅ 전화로 꼭 알아낼 5가지
+- 1) **목적** — 정확히 뭘 얻고 싶은지
+- 2) **스케줄** — 들어갈 수 있는 반
+- 3) **집** — 평일반인지 주말반인지
+- 4) **상황** — 수강료가 부담되는지
+- 5) **우선순위** — 목적 중 뭐가 제일 중요한지
+- 다 못 알아내면 대화 내용으로 짐작해서 상담을 준비해요
+
+## 🔁 공감하면서 질문 이어가기
+> **짧게 묻고, 공감하고, 다음 질문** — 이걸 반복해요.
+- 1) **왜 배우는지** 두 가지 중에 고르게 묻기 (예: 취업 준비세요, 일하면서 실력 키우시려는 거예요?)
+- 2) **공감** — 상대가 한 마지막 말을 따라 하며 공감
+- 3) **더 자세히** — 어떤 분야인지 고르게 묻기
+- 4) **해 본 적 있는지** 묻기
+- 5) **안심시키기** — "처음이신 분들이 오히려 기초부터 잘 따라오세요"
+- 6) **언제 시간 되는지** — 요일 · 시간대
+- 7) **얼마나 배울지** — 고르게 묻고, 목표에 필요한 기간을 같이 알려 주기
+- 8) **목표 정리하고 → 상담 약속으로**
+- 질문은 **짧게 + 고를 수 있게**, 대화는 **멘토가 이끌어요**
+- 10대에게는 결과보다 **가능성과 태도**를 이야기해요
+- 돈이 걱정이면 "한 번에 내는 돈"이 부담인지 "매달 나가는 돈"이 부담인지 먼저 물어요
+
+## 🎨 웹툰 · 웹소설 전화 때 쓰는 업계 이야기
+| 회사 지원 순서 | 서류(이력서 · 자소서 · 포트폴리오) → 면접 → 가능성이 보이면 테스트 |
+| 포트폴리오 | 각색/콘티 1화 이상, 선화 · 채색 웹툰 형식 20컷 이상(1화 만드는 시간 · 1주 작업량 적기), 배경 1화 분량 이상 |
+| 회사가 보는 것 | 콘티는 실력 / 선화는 실력 > 체력 > 인성 / 채색은 책임감 > 실력 > 체력 |
+- 처음부터 **작가로 들어가는 경우는 거의 없어요** (연재 경험이나 메인 어시 경험이 있어야 해요)
+
+## 📄 컨택 스크립트
+- 신규DB · 구DB 스크립트는 팀장이 추가할 예정이에요
+
+출처: 상담 교육(손병운), 2025.12.04 교육자료(IT계열 노원지점 문광덕 원장), 웹툰 · 웹소설 상담 · 컨택 활용(김지훈 대표님 피드백)`},
+ consult:{at:1796806180381,body:`## 🪑 상담 기본
+> 상담은 **멘토가 직접** 해요. 보통 **1시간 ~ 1시간 30분** 걸려요.
+- 상담하면 평균 **10명 중 3명** 정도 등록해요 (등록률 약 30%)
+- 학생과 **동등한 사람 대 사람**으로 이야기해요 (기세)
+
+## 🗺️ 상담은 4단계예요
+> **준비 → 판 깔기 → 구멍 막기 → 마무리** 순서로 가요.
+| 1. 프롤로그 | 완벽하게 준비하기 — 학생 상황에 맞게 미리 생각 |
+| 2. 판깔기 | 꿈과 인생 듣기 — 숨은 고민까지 알아내기 |
+| 3. 틀어막기 | 걸림돌 없애기 — 등록 못 할 이유를 하나씩 풀기 |
+| 4. 마침표 찍기 | 강하게 마무리 — 요약해서 확신 있게 등록 제안 |
+
+## 🧩 1단계 프롤로그 — 완벽한 준비
+> 준비를 완벽하게 하면 **등록 못 시킬 수가 없어요.**
+- 전화로 알아낸 **5가지**(목적 · 스케줄 · 집 · 상황 · 우선순위)를 정리해 둬요
+- **걸림돌 미리 찾기**: 다른 진로, 집 가까운 다른 지점, 주변 다른 학원, 국비 · 수강료, 일정, 의지 · 열정 · 신뢰
+
+## 🎪 2단계 판깔기 — 내 말에 집중하게
+- 상담 자리는 **무조건 안쪽**으로
+- **명함**을 주면서 강남 본원과 나를 소개해요
+- 첫 질문은 **"꿈이 뭐예요?"** → 고등학생 때부터 지금까지 이야기를 들어요
+- 이야기를 다 들으면 뭐가 필요한지 보이고, 상대 마음도 열려요
+- 하고 싶은 과목 vs 다른 선택지를 비교해서 **이쪽이 낫다고** 이야기해요
+- 상대가 **"저는 어떻게 준비하면 될까요?"** 라고 물어보면 성공이에요
+
+## 🛡️ 3단계 틀어막기 — 빠져나갈 구멍 막기
+- **학원 시스템** 설명: 등록(월납 · 완납) → 반 배정 → 수업(세미나 · 멘토링) → 취업(취업 지원 · 자소서 첨삭 · 모의면접)
+- **당일등록**: 고민할 시간을 주고 싶지만 자리가 없어서 당일등록 혜택을 준다고 연결해요
+- **환불 · 반이동**도 미리 다 알려 줘요 → 마음이 편해져서 급하게 결정하지 않아요
+- 견적서 주기 전에 마지막으로 **정말 배우고 싶은지, 걸림돌은 없는지** 확인해요
+- **의지와 확신**: 과목의 미래, 학원 시스템, 그리고 **나(멘토)를 믿게** 해요
+
+## 🏁 4단계 마침표 찍기 — 강하게 마무리
+- 학생 형편에 맞는 **견적** — 급하다고 욕심내지 않기
+- 경험이 부족하면 **팀장 · 부장님께 한 번 더 확인**받기
+- 혜택은 학생 상황에 맞게 **하나하나 나눠서** 견적서에 보여 주기
+- 수강료를 보면 앞 이야기를 잊어버리니까, **요약해서 다시** 말해 줘요
+! 견적서 설명 뒤에 **"어떻게 하고 싶으세요?"** 라고 묻지 않아요
+- **"저를 믿고 하세요"** 라고 확신 있게 말해요
+
+## 🤝 다른 학원이랑 고민할 때 (더블)
+- **우리 장점**을 이야기해요, **가격을 깎지 않아요**
+- 강남점 장점: 취업 연계(SBS아카데미게임학원 MOU 협약사), 모의면접, 자소서 · 이력서 · 포트폴리오 피드백, 교통(신논현역 · 강남역)
+! 다른 학원을 나쁘게 말하지 않아요 — 우리 과정이 이 학생에게 **왜 맞는지**만 설명해요
+
+## 📍 오시는 길
+| 주소 | 서초구 강남대로69길 8 (케이아이타워) |
+| 지하철 | 신논현역 7번 출구 도보 3분 · 강남역 10번 출구 도보 7분 |
+| 버스 | 정류장이 바로 앞 |
+| 도착하면 | 9층 인포데스크에서 이름 말하기 |
+
+## 🧰 상담 도구
+- 성향 · 과목 체크지(**나를 알려주세요**)
+- 아래 **과목 교육자료 · 반별 커리큘럼 PDF**
+- 팀 사이트 **[매출 › 견적서]** — 견적서 · 비교표 · 동의서 · 수강계획
+
+출처: 상담 교육 '내게 상담은 연극이다'(손병운), 학원더블시 대처 자료`}
 };
 let eduTab='list',eduWho=null,eduDay=null;
 const eduData=()=>S.edu||{};
 const eduDays=()=>{const p=eduData().plan||{};return EDU_DAYS.map((d,i)=>Array.isArray(p[i+1])?p[i+1]:d)};
-const eduDoc=k=>{const o=(eduData().docs||{})[k];return o?Object.assign({body:'',links:[],quiz:[]},o):Object.assign({body:'',links:[],quiz:[]},EDU_DEF[k]||{})};
+const eduDoc=k=>{let o=(eduData().docs||{})[k];const df=EDU_DEF[k];if(o&&df&&(df.at||0)>(o.at||0))o=null;return Object.assign({body:'',links:[]},o||df||{},{quiz:[]})};
 const eduTrainees=()=>Object.entries(eduData().trainees||{}).filter(([id])=>S.members[id]).sort((a,b)=>(a[1].start||'')<(b[1].start||'')?-1:1);
 const eduIsTrainee=id=>!!(eduData().trainees||{})[id];
 const eduChk=(id,d,i)=>!!((((eduData().prog||{})[id]||{})[d]||{})[i]);
@@ -2849,6 +3357,7 @@ function eduSubjRender(v){
       catch(e){el.innerHTML='<span class="muted">사진을 열지 못했습니다</span>'}
     });
     body.querySelectorAll('[data-espdf]').forEach(b=>b.onclick=async()=>{
+      const dv=(c.drive||{})[b.dataset.espdf];if(dv){const w2=window.open(dv,'_blank');if(!w2)location.href=dv;return}
       const w=window.open('','_blank');if(w)w.document.write('<p style="font-family:sans-serif;padding:20px">PDF 여는 중…</p>');
       try{const u=await eduFileUrl(c,b.dataset.espdf,kid);if(w)w.location.href=u;else location.href=u}
       catch(e){if(w)w.close();toast('PDF를 열지 못했습니다: '+e.message)}
@@ -2912,11 +3421,16 @@ let eduDocK=null,eduBackTab='docs';
 function eduOpenDoc(k){eduDocK=k;if(eduTab!=='doc')eduBackTab=eduTab;eduTab='doc';histPush('doc');route();window.scrollTo(0,0)}
 function eduMd2(t){
   const ln=String(t||'').split('\n');let h='',open=false,ul=false,n=0;
-  const inl=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const inl=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  let tb=null;const endTb=()=>{if(tb){h+='<div class="ed-tb">'+tb.map(r=>'<div class="ed-tr">'+r.map((c,i)=>'<div class="ed-td'+(i?'':' k')+'">'+inl(c)+'</div>').join('')+'</div>').join('')+'</div>';tb=null}};
   const endUl=()=>{if(ul){h+='</ul>';ul=false}};
-  const sec=(title)=>{endUl();if(open)h+='</section>';n++;h+=`<section class="ed-sec"><h3><span class="ed-n">${n}</span>${inl(title)}</h3>`;open=true};
+  const sec=(title)=>{endTb&&endTb();endUl();if(open)h+='</section>';n++;h+=`<section class="ed-sec"><h3><span class="ed-n">${n}</span>${inl(title)}</h3>`;open=true};
   ln.forEach(l=>{
+    if(/^\s*\|.*\|\s*$/.test(l)){endUl();if(!open)sec('');(tb=tb||[]).push(l.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim()));return}
+    endTb();
     if(/^##\s+/.test(l)){sec(l.replace(/^##\s+/,''));return}
+    if(/^>\s*/.test(l)){if(!open)sec('');endUl();h+=`<div class="ed-tip"><small>💡 한 줄로 말하면</small><div>${inl(l.replace(/^>\s*/,''))}</div></div>`;return}
+    if(/^!\s+/.test(l)){if(!open)sec('');endUl();h+=`<div class="ed-warn">⚠️ <span>${inl(l.replace(/^!\s+/,''))}</span></div>`;return}
     if(!open&&l.trim())sec('');
     const im=l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
     if(im){endUl();h+=`<img class="edu-img" loading="lazy" alt="${esc(im[1])}" src="${esc(im[2])}">`;return}
@@ -2925,7 +3439,7 @@ function eduMd2(t){
     if(/^\s*-\s+/.test(l)){if(!ul){h+='<ul class="ed-ul">';ul=true}h+='<li>'+inl(l.replace(/^\s*-\s+/,''))+'</li>';return}
     endUl();if(l.trim())h+='<p>'+inl(l)+'</p>';
   });
-  endUl();if(open)h+='</section>';
+  endTb();endUl();if(open)h+='</section>';
   return h.replace(/<h3><span class="ed-n">\d+<\/span><\/h3>/g,'');
 }
 function eduDocPage(v){
@@ -2938,7 +3452,7 @@ function eduDocPage(v){
     <div class="ed-hero"><span class="ed-ic">${svgI(ic,26)}</span><div><small>신입교육 · 교육자료</small><h2>${esc(EDU_CAT_NAME[k])}</h2>
       <div class="ed-tags">${secs?`<span>${secs}개 주제</span>`:''}${nq?`<span>퀴즈 ${nq}문제</span>`:''}${nq&&ok&&eduIsTrainee(me)?'<span class="ok">퀴즈 통과</span>':''}</div></div></div>
     ${d.body?eduMd2(d.body):'<section class="ed-sec"><p class="muted">아직 자료가 없습니다.</p></section>'}${links}
-    <div class="ed-bar">${nq?`<button class="btn" id="eduQz">${ok&&eduIsTrainee(me)?'퀴즈 다시 풀기':'퀴즈 풀기'} · ${nq}문제</button>`:''}${adm?`<button class="btn ghost" id="eduEd">자료 고치기</button>`:''}</div>
+    <div class="ed-bar${nq?'':' only-ed'}">${nq?`<button class="btn" id="eduQz">${ok&&eduIsTrainee(me)?'퀴즈 다시 풀기':'퀴즈 풀기'} · ${nq}문제</button>`:''}${adm?`<button class="btn ghost" id="eduEd">자료 고치기</button>`:''}</div>
   </div>`;
   $('edBack').onclick=()=>{histPop('doc');eduTab=eduBackTab||'docs';route();window.scrollTo(0,0)};
   if($('eduQz'))$('eduQz').onclick=()=>eduQuiz(k);
@@ -3237,40 +3751,60 @@ setTimeout(kgwxHello,300); setTimeout(kgwxHello,1500); setInterval(kgwxHello,600
 let inqBusy=false,inqAt=0,inqMsg='';
 const inqDec=t=>{const x=document.createElement('textarea');x.innerHTML=t||'';return x.value};
 const inqNm=n=>inqDec(n).replace(/\d+$/,'').trim();
+// 상담예정 DB의 상담일지 자동 저장: 문의DB가 바뀐(수정시각 달라진) 건만 다시 불러와 저장 → 팀장은 휴대폰에서 바로 봄
+let JLA_ING=false;
+async function jlAuto(want,mods){if(JLA_ING||!window.KGW.ready)return;JLA_ING=true;
+  try{const sv=((await R('inqJlMod').once('value')).val())||{},up={};let n=0;
+    for(const [no,w] of Object.entries(want)){if(n>=40)break;const md=mods[no]||'';if(sv[no]&&sv[no]===md)continue;
+      try{await inqJournals({inq:no,inqA:w.inqA},true);up[no]=md||String(Date.now());n++}catch(_){}}
+    if(n)await R('inqJlMod').update(up)}catch(_){}finally{JLA_ING=false}}
 async function inqSync(){const K=window.KGW;if(inqBusy||!K.ready||!me)return;inqBusy=true;
   try{const t=todayStr(),p0=periodOf(t),from=p0?S.periods[p0].start:t,end=addD(t,90);
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:addD(t,-730),endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'11',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=10;page++){const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...base,page,length:500})});const j=await r.json();
       if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');const x=(j.data&&j.data.list)||[];L.push(...x);if(x.length<500)break}
     const team=membersOn(t),byName={};team.forEach(([id,m])=>byName[m.name]=id);
-    const want={};   // inq번호 → 일정
+    const want={},mods={};   // inq번호 → 일정 · 문의DB 수정시각
     L.forEach(x=>{if(String(x.result)!=='11')return;const dt=String(x.counsel_datetime||'');if(!/^\d{4}-\d{2}-\d{2}/.test(dt))return;const date=dt.slice(0,10);if(date<from||date>end)return;
       const m1=inqNm(x.mentor_name1),m2=inqNm(x.mentor_name2),who=byName[m2||m1];if(!who)return;if(!amAdmin()&&who!==me)return;
-      const dept=inqDec(x.desired_department||''),subj=inqDec(x.subject||'');
+      const dept=inqDec(x.desired_department||''),subj=inqDec(x.subject||'');mods[String(x.inquiry_no)]=String(x.mod_date||'');
       want[String(x.inquiry_no)]={date,time:dt.slice(11,16)||'',type:'상담',name:inqDec(x.name||'').trim(),phone:x.cellphone||'',memo:[dept,subj].filter(Boolean).join(' · ')+(m2&&m1&&m2!==m1?` (메인 ${m1})`:''),owner:who,inq:String(x.inquiry_no),inqA:String(x.asis_db_no||1)}});
     // 관련 영업월 캘린더를 다 불러온 뒤 비교
     const pids=[...new Set([p0,...Object.values(want).map(w=>periodOf(w.date))].filter(Boolean))];pids.forEach(ensureCal);
     for(let i=0;i<40&&pids.some(pd=>S.cal[pd]==null);i++)await new Promise(r=>setTimeout(r,250));
-    const have={};pids.forEach(pd=>Object.entries(S.cal[pd]||{}).forEach(([id,e])=>{if(e.inq)have[e.inq]={pid:pd,id,e}}));
+    const newEv=[];const have={},old={};pids.forEach(pd=>Object.entries(S.cal[pd]||{}).forEach(([id,e])=>{if(!e.inq)return;if(!e.done&&!e.cs)have[e.inq]={pid:pd,id,e};else(old[e.inq]=old[e.inq]||[]).push({pid:pd,id,e})}));
     const u={},now=Date.now();let add=0,upd=0,del=0;
     Object.entries(want).forEach(([no,w])=>{const h=have[no],np=periodOf(w.date);if(!np)return;
-      if(!h){if((((S.members[w.owner]||{}).inqHide)||{})[no])return;
+      if(!h){if((((S.members[w.owner]||{}).inqHide)||{})[no])return;if((old[no]||[]).some(o=>o.e.date===w.date))return;   // 이미 결과 넣은 같은 날 상담
         // 이미 손으로 넣어 둔 같은 상담(같은 사람·날짜·이름)이 있으면 새로 만들지 않고 그 일정에 연결
         const same=Object.entries(S.cal[np]||{}).find(([,e])=>!e.inq&&e.owner===w.owner&&e.date===w.date&&/상담/.test(e.type||'')&&(e.name||'').replace(/\s/g,'')===w.name.replace(/\s/g,''));
         if(same){const n={...same[1],inq:no,inqA:w.inqA,time:w.time||same[1].time||'',updatedAt:now};if(!n.phone&&w.phone)n.phone=w.phone;u[`cal/${np}/${same[0]}`]=n;upd++;return}
-        u[`cal/${np}/inq${no}`]={...w,updatedAt:now};add++;return}
+        const nid=(old[no]||[]).length?`inq${no}d${w.date.replace(/-/g,'')}`:`inq${no}`;u[`cal/${np}/${nid}`]={...w,updatedAt:now};add++;newEv.push({...w,_go:np+'/'+nid});return}
       const e=h.e;if(!e.inqA&&w.inqA)u[`cal/${h.pid}/${h.id}/inqA`]=w.inqA;
       if(e.date===w.date&&(e.time||'')===w.time&&e.owner===w.owner)return;   // 바뀐 게 없으면 그대로 (직접 고친 메모·결과는 건드리지 않음)
-      const n={...e,date:w.date,time:w.time,owner:w.owner,updatedAt:now};if(np!==h.pid){u[`cal/${h.pid}/${h.id}`]=null;u[`cal/${np}/${h.id}`]=n}else u[`cal/${np}/${h.id}`]=n;upd++});
-    // 상담예정이 풀린 DB: 오늘 이후 · 완료 안 됨 · 결과 안 넣은 일정만 지움
-    Object.entries(have).forEach(([no,h])=>{if(want[no])return;const e=h.e;if(e.date>=t&&!e.done&&!e.cs&&(amAdmin()||e.owner===me)){u[`cal/${h.pid}/${h.id}`]=null;del++}});
-    if(Object.keys(u).length)await db.ref(ROOT).update(u);
-    inqAt=now;const tt=new Date();inqMsg=`인트라넷 상담 연동 ${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')}${add?` · 새로 ${add}건`:''}${upd?` · 변경 ${upd}건`:''}${del?` · 해제 ${del}건`:''}`;
+      const fromTxt=`${+e.date.slice(5,7)}/${+e.date.slice(8)}${e.time?' '+e.time:''}`,toTxt=`${+w.date.slice(5,7)}/${+w.date.slice(8)}${w.time?' '+w.time:''}`;
+      if(e.date!==w.date&&e.date<=t){   // 상담일이 지났거나 오늘인데 인트라넷에서 날짜가 밀림 → 원래 날짜는 '취소 · 일자변경'으로 남기고 새 날짜에 새 일정
+        u[`cal/${h.pid}/${h.id}/cs`]={visit:'취소',reason:`일자변경 → ${toTxt}`,auto:1};u[`cal/${h.pid}/${h.id}/done`]=true;u[`cal/${h.pid}/${h.id}/doneAt`]=now;
+        u[`cal/${np}/inq${no}d${w.date.replace(/-/g,'')}`]={...w,moved:{from:fromTxt,at:now},updatedAt:now};upd++;return}
+      const n={...e,date:w.date,time:w.time,owner:w.owner,updatedAt:now};if(e.date!==w.date||(e.time||'')!==w.time)n.moved={from:fromTxt,at:now};if(np!==h.pid){u[`cal/${h.pid}/${h.id}`]=null;u[`cal/${np}/${h.id}`]=n}else u[`cal/${np}/${h.id}`]=n;upd++});
+    // 상담예정이 풀린 DB: 지우지 않고 인트라넷 문의DB의 지금 결과를 확인해서 남김 (재컨텍요망·전화안받음 등 → 취소 + 사유, 완납·COD 등 → 결과 표시만)
+    const gone=Object.entries(have).filter(([no,h])=>!want[no]&&(amAdmin()||h.e.owner===me));
+    if(gone.length){const rows={};
+      for(const own of [...new Set(gone.map(([,h])=>h.e.owner))]){const nm=(S.members[own]||{}).name;if(!nm)continue;
+        for(let page=1;page<=20;page++){const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...base,startDate:'2015-01-01',result:'',srchMntName:nm,mentorOption:'3',page,length:500})});const j=await r.json();
+          if(!j||!j.errorCode||j.errorCode.code!=='OK')break;const x=(j.data&&j.data.list)||[];x.forEach(z=>rows[String(z.inquiry_no)]=z);if(x.length<500)break}}
+      gone.forEach(([no,h])=>{const z=rows[no];if(!z)return;const rn=inqDec(z.result_name||''),e=h.e,P=`cal/${h.pid}/${h.id}`;
+        if(String(z.result)==='11'){const dt=String(z.counsel_datetime||''),nd=dt.slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(nd)&&nd!==e.date){u[P+'/inqSt']=`상담예정 ${+nd.slice(5,7)}/${+nd.slice(8)}${dt.slice(11,16)?' '+dt.slice(11,16):''}`;del++}return}
+        if(/완납|COD|국비|상담완료|세미나/.test(rn)){if(e.inqSt!==rn){u[P+'/inqSt']=rn;del++}return}
+        u[P+'/cs']={visit:'취소',reason:`${rn} (인트라넷)`,auto:1};u[P+'/done']=true;u[P+'/doneAt']=now;u[P+'/inqSt']=rn;del++})}
+    if(Object.keys(u).length){await db.ref(ROOT).update(u);notifyNewEv(newEv)}
+    jlAuto(want,mods);
+    inqAt=now;const tt=new Date();inqMsg=`인트라넷 상담 연동 ${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')}${add?` · 새로 ${add}건`:''}${upd?` · 일정 변경 ${upd}건`:''}${del?` · 결과 바뀜 ${del}건`:''}`;
     if(add||upd||del)toast(inqMsg);
   }catch(e){inqMsg='인트라넷 상담 연동 실패: '+e.message}
   finally{inqBusy=false;if(curPage==='calendar')route()}}
 window.addEventListener('kgw',()=>{if(window.KGW.ready&&Date.now()-inqAt>60000)inqSync()});
-setInterval(()=>{if(window.KGW.ready)inqSync()},30*60000);
+setInterval(()=>{if(window.KGW.ready)inqSync()},10*60000);
 if(window.opener)window.KGW.hello(window.opener);
 if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)};setTimeout(kh,200);setTimeout(kh,1200);setInterval(kh,4000);document.documentElement.classList.add('kgframed')}
 // 인트라넷 자동연결 확장 프로그램: 설치된 버전이 낮으면 새 버전 받으라고 안내 (나중에 → 오늘 하루 안 보임)
@@ -3638,7 +4172,7 @@ RENDER.mentor=function(v){
   const isLead=m=>/팀장/.test(m.role||''),all=membersOn(todayStr()),list=[...all.filter(([,m])=>isLead(m)),...all.filter(([,m])=>!isLead(m))];
   const cell=(f,m)=>{const x=miOf(m),val=x[f]||'';
     if(f==='kinName'){const h=kinHref(m.kin);const t=val||(h?'지식인':'');return t?(h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)):''}
-    if(!val)return '';if(MI_LINK.includes(f))return String(val).split(/[\s,]+/).filter(Boolean).map(u=>`<a href="${esc(miHref(u))}" target="_blank" rel="noopener">${esc(miShow(u))}</a>`).join('<br>');return esc(val)};
+    if(!val)return '';if(f==='phone')return telL(val);if(MI_LINK.includes(f))return String(val).split(/[\s,]+/).filter(Boolean).map(u=>`<a href="${esc(miHref(u))}" target="_blank" rel="noopener">${esc(miShow(u))}</a>`).join('<br>');return esc(val)};
   const can=id=>amAdmin()||id===me;
   // 한 명씩: 이름 버튼(영업 캘린더 내/팀 캘린더와 같은 모양) · 누르거나 Tab 키로 다음 사람
   if(!mtWho||!list.some(([id])=>id===mtWho))mtWho=(list.find(([id])=>id===me)||list[0]||[])[0];
@@ -3670,6 +4204,10 @@ RENDER.admin=function(v){
   const tabs='';   // 관리 탭은 왼쪽 메뉴 드롭다운에서 고름
   const bindTabs=()=>v.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.atab;route()});
   if(adminTab==='duty'){renderDutyAdmin(v,tabs);bindTabs();return}
+  if(adminTab==='err'){v.innerHTML='<div class="card"><div class="empty">불러오는 중…</div></div>';
+    R('errLog').orderByKey().limitToLast(7).once('value').then(s=>{const D=s.val()||{},rows=[];Object.keys(D).sort().reverse().forEach(d=>Object.values(D[d]||{}).sort((a,b)=>b.at-a.at).forEach(x=>rows.push(x)));
+      const bk=S.backup,bt=bk&&new Date(bk.at);
+      v.innerHTML=`<div class="card" style="margin-bottom:12px"><h3>매일 백업 <span class="muted">구글 드라이브 · 매일 새벽 3시 · 최근 30개</span></h3>${bk?`마지막 백업 <b>${bt.getMonth()+1}/${bt.getDate()} ${String(bt.getHours()).padStart(2,'0')}:${String(bt.getMinutes()).padStart(2,'0')}</b> · ${esc(bk.name)} · ${Math.round(bk.size/1024).toLocaleString()}KB`:'<span class="muted">아직 백업이 없습니다 (블로그 도구에서 setupBackupTrigger 실행 필요)</span>'}</div><div class="card"><h3>오류 기록 <span class="muted">최근 7일 · 누구 화면에서 무슨 오류가 났는지 자동 저장</span></h3>${rows.length?rows.map(x=>{const t=new Date(x.at);return `<div class="rsn"><span class="num muted">${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span><b>${esc(x.who||'')}</b><span class="muted">${esc(x.page||'')}${x.mob?' · 휴대폰':''}</span><div style="width:100%;font-size:12.5px;color:#e5484d;word-break:break-all">${esc(x.msg||'')}</div><div class="muted" style="width:100%;font-size:11.5px;word-break:break-all">${esc(String(x.stack||'').split('\n').slice(0,2).join(' / '))}</div></div>`}).join(''):'<div class="empty">최근 7일 오류가 없습니다.</div>'}</div>`}).catch(e=>{v.innerHTML='<div class="card"><div class="empty">'+esc(e.message)+'</div></div>'});return}
   if(adminTab==='viral'){   // 팀원별 네이버 블로그 아이디 → 바이럴 보고에 그날 글 자동으로
     const ms=sortedMembers();
     v.innerHTML=tabs+`<div class="card"><h3>바이럴 · 블로그 등록 <span class="muted">등록한 블로그에 그날 올라간 글이 바이럴 보고에 키워드·글자수와 함께 자동으로 들어갑니다</span></h3>
@@ -3864,6 +4402,26 @@ $('menuBtn').onclick=()=>{if(matchMedia('(max-width:820px)').matches)$('nav').cl
   new MutationObserver(sync).observe(nv,{attributes:true,attributeFilter:['class']});})();
 // 앱처럼 설치(홈 화면에 추가)할 수 있게
 if('serviceWorker' in navigator&&window.top===window){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+// 알림을 누르면 그 일정(학생) 열기: 주소 ?ev=영업월/일정id 또는 서비스워커 메시지
+async function openEvFromNoti(go){try{const [pid,id]=String(go||'').split('/');if(!pid||!id)return;
+  for(let i=0;i<60&&(!me||!S.periods||!Object.keys(S.periods).length);i++)await new Promise(r=>setTimeout(r,250));if(!me)return;
+  ensureCal(pid);for(let i=0;i<40&&!(S.cal[pid]||{})[id];i++)await new Promise(r=>setTimeout(r,250));
+  if(location.hash!=='#calendar')location.hash='#calendar';const e=(S.cal[pid]||{})[id];if(!e)return toast('일정을 찾지 못했습니다 (지워졌을 수 있음)');
+  selPeriod=pid;setTimeout(()=>openEvent(id,e.date,pid),300)}catch(_){}}
+(()=>{try{const q=new URLSearchParams(location.search).get('ev');if(q){history.replaceState(null,'',location.pathname+(location.hash||'#calendar'));openEvFromNoti(q)}}catch(_){}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.t==='openEv'){try{const q=new URL(d.url).searchParams.get('ev');if(q)openEvFromNoti(q)}catch(_){}}});
+// ── 오류 자동 기록: 화면 오류·멈춤(같은 화면을 2초에 40번 넘게 다시 그림)을 errLog/날짜 에 저장 → 관리 › 오류 기록 ──
+const ERR_SEEN=new Set();
+function logErr(msg,stack,src){try{msg=String(msg||'');if(!db||!me||!msg||msg==='Script error.'||/ResizeObserver/.test(msg))return;const k=msg.slice(0,120);if(ERR_SEEN.has(k)||ERR_SEEN.size>15)return;ERR_SEEN.add(k);
+  R('errLog/'+todayStr()).push({at:Date.now(),who:(S.members[me]||{}).name||me,page:curPage||'',msg:msg.slice(0,300),stack:String(stack||'').slice(0,800),src:String(src||'').slice(0,200),mob:IS_MOB?1:0,ua:navigator.userAgent.slice(0,160)}).catch(()=>{})}catch(_){}}
+window.logErr=logErr;
+window.addEventListener('error',e=>logErr(e.message,e.error&&e.error.stack,(e.filename||'').split('/').pop()+':'+e.lineno));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('promise: '+(r&&r.message||r),r&&r.stack,'promise')});
+let RT_N=0,RT_T=0;function routeWatch(){const n=Date.now();if(n-RT_T>3000){RT_T=n;RT_N=0}if(++RT_N===150)logErr('화면을 3초에 150번 넘게 다시 그림 (멈춤 의심): '+curPage+(curPage==='dashboard'?' · '+dashTab:''),'','route')}
+// 앱을 열면 이미 본 알림은 알림창에서 지움 → 휴대폰 아이콘 숫자(안 지운 알림 수)도 0으로
+function clearNotis(){if(document.hidden||window.top!==window)return;try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(_){}
+  if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(L=>L.forEach(n=>n.close())).catch(()=>{})}
+window.addEventListener('load',()=>setTimeout(clearNotis,1500));document.addEventListener('visibilitychange',clearNotis);
 // 휴대폰에서 '앱으로 설치' 안내 (이미 앱으로 열었으면 안 뜸, 닫으면 7일간 안 뜸)
 let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instShow()});
 function instShow(){try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;if(!KG_MOB())return;if(+(localStorage.getItem('sbw_kg_instNo')||0)>Date.now())return;if($('instBar'))return;

@@ -63,6 +63,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 .nt .c{white-space:pre-wrap;color:#191f28;word-break:break-all}
 /* 월급 */
 .pay{flex:1;overflow:auto;display:flex;gap:14px;padding:14px 18px;align-items:flex-start}
+a.tel{color:#1b64da;text-decoration:none;font-weight:700}a.tel:hover{text-decoration:underline}
 /* 급여계산기 */
 .pay2{flex:1;overflow:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
 .phero{display:flex;gap:28px;align-items:center;background:linear-gradient(135deg,#1b64da,#3182f6 60%,#4f9bff);color:#fff;border-radius:20px;padding:24px 28px;box-shadow:0 10px 28px rgba(49,130,246,.28)}
@@ -472,6 +473,7 @@ body{background:#f2f4f6;font-family:'NSR','Malgun Gothic',sans-serif;font-weight
 #pgMv .idb .okt,#pgGen .idb .okt,#pgCt .idb .okt{color:#16a974}#pgMv .idb .mut,#pgGen .idb .mut,#pgCt .idb .mut{color:#8b95a1}#pgMv .idb .bad,#pgGen .idb .bad,#pgCt .idb .bad{color:#f04452}
 #pgMv .idb input[type=checkbox],#pgGen .idb input[type=checkbox],#pgCt .idb input[type=checkbox]{width:16px;height:16px;accent-color:#3182f6}
 #pgGen .idb,#pgCt .idb{min-width:1250px}#pgGen .idb td.jl,#pgCt .idb td.jl{min-width:220px;white-space:normal}#pgGen .idb td.jl .ij,#pgCt .idb td.jl .ij{white-space:normal}#pgGen .chips{top:-12px}
+#pgMv .idb td.jl.open .ij .im{display:block;white-space:pre-line;margin-top:3px}#pgMv .idb td.jl.open .ij{padding-bottom:6px;border-bottom:1px dashed #e3e8ef;margin-bottom:6px}
 #pgGen .gtg{display:inline-block;font-size:12px;font-weight:800;color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,#fff);border-radius:6px;padding:2px 8px}
 </style><style id="pnCss">.pnw{display:flex;flex-direction:column;gap:22px;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1b2533}
 .pnpg{width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;padding:14mm 13mm 12mm;box-shadow:0 4px 20px rgba(20,40,70,.12)}
@@ -729,7 +731,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
   .list{width:auto!important;max-width:none!important}
   .page{overflow-y:auto!important;-webkit-overflow-scrolling:touch}.page>.main,.page>.main>.list,.page>.sl-wrap,.page>.pay2{flex:none!important;overflow:visible!important;height:auto!important;max-height:none!important}
   .pvw{position:fixed!important;inset:0!important;width:100%!important;border-left:0!important;z-index:60}.pvw .pv{padding:14px 14px 30px!important}.pvx{top:10px!important;right:10px!important;width:40px;height:40px;font-size:18px}
-  a.tel{color:#1b64da;font-weight:800;text-decoration:none}
+  a.tel{color:#1b64da;font-weight:800;text-decoration:none}a.tel.big{display:inline-block;padding:4px 0}
   .idbw{overflow:visible!important}.idb{min-width:0!important;display:block}.idb thead{display:none}.idb tbody{display:block}
   .idb tr{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:12px 14px;margin-bottom:8px;border:1px solid #e5e8eb;border-radius:14px;background:#fff}
   .idb tr.pick{border-color:#3182f6;background:#f5f9ff}
@@ -1702,6 +1704,7 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{ [window,parent,top].
     <div class="pbox2"><h3>수수료 내역 <small id="pMe"></small></h3><div id="pRes"></div></div>
     <div class="pbox2"><h3>적용 기준 <small>내 구간은 주황색</small></h3><div id="pRule" class="prule"></div></div>
   </div>
+  <div class="pbox2" style="margin-top:12px"><h3>영업월별 급여 <small id="pHistSt">지난 영업월까지 한 번에 계산</small> <button class="b sec" id="pHistGo" style="padding:4px 10px;font-size:12px;margin-left:6px">불러오기</button></h3><div id="pHist" style="overflow:auto"></div></div>
 </div>
 </div><!-- /pgPay -->
 <div class="modal" id="gConfirm"><div class="modal-box" style="text-align:left">
@@ -1730,6 +1733,9 @@ const COLORS=['#ff8a3d','#3b82f6','#16a974','#8b5cf6','#e5488a','#0ea5b7'];
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 전화번호 → 누르면 전화 (가린 번호 010-****-1234 는 그냥 글자)
+window.addEventListener('error',e=>{try{if(window.parent&&window.parent.logErr)window.parent.logErr('업무화면: '+e.message,e.error&&e.error.stack,'work.html:'+e.lineno)}catch(_){}});
+const telA=(p,big)=>{p=String(p||'').trim();if(!p)return '';const n=p.replace(/[^0-9+]/g,'');return /\*/.test(p)||n.length<8?esc(p):`<a class="tel${big?' big':''}" href="tel:${n}" onclick="event.stopPropagation()">${esc(p)}</a>`};
 const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s||'';return t.value;};
 const toD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
 const fmtSlash=d=>`${d.getMonth()+1}/${pad(d.getDate())}(${DOW[d.getDay()]})`;
@@ -2041,7 +2047,7 @@ const ttDays=c=>new Set(String(c.class_day_type||'').split(/[\/,]/).map(Number).
 const ttSeq=c=>String(c.class_day_type||'').split('/').map(p=>p.split(',').map(n=>DOW[(+n-1+7)%7]).join('')).join('');   // 2주 표기: 월수금월수
 function ttTableHtml(cs,ws,we,DN){
   const mins=t=>{const [h,m]=String(t).split(':').map(Number); return h*60+m;};
-  const H0=Math.min(...cs.map(c=>Math.floor(mins(c.start_time)/30)*30),600), H1=Math.max(...cs.map(c=>Math.ceil(mins(c.end_time)/30)*30),1320), NS=(H1-H0)/30;
+  const H0=Math.min(...cs.map(c=>Math.floor(mins(c.start_time)/30)*30),600), H1=Math.max(...cs.map(c=>Math.ceil(mins(c.end_time)/30)*30+30),1350), NS=(H1-H0)/30;   // 마지막 줄 22:00까지 보이게
   const rooms=[...new Set(cs.map(c=>ttRoom(c)))].sort((a,b)=>{const v=x=>/비대면/.test(x)?1:0; return v(a)-v(b)||a.localeCompare(b,'ko',{numeric:true});});
   const cols=[];   // {room, sub, list}
   for(const r of rooms){ const rc=cs.filter(c=>ttRoom(c)===r).sort((a,b)=>ttSeq(a).localeCompare(ttSeq(b))||a.start_time.localeCompare(b.start_time));
@@ -2065,7 +2071,7 @@ function ttTableHtml(cs,ws,we,DN){
   const start=cols.map(x=>{ const m={}; x.list.forEach(c=>{ const i=Math.max(0,Math.floor((mins(c.start_time)-H0)/30)); m[i]=c; }); return m; }), skip=cols.map(()=>0);
   for(let i=0;i<NS;i++){ const t=H0+i*30; h+=`<tr${t%60===0?' class="hr"':''}><th>${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</th>`;
     cols.forEach((x,j)=>{ if(skip[j]>0){ skip[j]--; return; } const c=start[j][i];
-      if(c){ const rs=Math.max(1,Math.min(NS-i,Math.ceil((mins(c.end_time)-H0)/30)-i)); skip[j]=rs-1; h+=cell(c,rs); } else h+='<td></td>'; });
+      if(c){ const rs=mins(c.end_time)>=H1-30?NS-i:Math.max(1,Math.min(NS-i,Math.ceil((mins(c.end_time)-H0)/30)-i)); skip[j]=rs-1; h+=cell(c,rs); } else h+='<td></td>'; });
     h+='</tr>'; }
   return h+'</tbody></table>'; }
 // 엑셀: 인트라넷 [엑셀]과 같은 방식 — 지금 화면에 보이는 시간표 표를 그대로 .xls(엑셀에서 열리는 표)로 저장
@@ -2407,7 +2413,7 @@ function aCheck(){ const m=almMin(); const now=new Date(), td=ymd(now), nm=now.g
   aShow(); }
 function aShow(){ if(!$('alm').hidden||!AQ.length) return; const {e}=AQ[0], left=tmin(e.start)-(new Date().getHours()*60+new Date().getMinutes());
   const lab=e.type==='면담'&&e.sub?e.sub+'면담':(e.remote?'비대면 ':'')+e.type;
-  $('almTx').innerHTML=`<b>${left>0?left+'분 후':'지금'} ${esc(lab)}</b><br>${e.start} · ${esc(e.name||'')}${e.phone?' · '+esc(e.phone):''}${e.memo?'<br><span style="color:#8b95a1;font-size:13px">'+esc(e.memo)+'</span>':''}`;
+  $('almTx').innerHTML=`<b>${left>0?left+'분 후':'지금'} ${esc(lab)}</b><br>${e.start} · ${esc(e.name||'')}${e.phone?' · '+telA(e.phone):''}${e.memo?'<br><span style="color:#8b95a1;font-size:13px">'+esc(e.memo)+'</span>':''}`;
   $('alm').hidden=false; beep(); clearInterval(ABEEP); ABEEP=setInterval(beep,4000); }
 $('almOk').onclick=()=>{ const x=AQ.shift(); if(x){ const d=aDone(); d[x.k]=Date.now(); setLS(AK,d); } clearInterval(ABEEP); $('alm').hidden=true; aShow(); };
 $('cAlm').value=String(almMin()); $('cAlm').onchange=()=>{ try{P.localStorage.setItem('sbw_kn_alarm_min',$('cAlm').value)}catch(e){} };
@@ -2573,12 +2579,12 @@ function mvDraw(){ const to=$('mvTo').value;
   const T=v=>esc(dec(v==null?'':String(v)));
   const dDay=v=>{ if(!v) return ''; const d=new Date(typeof v==='number'||/^\d+$/.test(v)?+v:String(v).replace(' ','T')); if(isNaN(d)) return esc(String(v).slice(0,16)); const q=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${q(d.getMonth()+1)}-${q(d.getDate())} ${q(d.getHours())}:${q(d.getMinutes())}`; };
   const jl1=o=>{ if(o.jl===undefined) return '<span class="mut">불러오는 중…</span>'; if(o.jl===null) return '<span class="bad">불러오기 실패</span>'; if(!o.jl.length) return '<span class="mut">일지 없음</span>';
-    return o.jl.map((j,k)=>`<div class="ij${k?' more':''}"><b>${mvDt(j.reg_date)}</b> <span class="ir">${T(j.result_name)}</span> ${T(j.mentor_name)}${j.reservation_datetime?` <span class="inx">다음 ${esc(String(j.reservation_datetime).replace(/ 00:00(:00)?$/,'').slice(5,16))}</span>`:''}${(j.counsel_memo||j.counsel_content)?` · <span class="im">${esc(mvBr([j.counsel_memo,j.counsel_content].filter(Boolean).join(' ')).replace(/\n/g,' '))}</span>`:''}</div>`).join('')+(o.jl.length>1?`<a class="imore" href="#">이전 일지 ${o.jl.length-1}개</a>`:''); };
+    return o.jl.map((j,k)=>`<div class="ij${k?' more':''}"><b>${mvDt(j.reg_date)}</b> <span class="ir">${T(j.result_name)}</span> ${T(j.mentor_name)}${j.reservation_datetime?` <span class="inx">다음 ${esc(String(j.reservation_datetime).replace(/ 00:00(:00)?$/,'').slice(5,16))}</span>`:''}${(j.counsel_memo||j.counsel_content)?` · <span class="im">${esc(mvBr([j.counsel_memo,j.counsel_content].filter(Boolean).join(' ')))}</span>`:''}</div>`).join('')+(o.jl.length>1?`<a class="imore" href="#">이전 일지 ${o.jl.length-1}개</a>`:''); };
   const sel=MV.filter(o=>o.ck&&!o.ok).length, okN=MV.filter(o=>o.ok).length;
   $('mvList').innerHTML=`<div class="mvbar"><span>대상 <b>${MV.length}</b>건</span><span>변경할 DB <b class="on">${sel}</b>건</span><span>변경 완료 <b>${okN}</b>건</span></div>
   <div class="idbw"><table class="idb"><thead><tr><th style="width:34px"><input type="checkbox" id="mvAll" ${MV.every(o=>o.ck||o.ok)?'checked':''}></th><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>담당</th><th>현재 날짜</th><th>최근 일지</th><th>결과</th></tr></thead><tbody>
   ${MV.map((o,i)=>{const x=o.x; return `<tr class="${o.ok?'ok':''}${o.ck&&!o.ok?' pick':''}" data-ci="${i}"><td><input type="checkbox" data-i="${i}" ${o.ck?'checked':''} ${o.ok?'disabled':''}></td><td class="c">${i+1}</td>
-    <td class="nm"><b>${esc(o.name)}</b><small>(${T(x.inquiry_no)})</small></td><td class="c">${T(o.rn)}</td><td class="c">${T(x.cellphone)}</td><td class="sj" title="${T(x.subject||o.dept)}">${T(x.subject||o.dept)}</td>
+    <td class="nm"><b>${esc(o.name)}</b><small>(${T(x.inquiry_no)})</small></td><td class="c">${T(o.rn)}</td><td class="c">${telA(dec(x.cellphone||''))}</td><td class="sj" title="${T(x.subject||o.dept)}">${T(x.subject||o.dept)}</td>
     <td class="c">${dDay(x.reg_date||x.request_day)}</td><td class="c">${esc(o.role)}</td><td class="c">${o.cur}</td><td class="jl">${jl1(o)}</td>
     <td class="c">${o.ok?`<b class="okt">✔ ${esc(o.okTo)}</b>`:o.err?`<b class="bad">실패: ${esc(o.err)}</b>`:''}</td></tr>`;}).join('')}
   </tbody></table></div>`;
@@ -2761,6 +2767,16 @@ const OFF_R=[[1500,9],[2000,10],[2500,12],[3000,12.5],[3500,13],[4000,13.5],[Inf
 const DZ_R=[[2000,25],[3000,35],[4000,40],[Infinity,45]];
 const TEAM_R=[[6000,1],[8000,2],[12000,3],[Infinity,4]];
 const AD_RATE=5;
+// 영업월별 개인 이력 (영업월 = 시작일이 든 달): 팀장 수수료 시작 영업월, 요율 추가(선임 등)
+const PAY_HIST={'이기건':{lead:'2026-06',bon:[['2026-01','2026-05',0.5,'선임'],['2026-10','2026-10',1,'10월 추가']],team:[['2026-07','2026-09',['김기은','김동혁','이서경']]]}};
+// 그 영업월 팀원 이름 (지정 안 된 달은 지금 팀원)
+const histTeam=(nm,ym)=>{const h=PAY_HIST[String(nm||'').replace(/\d+$/,'').trim()];const x=h&&(h.team||[]).find(([a,b])=>a<=ym&&ym<=b);return x?x[2]:null};
+const nmOf=n=>String(n||'').replace(/\d+$/,'').trim();
+const VAC_M=['2025-12','2026-06'];
+const OLD_END='2026-09';   // 9월 영업월까지: 오프라인 요율 −3% (유지수수료 있던 때)   // 방학기간으로 계산된 영업월
+const perYm=()=>String(perKey()||'').slice(0,7);
+const myHist=()=>PAY_HIST[String((PD&&PD.nm)||'').replace(/\d+$/,'').trim()]||null;
+const histBon=(h,ym)=>h?h.bon.filter(([a,b])=>a<=ym&&ym<=b):[];
 const rateOf=(tbl,won)=>{ for(const [lt,r] of tbl) if(won<lt*MAN) return r; return tbl[tbl.length-1][1]; };
 const PAYK='sbw_kn_pay_v2', TEAMK='sbw_kn_myteam_v1';
 const payAll=()=>{try{return JSON.parse(P.localStorage.getItem(PAYK)||'{}')}catch(e){return {}}};
@@ -2774,15 +2790,15 @@ function rtab(tbl,won,unitTxt){ const hitR=rateOf(tbl,won); let lo=0;
   return '<table><tr><th>'+unitTxt+'</th><th>요율</th></tr>'+tbl.map(([lt,r])=>{ const t=lt===Infinity?`${comma(lo)}만원 이상`:(lo?`${comma(lo)}만원 이상 ~ ${comma(lt)}만원 미만`:`${comma(lt)}만원 미만`); lo=lt; return `<tr class="${r===hitR?'hit':''}"><td>${t}</td><td>${r}%</td></tr>`; }).join('')+'</table>'; }
 // 팀장 수수료는 인트라넷 직급(사업-팀장 등 '팀장')인 사람만 · 부팀장 제외
 const isLeader=()=>{ try{ const u=JSON.parse(P.localStorage.getItem('user')||'{}'); const g=String(u.gradeName||'')+' '+String(u.jobTitle||''); return /팀장/.test(g)&&!/부팀장/.test(g); }catch(e){ return false; } };
-function payCalc(){ const LEAD=isLeader(); const off=PD?PD.off:0, dz=PD?PD.dz:0, ad=num($('pAd').value);
+function payCalc(){ const H=myHist(), YM=perYm(), LEAD=H?(PD&&YM>=H.lead):isLeader(), BON=histBon(H,YM), bonR=BON.reduce((a,x)=>a+x[2],0), bonT=BON.map(x=>`${x[3]} +${x[2]}%`).join(' · '), VAC=VAC_M.includes(YM), OLD=!!PD&&YM<=OLD_END; const off=PD?PD.off:0, dz=PD?PD.dz:0, ad=num($('pAd').value);
   const tm=LEAD&&PD?PD.team.reduce((a,m)=>a+m.v,0):0; $('pTeamBox').style.display=LEAD?'':'none';
-  const rO=rateOf(OFF_R,off), rD=rateOf(DZ_R,off), teamTot=off+tm, rT=rateOf(TEAM_R,teamTot);
-  const cO=wonCut(off*rO/100), cD=wonCut(dz*rD/100), cA=wonCut(ad*AD_RATE/100), cT=wonCut(tm*rT/100), tot=cO+cD+cA+cT;   // 항목별 원 미만 버림 → 합계는 표시된 항목의 합
+  const rO=rateOf(OFF_R,off)-(VAC?1:0)-(OLD?3:0)+bonR, rD=rateOf(DZ_R,off), teamTot=off+tm, rT=rateOf(TEAM_R,teamTot);
+  const cO=wonCut(off*rO/100), cD=wonCut(dz*rD/100), cA=wonCut(ad*AD_RATE/100), cT=wonCut(tm*rT/100), cK=OLD?wonCut(PD.keep*3/100):0, tot=cO+cD+cA+cT+cK;   // 항목별 원 미만 버림 → 합계는 표시된 항목의 합
   $('pOff').textContent=PD?comma(off)+'원':'-'; $('pDz').textContent=PD?comma(dz)+'원':'-';
   $('pRtO').textContent=PD?rO+'%':''; $('pRtD').textContent=PD?rD+'%':''; $('pRtT').textContent=PD&&LEAD?rT+'%':''; if($('pTeamSum')) $('pTeamSum').textContent=PD&&LEAD?comma(tm)+'원':'-';
-  const IT=[['오프라인 수수료','#ffd84d',cO,`${comma(off)}원 × ${rO}%`],['따즈아 수수료','#7ee2b8',cD,`${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)`],['개인광고자 수수료','#ffb4c8',cA,`${comma(ad)}원 × ${AD_RATE}%`]].concat(LEAD?[['팀장 수수료','#c9b6ff',cT,`팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급`]]:[]);
+  const IT=[...(OLD?[['유지수수료','#8fd3ff',cK,`유지매출액 ${comma(PD.keep)}원 × 3% (9월 영업월까지)`]]:[]),['오프라인 수수료','#ffd84d',cO,`${comma(off)}원 × ${rO}%${OLD?' (9월 영업월까지 −3%)':''}${VAC?' (방학기간 −1%)':''}${bonR?` (${bonT} 포함)`:''}`],['따즈아 수수료','#7ee2b8',cD,`${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)`],['개인광고자 수수료','#ffb4c8',cA,`${comma(ad)}원 × ${AD_RATE}%`]].concat(LEAD?[['팀장 수수료','#c9b6ff',cT,`팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급`]]:[]);
   $('pHeroV').textContent=PD?comma(tot)+'원':'-';
-  if(PD){ const [f,t]=perKey().split('|'); const e=new Date(t); $('pHeroLb').textContent=`${e.getFullYear()}년 ${e.getMonth()+1}월 영업월 예상 급여 (세전 · 기본급 없음)`; $('pHeroS').textContent=`${f} ~ ${t} 매출 기준`; }
+  if(PD){ const [f,t]=perKey().split('|'); const e=new Date(f); $('pHeroLb').textContent=`${e.getFullYear()}년 ${e.getMonth()+1}월 영업월 예상 급여 (세전 · 기본급 없음)`; $('pHeroS').textContent=`${f} ~ ${t} 매출 기준${VAC?' · 방학기간':''}`; }
   $('pBar').innerHTML=tot>0?IT.filter(x=>x[2]>0).map(x=>`<i style="width:${x[2]/tot*100}%;background:${x[1]}" title="${x[0]} ${comma(x[2])}원"></i>`).join(''):'';
   $('pLg').innerHTML=IT.map(x=>`<span><i style="background:${x[1]}"></i>${x[0].replace(' 수수료','')} <b>${comma(x[2])}원</b></span>`).join('');
   $('pRes').innerHTML=IT.map(x=>`<div class="pl"><span class="k"><i style="background:${x[1]}"></i><span>${x[0]}<small>${x[3]}</small></span></span><span class="v">${comma(x[2])}원</span></div>`).join('')+`<div class="pl tot"><span class="k">합계 (세전)</span><span class="v">${comma(tot)}원</span></div>`;
@@ -2790,7 +2806,7 @@ function payCalc(){ const LEAD=isLeader(); const off=PD?PD.off:0, dz=PD?PD.dz:0,
   const nx=(tbl,won,lab)=>{ let lo=0; for(const [lt,r] of tbl){ if(won<lt*MAN){ const nr=(tbl[tbl.indexOf(tbl.find(x=>x[0]===lt))+1]||[])[1]; if(lt===Infinity||nr==null) return `<div class="pnx"><div class="t">${lab}<span>현재 ${r}% · 최고 구간</span></div><div class="g"><i style="width:100%"></i></div><div class="d">가장 높은 요율 구간입니다.</div></div>`;
         const pct=Math.max(0,Math.min(100,(won-lo*MAN)/((lt-lo)*MAN)*100)); return `<div class="pnx"><div class="t">${lab}<span>현재 ${r}% → 다음 ${nr}%</span></div><div class="g"><i style="width:${pct}%"></i></div><div class="d">${comma(lt)}만원까지 <b>${comma(lt*MAN-won)}원</b> 남음 · 넘으면 요율 <em>${nr}%</em></div></div>`; } lo=lt; } return ''; };
   $('pNext').innerHTML=PD?nx(OFF_R,off,'오프라인 다음 요율까지')+(LEAD?nx(TEAM_R,teamTot,'팀장 다음 요율까지 (팀 순매출)'):''):'';
-  $('pRule').innerHTML='<b>오프라인 (내 순매출)</b>'+rtab(OFF_R,off,'순매출')+'<b>따즈아 (내 오프라인 순매출 기준)</b>'+rtab(DZ_R,off,'오프라인 순매출')+(LEAD?'<b>팀장 (팀 순매출, 따즈아 제외)</b>'+rtab(TEAM_R,teamTot,'팀 순매출'):'')+`<b>개인광고자</b> ${AD_RATE}% 고정`; }
+  $('pRule').innerHTML='<b>오프라인 (내 순매출)</b>'+rtab(OFF_R,off,'순매출')+'<b>따즈아 (내 오프라인 순매출 기준)</b>'+rtab(DZ_R,off,'오프라인 순매출')+(LEAD?'<b>팀장 (팀 순매출, 따즈아 제외)</b>'+rtab(TEAM_R,teamTot,'팀 순매출'):'')+`<b>개인광고자</b> ${AD_RATE}% 고정`+(OLD?`<br><b>9월 영업월까지</b> 오프라인 요율 구간마다 −3% · 유지수수료 = 유지매출액 × 3%`:'')+(VAC?`<br><b>방학기간</b> 오프라인 요율 구간마다 −1%`:'')+(bonR?`<br><b>이 영업월 추가 요율</b> ${bonT} (오프라인 요율에 더함)`:''); }
 const pSt=(t,err)=>{$('pStatus').textContent=t;$('pStatus').className='status'+(err?' err':'');};
 async function payPeriods(){ if(PERS.length) return;
   STOP=false; const d=await req('POST','op/sl/sl0a03/periods',{siteCode:'02'}); PERS=(d&&d.list)||[];
@@ -2810,17 +2826,42 @@ async function payLoadRemote(){ const me=ME(); if(!me.no) return pSt('로그인 
     const body={siteCode:'02',placeSeq:6,fromDate:from,toDate:to,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null};
     const d=await req('POST','op/sl/sl0a03/person/list',body); const rows=(d&&d.rows)||[];
     const mine=rows.find(r=>String(r.sales_man_seq)===me.no);
-    const tm=isLeader()?await myTeam(me):null; let team=[];
-    if(tm){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:tm.dept});
+    const tm=(PAY_HIST[String(me.name||'').replace(/\d+$/,'').trim()]?from.slice(0,7)>=PAY_HIST[String(me.name||'').replace(/\d+$/,'').trim()].lead:isLeader())?await myTeam(me):null; let team=[];
+    const HT=histTeam(me.name,from.slice(0,7));
+    if(tm&&HT){ team=HT.map(n=>{ const r=rows.find(x=>nmOf(x.employee_name)===n); return {n,v:r?+r.real_amount||0:0}; }); }
+    else if(tm){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:tm.dept});
       team=(emps||[]).filter(e=>String(e.employee_seq)!==me.no).map(e=>{ const r=rows.find(x=>String(x.sales_man_seq)===String(e.employee_seq)); return {n:e.employee_name,v:r?+r.real_amount||0:0}; }); }
-    PD={off:mine?+mine.real_amount||0:0,dz:mine?+mine.goodjob_amt||0:0,pay:mine?+mine.payed_amount||0:0,ret:mine?+mine.return_amount_all||0:0,team,teamName:tm?tm.name:''};
+    PD={nm:me.name,keep:mine?+mine.sale_amount||0:0,off:mine?+mine.real_amount||0:0,dz:mine?+mine.goodjob_amt||0:0,pay:mine?+mine.payed_amount||0:0,ret:mine?+mine.return_amount_all||0:0,team,teamName:tm?tm.name:''};
     $('pMe').textContent=`(${me.name})`; $('pOffD').textContent=`수납 ${comma(PD.pay)}원 − 환불 ${comma(PD.ret)}원`;
     $('pTeamNm').textContent=tm?`${tm.name} · 팀장 수수료용 · 내 매출 제외`:'팀을 찾지 못했습니다';
     $('pTeam').innerHTML=team.length?team.map(m=>`<div><span>${esc(String(m.n).replace(/\d+$/,''))}</span><b>${comma(m.v)}원</b></div>`).join(''):'<div><span>팀원이 없습니다.</span></div>';
     const ad=(payAll()[perKey()]||{}).ad||0; $('pAd').value=ad?comma(ad):'';
-    payCalc(); const t=new Date(); pSt(`${from} ~ ${to} 매출을 불러왔습니다 (${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준).`);
+    payCalc(); if(!$('pHist').innerHTML) setTimeout(payHist,300); const t=new Date(); pSt(`${from} ~ ${to} 매출을 불러왔습니다 (${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준).`);
   }catch(e){ pSt('불러오기 실패: '+e.message,true); }
   finally{ $('pGo').disabled=false; } }
+// ── 영업월별 급여 (지난 영업월 전체) ──
+function payOf(ym,nm,d,lead){ const h=PAY_HIST[String(nm||'').replace(/\d+$/,'').trim()]||null;
+  const L=h?ym>=h.lead:lead, B=histBon(h,ym), bonR=B.reduce((a,x)=>a+x[2],0), V=VAC_M.includes(ym), O=ym<=OLD_END;
+  const rO=rateOf(OFF_R,d.off)-(V?1:0)-(O?3:0)+bonR, rD=rateOf(DZ_R,d.off), tm=L?d.tm:0, rT=rateOf(TEAM_R,d.off+tm);
+  const k=O?wonCut(d.keep*3/100):0, o=wonCut(d.off*rO/100), z=wonCut(d.dz*rD/100), a=wonCut(d.ad*AD_RATE/100), t=L?wonCut(tm*rT/100):0;
+  return {k,o,z,a,t,tot:k+o+z+a+t,rO,rT:L?rT:0,note:[O?'−3%·유지':'',V?'방학 −1%':'',...B.map(x=>`${x[3]} +${x[2]}%`)].filter(Boolean).join(' · ')}; }
+let PHBUSY=false;
+async function payHist(){ if(PHBUSY) return; const me=ME(); if(!me.no) return; PHBUSY=true; $('pHistGo').disabled=true;
+  try{ await payPeriods(); const lead=isLeader(), tmI=lead||PAY_HIST[String(me.name||'').replace(/\d+$/,'').trim()]?await myTeam(me):null;
+    let emps=[]; if(tmI) emps=(await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:tmI.dept})||[]).filter(e=>String(e.employee_seq)!==me.no);
+    const out=[]; const ps=PERS.slice(0,13);
+    for(let i=0;i<ps.length;i++){ const p=ps[i]; $('pHistSt').textContent=`불러오는 중… ${i+1}/${ps.length}`;
+      const d=await req('POST','op/sl/sl0a03/person/list',{siteCode:'02',placeSeq:6,fromDate:p.sales_start_date,toDate:p.sales_end_date,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null}); const rows=(d&&d.rows)||[];
+      const mine=rows.find(r=>String(r.sales_man_seq)===me.no)||{}; const HT=histTeam(me.name,p.sales_start_date.slice(0,7)); const tm=HT?HT.reduce((a,n)=>{ const r=rows.find(x=>nmOf(x.employee_name)===n); return a+(r?+r.real_amount||0:0); },0):emps.reduce((a,e)=>{ const r=rows.find(x=>String(x.sales_man_seq)===String(e.employee_seq)); return a+(r?+r.real_amount||0:0); },0);
+      const key=p.sales_start_date+'|'+p.sales_end_date, ym=p.sales_start_date.slice(0,7);
+      const v={off:+mine.real_amount||0,dz:+mine.goodjob_amt||0,keep:+mine.sale_amount||0,ad:(payAll()[key]||{}).ad||0,tm};
+      out.push({p,ym,v,r:payOf(ym,me.name,v,lead)}); }
+    const c=n=>n?comma(n):'<span style="color:#c3ccd6">0</span>';
+    $('pHist').innerHTML=`<table class="slt" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>영업월</th><th>순매출</th><th>오프라인</th><th>유지수수료</th><th>따즈아</th><th>개인광고자</th><th>팀장</th><th>합계 (세전)</th><th>적용</th></tr>${out.map(({p,ym,v,r})=>`<tr><td style="white-space:nowrap"><b>${+ym.slice(5)}월</b> <small style="color:#8a97a6">${ym.slice(2,4)}년 · ${p.sales_start_date.slice(5).replace('-','/')}~${p.sales_end_date.slice(5).replace('-','/')}</small></td><td class="num">${c(v.off)}</td><td class="num">${c(r.o)} <small>${r.rO}%</small></td><td class="num">${c(r.k)}</td><td class="num">${c(r.z)}</td><td class="num">${c(r.a)}</td><td class="num">${c(r.t)}${r.rT?` <small>${r.rT}%</small>`:''}</td><td class="num"><b>${comma(r.tot)}</b></td><td style="font-size:12px;color:#6b7a8c">${r.note}</td></tr>`).join('')}</table><div style="font-size:12px;color:#8a97a6;margin-top:6px">팀장 수수료: 7~9월은 그때 팀원(김기은·김동혁·이서경), 나머지 달은 지금 팀원 기준. 개인광고자는 영업월마다 위 칸에 넣은 금액을 씁니다.</div>`;
+    const t=new Date(); $('pHistSt').textContent=`${ps.length}개 영업월 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준`;
+  }catch(e){ $('pHistSt').textContent='불러오기 실패: '+e.message; }
+  finally{ PHBUSY=false; $('pHistGo').disabled=false; } }
+$('pHistGo').onclick=payHist;
 $('pGo').onclick=payLoadRemote;
 $('pPer').addEventListener('change',payLoadRemote);
 $('pAd').addEventListener('input',e=>{ const t=e.target, n=num(t.value); t.value=n?comma(n):''; const all=payAll(); all[perKey()]=Object.assign(all[perKey()]||{},{ad:n}); try{P.localStorage.setItem(PAYK,JSON.stringify(all))}catch(_){} payCalc(); });
@@ -2868,7 +2909,7 @@ $('sbDay').value=ymd(new Date());
 const sbNm=n=>dec(n||'').replace(/\d+$/,'').trim();
 const sbSt=(t,e)=>{$('sbSt').textContent=t;$('sbSt').className='status'+(e?' err':'');};
 function sbDraw(){ const n=SB.filter(o=>o.ck&&!o.ok).length; $('sbRun').disabled=!n||!SBWHO; $('sbRun').textContent=n?`서브멘토 넣기 (${n}건)`:'서브멘토 넣기';
-  $('sbList').innerHTML=SB.length?`<table class="mdt"><tr><th><input type="checkbox" id="sbAll"${SB.every(o=>o.ck||o.ok)?' checked':''}></th><th>이름</th><th>핸드폰</th><th>상담결과</th><th>다음컨택일</th><th>출처</th><th>메인</th><th>지금 서브</th><th>결과</th></tr>${SB.map((o,i)=>`<tr class="${o.ok?'done':o.err?'fail':''}"><td><input type="checkbox" data-i="${i}"${o.ck?' checked':''}${o.ok?' disabled':''}></td><td><b>${esc(o.name)}</b></td><td>${esc(o.x.cellphone||'')}</td><td>${esc(dec(o.x.result_name||''))}</td><td>${esc(String(o.x.counsel_datetime||'').slice(0,16))}</td><td>${esc(dec(o.x.source_text||''))}</td><td>${esc(sbNm(o.x.mentor_name1))}</td><td>${o.sub?`<b style="color:#d9661a">${esc(o.sub)}</b>`:'-'}</td><td>${o.ok?'<b style="color:#16a974">넣음</b>':o.err?`<span style="color:#d6402b">${esc(o.err)}</span>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
+  $('sbList').innerHTML=SB.length?`<table class="mdt"><tr><th><input type="checkbox" id="sbAll"${SB.every(o=>o.ck||o.ok)?' checked':''}></th><th>이름</th><th>핸드폰</th><th>상담결과</th><th>다음컨택일</th><th>출처</th><th>메인</th><th>지금 서브</th><th>결과</th></tr>${SB.map((o,i)=>`<tr class="${o.ok?'done':o.err?'fail':''}"><td><input type="checkbox" data-i="${i}"${o.ck?' checked':''}${o.ok?' disabled':''}></td><td><b>${esc(o.name)}</b></td><td>${telA(o.x.cellphone)}</td><td>${esc(dec(o.x.result_name||''))}</td><td>${esc(String(o.x.counsel_datetime||'').slice(0,16))}</td><td>${esc(dec(o.x.source_text||''))}</td><td>${esc(sbNm(o.x.mentor_name1))}</td><td>${o.sub?`<b style="color:#d9661a">${esc(o.sub)}</b>`:'-'}</td><td>${o.ok?'<b style="color:#16a974">넣음</b>':o.err?`<span style="color:#d6402b">${esc(o.err)}</span>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
   const a=$('sbAll'); if(a) a.onchange=()=>{ SB.forEach(o=>{ if(!o.ok) o.ck=a.checked; }); sbDraw(); }; }
 $('sbList').addEventListener('change',e=>{ const i=e.target.dataset.i; if(i==null) return; SB[+i].ck=e.target.checked; sbDraw(); });
 async function sbFindWho(name){ const d=await post('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:name,page:1,length:10,searchType:'mentor'});
@@ -3699,7 +3740,7 @@ function drawGen(){
   const T=v=>esc(dec(v==null?'':String(v)));
   $('gList').innerHTML=L.length?`<div class="idbw"><table class="idb"><thead><tr><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>메인</th><th>서브</th><th>다음컨택일</th><th>담당메모</th><th>생성 사유</th></tr></thead><tbody>
     ${L.map((o,i)=>`<tr class="${GSEL===o?'pick':''}" data-i="${GS.indexOf(o)}"><td class="c">${i+1}</td><td class="nm"><b>${esc(o.name)}</b><small>(${T(o.x.inquiry_no)})</small></td>
-      <td class="c"><span class="gtg" style="--gc:${GC[o.grp]||'#8b95a1'}">${esc(o.res)}</span></td><td class="c">${esc(o.phone||'')}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
+      <td class="c"><span class="gtg" style="--gc:${GC[o.grp]||'#8b95a1'}">${esc(o.res)}</span></td><td class="c c-ph">${telA(o.phone)}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
       <td class="c">${o.reg?ymdDot(o.reg)||fmtD(o.reg):''}</td><td class="c">${esc(String(o.m1||'').replace(/\d+$/,''))}</td><td class="c">${esc(String(o.sub||'').replace(/\d+$/,''))||'<span class="mut">-</span>'}</td>
       <td class="c">${ymdDot(o.next)||'<span class="mut">없음</span>'}</td><td class="c">${T(o.mgr)}</td><td class="jl"><div class="ij">${esc(o.why)}</div></td></tr>`).join('')}
     </tbody></table></div>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
@@ -3726,7 +3767,7 @@ async function openGen(o,mode){
   $(other).innerHTML='<div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div>';   // 같은 id가 두 곳에 생기지 않게
   const inCt=ctLoad().some(c=>ctKey(c)===ctKey(o));
   $(pv).innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
-    <div class="sub">${o.phone?`<b style="font-size:16px;color:var(--brown)">${esc(o.phone)}</b> · `:''}${esc(o.mgr)} · 권한 ${o.sub?`<b>${esc(o.sub)}</b>(서브) · 메인 ${esc(o.m1)}`:`<b>${esc(o.m1)}</b>(메인)`}${o.subj?' · '+esc(o.subj):''} · 등록 ${o.reg?fmtD(o.reg):'-'} · 다음컨택일 <b style="color:#d63b2f">${ymdDot(o.next)||'없음'}</b></div>
+    <div class="sub">${o.phone?`<b style="font-size:16px;color:var(--brown)">${telA(o.phone,1)}</b> · `:''}${esc(o.mgr)} · 권한 ${o.sub?`<b>${esc(o.sub)}</b>(서브) · 메인 ${esc(o.m1)}`:`<b>${esc(o.m1)}</b>(메인)`}${o.subj?' · '+esc(o.subj):''} · 등록 ${o.reg?fmtD(o.reg):'-'} · 다음컨택일 <b style="color:#d63b2f">${ymdDot(o.next)||'없음'}</b></div>
     ${mode==='ct'?`<div class="box"><h3>전화할 날짜·시간 <span style="font-weight:400;font-size:12.5px;color:#8b95a1">(시간까지 넣으면 10분 전에 알람 · 이 PC에만 저장)</span></h3>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px"><input type="date" id="tMyD" class="sel" value="${esc((o.my||'').slice(0,10))}"><input type="time" id="tMyT" class="sel" value="${esc((o.my||'').slice(11,16))}"><span class="msg" id="tMyMsg"></span>
       <span style="flex:1"></span>${o.added?`<span style="color:#8b95a1">${fmtD(o.added)} 등록</span>`:''}<button class="b sec" id="tDel">컨택 목록에서 빼기</button></div></div>`
@@ -3814,7 +3855,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('tPvW').classLis
 async function openMy(o){
   const k=tKey(o.x), dr=tdLoad()[k]||{}, names=[...new Set([...CT_ORDER,...Object.keys(RESMAP)])].filter(n=>RESMAP[n]);
   $('tPv').innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
-    <div class="sub"><b style="font-size:16px;color:var(--brown)">${esc(o.phone)}</b> · ${esc(o.role)} · ${esc(o.subj)} · 등록 ${esc(tDt(o.reg))} · 다음컨택 <b style="color:#d63b2f">${esc(String(o.next||'').slice(0,10))||'없음'}</b>${o.src?`<br>${esc(o.src)}`:''}</div>
+    <div class="sub"><b style="font-size:16px;color:var(--brown)">${telA(o.phone,1)}</b> · ${esc(o.role)} · ${esc(o.subj)} · 등록 ${esc(tDt(o.reg))} · 다음컨택 <b style="color:#d63b2f">${esc(String(o.next||'').slice(0,10))||'없음'}</b>${o.src?`<br>${esc(o.src)}`:''}</div>
     <details class="mfrm"><summary class="mfh">메모작성</summary>
       <div class="mfr"><div class="mfl">컨택결과</div><div class="mfv"><select id="tRes" class="sel"><option value="">상담결과선택</option>${names.map(n=>`<option${(dr.res||'')===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
         <input type="date" id="tDate" class="sel" value="${esc(dr.date||'')}"><input id="tRm" class="sel" placeholder="결과메모" value="${esc(dr.rm||'')}"></div></div>
