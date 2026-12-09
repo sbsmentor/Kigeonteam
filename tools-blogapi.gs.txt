@@ -247,6 +247,7 @@ function pushTick() {
   var cal = fbGet_('/cal/' + pid, tk) || {}, members = fbGet_('/members', tk) || {}, push = fbGet_('/push', tk) || {}, sent = fbGet_('/pushSent/' + today, tk) || {};
   var admins = Object.keys(members).filter(function (id) { var m = members[id] || {}; return m.active !== false && ['원장', '부장', '팀장'].indexOf(m.role) >= 0; });
   var mark = {}, n = 0;
+  try { n += remind_(tk, today, nowM, cal, members, push, sent, mark, admins); } catch (e) { console.log('remind ' + e); }
   Object.keys(cal).forEach(function (id) {
     var e = cal[id] || {}; if (e.date !== today || e.done || !/^\d{1,2}:\d{2}$/.test(e.time || '')) return;
     var hm = e.time.split(':'), left = (+hm[0]) * 60 + (+hm[1]) - nowM; if (left <= 0 || left > 30) return;   // 30분 전에 한 번만
@@ -267,8 +268,31 @@ function pushTick() {
   if (Object.keys(mark).length) fbPatch_('/pushSent/' + today, mark, tk);
   return 'sent ' + n;
 }
-function sendFcm_(token, title, body, tag, sticky, tk, go) {
-  var link = SITE + (go ? '?ev=' + encodeURIComponent(go) : '') + '#calendar';   // 누르면 그 일정(학생) 열기
+// 정해진 시각 알림 (하루 한 번씩)
+//  9:35~9:59 출근보고 안 한 팀원(휴무 제외) → 팀장 · 21:00~21:29 오늘 결과 안 넣은 상담·추가·회수 → 본인
+function remind_(tk, today, nowM, cal, members, push, sent, mark, admins) {
+  var n = 0, send = function (mid, title, body, tag, hash) { var toks = push[mid] || {};
+    Object.keys(toks).forEach(function (k) { var t = (toks[k] || {}).t; if (!t) return; var r = sendFcm_(t, title, body, tag, false, tk, '', hash); n++;
+      if (r === 'gone') { var o = {}; o[k] = null; fbPatch_('/push/' + mid, o, tk); } }); };
+  var active = Object.keys(members).filter(function (id) { var m = members[id] || {}; return (!m.joined || m.joined <= today) && (m.left ? today <= m.left : m.active !== false); });
+  if (nowM >= 575 && nowM < 600 && !sent['am_' + today]) {
+    mark['am_' + today] = Date.now();
+    var day = fbGet_('/daily/' + today, tk) || {}, off = fbGet_('/off/' + today, tk) || {};
+    var miss = active.filter(function (id) { return admins.indexOf(id) < 0 && !(off[id] && off[id].kind) && !(((day[id] || {}).rep || {}).am); })
+      .map(function (id) { return (members[id] || {}).name || ''; }).filter(String);
+    if (miss.length) admins.forEach(function (mid) { send(mid, '출근보고 누락 ' + miss.length + '명', miss.join(', '), 'am|' + today, '#daily'); });
+  }
+  if (nowM >= 1260 && nowM < 1290 && !sent['res_' + today]) {
+    mark['res_' + today] = Date.now();
+    var by = {};
+    Object.keys(cal).forEach(function (id) { var e = cal[id] || {}; if (e.date !== today || e.done || ['상담', '재상담', '추가', '회수'].indexOf(e.type) < 0) return; (by[e.owner] = by[e.owner] || []).push(e); });
+    Object.keys(by).forEach(function (mid) { if (active.indexOf(mid) < 0) return; var L = by[mid].sort(function (a, b) { return (a.time || '') < (b.time || '') ? -1 : 1; });
+      send(mid, '오늘 결과 미입력 ' + L.length + '건', L.map(function (e) { return (e.name || '') + (e.time ? ' ' + e.time : ''); }).join(' · '), 'res|' + today, '#consult'); });
+  }
+  return n;
+}
+function sendFcm_(token, title, body, tag, sticky, tk, go, hash) {
+  var link = SITE + (go ? '?ev=' + encodeURIComponent(go) : '') + (hash || '#calendar');   // 누르면 그 일정(학생) 열기
   var msg = { message: { token: token, notification: { title: title, body: body },
     webpush: { notification: { icon: SITE + 'icon-192.png', badge: SITE + 'icon-192.png', tag: tag, renotify: true, requireInteraction: !!sticky, vibrate: [300, 120, 300, 120, 300] }, fcm_options: { link: link } },
     data: { url: link, tag: tag } } };
@@ -283,4 +307,31 @@ function setupPushTrigger() {
   var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'pushTick'; });
   if (!has) ScriptApp.newTrigger('pushTick').timeBased().everyMinutes(5).create();
   return pushTick();
+}
+
+// ── 매일 백업: 파이어베이스 전체(5팀·손병운·느낀점)를 구글 드라이브에 JSON으로 저장, 최근 30개만 남김 ──
+// 권한은 drive.file (이 스크립트가 만든 파일만 보고 쓸 수 있음) · 트리거: setupBackupTrigger() 한 번 실행 → 매일 새벽 3시
+var BK_DB = 'https://kigeonteam-default-rtdb.firebaseio.com';
+function backupDaily() {
+  var tk = ScriptApp.getOAuthToken(), now = new Date(), day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd_HHmm');
+  var r = UrlFetchApp.fetch(BK_DB + '/.json?access_token=' + tk, { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('파이어베이스 읽기 실패 ' + r.getResponseCode());
+  var body = r.getContentText(), name = 'kigeonteam-backup-' + day + '.json';
+  var boundary = 'bk' + now.getTime(), meta = { name: name, mimeType: 'application/json' };
+  var payload = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--' + boundary + '--';
+  var up = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size', { method: 'post', contentType: 'multipart/related; boundary=' + boundary,
+    headers: { Authorization: 'Bearer ' + tk }, payload: payload, muteHttpExceptions: true });
+  if (up.getResponseCode() !== 200) throw new Error('드라이브 저장 실패 ' + up.getResponseCode() + ' ' + up.getContentText().slice(0, 200));
+  var f = JSON.parse(up.getContentText());
+  // 30개 넘으면 오래된 것부터 지움 (이 스크립트가 만든 백업 파일만 보임)
+  var ls = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files?pageSize=200&orderBy=createdTime%20desc&fields=files(id,name)&q=' + encodeURIComponent("name contains 'kigeonteam-backup-' and trashed=false"), { headers: { Authorization: 'Bearer ' + tk }, muteHttpExceptions: true });
+  var files = (JSON.parse(ls.getContentText() || '{}').files) || [];
+  files.slice(30).forEach(function (x) { UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + x.id, { method: 'delete', headers: { Authorization: 'Bearer ' + tk }, muteHttpExceptions: true }); });
+  fbPatch_('/config', { backup: { at: now.getTime(), name: name, size: body.length, id: f.id, kept: Math.min(files.length, 30) } }, tk);
+  return name + ' ' + Math.round(body.length / 1024) + 'KB';
+}
+function setupBackupTrigger() {
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'backupDaily'; });
+  if (!has) ScriptApp.newTrigger('backupDaily').timeBased().atHour(3).everyDays(1).inTimezone('Asia/Seoul').create();
+  return backupDaily();
 }
