@@ -599,6 +599,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
 <script>
 // ── Firebase (kigeonteam 전용 프로젝트, 팀 경로: team5/) ──
 // 데이터는 Firebase 인증으로 로그인한 팀원(team5/uids에 등록된 계정)만 읽고 쓸 수 있음. 로그인 화면용 이름 목록(team5/roster)만 공개.
@@ -1998,10 +1999,19 @@ function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()
     box.querySelectorAll('[data-evok]').forEach(b=>b.onclick=()=>{const a=evaAck(t);a[b.dataset.evok]=Date.now();save(a);const it=b.closest('.ea-i');if(it){it.classList.add('out');setTimeout(evAlarm,220)}else evAlarm()});
     box.querySelectorAll('[data-evjl]').forEach(b=>b.onclick=()=>openJournal(b.dataset.pid,b.dataset.evjl));
     const mb=box.querySelector('[data-evmin]');if(mb)mb.onclick=()=>{box.classList.toggle('min');box.dataset.sig='';evAlarm()};
-    const nb=box.querySelector('[data-evnoti]');if(nb)nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}box.dataset.sig='';evAlarm()}}
+    const nb=box.querySelector('[data-evnoti]');if(nb)nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}box.dataset.sig='';evAlarm();pushRegister()}}
   evNotify(show,t);
   if(!show.some(x=>x.th<999)){if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}if(!evaBlink){let on=0;evaBlink=setInterval(()=>{on^=1;const g=$('evAlm');if(!g){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle;return}const i=g.querySelector('.ea-i');document.title=on&&i?`⏰ ${i.querySelector('.ea-tm span').textContent} · ${i.querySelector('.ea-nm').childNodes[0].textContent}`:baseTitle},800)}}
 // 시스템 알림(윈도우·휴대폰 상단): 1시간·30분·10분 전에 한 번씩 · 누르면 우리 사이트가 열림 (사이트·앱이 켜져 있을 때)
+// 앱이 꺼져 있어도 알림 받기: 이 기기의 알림 주소(토큰)를 팀 데이터에 등록 → 앱스 스크립트가 5분마다 일정 보고 보냄
+const VAPID='BPlxmSFQBP65gN17yXiYSjU1xe1A6KUWsuBZNlcdQqluEPJuEKTV3TL6hfYTY5dVYadCQ3eD2NtZa-cVC_uXiGw';
+let pushReg=false;
+async function pushRegister(){try{if(pushReg||!me||!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator)||!firebase.messaging||window.top!==window)return;
+  if(firebase.messaging.isSupported&&!firebase.messaging.isSupported())return;pushReg=true;
+  const reg=await navigator.serviceWorker.ready,msg=firebase.messaging(),tok=await msg.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(!tok)return;
+  const k=apiKey('push',tok);await R(`push/${me}/${k}`).set({t:tok,at:Date.now(),ua:navigator.userAgent.slice(0,120)});
+  msg.onMessage(p=>{try{const n=(p&&p.notification)||{};reg.showNotification(n.title||'5팀 영업관리',{body:n.body||'',icon:'icon-192.png',tag:(p.data&&p.data.tag)||undefined,renotify:true,data:{url:location.pathname+'#calendar'}})}catch(e){}})}catch(e){pushReg=false;console.warn('push',e)}}
+setTimeout(pushRegister,6000);setInterval(pushRegister,60000);
 function evNotify(show,t){try{if(!('Notification' in window)||Notification.permission!=='granted')return;let sent={};try{sent=JSON.parse(localStorage.getItem('team5_evnoti_'+t)||'{}')}catch(e){}let ch=false;
   show.filter(x=>x.th<999).forEach(x=>{const key=x.k+'|'+x.th;if(sent[key])return;sent[key]=Date.now();ch=true;
     const ow=x.e.owner&&x.e.owner!==me?' · '+((S.members[x.e.owner]||{}).name||''):'',title=`${evaLeft(x.left)} · ${x.e.time} ${x.e.name||''}${ow}`,body=[x.e.type,x.e.memo,x.e.phone].filter(Boolean).join(' · ');

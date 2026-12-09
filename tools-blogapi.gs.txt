@@ -156,3 +156,62 @@ function newsOf(q) {
   }
   return L;
 }
+
+// ── 일정 알림(앱이 꺼져 있어도): 5분마다 오늘 일정을 보고 1시간·30분·10분 전에 휴대폰·PC로 푸시 ──
+// 받는 사람: 일정 담당 멘토 + 팀장(원장·부장·팀장) · 이 스크립트 주인(팀장) 구글 계정 권한으로 파이어베이스를 읽고 보냄
+var FB = 'https://kigeonteam-default-rtdb.firebaseio.com/team5';
+var SITE = 'https://sbsmentor.github.io/Kigeonteam/';
+function fbGet_(path, tk) {
+  var r = UrlFetchApp.fetch(FB + path + '.json?access_token=' + tk, { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('파이어베이스 읽기 실패 ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
+  return JSON.parse(r.getContentText() || 'null');
+}
+function fbPatch_(path, obj, tk) {
+  UrlFetchApp.fetch(FB + path + '.json?access_token=' + tk, { method: 'patch', contentType: 'application/json', payload: JSON.stringify(obj), muteHttpExceptions: true });
+}
+function leftText_(l) { return l < 60 ? l + '분 후' : Math.floor(l / 60) + '시간' + (l % 60 ? ' ' + (l % 60) + '분' : '') + ' 후'; }
+function pushTick() {
+  var tk = ScriptApp.getOAuthToken(), now = new Date();
+  var today = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd'), nowM = +Utilities.formatDate(now, 'Asia/Seoul', 'H') * 60 + +Utilities.formatDate(now, 'Asia/Seoul', 'm');
+  var periods = fbGet_('/periods', tk) || {}, pid = null;
+  Object.keys(periods).forEach(function (k) { var p = periods[k] || {}; if (p.start <= today && today <= p.end) pid = k; });
+  if (!pid) return 'no period';
+  var cal = fbGet_('/cal/' + pid, tk) || {}, members = fbGet_('/members', tk) || {}, push = fbGet_('/push', tk) || {}, sent = fbGet_('/pushSent/' + today, tk) || {};
+  var admins = Object.keys(members).filter(function (id) { var m = members[id] || {}; return m.active !== false && ['원장', '부장', '팀장'].indexOf(m.role) >= 0; });
+  var mark = {}, n = 0;
+  Object.keys(cal).forEach(function (id) {
+    var e = cal[id] || {}; if (e.date !== today || e.done || !/^\d{1,2}:\d{2}$/.test(e.time || '')) return;
+    var hm = e.time.split(':'), left = (+hm[0]) * 60 + (+hm[1]) - nowM; if (left <= 0 || left > 60) return;
+    var th = left <= 10 ? 10 : left <= 30 ? 30 : 60, key = id + '|' + e.time + '|' + th, skey = key.replace(/[.#$\[\]\/]/g, '_');
+    if (sent[skey]) return; mark[skey] = Date.now();
+    var to = [e.owner].concat(admins).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    var ownerName = (members[e.owner] || {}).name || '';
+    to.forEach(function (mid) {
+      var title = leftText_(left) + ' · ' + e.time + ' ' + (e.name || '') + (mid !== e.owner && ownerName ? ' · ' + ownerName : '');
+      var body = [e.type, e.memo].filter(function (x) { return x; }).join(' · ');   // 잠금화면에 보이니 전화번호는 넣지 않음
+      var toks = push[mid] || {};
+      Object.keys(toks).forEach(function (tkey) { var t = (toks[tkey] || {}).t; if (!t) return;
+        var res = sendFcm_(t, title, body, key, th <= 10, tk); n++;
+        if (res === 'gone') fbPatch_('/push/' + mid, (function () { var o = {}; o[tkey] = null; return o; })(), tk);
+      });
+    });
+  });
+  if (Object.keys(mark).length) fbPatch_('/pushSent/' + today, mark, tk);
+  return 'sent ' + n;
+}
+function sendFcm_(token, title, body, tag, sticky, tk) {
+  var msg = { message: { token: token, notification: { title: title, body: body },
+    webpush: { notification: { icon: SITE + 'icon-192.png', badge: SITE + 'icon-192.png', tag: tag, renotify: true, requireInteraction: !!sticky }, fcm_options: { link: SITE + '#calendar' } },
+    data: { url: SITE + '#calendar', tag: tag } } };
+  var r = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/kigeonteam/messages:send', { method: 'post', contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + tk, 'x-goog-user-project': 'kigeonteam' }, payload: JSON.stringify(msg), muteHttpExceptions: true });
+  var c = r.getResponseCode(); if (c === 200) return 'ok';
+  var t = r.getContentText(); if (c === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(t)) return 'gone';
+  console.log('FCM ' + c + ' ' + t.slice(0, 300)); return 'err';
+}
+// 처음 한 번만 실행: 5분마다 pushTick 이 돌게 등록 (이미 있으면 다시 안 만듦)
+function setupPushTrigger() {
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'pushTick'; });
+  if (!has) ScriptApp.newTrigger('pushTick').timeBased().everyMinutes(5).create();
+  return pushTick();
+}
