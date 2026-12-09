@@ -750,6 +750,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
   .main{flex-direction:column!important}:is(#pgGen,#pgCt)>.main{margin:10px!important}
   .list{width:auto!important;max-width:none!important}
   .page{overflow-y:auto!important;-webkit-overflow-scrolling:touch}.page>.main,.page>.main>.list,.page>.sl-wrap,.page>.pay2{flex:none!important;overflow:visible!important;height:auto!important;max-height:none!important}
+  .sc{grid-template-columns:1fr!important;padding:14px!important;gap:12px!important}.sc .ph{font-size:22px!important}.sc .jc .v{white-space:nowrap}.sc .lk{grid-template-columns:repeat(3,minmax(0,1fr))!important}.sc .lk a{font-size:12.5px!important;padding:9px 4px!important}
   .pvw{position:fixed!important;inset:0!important;width:100%!important;border-left:0!important;z-index:60}.pvw .pv{padding:14px 14px 30px!important}.pvx{top:10px!important;right:10px!important;width:40px;height:40px;font-size:18px}
   a.tel{color:#1b64da;font-weight:800;text-decoration:none}a.tel.big{display:inline-block;padding:4px 0}
   .idbw{overflow:visible!important}.idb{min-width:0!important;display:block}.idb thead{display:none}.idb tbody{display:block}
@@ -3342,6 +3343,7 @@ async function openCall(s){
   $('cPv').querySelectorAll('.jc[data-j]').forEach(x=>x.onclick=()=>{ JSEL=x.dataset.j; $('cPv').querySelectorAll('.jc[data-j]').forEach(y=>y.classList.toggle('on',y===x)); showJ(s); $('cJt').scrollIntoView({behavior:'smooth',block:'nearest'}); });
   $('scCrt').onclick=e=>{ e.preventDefault(); crtOpen(s); };
   $('scTt').onclick=e=>{ e.preventDefault(); ttGotoStu(s,e.currentTarget); };
+  $('cPv').querySelectorAll('.lk a[target="_blank"]').forEach(a=>a.addEventListener('click',ev=>{ if(KGW.mode==='r'||!KGW.ready){ ev.preventDefault(); alert('이 버튼은 인트라넷 화면을 여는 것이라 회사 PC에서만 열립니다.'); } }));
   $('scDc').onclick=async e=>{ e.preventDefault(); const btn=e.currentTarget, box=$('scDcBox'); btn.textContent='찾는 중…';
     try{ STOP=false; const b={site_code:'02',place_no:6,student_no:s.no}; const d=await post('sv/c01/c010235/attend-by-class/classes',{...b,include_past_classes:false});
       const today=ymd(new Date()), L=((d&&d.list)||[]).filter(c=>c.class_start_date&&(c.class_end_date||'9')>=today).sort((x,y)=>x.class_start_date.localeCompare(y.class_start_date));
