@@ -1516,10 +1516,10 @@ function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)r
     catch(e){out={status:0,err:String(e.message||e).slice(0,200),at:Date.now()}}
     try{await R(`kgr/${me}/${k}`).set(out)}catch(_){}R(`kgq/${me}/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
-let RLM_ON=null,RLM_A=0,RLM_U='',RLM_D='';
+let RLM_ON=null,RLM_A=0,RLM_U='',RLM_D='',RLM_DL=0;
 function rlModeTick(){const K=window.KGW;if(!me||!K)return;
-  if(RLM_ON!==me){RLM_ON=me;R('relayAlive/'+me).on('value',x=>{RLM_A=x.val()||0;rlModeTick()},()=>{});R('relayUser/'+me).on('value',x=>{RLM_U=x.val()||'';rlModeTick()},()=>{});R('relayDev/'+me).on('value',x=>{RLM_D=x.val()||'';rlModeTick()},()=>{})}
-  if(K.ext()||K.mode==='x'||(K.ready&&K.mode!=='r')||Date.now()-RL_SELF<5*60000||RLM_D===RL_DEV)return;   // 확장 있는 PC·직접 연결된 창·바로 그 회사 PC는 제외   // 이 창이 직접 연결돼 있거나 이 창이 바로 그 회사 PC
+  if(RLM_ON!==me){RLM_ON=me;R('relayAlive/'+me).on('value',x=>{RLM_A=x.val()||0;rlModeTick()},()=>{});R('relayUser/'+me).on('value',x=>{RLM_U=x.val()||'';rlModeTick()},()=>{});R('relayDev/'+me).on('value',x=>{RLM_D=x.val()||'';RLM_DL=1;rlModeTick()},()=>{})}
+  if(K.ext()||K.mode==='x'||(K.ready&&K.mode!=='r')||Date.now()-RL_SELF<5*60000||!RLM_DL||RLM_D===RL_DEV)return;   // 확장 있는 PC·직접 연결된 창·바로 그 회사 PC는 제외   // 이 창이 직접 연결돼 있거나 이 창이 바로 그 회사 PC
   const alive=RLM_A&&Date.now()-RLM_A<150000&&RLM_U;
   if(alive&&!K.ready){K.mode='r';K.ready=true;K._user=RLM_U;const q=K.q||[];K.q=[];q.forEach(r=>{try{r()}catch(_){}});K._asked=0;try{if($('kgwOpen')&&!$('modal').classList.contains('hidden'))closeModal()}catch(_){}K.emit()}
   else if(!alive&&K.mode==='r'){K.ready=false;K.mode=null;K.emit()}}
@@ -3849,7 +3849,7 @@ window.addEventListener('message',e=>{if(e.source===window&&e.origin===location.
     if(d.t==='kgwx-res'){const p=K.pend[d.id];if(!p)return;delete K.pend[d.id]; if(d.err&&!d.status)return p.rej(new Error('인트라넷 조회 실패: '+d.err));
       p.res({status:d.status,ok:d.status>=200&&d.status<300,text:async()=>d.body,json:async()=>JSON.parse(d.body)})} return}
   if(e.origin!==KG_ORIGIN)return;const d=e.data||{},K=window.KGW;
-  if(d.t==='kgw-ready'){if(K.ready&&K.win===e.source&&!K.win.closed)return;   // 확장 프로그램이 몇 초마다 보내는 신호 — 이미 연결돼 있으면 무시
+  if(d.t==='kgw-ready'){if(K.ready&&K.mode!=='r'&&K.win===e.source&&!K.win.closed)return;   // 확장 프로그램이 몇 초마다 보내는 신호 — 이미 연결돼 있으면 무시
     K.win=e.source;K.mode=null;K.ready=true;K._asked=0;K._user=d.user||'{}';
     // 인트라넷 쪽에 저장돼 있던 업무일지 설정을 처음 한 번 가져옴 (사이트에 없는 것만)
     K._store=d.store||{};K.imp();
