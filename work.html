@@ -80,6 +80,7 @@ a.tel{color:#1b64da;text-decoration:none;font-weight:700}a.tel:hover{text-decora
 .pnext{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.pnext:empty{display:none}
 .pnx{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px rgba(25,31,40,.05)}
 .pnx .t{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;color:#191f28}.pnx .t span{font-size:12.5px;color:#8b95a1;font-weight:600}
+.pnx.pace{background:linear-gradient(135deg,#eef5ff,#fff)}.pnx.pace .d{white-space:normal;word-break:keep-all;line-height:1.6}
 .pnx .g{height:10px;border-radius:99px;background:#f2f4f6;margin:10px 0 8px;overflow:hidden}.pnx .g i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3182f6,#4f9bff)}
 .pnx .d{font-size:13px;color:#4e5968}.pnx .d b{color:#f04452;font-weight:800}.pnx .d em{font-style:normal;color:#3182f6;font-weight:800}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media (max-width:900px){.pgrid{grid-template-columns:1fr}.phero{flex-direction:column;align-items:stretch}}
@@ -2826,7 +2827,12 @@ function payCalc(){ const H=myHist(), YM=perYm(), LEAD=H?(PD&&YM>=H.lead):isLead
   // 다음 요율 구간까지 남은 매출
   const nx=(tbl,won,lab)=>{ let lo=0; for(const [lt,r] of tbl){ if(won<lt*MAN){ const nr=(tbl[tbl.indexOf(tbl.find(x=>x[0]===lt))+1]||[])[1]; if(lt===Infinity||nr==null) return `<div class="pnx"><div class="t">${lab}<span>현재 ${r}% · 최고 구간</span></div><div class="g"><i style="width:100%"></i></div><div class="d">가장 높은 요율 구간입니다.</div></div>`;
         const pct=Math.max(0,Math.min(100,(won-lo*MAN)/((lt-lo)*MAN)*100)); return `<div class="pnx"><div class="t">${lab}<span>현재 ${r}% → 다음 ${nr}%</span></div><div class="g"><i style="width:${pct}%"></i></div><div class="d">${comma(lt)}만원까지 <b>${comma(lt*MAN-won)}원</b> 남음 · 넘으면 요율 <em>${nr}%</em></div></div>`; } lo=lt; } return ''; };
-  $('pNext').innerHTML=PD?nx(OFF_R,off,'오프라인 다음 요율까지')+(LEAD?nx(TEAM_R,teamTot,'팀장 다음 요율까지 (팀 순매출)'):''):'';
+  // E1 페이스 예측: 지금까지 하루 평균 매출이 영업월 끝까지 이어질 때 (달력 일수 기준)
+  const pace=(()=>{ if(!PD) return ''; const [f,t]=perKey().split('|'), D=x=>new Date(x+'T00:00:00'), now=new Date(), td=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const all=Math.round((D(t)-D(f))/864e5)+1, el=Math.round((Math.min(td,D(t))-D(f))/864e5)+1; if(el<1||el>=all||off<=0) return '';
+    const k=all/el, pr=payOf(YM,PD.nm,{off:Math.round(off*k),dz:Math.round(dz*k),ad,keep:PD.keep||0,tm:Math.round(tm*k)},LEAD);
+    return `<div class="pnx pace"><div class="t">이 속도면 영업월 끝 예상<span>${el}일 / ${all}일 지남</span></div><div class="g"><i style="width:${el/all*100}%"></i></div><div class="d">오프라인 순매출 <b>${comma(Math.round(off*k))}원</b> → 예상 급여 <em>${comma(pr.tot)}원</em> (요율 ${pr.rO}%) · 하루 평균 ${comma(Math.round(off/el))}원 기준</div></div>`; })();
+  $('pNext').innerHTML=pace+(PD?nx(OFF_R,off,'오프라인 다음 요율까지')+(LEAD?nx(TEAM_R,teamTot,'팀장 다음 요율까지 (팀 순매출)'):''):'');
   $('pRule').innerHTML='<b>오프라인 (내 순매출)</b>'+rtab(OFF_R,off,'순매출')+'<b>따즈아 (내 오프라인 순매출 기준)</b>'+rtab(DZ_R,off,'오프라인 순매출')+(LEAD?'<b>팀장 (팀 순매출, 따즈아 제외)</b>'+rtab(TEAM_R,teamTot,'팀 순매출'):'')+`<b>개인광고자</b> ${AD_RATE}% 고정`+(OLD?`<br><b>9월 영업월까지</b> 오프라인 요율 구간마다 −3% · 유지수수료 = 유지매출액 × 3%`:'')+(VAC?`<br><b>방학기간</b> 오프라인 요율 구간마다 −1%`:'')+(bonR?`<br><b>이 영업월 추가 요율</b> ${bonT} (오프라인 요율에 더함)`:''); }
 const pSt=(t,err)=>{$('pStatus').textContent=t;$('pStatus').className='status'+(err?' err':'');};
 async function payPeriods(){ if(PERS.length) return;
