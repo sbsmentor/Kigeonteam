@@ -209,7 +209,9 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .hm{display:flex;flex-direction:column;gap:16px}
 .hm-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;background:linear-gradient(135deg,#191f28 0%,#1b3a73 60%,#3182f6 100%);color:#fff;border-radius:22px;padding:28px 32px;box-shadow:0 12px 30px rgba(27,58,115,.28)}
 .hm-hl small,.hm-hr small{font-size:13px;color:#c9d6ee;font-weight:600}.hm-hl small b{color:#ffd84d}.hm-hl h2{margin:8px 0 10px;font-size:28px;line-height:1.35;font-weight:900;letter-spacing:-.5px}
-.hm-nw .nw-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.hm-nw h3{margin:0}.nw-seg button{padding:6px 12px;font-size:13px}
+.hm-nw .nw-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+@media(max-width:760px){.hm-nw .nw-h{flex-direction:column;align-items:stretch}.hm-nw .nw-seg{display:flex;width:100%;overflow:visible}.hm-nw .nw-seg button{flex:1;padding:7px 4px;font-size:12.5px;white-space:nowrap}
+ .seg.rtabs{display:flex;flex-wrap:wrap;gap:4px;overflow:visible}.seg.rtabs button{flex:1 1 30%;padding:8px 4px;font-size:13px;white-space:nowrap}}.hm-nw h3{margin:0}.nw-seg button{padding:6px 12px;font-size:13px}
 .nw-l{list-style:none;margin:0;padding:0}.nw-l li{border-top:1px solid var(--line)}.nw-l li:first-child{border-top:0}
 .nw-l a{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;row-gap:2px;padding:10px 2px;color:inherit;text-decoration:none}.nw-l a:hover span{text-decoration:underline}
 .nw-l i{grid-row:span 2;font-style:normal;font-weight:800;color:#3182f6;font-size:14px;line-height:1.45}.nw-l span{font-size:14.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -2510,7 +2512,7 @@ function renderClose(v,tabH,d){const x=closeRes[d];if(!x)setTimeout(()=>closeLoa
 RENDER.daily=function(v){
   if(!repDate)repDate=todayStr();if(!repWho||repWho==='all'||!S.members[repWho])repWho=me;   // 팀 전체 보기 없앰 (팀 보고는 받은 보고에서)
   const tabs=repTabs();
-  const tabH=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${repTab===k?'on':''}" data-rtab="${k}">${n}</button>`).join('')}</div>`;
+  const tabH=`<div class="seg rtabs" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${repTab===k?'on':''}" data-rtab="${k}">${n}</button>`).join('')}</div>`;
   const d=repDate;
   if(repTab==='viral'){ensureDaily(d);renderViral(v,tabH,d);return}sortedPeriods().forEach(([k])=>ensureCal(k));ensureDaily(d);ensureDaily(addD(d,1));
   if(repTab==='close'&&!tabs.some(t=>t[0]==='close'))repTab='am';

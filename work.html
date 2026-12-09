@@ -134,6 +134,17 @@ a.tel{color:#1b64da;text-decoration:none;font-weight:700}a.tel:hover{text-decora
 .tt-side .kv{display:grid;grid-template-columns:72px 1fr;gap:6px 8px;font-size:13px;margin:12px 0}.tt-side .kv span{color:#8b95a1}
 .tt-side table{width:100%;border-collapse:collapse;font-size:12.5px}.tt-side th,.tt-side td{border-bottom:1px solid #eef2f7;padding:6px 4px;text-align:left}.tt-side th{color:#8b95a1;font-weight:700}
 .tt-side tr.me td{background:#fff4ea;font-weight:700}
+/* 휴대폰: 영업월별 급여 · 개인DB 목록을 카드로 */
+@media (max-width:760px){
+ #pHist table,#pHist tbody{display:block;width:100%!important}#pHist tr:first-child{display:none}
+ #pHist tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:12px 4px;border-bottom:1px solid #e5e8eb}
+ #pHist td{display:flex;justify-content:space-between;gap:6px;border:0!important;padding:2px 0!important;font-size:12.5px;text-align:right}
+ #pHist td[data-l]:before{content:attr(data-l);color:#8b95a1;text-align:left}#pHist td.ph-m{grid-column:1/-1;font-size:15px;text-align:left}#pHist td.ph-m:before,#pHist td.ph-n:before{content:none}
+ #pHist td.ph-t{grid-column:1/-1;font-size:15px;border-top:1px dashed #e5e8eb!important;padding-top:6px!important;margin-top:2px}#pHist td.ph-n{grid-column:1/-1;text-align:left}
+ #dbList table,#dbList tbody{display:block;width:100%!important}#dbList thead{display:none}#dbList>div{overflow:visible!important}
+ #dbList tr{display:flex;flex-wrap:wrap;gap:2px 8px;padding:10px 2px;border-bottom:1px solid #eef0f3}#dbList td{border:0!important;padding:0!important;font-size:12.5px;color:#6b7a8c;white-space:normal!important}
+ #dbList td:nth-child(3){order:-2;font-size:15px;font-weight:800;color:#191f28}#dbList td:nth-child(7){order:-1;font-weight:700;color:#3182f6}#dbList td:nth-child(4){flex-basis:100%;color:#333d4b}
+}
 /* 휴대폰 시간표 목록: 과목·요일시간만 보이고, 누르면 아래에서 기간·인원·강사·명단이 올라옴 */
 @media (max-width:760px){
  .ttl{min-width:0!important;width:100%;table-layout:fixed}.ttl th:nth-child(n+3),.ttl td:nth-child(n+3){display:none}
@@ -2865,7 +2876,7 @@ async function payHist(){ if(PHBUSY) return; const me=ME(); if(!me.no) return; P
       const v={off:+mine.real_amount||0,dz:+mine.goodjob_amt||0,keep:+mine.sale_amount||0,ad:(payAll()[key]||{}).ad||0,tm};
       out.push({p,ym,v,r:payOf(ym,me.name,v,lead)}); }
     const c=n=>n?comma(n):'<span style="color:#c3ccd6">0</span>';
-    $('pHist').innerHTML=`<table class="slt" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>영업월</th><th>순매출</th><th>오프라인</th><th>유지수수료</th><th>따즈아</th><th>개인광고자</th><th>팀장</th><th>합계 (세전)</th><th>적용</th></tr>${out.map(({p,ym,v,r})=>`<tr><td style="white-space:nowrap"><b>${+ym.slice(5)}월</b> <small style="color:#8a97a6">${ym.slice(2,4)}년 · ${p.sales_start_date.slice(5).replace('-','/')}~${p.sales_end_date.slice(5).replace('-','/')}</small></td><td class="num">${c(v.off)}</td><td class="num">${c(r.o)} <small>${r.rO}%</small></td><td class="num">${c(r.k)}</td><td class="num">${c(r.z)}</td><td class="num">${c(r.a)}</td><td class="num">${c(r.t)}${r.rT?` <small>${r.rT}%</small>`:''}</td><td class="num"><b>${comma(r.tot)}</b></td><td style="font-size:12px;color:#6b7a8c">${r.note}</td></tr>`).join('')}</table><div style="font-size:12px;color:#8a97a6;margin-top:6px">팀장 수수료: 7~9월은 그때 팀원(김기은·김동혁·이서경), 나머지 달은 지금 팀원 기준. 개인광고자는 영업월마다 위 칸에 넣은 금액을 씁니다.</div>`;
+    $('pHist').innerHTML=`<table class="slt" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>영업월</th><th>순매출</th><th>오프라인</th><th>유지수수료</th><th>따즈아</th><th>개인광고자</th><th>팀장</th><th>합계 (세전)</th><th>적용</th></tr>${out.map(({p,ym,v,r})=>`<tr><td data-l="" class="ph-m" style="white-space:nowrap"><b>${+ym.slice(5)}월</b> <small style="color:#8a97a6">${ym.slice(2,4)}년 · ${p.sales_start_date.slice(5).replace('-','/')}~${p.sales_end_date.slice(5).replace('-','/')}</small></td><td data-l="순매출" class="num">${c(v.off)}</td><td data-l="오프라인" class="num">${c(r.o)} <small>${r.rO}%</small></td><td data-l="유지수수료" class="num">${c(r.k)}</td><td data-l="따즈아" class="num">${c(r.z)}</td><td data-l="개인광고자" class="num">${c(r.a)}</td><td data-l="팀장" class="num">${c(r.t)}${r.rT?` <small>${r.rT}%</small>`:''}</td><td data-l="합계 (세전)" class="num ph-t"><b>${comma(r.tot)}</b></td><td data-l="" class="ph-n" style="font-size:12px;color:#6b7a8c">${r.note}</td></tr>`).join('')}</table><div style="font-size:12px;color:#8a97a6;margin-top:6px">팀장 수수료: 7~9월은 그때 팀원(김기은·김동혁·이서경), 나머지 달은 지금 팀원 기준. 개인광고자는 영업월마다 위 칸에 넣은 금액을 씁니다.</div>`;
     const t=new Date(); $('pHistSt').textContent=`${ps.length}개 영업월 · ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준`;
   }catch(e){ $('pHistSt').textContent='불러오기 실패: '+e.message; }
   finally{ PHBUSY=false; $('pHistGo').disabled=false; } }
