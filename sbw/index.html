@@ -224,7 +224,8 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .cl-l{display:flex;flex-direction:column;max-height:420px;overflow:auto}.cl-r{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line,#eef0f3)}.cl-r:first-child{border-top:0}
 .cl-t{width:46px;flex:none;font-size:13.5px;color:#4e5968}.cl-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cl-m span{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-m i{font-style:normal;font-weight:700}.cl-m em{font-style:normal;font-size:12px;color:#8b95a1}
 .cl-c{flex:none;width:44px;height:44px;border-radius:50%;background:#e9f9f1;display:flex;align-items:center;justify-content:center;font-size:20px;text-decoration:none}.cl-c.off{background:#f2f4f6;color:#b0b8c1;font-size:14px}
-.cl-a{display:flex;gap:6px;flex:none}.cl-r.ask{background:#fff8e6;border-radius:10px;padding-left:8px;padding-right:8px}.cl-r.done{opacity:.5}.cl-u{flex:none;border:0;background:#f2f4f6;border-radius:50%;width:34px;height:34px;cursor:pointer}
+.cl-a{display:flex;gap:6px;flex:none}.cl-r.ask{background:#fff8e6;border-radius:10px;padding-left:8px;padding-right:8px}.cl-r.done{opacity:.5}.cl-w{flex:none;border:0;background:#f2f4f6;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:16px}.rl-ok{color:#16a974}.rl-err{color:#e5484d}.rl-wait,.rl-run{color:#d97706}.rlst{font-size:12.5px;padding:8px 10px;border-radius:8px;background:#fff4e5;color:#b45309;margin:6px 0 4px}.rlst.ok{background:#e9f9f1;color:#0f7a52}
+.cl-u{flex:none;border:0;background:#f2f4f6;border-radius:50%;width:34px;height:34px;cursor:pointer}
 .hm-kc{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(25,31,40,.05);font:inherit;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s}
 .hm-kc:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(25,31,40,.10);border-color:#c9d6ee}.hm-kc>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ico{display:inline-block;vertical-align:-3px;flex:none}#nav a .ico{margin-right:4px;opacity:.85}#pageTitle .ico{vertical-align:-3px;margin-right:2px}.hm-ic .ico{color:var(--ic)}.hm-go button i .ico{color:#3182f6}
@@ -1412,7 +1413,7 @@ async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(
   try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
     const F=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}),n=F.length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
-    const nl=F.slice(0,60).map(x=>({no:String(x.inquiry_no),n:inqDec(x.name||'').trim(),p:x.cellphone||'',s:inqDec(x.desired_department||'').replace(/학과$/,''),r:inqDec(x.result_name||''),tm:String(x.counsel_datetime||'').slice(11,16)}));
+    const nl=F.slice(0,60).map(x=>({no:String(x.inquiry_no),a:String(x.asis_db_no||1),sc:String(x.site_code||'02'),pl:String(x.place_no||6),n:inqDec(x.name||'').trim(),p:x.cellphone||'',s:inqDec(x.desired_department||'').replace(/학과$/,''),r:inqDec(x.result_name||''),tm:String(x.counsel_datetime||'').slice(11,16)}));
     HM.nct={d:t,n,L:nl,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update({nct:n,nctL:nl,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
   catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
 async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
@@ -1446,21 +1447,69 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const telHref=p=>{const d=String(p||'').replace(/[^0-9]/g,'');return d.length>=9&&!/\*/.test(p)?'tel:'+d:''};
 function callItems(t,ev,saved,due){const L=[];
   ev.forEach(([eid,e])=>{if(e.done||!['상담','재상담','회수','추가'].includes(e.type))return;L.push({k:'e_'+eid,tm:e.time||'',n:e.name||'',s:evSubj(e),tag:e.type,p:e.phone||''})});
-  const nl=(HM.nct&&HM.nct.d===t&&HM.nct.L)||saved.nctL||[];nl.forEach(x=>L.push({k:'d_'+x.no,tm:x.tm||'',n:x.n,s:x.s,tag:'다음컨택'+(x.r?' · '+x.r:''),p:x.p}));
+  const nl=(HM.nct&&HM.nct.d===t&&HM.nct.L)||saved.nctL||[];nl.forEach(x=>L.push({k:'d_'+x.no,tm:x.tm||'',n:x.n,s:x.s,tag:'다음컨택'+(x.r?' · '+x.r:''),p:x.p,db:x}));
   const dl=(due&&due.L)||saved.dueL||[];dl.forEach(x=>L.push({k:'s_'+x.no,tm:'',n:x.n,s:x.c||'',tag:'수강생 연락',p:x.p}));
   const seen=new Set();return L.filter(x=>{const id=x.n+'|'+String(x.p).replace(/\D/g,'');if(x.n&&seen.has(id))return false;seen.add(id);return true})
     .sort((a,b)=>(a.tm||'99:99').localeCompare(b.tm||'99:99'))}
-function callCard(t,ev,saved,due){const L=callItems(t,ev,saved,due);if(!L.length)return '';
+let RL_ON=null;function relayListen(){if(!me||RL_ON===me)return;RL_ON=me;S.relay={};S.relayAlive={};
+  R('relay/'+me).on('value',x=>{S.relay[me]=x.val()||{};if(curPage==='home')rerender()},()=>{});R('relayAlive/'+me).on('value',x=>{S.relayAlive[me]=x.val()||0},()=>{})}
+function callCard(t,ev,saved,due){relayListen();const L=callItems(t,ev,saved,due);if(!L.length)return '';
   const R0=((((S.daily||{})[t]||{})[me]||{}).call)||{},left=L.filter(x=>!R0[x.k]),done=L.filter(x=>R0[x.k]);
-  const row=x=>{const r=R0[x.k],h=telHref(x.p),ask=!r&&CALL_PEND===x.k;
-    return `<div class="cl-r${r?' done':''}${ask?' ask':''}"><b class="cl-t">${esc(x.tm||'—')}</b><div class="cl-m"><span><i>${esc(x.n||'(이름 없음)')}</i>${x.s?` · ${esc(x.s)}`:''}</span><em>${esc(x.tag)}${r?` · ${r.r==='통화'?'✓ 통화함':'부재'}`:''}</em></div>
+  const RL=((S.relay||{})[me])||{},jobOf=x=>{if(!x.db)return null;let j=null;for(const v of Object.values(RL))if(v&&v.inq===x.db.no&&v.d===t&&(!j||v.at>j.at))j=v;return j};
+  const row=x=>{const r=R0[x.k],h=telHref(x.p),ask=!r&&CALL_PEND===x.k,jb=jobOf(x);
+    return `<div class="cl-r${r?' done':''}${ask?' ask':''}"><b class="cl-t">${esc(x.tm||'—')}</b><div class="cl-m"><span><i>${esc(x.n||'(이름 없음)')}</i>${x.s?` · ${esc(x.s)}`:''}</span><em>${esc(x.tag)}${r?` · ${r.r==='통화'?'✓ 통화함':'부재'}`:''}${jb?` · <b class="rl-${jb.st}">${jb.st==='ok'?'인트라넷 기록됨':jb.st==='err'?'인트라넷 실패: '+esc(jb.err||''):'회사 PC로 보내는 중'}</b>`:''}</em></div>${x.db?`<button class="cl-w" data-clw="${esc(x.db.no)}" title="인트라넷에 기록">✎</button>`:''}
       ${ask?`<div class="cl-a"><button class="btn sm" data-clr="통화" data-k="${esc(x.k)}">통화함</button><button class="btn ghost sm" data-clr="부재" data-k="${esc(x.k)}">부재</button></div>`:r?`<button class="cl-u" data-clu="${esc(x.k)}" title="되돌리기">↺</button>`:h?`<a class="cl-c" href="${h}" data-clk="${esc(x.k)}" aria-label="전화">📞</a>`:'<span class="cl-c off" title="번호 없음">—</span>'}</div>`};
+  CALL_DB={};L.forEach(x=>{if(x.db)CALL_DB[x.db.no]=x});
   return `<div class="card cl"><h3>오늘 전화할 사람 <em>${left.length}</em><span class="muted">${done.length?`완료 ${done.length}`:'📞 누르면 바로 전화'}</span></h3><div class="cl-l">${left.map(row).join('')}${done.map(row).join('')}</div></div>`}
 function bindCall(v){const t=todayStr();
   v.querySelectorAll('[data-clk]').forEach(a=>a.addEventListener('click',()=>{CALL_PEND=a.dataset.clk;try{sessionStorage.setItem('kg_callp',CALL_PEND)}catch(_){}setTimeout(()=>{if(curPage==='home')route()},800)}));
   v.querySelectorAll('[data-clr]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k;CALL_PEND=null;try{sessionStorage.removeItem('kg_callp')}catch(_){}
     try{await R(`daily/${t}/${me}/call/${k}`).set({r:b.dataset.clr,at:Date.now()})}catch(e){toast('저장하지 못했습니다: '+e.message)}route()});
-  v.querySelectorAll('[data-clu]').forEach(b=>b.onclick=async()=>{try{await R(`daily/${t}/${me}/call/${b.dataset.clu}`).set(null)}catch(_){}route()})}
+  v.querySelectorAll('[data-clu]').forEach(b=>b.onclick=async()=>{try{await R(`daily/${t}/${me}/call/${b.dataset.clu}`).set(null)}catch(_){}route()})
+  v.querySelectorAll('[data-clw]').forEach(b=>b.onclick=()=>relayForm(CALL_DB[b.dataset.clw]))}
+// ══ 휴대폰 → 회사 PC → 인트라넷 상담메모: 휴대폰에서 적으면 relay/{나}에 쌓이고, 인트라넷에 연결된 '내' 회사 PC 창이 받아서 인트라넷에 저장 ══
+// 인트라넷 로그인 이름과 사이트 로그인 이름이 같은 PC만 처리 (남의 이름으로 기록되지 않게)
+let CALL_DB={};
+const RL_RES=[['재컨텍요망','2'],['전화안받음','3'],['상담예정','11'],['장기가망고객','5'],['관심없음','6'],['재컨텍요망(상담완료)','22']];
+const nextBiz=d=>{let x=addD(d,1);while([0,6].includes(dowOf(x)))x=addD(x,1);return x};
+function relayAliveTxt(){const a=((S.relayAlive||{})[me])||0,m=Math.round((Date.now()-a)/60000);return a&&m<=10?{ok:1,t:`회사 PC 연결됨 (${m<1?'방금':m+'분 전'} 확인)`}:{ok:0,t:a?`회사 PC 마지막 확인 ${m<60?m+'분':Math.round(m/60)+'시간'} 전 — 켜져 있지 않으면 PC를 켤 때 저장됩니다`:'회사 PC가 아직 연결된 적이 없습니다 — 회사 PC에서 사이트를 한 번 열어 두세요'}}
+function relayForm(x){if(!x||!x.db)return;const t=todayStr(),al=relayAliveTxt();
+  openModal(`<h1 style="font-size:18px">인트라넷 상담메모</h1><p class="sub">${esc(x.n)}${x.s?' · '+esc(x.s):''} · ${esc(x.tag)}</p>
+    <div class="rlst ${al.ok?'ok':''}">${esc(al.t)}</div>
+    <label>컨택결과</label><select class="inp" id="rlRes">${RL_RES.map(([n,c])=>`<option value="${c}">${n}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px"><div style="flex:1"><label>다음컨택일</label><input class="inp" type="date" id="rlDate" value="${nextBiz(t)}"></div><div style="width:110px"><label>시간</label><input class="inp" id="rlTm" placeholder="14:00" inputmode="numeric" maxlength="5"></div></div>
+    <label>컨택내용</label><textarea class="inp ta" id="rlTx" rows="4" placeholder="예: 부재, 카톡 남김"></textarea>
+    <div class="err" id="rlErr"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">회사 PC로 보내기</button></div>`,'mid');
+  const qk=(c,tx)=>{$('rlRes').value=c;if(tx&&!$('rlTx').value)$('rlTx').value=tx};
+  $('rlRes').onchange=()=>{$('rlTm').placeholder=$('rlRes').value==='11'?'필수 14:00':'선택'};$('rlRes').onchange();
+  $('mCancel').onclick=closeModal;
+  $('mSave').onclick=async()=>{const code=$('rlRes').value,date=$('rlDate').value,tm=normTime($('rlTm').value),tx=$('rlTx').value.trim();
+    if(!date)return $('rlErr').textContent='다음컨택일을 넣어 주세요.';if(tm===null)return $('rlErr').textContent='시간은 14:00처럼 넣어 주세요.';
+    if(code==='11'&&!tm)return $('rlErr').textContent='상담예정은 시간이 필요합니다.';if(!tx)return $('rlErr').textContent='컨택내용을 적어 주세요.';
+    const job={at:Date.now(),d:t,st:'wait',inq:x.db.no,a:x.db.a||'1',sc:x.db.sc||'02',pl:x.db.pl||'6',name:x.n,code,res:(RL_RES.find(r=>r[1]===code)||[''])[0],date,tm:tm||'',tx};
+    try{await R('relay/'+me).push(job);closeModal();toast(al.ok?'회사 PC로 보냈습니다. 1분 안에 인트라넷에 저장됩니다.':'보냈습니다. 회사 PC가 켜지면 인트라넷에 저장됩니다.')}catch(e){$('rlErr').textContent='보내지 못했습니다: '+e.message}}}
+// 회사 PC 쪽: 연결돼 있으면 1분마다 '살아 있음' 표시 + 쌓인 요청 처리
+let RL_BUSY=0;
+function relayMeOk(){try{const u=JSON.parse(window.KGW.user()||'{}');return {ok:!!u.name&&hmNm(u.name)===hmNm((S.members[me]||{}).name),no:String(u.employeeNo||''),nm:u.name||''}}catch(e){return {ok:false}}}
+async function relayRun(){const K=window.KGW;if(RL_BUSY||!me||!K||!K.ready)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
+  try{R('relayAlive/'+me).set(Date.now()).catch(()=>{});
+    const all=(await R('relay/'+me).get()).val()||{};
+    for(const [k,j] of Object.entries(all)){if(!j)continue;
+      if(j.st!=='wait'){if(Date.now()-(j.at||0)>7*864e5)R(`relay/${me}/${k}`).remove().catch(()=>{});continue}
+      // 먼저 잡기 (창이 두 개 열려 있어도 한 번만 저장)
+      const tr=await R(`relay/${me}/${k}/st`).transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)continue;
+      try{const x={inquiry_no:+j.inq,asis_db_no:+j.a||1,site_code:j.sc||'02',place_no:+j.pl||6};
+        const cnt=async()=>{const d=await intraPost('st/a02/search/getInqDbDtlInfo',x);return ((d&&d.resultInfo&&d.resultInfo.result02)||[]).length};
+        const before=await cnt();
+        const body={...x,counsel_result:j.code,result_memo:j.tm||'',reservation_datetime:j.date+' '+(j.tm?j.tm+':00':'00:00:00'),memo_write_datetime:j.date,counsel_hour_minute:j.tm?j.tm.replace(':',''):null,counsel_content:'',counsel_memo:j.tx,mentor_no:who.no,reg_emp_no:who.no,mod_emp_no:who.no};
+        const d=await intraPost('st/a02/save/setInqDbConsOnlyInfo',body);if(d&&d.status&&d.status!=='OK')throw new Error(d.msg||'저장 실패');
+        const after=await cnt();if(after<before+1)throw new Error('저장 후 인트라넷에서 확인되지 않음');
+        await R(`relay/${me}/${k}`).update({st:'ok',doneAt:Date.now(),by:who.nm});
+        try{jlAuto&&delete JL[String(j.inq)]}catch(_){}
+      }catch(e){await R(`relay/${me}/${k}`).update({st:'err',err:String(e.message||e).slice(0,120),doneAt:Date.now()})}}
+  }catch(e){}finally{RL_BUSY=0}}
+setInterval(relayRun,60000);window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(relayRun,5000)});
 RENDER.home=function(v){
   const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);ensureDaily(addD(t,-1));if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
   const due=hmDue(t);if(due){const H0=((((S.daily||{})[t]||{})[me]||{}).hm||{});if(H0.due!==due.n||(due.L&&JSON.stringify(H0.dueL||[])!==JSON.stringify(due.L)))try{R(`daily/${t}/${me}/hm`).update({due:due.n,dueL:due.L||null}).catch(()=>{})}catch(_){}}
