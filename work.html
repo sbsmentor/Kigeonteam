@@ -2873,6 +2873,7 @@ $('asLoad').onclick=asLoad;
 $('asOnlyAuto').onclick=()=>{ AS_F=AS_F==='auto'?'':'auto'; asDraw(); };
 $('asOnlyNo').onclick=()=>{ AS_F=AS_F==='no'?'':'no'; asDraw(); };
 $('asNp').onclick=()=>{ AS_NP=!AS_NP; asDraw(); };
+$('asSt').addEventListener('click',()=>{ if(/첫 수강권/.test($('asSt').textContent)){ AS_NP=true; asDraw(); $('asNp').scrollIntoView({block:'center'}); } });   // 안내문의 [첫 수강권도 보기]를 눌러도 펼쳐짐
 $('asGo').onclick=async()=>{ const sel=AS.filter(r=>r.ck&&r.pick&&!r.ok); if(!sel.length) return;
   if(!P.confirm(`${sel.length}건을 배정합니다. (인트라넷에 바로 저장됩니다)`)) return;
   const b=$('asGo'); const loading=$('asLoad').disabled; ASGOING=true; b.disabled=true; $('asLoad').disabled=true; if(!loading){ STOP=false; STOP_WHY=''; } let k=0;   // 조회 중에도 배정 가능 (요청은 차례대로 하나씩)
