@@ -1866,9 +1866,17 @@ $('go').onclick=async()=>{
     for(const st of STUDENTS){ await checkNote(st); drawList(); setStatus(`${head} · 개강일지 확인 중… ${++k}/${STUDENTS.length}`); }
     const todo=STUDENTS.filter(s=>s.note==='todo').length;
     setStatus(`${head} · 개강안내 미작성 ${todo}명`);
+    opNotify();
   }catch(e){setStatus(e.message||String(e),1);}
   finally{$('go').disabled=false;}
 };
+// D1 개강안내 미발송 알림: 개강이 14일 안에 남았는데 개강안내(개강일지)가 없는 담당 학생 → 내 휴대폰 (하루 한 번)
+async function opNotify(){ try{ if(!KGW.ready||KGW.mode==='r'||!KWIN.pushMe||!KWIN.snapLoad) return;
+  const t=ymd(new Date()), lim=ymd(new Date(Date.now()+14*864e5)), L=STUDENTS.filter(s=>s.note==='todo'&&s.first&&s.first>=t&&s.first<=lim).sort((a,b)=>a.first.localeCompare(b.first));
+  if(!L.length) return; const sv=await KWIN.snapLoad('opSent'); if(sv&&sv.data===t) return; KWIN.snapSave('opSent',t);
+  const dd=x=>Math.round((new Date(x)-new Date(t))/864e5);
+  KWIN.pushMe(`개강안내 미발송 ${L.length}명`,L.slice(0,4).map(s=>`${s.name} ${+s.first.slice(5,7)}/${+s.first.slice(8)}(D-${dd(s.first)})`).join(', ')+(L.length>4?` 외 ${L.length-4}명`:''),'#manage:pgOpen');
+}catch(_){} }
 // 개강일지 중 면담결과 '개강안내'가 있고, 내용에 이번 개강일(예: 11.17 / 11/17)이 들어 있으면 작성 완료로 봄
 async function checkNote(st){
   try{
