@@ -776,6 +776,8 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 @media(max-width:760px){.rc-h{display:none}.rc-r{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-r>b{grid-column:1/-1}.rc-r>span[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub)}.rc-r>.rc-s{grid-column:1/-1}}
 html,body{overflow-x:clip}
 @media(max-width:760px){header .hd-l{flex:1 1 auto!important;min-width:0}#pageTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header .who{flex:none}}
+.fu-r{display:grid;grid-template-columns:auto 90px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.fu-w{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.fu-w.v{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}.fu-w.c{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.fu-a{display:flex;gap:6px;justify-content:flex-end}.fu-a a{text-decoration:none}.amw{margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font-size:12.5px;font-weight:600}
+@media(max-width:760px){.fu-r{grid-template-columns:auto 1fr}.fu-r>span.muted{grid-column:1/-1;font-size:12px}.fu-a{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1756,6 +1758,26 @@ function recallCard(t){const id=me,m=S.members[id]||{};if(!REC_USER[m.name])retu
   const fp=ph=>ph.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
   return `<div class="card rcl"><h3>재통화 목록 <span class="muted">최근 7일 내선으로 걸었는데 안 받은 번호 ${L.length}개 · 3번까지 · 잘 받는 시간 18시·14시대</span></h3>
     ${L.slice(0,30).map(([ph,h])=>{const e=known[ph];return `<div class="rcl-r"><a href="tel:${ph}" class="rcl-p">${fp(ph)}</a><span>${e?esc(e.name||'')+(e.memo?' · '+esc(String(e.memo).slice(0,14)):''):'<span class="muted">일정 없음</span>'}</span><span class="muted">${h.n}번 걸음 · 마지막 ${md(h.last.slice(0,10))} ${h.last.slice(11)}</span><button class="btn ghost sm" data-cp="${fp(ph)}">복사</button></div>`}).join('')}${L.length>30?`<div class="muted" style="font-size:12px;margin-top:6px">외 ${L.length-30}개</div>`:''}</div>`}
+// 사후관리: 최근 60일 상담 중 ① 방문했는데 등록 안 하고 이후 일정 없음 ② 취소·노쇼 후 다시 안 잡힘 — 팀원은 자기 것, 팀장은 팀 전체
+let FU_SKIP=null,FU_LD=false;
+async function fuSkipLoad(){if(FU_LD||!db||!me)return;FU_LD=true;try{const v=(await db.ref(ROOT+'/snap/'+me+'/fuSkip').get()).val()||{};FU_SKIP=Object.assign({},v,FU_SKIP||{})}catch(e){}if(curPage==='home')rerender()}
+function fuList(t){const a=addD(t,-60),ps=sortedPeriods().map(x=>x[0]).filter(k=>{const p=S.periods[k]||{};return p.end>=a&&p.start<=t});ps.forEach(ensureCal);
+  const A=[];ps.forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(e)A.push([k,id,e])}));const nz=x=>String(x||'').replace(/\s+/g,''),auto=e=>/^(nw|py|ap|ad)\|/.test(String(e.intra||''));
+  const later=(e)=>A.some(([,,x])=>x!==e&&nz(x.name)===nz(e.name)&&x.date>e.date);const out=[];
+  A.forEach(([k,id,e])=>{if(!(e.type==='상담'||e.type==='재상담')||auto(e)||e.date<a||e.date>=t)return;const c=e.cs||{};if(/일자변경/.test(c.reason||''))return;
+    if(c.visit==='방문'&&c.result!=='완납'&&c.result!=='COD'&&e.date<=addD(t,-2)&&!later(e))out.push({k,id,e,why:'방문 · 미등록'});
+    else if(c.visit==='취소'&&!later(e))out.push({k,id,e,why:/노쇼/.test(c.reason||'')?'노쇼':'취소'})});
+  return out.sort((x,y)=>x.e.date<y.e.date?1:-1)}
+function fuCard(t){if(!FU_SKIP){FU_SKIP={};fuSkipLoad()}const L=fuList(t).filter(x=>!FU_SKIP[x.id]&&(amAdmin()||x.e.owner===me));if(!L.length)return '';
+  const row=x=>{const e=x.e,ph=String(e.phone||'').replace(/\D/g,'');return `<div class="fu-r"><span class="fu-w ${x.why==='방문 · 미등록'?'v':'c'}">${x.why}</span><b>${esc(e.name||'')}</b><span class="muted">${[md(e.date),esc(String(e.memo||'').replace('학과','').slice(0,14)),amAdmin()?esc((S.members[e.owner]||{}).name||''):''].filter(Boolean).join(' · ')}</span>
+    <span class="fu-a">${ph?`<a class="btn ghost sm" href="tel:${ph}">전화</a>`:''}${e.owner===me?`<button class="btn sm" data-fure="${x.id}">재상담 잡기</button>`:''}<button class="btn ghost sm" data-fusk="${x.id}">빼기</button></span></div>`};
+  return `<div class="card fu"><h3>사후관리 <span class="muted">최근 60일 · 방문했는데 미등록이거나 취소·노쇼된 뒤 다음 일정이 없는 ${L.length}명</span></h3>${L.slice(0,40).map(row).join('')}${L.length>40?`<div class="muted" style="font-size:12px;margin-top:6px">외 ${L.length-40}명</div>`:''}
+    <div class="muted" style="font-size:12px;margin-top:8px">다음 일정(재상담·전화 등)을 잡으면 자동으로 빠집니다 · 이미 끝난 사람은 [빼기]</div></div>`}
+function fuBind(v){v.querySelectorAll('[data-fusk]').forEach(b=>b.onclick=async()=>{const id=b.dataset.fusk;FU_SKIP=FU_SKIP||{};FU_SKIP[id]=1;try{await db.ref(ROOT+'/snap/'+me+'/fuSkip/'+id).set(1)}catch(e){}rerender()});
+  v.querySelectorAll('[data-fure]').forEach(b=>b.onclick=()=>{const x=fuList(todayStr()).find(y=>y.id===b.dataset.fure);if(!x)return;openQuick(addD(todayStr(),1));setTimeout(()=>{const r=document.querySelector('#qLines .qrow'),q=r&&r.querySelector('.qline');if(!q)return;q.value=`16:00 ${x.e.name} 재상담 ${String(x.e.memo||'').replace('학과','')}`.trim();q.dispatchEvent(new Event('input',{bubbles:true}));const ph=r.querySelector('.qphone');if(ph&&x.e.phone){ph.value=x.e.phone;ph.dispatchEvent(new Event('input',{bubbles:true}))}},60)})}
+// 오전 상담 경고 (최근 3개 영업월: 12시 이전 상담 내방률 7%, 16~17시 71%)
+const AM_WARN='오전(12시 이전) 상담은 최근 3개월 내방률 7%(14건 중 1건)였습니다. 16~17시는 71%입니다.';
+const amWarnOn=(type,time)=>(type==='상담'||type==='재상담')&&/^\d{1,2}:\d{2}$/.test(time||'')&&+time.split(':')[0]<12;
 // 퇴근보고용 한 줄: "발신 12 · 연결 5 · 통화 34분 → 기준 30분 달성"
 function recRepLine(id,d){const m=S.members[id]||{},X=(((S.daily||{})[d]||{})[id]||{}),r=X.rec||null,pp=X.recP||null;if(!REC_USER[m.name])return null;if(!r&&!pp)return '녹취 기록 없음';
   const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(id,m,d,ok,sec/60),mm=sec/60;return `통화 ${recDur(sec)} (내선 ${recDur(r?r.sec:0)}, 개인 ${pp?pp.min:0}분) · 연결 ${ok}건 (내선 ${r?r.ok:0}건, 개인 ${pp?pp.n:0}건) → 기준 ${q.need}분 ${q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-mm)}분 부족)`}${d===todayStr()&&r?` · ${new Date(r.at).toTimeString().slice(0,5)} 기준`:''}`}
@@ -1823,6 +1845,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
     ${callCard(t,ev,savedHm,due)}
     ${recCard(t)}
     ${recallCard(t)}
+    ${ROOT==='team5'?fuCard(t):''}
     ${mvpCard(t)}
     ${weekCard(t)}
     <div class="hm-r2">
@@ -1845,7 +1868,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   newsBind();newsLoad();
   {const hl=v.querySelector('.hm-late');if(hl)hl.addEventListener('click',()=>{try{csView='period'}catch(_){}},true)}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
-  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);recSync();
+  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);recSync();
 };
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
 
@@ -2538,10 +2561,11 @@ function openQuick(date){
     <div class="offrow" id="qOff"></div>
     <label>시간 이름 종류 (예: 14:00 홍길동 상담) · 엔터 = 다음 칸</label>
     <div id="qLines"></div>
-    <div id="qPrev" class="qprev"></div>
+    <div id="qPrev" class="qprev"></div><div class="amw hidden" id="qWarn"></div>
     <div class="err" id="evErr"></div>
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
   const box=$('qLines');
+  box.addEventListener('input',()=>setTimeout(()=>{const w=$('qWarn');if(!w)return;const on=[...box.querySelectorAll('.qline')].some(l=>{const q=parseQuick(l.value);return q&&!q.err&&amWarnOn(q.type,q.time)});w.textContent=on?AM_WARN:'';w.classList.toggle('hidden',!on)},0));
   mountOff($('qDate'),$('qOff'),me,true);   // 일정 추가 창에서는 '휴무' 버튼 하나, 누르면 펼침
   const rows=()=>[...box.querySelectorAll('.qrow')];
   const parse=()=>rows().map((r,i)=>[i+1,r.querySelector('.qline').value,r.querySelector('.qphone'),r]).filter(([,l])=>l.trim()).map(([n,l,ph,r])=>{const q=parseQuick(l);if(!q.err&&CS_TYPES[q.type])q.phone=fmtPhone(ph.value);
@@ -2658,7 +2682,7 @@ function openEventEdit(id,date,pid){
   const ownerName=(S.members[e.owner]||{}).name||'';
   openModal(`<h1 style="font-size:17px">${id?'일정 수정':'일정 추가'}</h1><p class="sub">${esc(ownerName)}${id&&e.owner!==me?' (관리자 수정)':''}</p>
     <label>날짜</label><input class="inp" id="eDate" type="date" value="${esc(e.date)}">
-    <label>시간 (24시간 · 14:00처럼 입력, 비우면 시간 미정)</label><input class="inp" id="eTime" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(e.time||'')}">
+    <label>시간 (24시간 · 14:00처럼 입력, 비우면 시간 미정)</label><input class="inp" id="eTime" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(e.time||'')}"><div class="amw hidden" id="eWarn"></div>
     <label>종류</label><input class="inp" id="eType" autocomplete="off" value="${esc(e.type||'')}">
     <div id="ePhWrap" class="${CS_TYPES[e.type]||e.type==='면접'?'':'hidden'}"><label>전화번호</label><input class="inp" id="ePhone" inputmode="tel" value="${esc(e.phone||'')}"><div class="dupw" id="eDup">${dupTxt(dupPhone(e.phone,id))}</div></div>
     <div id="eExWrap" class="${EXPT[e.type]?'':'hidden'}"><label>예상금액 · 확률 <span class="muted">출근보고 가망과 같은 값 · 100%면 확정</span></label><div style="display:flex;gap:6px;align-items:center"><input class="inp r" id="eExAmt" inputmode="numeric" placeholder="예: 300" style="max-width:130px" value="${(e.exp||{}).amt!=null?esc(String(e.exp.amt)):''}"><span class="muted">만원</span><input class="inp r" id="eExPct" inputmode="numeric" placeholder="예: 70" style="max-width:90px" value="${(e.exp||{}).pct!=null?esc(String(e.exp.pct)):''}"><span class="muted">%</span></div></div>
@@ -2678,6 +2702,7 @@ function openEventEdit(id,date,pid){
     ${id?`<button class="btn ${e.done?'ghost':'done'} full" id="evDone" style="margin-top:6px">${e.done?'완료 취소':'✓ 완료'}</button>`:''}
     ${id?'<button class="btn danger sm" id="evDel" style="margin-top:10px">일정 삭제</button>':''}
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="mSave">저장</button></div>`);
+  {const wu=()=>{const w=$('eWarn');if(!w)return;const on=amWarnOn(($('eType')||{}).value.trim(),($('eTime')||{}).value.trim());w.textContent=on?AM_WARN:'';w.classList.toggle('hidden',!on)};['eTime','eType'].forEach(k=>{const x=$(k);if(x)x.addEventListener('input',wu)});wu()}
   phoneInput($('ePhone'));moneyInputs($('modalBox'));
   if($('eIvSt')){if($('eType').value.trim()==='면접')ivCheckUI();['eNm','eDate','ePhone'].forEach(k=>$(k)&&$(k).addEventListener('change',()=>{if($('eType').value.trim()==='면접')ivCheckUI()}))}
   $('ePhone').addEventListener('input',()=>{$('eDup').innerHTML=dupTxt(dupPhone($('ePhone').value,id))});
