@@ -1530,7 +1530,7 @@ function hmDue(t){try{for(const k of ['kgw_'+me+'_kn_home_due','kn_home_due']){c
     if(HDS.ing||!HDS.L||!HDS.L.length)return null;
     let hid=new Set();try{hid=new Set(JSON.parse(localStorage.getItem('kgw_'+me+'_kn_hidden_students_v1')||'[]').map(String))}catch(_){}
     const T0=new Date(t+'T00:00:00').getTime(),d0=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
-    const D=HDS.L.filter(s=>!hid.has(String(s.no))&&s.limit!=null&&s.checked&&!s.err&&(s.last==null||Math.round((T0-d0(s.last))/864e5)>=s.limit));
+    const D=HDS.L.filter(s=>!hid.has(String(s.no))&&s.limit!=null&&s.checked&&!s.err&&(s.last==null||Math.round((T0-d0(s.last))/864e5)>=s.limit)).sort((a,b)=>(parseInt(String(b.app||'').replace(/\D/g,''))||0)-(parseInt(String(a.app||'').replace(/\D/g,''))||0));   // 수강생관리와 같은 원서번호 역순
     return {d:t,who:(S.members[me]||{}).name,n:D.length,L:D.slice(0,40).map(s=>({no:String(s.no),n:s.name,p:s.phone||'',c:s.dept||s.course||''})),snap:1}}catch(e){return null}}
 const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
 function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
