@@ -1697,11 +1697,22 @@ async function gwDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=
   const by={};all.forEach(m=>{const t=String(m.message||''),mm=t.match(/총\s*(\d+)\s*분/);if(!mm||String(m.createdAt||'').slice(0,10)!==d)return;
     const ln=t.split('\n').map(x=>x.trim()).find(x=>x.split('/').length>=3),who=ln?ln.split('/')[1].trim():String(m.sendUserName||'').trim();
     const x=by[who]=by[who]||{min:0,n:0};x.min+=+mm[1];x.n++});return by}
+// DB생성 방: "DB생성 / 이민희 > 박연우 / 학생 과목 번호" — 오른쪽(생성한 사람)만 셈
+const GW_GEN=1683;
+async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=encodeURIComponent(d+'T23:59:59.000+09:00');let all=[];
+  for(let pg=0;pg<20;pg++){const r=await new Promise(res=>{const id=++GWSEQ;GWP[id]=res;window.postMessage({t:'kgwx-gw',id,room:GW_GEN,q:`offset=20&page=${pg}&userSeq=${GW_USER}&fromDate=${fd}&toDate=${td}&roomType=room`},location.origin);setTimeout(()=>{if(GWP[id]){delete GWP[id];res({status:0,err:'응답 없음'})}},30000)});
+    if(r.status!==200)throw new Error(r.err||('응답 '+r.status));let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
+  const by={};all.forEach(m=>{if(String(m.createdAt||'').slice(0,10)!==d)return;const t=String(m.message||'').split('\n').map(x=>x.trim()).filter(Boolean),i=t.findIndex(x=>/^\S+\s*>\s*\S+$/.test(x));if(i<0)return;
+    const b=t[i].split('>')[1].trim(),x=by[b]=by[b]||{n:0,L:[]};x.n++;x.L.push(((t[0]!==t[i]?t[0]+' ':'')+(t[i+1]||'')).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3').slice(0,60))});return by}
+async function recSyncDay(d){const ms=membersOn(d).filter(([,m])=>REC_USER[m.name]),put=(id,k,x)=>{S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
+  try{for(const [id,m] of ms){await put(id,'rec',await recDay(REC_USER[m.name],d))}REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
+  if(gwExtOk())try{const by=await gwDay(d),gb=await gwGenDay(d),now=Date.now();for(const [id,m] of ms){const y=by[m.name]||{min:0,n:0},g=gb[m.name]||{n:0,L:[]};await put(id,'recP',{min:y.min,n:y.n,at:now});await put(id,'genA',{n:g.n,L:g.L,at:now})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}}
 async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk())return;const h=new Date().getHours();if(!force&&(h<8||h>=22))return;if(!force&&Date.now()-REC_LAST<10*60000)return;
   REC_ING=true;REC_LAST=Date.now();const t=todayStr();
-  try{for(const [id,m] of membersOn(t)){const uid=REC_USER[m.name];if(!uid)continue;const x=await recDay(uid,t);await R(`daily/${t}/${id}/rec`).set(x);S.daily[t]=S.daily[t]||{};S.daily[t][id]=Object.assign({},S.daily[t][id],{rec:x})}REC_ERR=''}
-  catch(e){REC_ERR=e.message==='login'?'login':e.message}
-  if(gwExtOk())try{const by=await gwDay(t);for(const [id,m] of membersOn(t)){if(!REC_USER[m.name])continue;const y=by[m.name]||{min:0,n:0},x={min:y.min,n:y.n,at:Date.now()};await R(`daily/${t}/${id}/recP`).set(x);S.daily[t]=S.daily[t]||{};S.daily[t][id]=Object.assign({},S.daily[t][id],{recP:x})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}finally{REC_ING=false}if(curPage==='home')rerender()}
+  try{await recSyncDay(t);
+    // 어제 것은 하루 한 번 다시 (밤늦게 한 통화·글까지)
+    let yd='';try{yd=localStorage.getItem('kg_recY')||''}catch(e){}if(yd!==t){await recSyncDay(addD(t,-1));try{localStorage.setItem('kg_recY',t)}catch(e){}}}
+  finally{REC_ING=false}if(curPage==='home'||curPage==='dashboard'||curPage==='daily')rerender()}
 setInterval(()=>recSync(),60000);setTimeout(()=>recSync(),8000);
 const recBig=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return (h?`${h}<small>시간</small> `:'')+`${m}<small>분</small>`+(c&&!h?` ${c}<small>초</small>`:'')};
 const recDur=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${s%60}초`:`${s}초`};
@@ -1882,18 +1893,19 @@ function dashTrend(pid,p,target){const t=todayStr(),end=p.end<t?p.end:t;if(!p.st
       <circle cx="${x(li)}" cy="${y(last.cn)}" r="4" class="dot"/>
     </svg>
     <div class="dtr-lg"><span><i class="ct"></i>누적 총매출</span><span><i class="cn"></i>누적 순매출</span>${target?'<span><i class="pc"></i>목표 페이스 (순매출)</span>':''}</div></div>`}
+function autoDone(o){o=o||{};const x=o.done||{},r=o.rec,pp=o.recP,g=o.genA;return {contact:r||pp?(r?r.out:0)+(pp?pp.n:0):+x.contact||0,gen:g?g.n:+x.gen||0,made:+x.made||0,ok:r||pp?(r?r.ok:0)+(pp?pp.n:0):null,sec:r||pp?(r?r.sec:0)+(pp?pp.min*60:0):null,auto:!!(r||pp||g)}}
 function dashFlow(pid,p){const t=todayStr(),end=p.end<t?p.end:t;if(!p.start||end<p.start)return '';
   const DD=ddRange(p.start,end),rows=membersIn(pid);
-  const st={};rows.forEach(([id])=>st[id]={ct:0,gn:0,md:0,vis:0,can:0,ok:0,no:0,amt:0,amtN:0});
+  const st={};rows.forEach(([id])=>st[id]={ct:0,cok:0,sec:0,gn:0,md:0,vis:0,can:0,ok:0,no:0,amt:0,amtN:0});
   Object.entries(S.cal[pid]||{}).forEach(([,e])=>{const s=st[e.owner],c=e.cs||{};if(!s||csGroupOf(e)!=='new')return;
     if(c.visit==='방문')s.vis++;if(c.visit==='취소')s.can++;if(c.result==='완납'||c.result==='COD'){s.ok++;if(c.amount){s.amt+=+c.amount;s.amtN++}}if(c.result==='미등록')s.no++});
-  if(DD)Object.keys(DD).forEach(d=>{if(d<p.start||d>end)return;rows.forEach(([id])=>{const x=((DD[d]||{})[id]||{}).done||{};st[id].ct+=+x.contact||0;st[id].gn+=+x.gen||0;st[id].md+=+x.made||0})});
-  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',tot={ct:0,gn:0,md:0,vis:0,can:0,ok:0,no:0,amt:0,amtN:0};rows.forEach(([id])=>Object.keys(tot).forEach(k=>tot[k]+=st[id][k]));
-  const tr=(nm,s,cls)=>`<tr class="${cls||''}"><td><b>${esc(nm)}</b></td><td>${s.ct}</td><td>${s.gn}</td><td>${s.md}</td><td>${s.vis}<small>${pc(s.vis,s.vis+s.can)}</small></td><td>${s.ok}<small>${pc(s.ok,s.ok+s.no)}</small></td><td>${s.amtN?fmtMan(man(s.amt/s.amtN))+'만':'—'}</td></tr>`;
+  if(DD)Object.keys(DD).forEach(d=>{if(d<p.start||d>end)return;rows.forEach(([id])=>{const x=autoDone((DD[d]||{})[id]);st[id].ct+=x.contact;st[id].gn+=x.gen;st[id].md+=x.made;st[id].cok+=x.ok||0;st[id].sec+=x.sec||0})});
+  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',tot={ct:0,cok:0,sec:0,gn:0,md:0,vis:0,can:0,ok:0,no:0,amt:0,amtN:0};rows.forEach(([id])=>Object.keys(tot).forEach(k=>tot[k]+=st[id][k]));
+  const tr=(nm,s,cls)=>`<tr class="${cls||''}"><td><b>${esc(nm)}</b></td><td>${s.ct}</td><td>${s.cok}<small>${pc(s.cok,s.ct)}</small></td><td>${Math.round(s.sec/60)}분</td><td>${s.gn}</td><td>${s.md}</td><td>${s.vis}<small>${pc(s.vis,s.vis+s.can)}</small></td><td>${s.ok}<small>${pc(s.ok,s.ok+s.no)}</small></td><td>${s.amtN?fmtMan(man(s.amt/s.amtN))+'만':'—'}</td></tr>`;
   return `<div class="card dfl"><h3>팀원별 영업 흐름 <span class="muted">신규(상담·재상담) 기준${DD?'':' · 업무보고 실적 불러오는 중'}</span></h3>
-    <div class="tbl-wrap"><table class="dfl-t"><tr><th></th><th>컨택</th><th>생성</th><th>상담확보</th><th>내방<small>내방률</small></th><th>등록<small>등록률</small></th><th>평균 수강료</th></tr>
+    <div class="tbl-wrap"><table class="dfl-t"><tr><th></th><th>컨택</th><th>연결<small>연결률</small></th><th>통화</th><th>생성</th><th>상담확보</th><th>내방<small>내방률</small></th><th>등록<small>등록률</small></th><th>평균 수강료</th></tr>
     ${rows.map(([id,m])=>tr(m.name,st[id])).join('')}${tr('팀 합계',tot,'tot')}</table></div>
-    <p class="muted" style="font-size:12px;margin:6px 0 0">컨택·생성·상담확보는 퇴근보고 실적, 내방·등록·수강료는 매출 리스트 결과입니다. 내방률 = 방문 ÷ (방문+취소), 등록률 = (완납+COD) ÷ (완납+COD+미등록).</p></div>`}
+    <p class="muted" style="font-size:12px;margin:6px 0 0">컨택 = 내선 발신 + 개인폰 통화 건수 · 연결·통화 = 내선 + 개인폰 · 생성 = DB생성 방에서 생성한 건 (자동 기록이 없는 날은 퇴근보고 입력값) · 상담확보는 퇴근보고 실적 · 내방·등록·수강료는 매출 리스트 결과입니다. 내방률 = 방문 ÷ (방문+취소), 등록률 = (완납+COD) ÷ (완납+COD+미등록).</p></div>`}
 function renderMissAdmin(v){const ps=sortedPeriods();if(!dutyPid||!S.periods[dutyPid])dutyPid=defaultPeriod();const pid=dutyPid,p=S.periods[pid]||{},t=todayStr(),end=p.end<t?p.end:t;
   const DD=end>=p.start?ddRange(addD(p.start,-1),end):{};
   let body='<div class="empty">불러오는 중…</div>';
@@ -2934,7 +2946,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
     const mo=dayMoney(d,who),net=mo.nw+mo.ad+mo.col-mo.rf;
     const reg=ev.filter(([,e])=>['완납','COD'].includes((e.cs||{}).result)).length;
     L.push('■ 금일 매출',`신규 ${fmtMan(man(mo.nw))} · 추가 ${fmtMan(man(mo.ad))} · 회수 ${fmtMan(man(mo.col))} · 환불 ${fmtMan(man(mo.rf))} → 순 ${fmtMan(man(net))}`,`${tot?`가망 ${fmtMan(tot)} 대비 ${Math.round(man(net)/tot*100)}% · `:''}등록 ${reg}건${ps?` · 달성 ${ps.tg?(ps.net/ps.tg*100).toFixed(1):'0'}%`:''}`,'');
-    if(mids.length){L.push('■ 컨택·생성 → 상담확보');let ct=0,gt=0,mt=0;mids.forEach(m=>{const x=(dy[m]||{}).done||{},g=(dy[m]||{}).goal||{},c=+x.contact||0;ct+=c;gt+=+x.gen||0;mt+=+x.made||0;
+    if(mids.length){L.push('■ 컨택·생성 → 상담확보');let ct=0,gt=0,mt=0;mids.forEach(m=>{const x=autoDone(dy[m]),g=(dy[m]||{}).goal||{},c=x.contact;ct+=c;gt+=x.gen;mt+=x.made;
       L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${c} · 생성 ${x.gen||0} → 상담확보 ${x.made||0}${g.made?` (목표 ${g.made})`:''}`)});
       if(team&&mids.length>1)L.push(`팀 합계 컨택 ${ct} · 생성 ${gt} → 상담확보 ${mt}`);L.push('')}
     {const rl=(team?membersOn(d).map(x=>x[0]):[who]).map(id=>[id,recRepLine(id,d)]).filter(x=>x[1]);if(rl.length){L.push('■ 통화량 (내선 + 개인폰)');rl.forEach(([id,x])=>L.push(`${team?(S.members[id]||{}).name+' ':''}${x}`));L.push('')}}
