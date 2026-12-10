@@ -1747,7 +1747,7 @@ function recRule(id,m,t,okN,min){const we=[0,6].includes(dowOf(t)),lead=/팀장|
     if((e.type==='상담'||e.type==='재상담')&&c.visit==='방문')cons++;else if(e.type==='면접'&&c.visit!=='취소')itv++;else if(e.type==='교육')edu++}));
   const exempt=we?(cons>=2||(lead&&itv>=2)):lead?(cons>=2||itv>=2):cons>=3;
   const cn=Math.floor(okN/15),dd=[[cons,'상담'],[itv,'면접'],[we?0:edu,'교육'],[cn,'통화연결 '+cn*15+'건']].filter(x=>x[0]),ded=10*(cons+itv+(we?0:edu)+cn);
-  const off=['휴무','병가'].includes(offOf(t,id))?offOf(t,id):'';   // 휴무·병가 날은 업무량(통화량) 없음
+  const off=['휴무','병가','디비X'].includes(offOf(t,id))?offOf(t,id):'';   // 휴무·병가·디비X 날은 업무량(통화량) 없음
   const need=Math.max(base[1],base[0]-ded),used=base[0]-need,st=off?'off':exempt?'ex':min>=need?'ok':'no';   // 차감은 최소 통화량 밑으로는 안 내려감 (팀장 20/20 · 초경력 30/30은 차감 없음)
   return {we,lv,base,ded,used,dd,need,st,exempt,cons,itv,off}}
 function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.length)return '';const D=(S.daily||{})[t]||{};let last=0;
