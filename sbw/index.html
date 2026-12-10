@@ -2145,6 +2145,7 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
+  ${pid===periodOf(todayStr())?recCard(todayStr()):''}
   ${dashFcst(pid,p,rows,teamTarget)}
   ${dashTrend(pid,p,teamTarget)}
   ${dashFlow(pid,p)}
@@ -2177,7 +2178,7 @@ RENDER.dashboard=function(v){
       <div class="mcg"><div><span>순매출</span><b>${won(T.net)}</b></div><div><span>목표</span><b>${teamTarget?won(teamTarget):'—'}</b></div><div><span>총매출</span><b>${won(T.total)}</b><small>신규 ${won(T.nw)} · 추가 ${won(T.ad)}</small></div><div><span>환불</span><b>${won(T.rf)}</b><small>환불율 ${pct(T.rf,T.total)}</small></div></div></div>
     </div>
   </div>`;
-  $('pSel').onchange=e=>{dashPid=e.target.value;route()};
+  $('pSel').onchange=e=>{dashPid=e.target.value;route()};recBind(v);
 };
 
 function openSales(pid,mid){
