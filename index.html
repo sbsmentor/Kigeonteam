@@ -1526,9 +1526,9 @@ async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(
 let HDS=null;
 function hmDue(t){try{for(const k of ['kgw_'+me+'_kn_home_due','kn_home_due']){const x=JSON.parse(localStorage.getItem(k)||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}}catch(e){}
   try{if(!me)return null;if(!HDS||HDS.me!==me||HDS.t!==t&&!HDS.ing&&Date.now()-HDS.got>600000){HDS={me,t,ing:1,got:Date.now()};
-      R(`snap/${me}/stu_me`).get().then(sn=>{const v=sn.val();let L=[];try{L=JSON.parse(v.data).list||[]}catch(_){}HDS={me,t,L,got:Date.now()};if(curPage==='home')rerender()}).catch(()=>{HDS={me,t,L:[],got:Date.now()}});return null}
+      Promise.all([R(`snap/${me}/stu_me`).get(),R(`snap/${me}/hiddenStu`).get()]).then(([sn,hs])=>{const v=sn.val();let L=[],H=[];try{L=JSON.parse(v.data).list||[]}catch(_){}try{H=JSON.parse(hs.val().data).list||[]}catch(_){}HDS={me,t,L,H,got:Date.now()};if(curPage==='home')rerender()}).catch(()=>{HDS={me,t,L:[],got:Date.now()}});return null}
     if(HDS.ing||!HDS.L||!HDS.L.length)return null;
-    let hid=new Set();try{hid=new Set(JSON.parse(localStorage.getItem('kgw_'+me+'_kn_hidden_students_v1')||'[]').map(String))}catch(_){}
+    let hid=new Set((HDS.H||[]).map(String));try{JSON.parse(localStorage.getItem('kgw_'+me+'_kn_hidden_students_v1')||'[]').forEach(x=>hid.add(String(x)))}catch(_){}   // 종강으로 옮긴 학생 제외
     const T0=new Date(t+'T00:00:00').getTime(),d0=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
     const D=HDS.L.filter(s=>!hid.has(String(s.no))&&s.limit!=null&&s.checked&&!s.err&&(s.last==null||Math.round((T0-d0(s.last))/864e5)>=s.limit)).sort((a,b)=>(parseInt(String(b.app||'').replace(/\D/g,''))||0)-(parseInt(String(a.app||'').replace(/\D/g,''))||0));   // 수강생관리와 같은 원서번호 역순
     return {d:t,who:(S.members[me]||{}).name,n:D.length,L:D.slice(0,40).map(s=>({no:String(s.no),n:s.name,p:s.phone||'',c:s.dept||s.course||''})),snap:1}}catch(e){return null}}
