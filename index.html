@@ -769,8 +769,9 @@ html,body{overflow-x:clip}
 @media(max-width:760px){header .hd-l{flex:1 1 auto!important;min-width:0}#pageTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header .who{flex:none}}
 .fu-r{display:grid;grid-template-columns:auto 90px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.fu-w{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.fu-w.v{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}.fu-w.c{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.fu-a{display:flex;gap:6px;justify-content:flex-end}.fu-a a{text-decoration:none}a.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none;line-height:1}.amw{margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font-size:12.5px;font-weight:600}
 @media(max-width:760px){.fu-r{grid-template-columns:auto 1fr}.fu-r>span.muted{grid-column:1/-1;font-size:12px}.fu-a{grid-column:1/-1;justify-content:flex-start}}
-.cq-r{display:grid;grid-template-columns:auto 110px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.cq-g{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.cq-g.g1{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}.cq-g.g2{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}.cq-g.g3{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.cq-g.g4{background:color-mix(in srgb,var(--sub) 14%,transparent);color:var(--sub2)}.cq-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.cq-m{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:transparent;text-align:left;cursor:pointer;color:inherit}.cq-m.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}.cq-n{font-size:22px;font-weight:800}.cq-n small{font-size:12px;margin-left:2px;color:var(--sub2)}.cq-m .muted{font-size:12px}.cq-s{color:var(--txt,inherit);font-weight:700}
+.cq-r{display:grid;grid-template-columns:auto 110px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.cq-g{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.cq-g.g0{background:var(--red);color:#fff}.cq-g.g1{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}.cq-g.g2{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}.cq-g.g3{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.cq-g.g4{background:color-mix(in srgb,var(--sub) 14%,transparent);color:var(--sub2)}.cq-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.cq-m{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:transparent;text-align:left;cursor:pointer;color:inherit}.cq-m.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}.cq-n{font-size:22px;font-weight:800}.cq-n small{font-size:12px;margin-left:2px;color:var(--sub2)}.cq-m .muted{font-size:12px}.cq-s{color:var(--txt,inherit);font-weight:700}
 @media(max-width:760px){.cq-r{grid-template-columns:auto 1fr}.cq-r>span.muted{grid-column:1/-1;font-size:12px}.cq-r .fu-a{grid-column:1/-1;justify-content:flex-start}}
+.prep-win>div{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:13px}.prep-win p{margin:5px 0 0;line-height:1.5}.prep-win small{font-weight:700;color:var(--sub2);margin-right:4px}
 </style>
 </head>
 <body>
@@ -1805,6 +1806,40 @@ async function phSync(){if(PH_ING||ROOT!=='team5'||!amAdmin()||KGR()||!(window.K
     const u={};want.forEach(ph=>{const m=PH_IDX[ph];if(m)u[ph]={n:m.n.slice(0,20),s:m.s.slice(0,20),res:m.res.slice(0,12),m:m.m.slice(0,30)}});await R('phName').set(u);PHN=u;PHN_AT=Date.now();if(curPage==='home')rerender()}
   catch(e){}finally{PH_ING=false}}
 setInterval(phSync,15*60000);setTimeout(phSync,25000);
+// ══ 상담 확인 문자: 내일 상담(12시 이후 표시) + 오늘 남은 상담 중 확인 안 보낸 것 ══
+function cfmText(e){const m=(S.members[e.owner]||{}).name||'',d=new Date(e.date+'T00:00:00'),w='일월화수목금토'[d.getDay()];
+  return `안녕하세요, SBS아카데미게임학원 강남점 ${m}입니다. ${d.getMonth()+1}월 ${d.getDate()}일(${w}) ${e.time||''} 상담 예약 확인차 연락드립니다. 신논현역 7번 출구 도보 3분, 강남역 10번 출구 도보 7분 거리 케이아이타워 9층 인포데스크에서 성함 말씀해 주시면 됩니다. 일정 변동 있으시면 편하게 연락 주세요!`.replace(/\s+/g,' ').trim()}
+function cfmList(t,id){const n=new Date(),nm=n.getHours()*60+n.getMinutes(),tm=addD(t,1),out=[];
+  [t,tm].forEach(d=>{const pid=periodOf(d);if(!pid)return;ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([eid,e])=>{if(!e||e.date!==d||e.owner!==id||!(e.type==='상담'||e.type==='재상담')||e.cfm||(e.cs||{}).visit)return;
+    if(d===t){if(!e.time)return;const [h,mi]=e.time.split(':').map(Number);if(h*60+mi<=nm+30)return}else if(n.getHours()<12)return;out.push([pid,eid,e])})});
+  return out.sort((a,b)=>(a[2].date+a[2].time)<(b[2].date+b[2].time)?-1:1)}
+function cfmCard(t){const L=cfmList(t,me);if(!L.length)return '';
+  return `<div class="card cfm"><h3>상담 확인 문자 <span class="muted">${L.length}건 · 노쇼 줄이기 — 보내고 [보냄]을 눌러 주세요</span></h3>${L.map(([pid,eid,e])=>{const ph=String(e.phone||'').replace(/\D/g,''),tx=cfmText(e);
+    return `<div class="cq-r"><span class="cq-g ${e.date===t?'g3':'g2'}">${e.date===t?'오늘':'내일'} ${esc(e.time||'')}</span><b>${esc(e.name||'')}</b><span class="muted">${esc(String(e.memo||'').replace('학과','').slice(0,14))}${ph?'':' · 번호 없음'}</span>
+      <span class="fu-a">${ph?`<a class="btn ghost sm" href="sms:${ph}?&body=${encodeURIComponent(tx)}">문자</a>`:''}<button class="btn ghost sm" data-cfmcp="${eid}" data-pid="${pid}">복사</button><button class="btn sm" data-cfmok="${eid}" data-pid="${pid}">보냄</button></span></div>`}).join('')}</div>`}
+function cfmBind(v){v.querySelectorAll('[data-cfmcp]').forEach(b=>b.onclick=()=>{const e=(S.cal[b.dataset.pid]||{})[b.dataset.cfmcp];if(!e)return;try{navigator.clipboard.writeText(cfmText(e));toast('확인 문자를 복사했습니다.')}catch(_){}});
+  v.querySelectorAll('[data-cfmok]').forEach(b=>b.onclick=async()=>{const pid=b.dataset.pid,id=b.dataset.cfmok,e=(S.cal[pid]||{})[id];if(!e)return;const at=Date.now();try{await R(`cal/${pid}/${id}/cfm`).set(at);e.cfm=at;rerender()}catch(er){toast('저장하지 못했습니다: '+er.message)}})}
+// 19시: 내일 상담 확인 문자 안 보낸 팀원에게 알림 (팀장 PC)
+async function cfmPush(){if(!amAdmin()||KGR()||!db||ROOT!=='team5')return;const n=new Date();if(n.getHours()!==19)return;const t=todayStr();
+  try{const r=await R('cfmPush/'+t).transaction(v=>v?undefined:Date.now());if(!r.committed)return}catch(e){return}
+  membersOn(t).forEach(([id])=>{const L=cfmList(t,id).filter(x=>x[2].date!==t);if(L.length)pushTeam('내일 상담 '+L.length+'건 확인 문자',L.map(x=>`${x[2].time||''} ${x[2].name||''}`).join(', ')+' — 홈에서 문자 보내고 [보냄]',{to:[id],hash:'home'})})}
+setInterval(cfmPush,5*60000);
+// ══ DB 권한 끝나기 직전 (게임강남 생성규정) — 팀장 PC가 2시간마다 인트라넷 문의DB에서 팀원 담당 DB를 읽어 오늘·내일 권한이 끝나는 것만 dbExp/{id}에 저장
+// 재컨텍요망: 마지막 컨택(일지 등록일)+6일 · 전화안받음: 배정일+6일 · 상담완료: 상담완료일+29일과 마지막 컨택+6일 중 늦은 날 · DB 등록 후 7일 전엔 생성 불가 · 행사·개인·추천·[게임강남] DB 제외
+let EXPD=null,EXPD_AT=0,EXP_LAST=0,EXP_ING=false;
+function expLoad(){if(!db||Date.now()-EXPD_AT<10*60000)return;EXPD_AT=Date.now();db.ref(ROOT+'/dbExp').once('value').then(s=>{EXPD=s.val()||{};if(curPage==='home')rerender()}).catch(()=>{})}
+const ldt=v=>{v=+v;if(!v)return '';const d=new Date(v),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+async function expSync(force){if(EXP_ING||ROOT!=='team5'||!amAdmin()||KGR()||!(window.KGW&&KGW.ready)||!db)return;const h=new Date().getHours();if(!force&&(h<8||h>=21))return;if(!force&&Date.now()-EXP_LAST<2*3600000)return;
+  EXP_ING=true;EXP_LAST=Date.now();const t=todayStr(),t1=addD(t,1),nmz=n=>String(n||'').replace(/&#\d+;/g,'').replace(/\d+$/,'').trim();
+  try{const out={};for(const [id,m] of membersOn(t)){if(!REC_USER[m.name])continue;const base={siteCode:'02',placeNo:'6',dateType:'01',startDate:'2025-01-01 00:00:00',endDate:t+' 23:59:59',domainGrpNo:'',domainGubun:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:m.name,mentorOption:'3',mobileChk:null,excludeLongProspect:null,userSiteCode:'02',ownSiteCrossPlace:'',length:500,skipCount:'Y'};
+      const L=[];for(let page=1;page<=10;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break;await new Promise(z=>setTimeout(z,1500))}
+      const R2=[];let past=0;L.forEach(x=>{const hold=nmz(x.mentor_name2)||nmz(x.mentor_name1);if(hold!==m.name)return;if(/행사|개인|추천|게임강남/.test(String(x.manager||'')))return;const res=String(x.result_name||'');if(!/^(재컨텍요망|전화안받음|상담완료)/.test(res))return;
+        const last=ldt(x.mod_date),asg=String(x.change_mentor_assigned_day||'').slice(0,10)||ldt(x.assign_date),cd=String(x.counsel_done_date||'').slice(0,10),reg=ldt(x.reg_date);
+        let end=/^재컨텍/.test(res)?addD(last,6):res==='전화안받음'?addD(asg,6):[addD(cd||last,29),addD(last,6)].sort().pop();if(reg&&end<addD(reg,6))end=addD(reg,6);
+        if(end<t){past++;return}if(end>t1)return;R2.push({no:String(x.inquiry_no),a:String(x.asis_db_no||''),n:String(x.name||'').slice(0,20),ph:String(x.cellphone||'').replace(/\D/g,''),s:String(x.desired_department||'').replace('학과','').trim().slice(0,16)||String(x.subject||'').slice(0,16),res:res.replace(/&#40;.*$/,'').slice(0,10),end})});
+      out[id]={at:Date.now(),L:R2.length?R2:null,past};await new Promise(z=>setTimeout(z,1500))}
+    await R('dbExp').set(out);EXPD=out;EXPD_AT=Date.now();if(curPage==='home')rerender()}catch(e){}finally{EXP_ING=false}}
+setInterval(()=>expSync(),10*60000);setTimeout(()=>expSync(),40000);
 // ══ 오늘 전화 순서 (팀원이 거는 목록) ══ ① 3분+ 통화했는데 상담 안 잡힘 ② 방문·미등록 ③ 노쇼·취소 ④ 안 받은 번호(3번 미만)
 // 재학생(재학·신규·휴학) 번호·이름: 각자 수강생관리 저장본(snap/{팀원}/stu_me) → 전화 순서에서 뺌
 let STU=null;const FWD_PH=new Set(['01039697445']);   // 착신전환(포워딩)으로 잡히는 번호
@@ -1820,19 +1855,21 @@ function cqList(t,id){const a=addD(t,-30),DD=ddRange(a,t);if(!DD)return null;stu
   Object.entries(H).forEach(([ph,h])=>{if(skip['p'+ph])return;const pn=PN[ph];if(pn&&PH_SKIP.test(pn.res||''))return;const E=ev[ph]||[],nm0=E[0],nm=pn?{name:pn.n,memo:pn.s}:nm0,booked=E.some(e=>(e.type==='상담'||e.type==='재상담'||e.type==='추가')&&e.date>=h.last.slice(0,10));if(booked)return;
     if(h.max>=180){out.push({g:1,k:'p'+ph,ph,nm:(nm&&nm.name)||h.pnm,memo:nm&&nm.memo,res:pn&&pn.res,h,why:`${h.maxD?md(h.maxD)+'('+DOWK[dowOf(h.maxD)]+') ':''}${h.maxS||''} ${Math.floor(h.max/60)}분 통화 · 상담 안 잡힘`,sc:h.max});seen.add(ph)}
     else if(!h.ok&&h.n<3&&h.last.slice(0,10)>=addD(t,-6)){out.push({g:4,k:'p'+ph,ph,nm:nm&&nm.name,memo:nm&&nm.memo,res:pn&&pn.res,h,why:`${h.n}번 안 받음`,sc:0});seen.add(ph)}});
+  expLoad();(((EXPD||{})[id]||{}).L||[]).forEach(x=>{if(skip['i'+x.no]||x.end<t)return;if(x.ph&&(H[x.ph]||{}).today&&(H[x.ph]||{}).ok)return;out.push({g:0,k:'i'+x.no,ph:x.ph,nm:x.n,memo:x.s,res:x.res,why:x.end===t?'권한 오늘까지 — 오늘 연결해야 지킴':'권한 내일까지',sc:x.end===t?1:0});if(x.ph)seen.add(x.ph)});
   fuList(t).filter(x=>x.e.owner===id&&!skip[x.id]).forEach(x=>{const ph=nz(x.e.phone);if(ph&&seen.has(ph))return;out.push({g:x.why==='방문 · 미등록'?2:3,k:x.id,ph,nm:x.e.name,memo:x.e.memo,ev:x,why:x.why+' · '+md(x.e.date),sc:0})});
+  {const ip=new Set(out.filter(x=>x.g===0&&x.ph).map(x=>x.ph));for(let i=out.length-1;i>=0;i--)if(out[i].g!==0&&out[i].ph&&ip.has(out[i].ph)&&(out[i].g===1||out[i].g===4))out.splice(i,1)}
   const h=new Date().getHours(),late=h>=14&&h<15||h>=18;   // 잘 받는 시간(14시·18시대)엔 안 받은 번호를 위로
   const ord=g=>late&&g===4?1.5:g;return out.sort((x,y)=>ord(x.g)-ord(y.g)||y.sc-x.sc||(x.h&&y.h?(x.h.last<y.h.last?1:-1):0))}
-const CQ_G={1:['길게 통화했는데 상담 안 잡힘','g1'],2:['방문했는데 미등록','g2'],3:['노쇼 · 취소','g3'],4:['안 받은 번호','g4']};
+const CQ_G={0:['DB 권한 끝나기 직전','g0'],1:['길게 통화했는데 상담 안 잡힘','g1'],2:['방문했는데 미등록','g2'],3:['노쇼 · 취소','g3'],4:['안 받은 번호','g4']};
 let cqWho=null;
 function cqCard(t){if(!FU_SKIP){FU_SKIP={};fuSkipLoad()}const team=membersOn(t).filter(([id,m])=>REC_USER[m.name]&&id!==me&&!/팀장|원장|부장/.test(m.role||''));
   const fp=ph=>String(ph||'').replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
   const list=(id,L)=>L.slice(0,40).map(x=>`<div class="cq-r"><span class="cq-g ${CQ_G[x.g][1]}">${CQ_G[x.g][0]}</span><b>${x.nm?esc(x.nm):fp(x.ph)}</b><span class="muted">${[x.nm&&x.ph?fp(x.ph):'',x.memo?'<b class="cq-s">'+esc(String(x.memo).replace('학과','').slice(0,16))+'</b>':'',x.res?esc(x.res):'',esc(x.why)].filter(Boolean).join(' · ')}</span>
       <span class="fu-a">${x.ph?`<a class="btn ghost sm" href="tel:${x.ph}">전화</a>`:''}${id===me?`<button class="btn sm" data-cqre="${esc(x.k)}">재상담 잡기</button>`:''}<button class="btn ghost sm" data-cqsk="${esc(x.k)}">빼기</button></span></div>`).join('')+(L.length>40?`<div class="muted" style="font-size:12px;margin-top:6px">외 ${L.length-40}명</div>`:'');
-  if(amAdmin()&&team.length){const rows=team.map(([id,m])=>{const L=cqList(t,id);if(!L)return null;const c=[1,2,3,4].map(g=>L.filter(x=>x.g===g).length);const N=((((S.daily||{})[t]||{})[id]||{}).recN)||{},done=L.filter(x=>x.h&&x.h.today).length;return [id,m,L,c,Object.keys(N).length]}).filter(Boolean);if(!rows.length)return '';
+  if(amAdmin()&&team.length){const rows=team.map(([id,m])=>{const L=cqList(t,id);if(!L)return null;const c=[1,2,3,4,0].map(g=>L.filter(x=>x.g===g).length);const N=((((S.daily||{})[t]||{})[id]||{}).recN)||{},done=L.filter(x=>x.h&&x.h.today).length;return [id,m,L,c,Object.keys(N).length]}).filter(Boolean);if(!rows.length)return '';
     const w=cqWho&&rows.find(r=>r[0]===cqWho);
-    return `<div class="card cq"><h3>팀원 전화 순서 <span class="muted">3분+ 통화 후 상담 미확보(30일) → 방문 미등록 → 노쇼·취소 → 안 받은 번호(7일)</span></h3>
-      <div class="cq-t">${rows.map(([id,m,L,c,tn])=>`<button class="cq-m${cqWho===id?' on':''}" data-cqw="${id}"><b>${esc(m.name)}</b><span class="cq-n">${L.length}<small>명</small></span><span class="muted">길게 ${c[0]} · 방문 ${c[1]} · 노쇼 ${c[2]} · 안받음 ${c[3]}</span><span class="muted">오늘 내선 건 번호 ${tn}개</span></button>`).join('')}</div>
+    return `<div class="card cq"><h3>팀원 전화 순서 <span class="muted">DB 권한 직전 → 3분+ 통화 후 상담 미확보(30일) → 방문 미등록 → 노쇼·취소 → 안 받은 번호(7일)</span></h3>
+      <div class="cq-t">${rows.map(([id,m,L,c,tn])=>`<button class="cq-m${cqWho===id?' on':''}" data-cqw="${id}"><b>${esc(m.name)}</b><span class="cq-n">${L.length}<small>명</small></span><span class="muted">${c[4]?`<b class="red">권한 직전 ${c[4]}</b> · `:''}길게 ${c[0]} · 방문 ${c[1]} · 노쇼 ${c[2]} · 안받음 ${c[3]}</span><span class="muted">오늘 내선 건 번호 ${tn}개</span></button>`).join('')}</div>
       ${w?`<div style="margin-top:10px">${list(w[0],w[2])}</div>`:'<div class="muted" style="font-size:12px;margin-top:8px">이름을 누르면 그 팀원 목록이 열립니다</div>'}</div>`}
   const m=S.members[me]||{};if(!REC_USER[m.name])return '';const L=cqList(t,me);if(!L||!L.length)return '';
   return `<div class="card cq"><h3>오늘 전화 순서 <span class="muted">${L.length}명 · 위에서부터 거세요 · 잘 받는 시간 14시·18시대</span></h3>${list(me,L)}
@@ -1843,7 +1880,7 @@ function cqBind(v){v.querySelectorAll('[data-cqw]').forEach(b=>b.onclick=()=>{cq
 // 아침 9:30 이후 한 번: 팀원에게 "오늘 걸 사람 ○명" 알림 (팀장 PC)
 async function cqPush(){if(!amAdmin()||KGR()||!db)return;const t=todayStr(),n=new Date();if(n.getHours()*60+n.getMinutes()<570||n.getHours()>=12||[0,6].includes(n.getDay()))return;
   try{const r=await R('cqPush/'+t).transaction(v=>v?undefined:Date.now());if(!r.committed)return}catch(e){return}
-  membersOn(t).forEach(([id,m])=>{if(!REC_USER[m.name]||id===me)return;const L=cqList(t,id);if(!L||!L.length)return;const c=L.filter(x=>x.g===1).length;pushTeam('오늘 전화 순서 '+L.length+'명',(c?`길게 통화했는데 상담 안 잡힌 ${c}명부터`:'위에서부터')+' 거세요 · 홈에서 확인',{to:[id],hash:'home'})})}
+  membersOn(t).forEach(([id,m])=>{if(!REC_USER[m.name]||id===me)return;const L=cqList(t,id);if(!L||!L.length)return;const c=L.filter(x=>x.g===1).length,c0=L.filter(x=>x.g===0).length;pushTeam('오늘 전화 순서 '+L.length+'명',(c0?`DB 권한 끝나기 직전 ${c0}건부터 (안 하면 다른 팀이 생성)`:c?`길게 통화했는데 상담 안 잡힌 ${c}명부터`:'위에서부터')+' · 홈에서 확인',{to:[id],hash:'home'})})}
 setInterval(cqPush,5*60000);setTimeout(cqPush,20000);
 // 퇴근보고용 한 줄: "발신 12 · 연결 5 · 통화 34분 → 기준 30분 달성"
 function recRepLine(id,d){const m=S.members[id]||{},X=(((S.daily||{})[d]||{})[id]||{}),r=X.rec||null,pp=X.recP||null;if(!REC_USER[m.name])return null;if(!r&&!pp)return '녹취 기록 없음';
@@ -1912,6 +1949,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
     ${eduHomeCard()}
     ${callCard(t,ev,savedHm,due)}
     ${recCard(t)}
+    ${cfmCard(t)}
     ${ROOT==='team5'?cqCard(t):''}
     ${mvpCard(t)}
     ${weekCard(t)}
@@ -1935,7 +1973,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   newsBind();newsLoad();
   {const hl=v.querySelector('.hm-late');if(hl)hl.addEventListener('click',()=>{try{csView='period'}catch(_){}},true)}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
-  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);recSync();
+  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);cfmBind(v);recSync();
 };
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
 
@@ -2714,6 +2752,10 @@ function jlLive(e){const no=String(e.inq||'');if(!no||window.KGW.ready)return;co
   ref.on('value',cb)}
 // 상담 전 준비 카드: 학생 정보 · 남은 시간 · 가망 · 컨택 결과 · 같은 번호 지난 일정 · 인트라넷 상담일지
 const PREP_T={'상담':1,'재상담':1,'추가':1,'회수':1};
+// 상담 준비: 같은 과목으로 팀이 최근 등록시킨 상담 3건 (누가 · 금액 · 견적 · 상황/전략)
+function prepWin(e,id){const sj=fcSubj(evSubj(e)||e.memo||'');if(!sj)return '';const L=[];Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([i2,x])=>{const c=(x||{}).cs||{};if(x&&i2!==id&&(x.type==='상담'||x.type==='재상담')&&(c.result==='완납'||c.result==='COD')&&(c.report||c.detail)&&fcSubj(evSubj(x)||x.memo||'')===sj)L.push(x)}));
+  if(!L.length)return '';L.sort((a,b)=>a.date<b.date?1:-1);
+  return `<h3 class="prep-s">같은 과목(${esc(sj)}) 팀 등록 사례 ${Math.min(3,L.length)}건</h3><div class="prep-win">${L.slice(0,3).map(x=>{const c=x.cs||{};return `<div><b>${esc((S.members[x.owner]||{}).name||'')}</b> <span class="muted">${md(x.date)} · ${esc(c.result)}${c.amount?' '+fmtMan(Math.round(c.amount/10000))+'만':''}</span>${c.detail?`<p><small>견적</small> ${esc(String(c.detail).slice(0,80))}</p>`:''}${c.report?`<p><small>상황/전략</small> ${esc(String(c.report).replace(/\s+/g,' ').slice(0,220))}</p>`:''}</div>`}).join('')}</div>`}
 function openPrep(pid,id){const e=(S.cal[pid]||{})[id];if(!e)return;if(!PREP_T[e.type])return openEvent(id,null,pid);
   const who=(S.members[e.owner]||{}).name||'',t=todayStr(),ph=String(e.phone||'').replace(/\D/g,'');
   let left='';if(e.date===t&&e.time){const [h,m]=e.time.split(':').map(Number),n=new Date(),l=h*60+m-(n.getHours()*60+n.getMinutes());left=l>0?(l>=60?`${Math.floor(l/60)}시간 ${l%60}분 후`:`${l}분 후`):l>-90?'진행 중':''}
@@ -2725,6 +2767,7 @@ function openPrep(pid,id){const e=(S.cal[pid]||{})[id];if(!e)return;if(!PREP_T[e
       <div><small>메모</small>${esc(e.memo||'—')}</div><div><small>컨택 결과</small>${e.contact?esc([e.contact.result,e.contact.memo].filter(Boolean).join(' · ')):'—'}</div></div>
     ${dupPhone(e.phone,id).length?`<div class="dupw" style="margin:0 0 10px">${dupTxt(dupPhone(e.phone,id))}</div>`:''}
     ${hist.length?`<h3 class="prep-s">같은 번호 지난 일정 ${hist.length}건</h3><div class="prep-hist">${hist.slice(0,6).map(x=>`<div><span class="num muted">${md(x.date)}</span><b>${esc(x.type||'')}</b><span>${esc((S.members[x.owner]||{}).name||'')}</span><em>${esc(hs(x))}</em></div>`).join('')}</div>`:''}
+    ${(e.type==='상담'||e.type==='재상담')?prepWin(e,id):''}
     ${e.inq?`<h3 class="prep-s">인트라넷 상담일지</h3><div class="jlw" id="jlBox"></div>`:e.type==='회수'||e.type==='추가'?`<h3 class="prep-s">인트라넷 학사일지</h3><div class="jlw" id="sjBox"></div>`:''}
     <div class="row-actions"><button class="btn ghost" id="prFee">견적서</button><button class="btn ghost" id="prEdit">일정 열기</button><button class="btn" id="mCancel">닫기</button></div></div>`,'wide');
   $('mCancel').onclick=closeModal;$('prEdit').onclick=()=>openEvent(id,null,pid);$('prFee').onclick=()=>{closeModal();setTimeout(()=>{location.hash='fee'},50)};
@@ -5084,6 +5127,7 @@ function resText(c){if(!c.result)return '';if(c.result==='COD')return c.amount?`
 function repText(e,c){const dd=c.colDate?c.colDate.slice(5).replace('-','.'):'';
   return ['[상담 결과 보고]','','상담자 : '+((S.members[e.owner]||{}).name||''),'내담자 : '+(e.name||''),'DB종류 : '+(c.db||''),'결과 : '+resText(c),'견적 : '+(c.detail||''),'납부기한 : '+dd,'체크날짜 : '+dd,'','내용(상황/전략)',(c.report||'').trim()].join('\n').trim()}
 async function saveCs(pid,id,e,d){
+  if(d.visit==='방문'&&d.result==='미등록'&&!String(d.reason||'').trim())throw new Error('미등록 사유를 적어 주세요. (사후관리·등록률 분석에 씁니다)');
   const ct=normTime(d.colTime),rt=normTime(d.recTime);
   if(ct===null||rt===null)throw new Error('시간은 24시간 기준 14:00, 11:30처럼 넣어 주세요.');
   const needCol=d.visit==='취소'||((d.result==='COD'||d.result==='미등록')&&d.visit==='방문');
