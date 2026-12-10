@@ -8,5 +8,6 @@ window.addEventListener('message', async e => {
   if (d.t === 'kgwx-hello') { const s = await send({ t: 'status' }); window.postMessage({ t: 'kgwx-status', ok: s.ok, user: s.user, store: s.store, at: s.at }, location.origin); return; }
   if (d.t === 'kgwx-kd') { const r = await send({ t: 'kd-push', name: d.name, day: d.day, urls: d.urls }); window.postMessage(Object.assign({ t: 'kgwx-kd-res', id: d.id }, r), location.origin); return; }   // 바이럴 → 업무도우미
   if (d.t === 'kgwx-rec') { const r = await send({ t: 'rec', q: d.q }); window.postMessage({ t: 'kgwx-rec-res', id: d.id, status: r.status, body: r.body, err: r.err }, location.origin); return; }   // 2.5 녹취 통화이력
+  if (d.t === 'kgwx-gw') { const r = await send({ t: 'gwchat', room: d.room, q: d.q }); window.postMessage({ t: 'kgwx-gw-res', id: d.id, status: r.status, body: r.body, err: r.err }, location.origin); return; }   // 2.6 다우메신저 개인폰통화량
   if (d.t === 'kgwx-req') { const r = await send({ t: 'req', url: d.url, opt: d.opt }); window.postMessage({ t: 'kgwx-res', id: d.id, status: r.status, body: r.body, err: r.err }, location.origin); }
 });

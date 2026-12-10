@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "5팀 영업관리 인트라넷 자동 연결",
-  "version": "2.5",
+  "version": "2.6",
   "description": "5팀 영업관리 사이트가 인트라넷(kegone) 창을 띄우지 않고 자료를 가져오고, 바이럴 보고를 업무도우미(마케팅 활동)에 자동으로 올립니다. 회사 PC에서 인트라넷·업무도우미에 한 번 로그인해 두면 됩니다. 팀장 PC에서는 녹취 사이트 통화이력으로 팀원 오늘 통화(발신·연결·통화시간)를 집계합니다.",
   "permissions": [
     "storage",
@@ -10,7 +10,8 @@
   "host_permissions": [
     "https://kegone.koreagroupware.com/*",
     "https://work.koreaedugroup.com/*",
-    "http://218.54.139.200:8080/*"
+    "http://218.54.139.200:8080/*",
+    "https://gw.koreaedugroup.com/*"
   ],
   "background": {
     "service_worker": "bg.js"

@@ -772,7 +772,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 .mm-tx{flex:1;border:0;outline:none;resize:none;padding:18px;font:inherit;font-size:15.5px;line-height:1.75;min-height:60vh}
 @media(max-width:760px){.mm{grid-template-columns:1fr;min-height:0}.mm-l.hidden{display:none}.mm-tx{min-height:calc(100vh - 230px)}}
 
-.tcl h3{margin:0 0 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.rc-r{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:4px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.rc-r>*{min-width:0}.rc-h{font-size:12px;color:var(--sub2);font-weight:700;padding-top:0}.rc-r small{color:var(--sub);font-size:12px}.rc-st.ok,.rc-st.ex{color:var(--green)}.rc-st.no{color:var(--red)}.tcl .rc-r>.rc-q{grid-column:1/-1;font-size:12px;color:var(--sub);white-space:normal!important;overflow-wrap:anywhere}
+.tcl h3{margin:0 0 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.rc-r{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:4px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.rc-r>*{min-width:0}.rc-h{font-size:12px;color:var(--sub2);font-weight:700;padding-top:0}.rc-r small{color:var(--sub);font-size:12px}.rc-p{font-style:normal;color:var(--green);font-weight:700;font-size:12px}.rc-st.ok,.rc-st.ex{color:var(--green)}.rc-st.no{color:var(--red)}.tcl .rc-r>.rc-q{grid-column:1/-1;font-size:12px;color:var(--sub);white-space:normal!important;overflow-wrap:anywhere}
 @media(max-width:760px){.rc-h{display:none}.rc-r{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-r>b{grid-column:1/-1}.rc-r>span[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub)}.rc-r>.rc-s{grid-column:1/-1}}
 </style>
 </head>
@@ -1692,10 +1692,23 @@ async function recDay(uid,d){let all=[];for(let pg=0;pg<20;pg++){
     const L=recParse(r.body);all=all.concat(L);if(L.length<50)break;await new Promise(z=>setTimeout(z,400))}
   const out=all.filter(r=>r[7]==='발신'),ok=out.filter(r=>(+r[10]||0)>0);
   return {out:out.length,ok:ok.length,okN:new Set(ok.map(r=>r[2])).size,ok30:ok.filter(r=>+r[10]>=30).length,inOk:all.filter(r=>r[7]==='수신'&&(+r[10]||0)>0).length,sec:all.reduce((a,r)=>a+(+r[10]||0),0),at:Date.now()}}
+const GW_ROOM=1699,GW_USER=2736;   // 다우메신저 '개인폰통화량' 방 번호 · 조회에 쓰는 팀장 사용자 번호
+let GWP={},GWSEQ=0,GW_ERR='';
+window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};if(d.t!=='kgwx-gw-res')return;const p=GWP[d.id];if(p){delete GWP[d.id];p(d)}});
+const gwExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.6')};
+function gwGet(q){return new Promise(res=>{const id=++GWSEQ;GWP[id]=res;window.postMessage({t:'kgwx-gw',id,room:GW_ROOM,q},location.origin);setTimeout(()=>{if(GWP[id]){delete GWP[id];res({status:0,err:'응답 없음'})}},30000)})}
+// 개인폰통화량 방: "12.10 / 학생 / 멘토 / 번호 / 총 13분" 글을 멘토별로 합침 (멘토 칸이 없으면 올린 사람)
+async function gwDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=encodeURIComponent(d+'T23:59:59.000+09:00');let all=[];
+  for(let pg=0;pg<15;pg++){const r=await gwGet(`offset=20&page=${pg}&userSeq=${GW_USER}&fromDate=${fd}&toDate=${td}&roomType=room`);if(r.status!==200)throw new Error(r.err||('응답 '+r.status));
+    let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
+  const by={};all.forEach(m=>{const t=String(m.message||''),mm=t.match(/총\s*(\d+)\s*분/);if(!mm||String(m.createdAt||'').slice(0,10)!==d)return;
+    const ln=t.split('\n').map(x=>x.trim()).find(x=>x.split('/').length>=3),who=ln?ln.split('/')[1].trim():String(m.sendUserName||'').trim();
+    const x=by[who]=by[who]||{min:0,n:0};x.min+=+mm[1];x.n++});return by}
 async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk())return;const h=new Date().getHours();if(!force&&(h<8||h>=22))return;if(!force&&Date.now()-REC_LAST<10*60000)return;
   REC_ING=true;REC_LAST=Date.now();const t=todayStr();
   try{for(const [id,m] of membersOn(t)){const uid=REC_USER[m.name];if(!uid)continue;const x=await recDay(uid,t);await R(`daily/${t}/${id}/rec`).set(x);S.daily[t]=S.daily[t]||{};S.daily[t][id]=Object.assign({},S.daily[t][id],{rec:x})}REC_ERR=''}
-  catch(e){REC_ERR=e.message==='login'?'login':e.message}finally{REC_ING=false}if(curPage==='home')rerender()}
+  catch(e){REC_ERR=e.message==='login'?'login':e.message}
+  if(gwExtOk())try{const by=await gwDay(t);for(const [id,m] of membersOn(t)){if(!REC_USER[m.name])continue;const y=by[m.name]||{min:0,n:0},x={min:y.min,n:y.n,at:Date.now()};await R(`daily/${t}/${id}/recP`).set(x);S.daily[t]=S.daily[t]||{};S.daily[t][id]=Object.assign({},S.daily[t][id],{recP:x})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}finally{REC_ING=false}if(curPage==='home')rerender()}
 setInterval(()=>recSync(),60000);setTimeout(()=>recSync(),8000);
 const recDur=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${s%60}초`:`${s}초`};
 // 게임강남 업무량 규정: 통화량(분) 기준 · 차감(면접·교육·상담 건당 10분, 통화연결 15건당 10분) · 업무량 제외(상담·면접 건수)
@@ -1709,18 +1722,19 @@ function recRule(id,m,t,okN,min){const we=[0,6].includes(dowOf(t)),lead=/팀장|
   const need=Math.max(base[1],base[0]-ded),used=base[0]-need,st=exempt?'ex':min>=need?'ok':'no';   // 차감은 최소 통화량 밑으로는 안 내려감 (팀장 20/20 · 초경력 30/30은 차감 없음)
   return {we,lv,base,ded,used,dd,need,st,exempt,cons,itv}}
 function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.length)return '';const D=(S.daily||{})[t]||{};let last=0;
-  const rows=L.map(([id,m])=>{const r=(D[id]||{}).rec||null;if(r&&r.at>last)last=r.at;const ok=r?r.ok:0,sec=r?r.sec:0;
+  const rows=L.map(([id,m])=>{const r=(D[id]||{}).rec||null,pp=(D[id]||{}).recP||null;if(r&&r.at>last)last=r.at;const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0);
     const q=recRule(id,m,t,ok,sec/60),mm=sec/60,lab=q.st==='ex'?`업무량 제외 (${q.cons>=2?'상담 '+q.cons+'건':'면접 '+q.itv+'건'})`:q.st==='ok'?'통화량 달성':`미달 · ${Math.ceil(q.need-mm)}분 더`;
-    return `<div class="rc-r"><b>${esc(m.name)}</b><span data-l="발신">${r?r.out:'—'}</span><span data-l="연결">${r?`<b>${r.ok}</b>`:'—'}${r&&r.okN!==r.ok?` <small>(${r.okN}명)</small>`:''}</span>
-      <span data-l="통화시간"><b>${r?recDur(r.sec):'—'}</b></span><span data-l="오늘 기준" class="rc-s"><b class="rc-st ${q.st}">${lab}</b> <small>${q.need}분</small></span>
+    return `<div class="rc-r"><b>${esc(m.name)}</b><span data-l="발신">${r?r.out:'—'}</span><span data-l="연결">${r?`<b>${r.ok}</b>`:'—'}${pp&&pp.n?` <em class="rc-p">+개인폰 ${pp.n}</em>`:''}</span>
+      <span data-l="통화시간"><b>${r||pp?recDur(sec):'—'}</b>${pp&&pp.min?` <small>(녹취 ${recDur(r?r.sec:0)} + 개인폰 ${pp.min}분)</small>`:''}</span><span data-l="오늘 기준" class="rc-s"><b class="rc-st ${q.st}">${lab}</b> <small>${q.need}분</small></span>
       <span class="rc-q">${q.lv} ${q.we?'주말':'평일'} 일일 ${q.base[0]}분 · 최소 ${q.base[1]}분${q.ded?` · 차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} ${q.ded}분${q.used<q.ded?` 중 ${q.used}분만 인정`:''}`:''} → 오늘 기준 ${q.need}분</span></div>`}).join('');
-  const st=REC_ERR==='login'?'<span class="red">녹취 사이트 로그인이 풀려 있습니다 (팀장 PC에서 다시 로그인)</span>':REC_ERR?`<span class="red">녹취 확인 실패: ${esc(REC_ERR)}</span>`:last?`${new Date(last).toTimeString().slice(0,5)} 녹취 기준 · 10분마다 갱신`:'팀장 회사 PC(확장 2.5)가 켜져 있으면 10분마다 갱신';
-  return `<div class="card tcl"><h3>오늘 통화량 <span class="muted">${st}</span>${amAdmin()&&recExtOk()?` <button class="btn ghost sm" id="recNow" style="margin-left:6px">지금 갱신</button>`:''}</h3>
+  const st=REC_ERR==='login'?'<span class="red">녹취 사이트 로그인이 풀려 있습니다 (팀장 PC에서 다시 로그인)</span>':REC_ERR?`<span class="red">녹취 확인 실패: ${esc(REC_ERR)}</span>`:last?`${new Date(last).toTimeString().slice(0,5)} 녹취 기준 · 10분마다 갱신`:'팀장 회사 PC(확장 2.6)가 켜져 있으면 10분마다 갱신';
+  const gst=GW_ERR==='gwlogin'?' · <span class="red">그룹웨어(다우) 로그인이 풀려 개인폰 미반영 — 팀장 PC에서 gw.koreaedugroup.com 로그인</span>':GW_ERR?` · <span class="red">개인폰 확인 실패: ${esc(GW_ERR)}</span>`:'';
+  return `<div class="card tcl"><h3>오늘 통화량 <span class="muted">${st}${gst}</span>${amAdmin()&&recExtOk()?` <button class="btn ghost sm" id="recNow" style="margin-left:6px">지금 갱신</button>`:''}</h3>
     <div class="rc-r rc-h"><span>이름</span><span>발신</span><span>연결</span><span>통화시간</span><span>오늘 기준</span></div>${rows}
-    <div class="muted" style="font-size:12px;margin-top:8px">녹취 통화이력(내선) 기준 · 연결 = 발신 중 실제 통화된 건(실통화 1초 이상), 괄호는 서로 다른 번호 수 · 통화시간 = 수신 포함 실통화 합 · 개인휴대폰 통화는 다우메신저로 체크 · 차감은 최소 통화량 밑으로 안 내려감 · 차감·제외는 매출 리스트에 방문으로 넣은 상담, 캘린더의 면접·교육 기준 (당일 퇴근 전 증빙돼야 인정, 비대면상담은 상담 아님) · 경력은 평일 블로그 1건 필수</div></div>`}
+    <div class="muted" style="font-size:12px;margin-top:8px">녹취 통화이력(내선) 기준 · 연결 = 발신 중 실제 통화된 건(실통화 1초 이상), 괄호는 서로 다른 번호 수 · 통화시간 = 수신 포함 실통화 합 + 다우메신저 '개인폰통화량' 방에 올린 '총 ○분'(멘토 이름 기준, 1건 = 연결 1) · 차감은 최소 통화량 밑으로 안 내려감 · 차감·제외는 매출 리스트에 방문으로 넣은 상담, 캘린더의 면접·교육 기준 (당일 퇴근 전 증빙돼야 인정, 비대면상담은 상담 아님) · 경력은 평일 블로그 1건 필수</div></div>`}
 // 퇴근보고용 한 줄: "발신 12 · 연결 5 · 통화 34분 → 기준 30분 달성"
-function recRepLine(id,d){const m=S.members[id]||{},r=((((S.daily||{})[d]||{})[id]||{}).rec)||null;if(!REC_USER[m.name])return null;if(!r)return '녹취 기록 없음';
-  const q=recRule(id,m,d,r.ok,r.sec/60),mm=r.sec/60;return `발신 ${r.out} · 연결 ${r.ok} · 통화 ${recDur(r.sec)} → 기준 ${q.need}분 ${q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-mm)}분 부족)`}${d===todayStr()?` · ${new Date(r.at).toTimeString().slice(0,5)} 기준`:''}`}
+function recRepLine(id,d){const m=S.members[id]||{},X=(((S.daily||{})[d]||{})[id]||{}),r=X.rec||null,pp=X.recP||null;if(!REC_USER[m.name])return null;if(!r&&!pp)return '녹취 기록 없음';
+  const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(id,m,d,ok,sec/60),mm=sec/60;return `발신 ${r?r.out:0} · 연결 ${ok} · 통화 ${recDur(sec)}${pp&&pp.min?` (개인폰 ${pp.n}건 ${pp.min}분 포함)`:''} → 기준 ${q.need}분 ${q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-mm)}분 부족)`}${d===todayStr()&&r?` · ${new Date(r.at).toTimeString().slice(0,5)} 기준`:''}`}
 function recBind(v){const b=v.querySelector('#recNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='갱신 중…';await recSync(true);if(REC_ERR)toast(REC_ERR==='login'?'녹취 사이트에 로그인해 주세요.':'녹취 확인 실패: '+REC_ERR)}}
 function mvpCard(t){const M=mvpOf(t);if(!M.m&&!M.c)return '';
   return `<div class="mvp"><div class="mvp-c">🏆</div><div class="mvp-b"><small>지난주 MVP · ${md(M.W.mon)}~${md(M.W.sun)}</small>
@@ -4557,7 +4571,7 @@ if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)
 const EXT_BASE='2.4';
 const verLow=(v,l)=>{ const a=String(v||'0').split('.').map(Number), b=l.split('.').map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)<(b[i]||0); } return false; };
 function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgwExt) return;   // 확장이 없는 PC는 안내 안 함
-  const EXT_LATEST=amAdmin()?'2.5':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
+  const EXT_LATEST=amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
   const v=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1':'1.1'), vLab=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1 이하':'1.x'); if(!verLow(v,EXT_LATEST)) return;
   const k='kgwExtSkip_'+EXT_LATEST; try{ if(localStorage.getItem(k)===todayStr()) return; }catch(e){}
   if(!$('modal').classList.contains('hidden')) return setTimeout(extUpdateCheck,5000);

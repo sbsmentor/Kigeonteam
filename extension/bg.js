@@ -40,7 +40,7 @@ async function call(m, st) {
   return { status: r.status, body: await r.text() };
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
-  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec')) return false;   // 업무도우미·녹취 요청은 따로 처리
+  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec' || m.t === 'gwchat')) return false;   // 업무도우미·녹취 요청은 따로 처리
   (async () => {
     let st = await chrome.storage.local.get(['token', 'user', 'store', 'at']);
     if (!st.token) { await refreshToken(); st = await chrome.storage.local.get(['token', 'user', 'store', 'at']); }
@@ -128,6 +128,18 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   (async () => {
     if (!/^[\w%=&.\-+:]*$/.test(m.q || '')) { reply({ status: 0, err: '허용되지 않은 조회' }); return; }
     try { const r = await fetch(REC + '/admin/record/record/record?' + m.q, { credentials: 'include' }); reply({ status: r.status, body: await r.text() }); }
+    catch (e) { reply({ status: 0, err: String(e) }); }
+  })();
+  return true;
+});
+
+// ══ 다우메신저(그룹웨어 gw.koreaedugroup.com) '개인폰통화량' 방 글 읽기 — 2.6 · 대화 검색(조회)만 · 그룹웨어에 로그인돼 있는 PC에서만 됨 ══
+const GW = 'https://gw.koreaedugroup.com';
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (!m || m.t !== 'gwchat') return false;
+  (async () => {
+    if (!/^\d+$/.test(String(m.room || '')) || !/^[\w%=&.\-+:]*$/.test(m.q || '')) { reply({ status: 0, err: '허용되지 않은 조회' }); return; }
+    try { const r = await fetch(GW + '/api/chat/' + m.room + '/search?' + m.q, { credentials: 'include', headers: { Accept: 'application/json' } }); reply({ status: r.status, body: await r.text() }); }
     catch (e) { reply({ status: 0, err: String(e) }); }
   })();
   return true;
