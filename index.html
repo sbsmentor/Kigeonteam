@@ -1704,7 +1704,9 @@ async function gwDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=
     let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
   const by={};all.forEach(m=>{const t=String(m.message||''),mm=t.match(/총\s*(\d+)\s*분/);if(!mm||String(m.createdAt||'').slice(0,10)!==d)return;
     const ln=t.split('\n').map(x=>x.trim()).find(x=>x.split('/').length>=3),who=ln?ln.split('/')[1].trim():String(m.sendUserName||'').trim();
-    const x=by[who]=by[who]||{min:0,n:0};x.min+=+mm[1];x.n++});return by}
+    const x=by[who]=by[who]||{min:0,n:0,N:{}};x.min+=+mm[1];x.n++;
+    // 번호별 (전화 순서용): [건수, 연결, 마지막 시각, 통화초]
+    const pm=t.replace(/[^\d\n/]/g,'').match(/01\d{8,9}/);if(pm){const tm=String(m.createdAt||'').slice(11,16),y=x.N[pm[0]]=x.N[pm[0]]||[0,1,'',0];y[0]++;y[3]=Math.max(y[3],(+mm[1])*60);if(tm>y[2])y[2]=tm}});return by}
 // DB생성 방: "DB생성 / 이민희 > 박연우 / 학생 과목 번호" — 오른쪽(생성한 사람)만 셈
 const GW_GEN=1683;
 async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=encodeURIComponent(d+'T23:59:59.000+09:00');let all=[];
@@ -1714,7 +1716,7 @@ async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),
     const b=t[i].split('>')[1].trim(),x=by[b]=by[b]||{n:0,L:[]};x.n++;x.L.push(((t[0]!==t[i]?t[0]+' ':'')+(t[i+1]||'')).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3').slice(0,60))});return by}
 async function recSyncDay(d){const ms=membersOn(d).filter(([,m])=>REC_USER[m.name]),put=(id,k,x)=>{S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
   try{for(const [id,m] of ms){const x=await recDay(REC_USER[m.name],d),N=x.N;delete x.N;await put(id,'rec',x);await put(id,'recN',Object.keys(N).length?N:null)}REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
-  if(gwExtOk())try{const by=await gwDay(d),gb=await gwGenDay(d),now=Date.now();for(const [id,m] of ms){const y=by[m.name]||{min:0,n:0},g=gb[m.name]||{n:0,L:[]};await put(id,'recP',{min:y.min,n:y.n,at:now});await put(id,'genA',{n:g.n,L:g.L,at:now})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}}
+  if(gwExtOk())try{const by=await gwDay(d),gb=await gwGenDay(d),now=Date.now();for(const [id,m] of ms){const y=by[m.name]||{min:0,n:0,N:{}},g=gb[m.name]||{n:0,L:[]};await put(id,'recP',{min:y.min,n:y.n,at:now});await put(id,'recPN',Object.keys(y.N||{}).length?y.N:null);await put(id,'genA',{n:g.n,L:g.L,at:now})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}}
 async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk())return;const nw=new Date(),h=nw.getHours();if(!force&&(h<8||h>22||(h===22&&nw.getMinutes()>=30)))return;   // 퇴근(21:59) 뒤 통화까지 잡히게 22:30까지if(!force&&Date.now()-REC_LAST<10*60000)return;
   REC_ING=true;REC_LAST=Date.now();const t=todayStr();
   try{await recSyncDay(t);
@@ -1797,12 +1799,12 @@ setInterval(phSync,15*60000);setTimeout(phSync,25000);
 // ══ 오늘 전화 순서 (팀원이 거는 목록) ══ ① 3분+ 통화했는데 상담 안 잡힘 ② 방문·미등록 ③ 노쇼·취소 ④ 안 받은 번호(3번 미만)
 function cqList(t,id){const a=addD(t,-30),DD=ddRange(a,t);if(!DD)return null;const nz=v=>String(v||'').replace(/\D/g,'');
   const ev={};Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.phone){const p=nz(e.phone);(ev[p]=ev[p]||[]).push(e)}}));
-  const H={};for(let d=a;d<=t;d=addD(d,1)){const N=(((DD[d]||{})[id]||{}).recN)||(d===t?((((S.daily||{})[t]||{})[id]||{}).recN):null)||{};
-    Object.entries(N).forEach(([ph,x])=>{const h=H[ph]=H[ph]||{n:0,ok:0,max:0,last:'',today:0};h.n+=x[0];if(x[1])h.ok=1;if((+x[3]||0)>h.max){h.max=+x[3]||0;h.maxD=d}const l=d+' '+x[2];if(l>h.last)h.last=l;if(d===t)h.today=1})}
+  const H={};for(let d=a;d<=t;d=addD(d,1)){const X=(DD[d]||{})[id]||{},T=d===t?((((S.daily||{})[t]||{})[id])||{}):{},N=X.recN||T.recN||{},PN=X.recPN||T.recPN||{};
+    [[N,'내선'],[PN,'개인']].forEach(([NN,src])=>Object.entries(NN).forEach(([ph,x])=>{const h=H[ph]=H[ph]||{n:0,ok:0,max:0,last:'',today:0};if(src==='내선')h.n+=x[0];if(x[1])h.ok=1;if((+x[3]||0)>h.max){h.max=+x[3]||0;h.maxD=d;h.maxS=src}const l=d+' '+x[2];if(l>h.last)h.last=l;if(d===t)h.today=1}))}
   const out=[],seen=new Set(),skip=FU_SKIP||{};
   phnLoad();const PN=PHN||{};
   Object.entries(H).forEach(([ph,h])=>{if(skip['p'+ph])return;const pn=PN[ph];if(pn&&PH_SKIP.test(pn.res||''))return;const E=ev[ph]||[],nm0=E[0],nm=pn?{name:pn.n,memo:pn.s}:nm0,booked=E.some(e=>(e.type==='상담'||e.type==='재상담'||e.type==='추가')&&e.date>=h.last.slice(0,10));if(booked)return;
-    if(h.max>=180){out.push({g:1,k:'p'+ph,ph,nm:nm&&nm.name,memo:nm&&nm.memo,res:pn&&pn.res,h,why:`${h.maxD?md(h.maxD)+'('+DOWK[dowOf(h.maxD)]+') ':''}${Math.floor(h.max/60)}분 통화 · 상담 안 잡힘`,sc:h.max});seen.add(ph)}
+    if(h.max>=180){out.push({g:1,k:'p'+ph,ph,nm:nm&&nm.name,memo:nm&&nm.memo,res:pn&&pn.res,h,why:`${h.maxD?md(h.maxD)+'('+DOWK[dowOf(h.maxD)]+') ':''}${h.maxS||''} ${Math.floor(h.max/60)}분 통화 · 상담 안 잡힘`,sc:h.max});seen.add(ph)}
     else if(!h.ok&&h.n<3&&h.last.slice(0,10)>=addD(t,-6)){out.push({g:4,k:'p'+ph,ph,nm:nm&&nm.name,memo:nm&&nm.memo,res:pn&&pn.res,h,why:`${h.n}번 안 받음`,sc:0});seen.add(ph)}});
   fuList(t).filter(x=>x.e.owner===id&&!skip[x.id]).forEach(x=>{const ph=nz(x.e.phone);if(ph&&seen.has(ph))return;out.push({g:x.why==='방문 · 미등록'?2:3,k:x.id,ph,nm:x.e.name,memo:x.e.memo,ev:x,why:x.why+' · '+md(x.e.date),sc:0})});
   const h=new Date().getHours(),late=h>=14&&h<15||h>=18;   // 잘 받는 시간(14시·18시대)엔 안 받은 번호를 위로
