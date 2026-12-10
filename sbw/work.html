@@ -2669,7 +2669,7 @@ document.querySelector('.tb[data-tab=pgMv]').addEventListener('click',()=>{ mvIn
    인트라넷 '과목/시간 배정' 화면과 같은 요청 (2026-11-23 확인):
    POST b01/b010203/class-assignments/general {siteCode,placeNo,studentNo,classEnrollmentNo,classTimeNo,assignmentStatus:'30',remark,startDate,subjectName,classroomName,subjectType:10}
    겹침·정원초과 확인이 필요하면 서버가 거절 → time_overlap_confirmed_yn / over_capacity_confirmed_yn = 'Y' 로 다시 보냄 */
-let AS=[], AS_F='', AS_NP=false, ASGOING=false;
+let AS=[], AS_F='', AS_NP=false, ASGOING=false, ASC=null;   // ASC: 학생별 조회 저장본 (수강권 상태가 같으면 다시 안 찾음)
 const asQ=o=>new URLSearchParams(o).toString();
 const asTermOf=d=>TERMS.findIndex(t=>t[1]<=d&&d<=t[2]);
 const asTermAfter=d=>TERMS.findIndex(t=>t[1]>d);
@@ -2686,12 +2686,16 @@ async function asLoad(){ const me=ME(); if(!me.no){ $('asSt').textContent='로�
   const fI=+$('asF').value, tI=+$('asT').value; const b=$('asLoad'); b.disabled=true; GAP=180;   // 배정 조회만 빠르게 (조회 전용) $('asGo').disabled=true; STOP=false; STOP_WHY=''; AS=[];
   const st=t=>$('asSt').textContent=t;
   try{
+    if(!ASC){ try{ const c=KWIN.snapLoad&&await KWIN.snapLoad('asCacheS'); ASC=(c&&c.data)||{}; }catch(_){ ASC={}; } }
     st('내 담당 미배정 학생 불러오는 중…');
     const SL=[]; for(let page=1;page<=10;page++){ const d=await get('b01/b010201/students?'+asQ({siteCode:'02',placeNo:6,mentorNo:me.no,assignmentStatus:'UN',searchType:'studentName',searchString:'',dateFrom:'2015-01-01',dateTo:ymd(new Date()),dateBasis:'',page,length:500})); const L=(d&&d.list)||[]; SL.push(...L); if(L.length<500) break; }
     let k=0;
     for(const s of SL){ k++; st(`학생별 수강권 확인 중… ${k}/${SL.length}명 (찾은 것 ${AS.filter(r=>!r.np).length}건 · 찾는 대로 아래에 바로 나옵니다)`); if(k%3===0) asDraw();
       let E; try{ E=await get('b01/b010201/class-enrollments?'+asQ({siteCode:'02',placeNo:6,studentNo:s.student_no,dateFrom:'2015-01-01',dateTo:'2030-12-31'})); }catch(e){ if(STOP) throw e; continue; }
       E=(Array.isArray(E)?E:[]).filter(e=>String(e.subject_type)==='10');
+      const sig=fI+'|'+tI+'|'+E.map(e=>e.class_enrollment_no+':'+e.assignment_status+':'+(e.enrollment_status_name||'')).join(','), C0=ASC[s.student_no];
+      if(C0&&C0.sig===sig&&Date.now()-C0.at<3*864e5){ AS.push(...C0.rows.map(r=>({...r,s}))); continue; }   // 바뀐 게 없으면 저장본 그대로 (3일까지)
+      const n0=AS.length;
       const G={}; E.forEach((e,i)=>{ const g=e.course_no+'|'+asBase(e.subject_name); (G[g]=G[g]||[]).push({...e,_i:i}); });
       for(const g of Object.values(G)){
         const un=g.filter(e=>e.assignment_status!=='30'&&/대기/.test(e.enrollment_status_name||'')); if(!un.length) continue;
@@ -2735,11 +2739,35 @@ async function asLoad(){ const me=ME(); if(!me.no){ $('asSt').textContent='로�
           if(!ref){ stop=true; break; }
           PE[slot]=(best||ref).end_date||''; }
       }
+      ASC[s.student_no]={sig,at:Date.now(),rows:AS.slice(n0).map(r=>{const o={...r}; delete o.s; return o;})};
     }
+    { const keep=new Set(SL.map(x=>String(x.student_no))); Object.keys(ASC).forEach(k=>{ if(!keep.has(k)) delete ASC[k]; }); }
     AS.sort((x,y)=>(x.np?2:x.auto?0:1)-(y.np?2:y.auto?0:1));
     st(`미배정 학생 ${SL.length}명 · 배정할 수강권 ${AS.filter(r=>!r.np).length}건 (자동 선택 ${AS.filter(r=>r.auto).length}건) · 이전 수업 없는 첫 수강권 ${AS.filter(r=>r.np).length}건은 [첫 수강권도 보기]`);
   }catch(e){ st('조회 실패: '+e.message); }
-  finally{ GAP=450; b.disabled=false; asDraw(); } }
+  finally{ GAP=450; b.disabled=false; asDraw(); asPersist(); } }
+const asKey=r=>r.s.student_no+'_'+r.e.class_enrollment_no;
+function asPersist(){ try{ if(!KWIN.snapSave||!ASC) return; Object.values(ASC).forEach(c=>c.rows.forEach(o=>{ const r=AS.find(x=>x.e.class_enrollment_no===o.e.class_enrollment_no); if(r){ o.ok=r.ok; o.okLbl=r.okLbl; o.pick=r.pick; } }));
+  KWIN.snapSave('asCacheS',ASC);
+  KWIN.snapSave('asHome',{rows:AS.filter(r=>!r.np).map(r=>{ const c=r.cands.find(x=>String(x.class_time_no)===r.pick); return {k:asKey(r),name:r.name,subj:r.subj,mon:r.mon,pick:r.pick,lbl:c?asLbl(c):'',start:c?c.start_date:'',ok:!!r.ok}; })}); }catch(_){} }
+// 배정 탭을 열면 마지막 조회 저장본을 바로 보여 줌
+async function asShowSaved(){ if(AS.length||$('asLoad').disabled||!KWIN.snapLoad) return; try{ const c=await KWIN.snapLoad('asCacheS'); if(!c||!c.data) return; ASC=c.data; const pre=$('asF').value+'|'+$('asT').value+'|';
+  const by={}; Object.entries(ASC).forEach(([no,x])=>{ if(String(x.sig).startsWith(pre)) x.rows.forEach(r=>{ const s=r._s||{student_no:+no,student_name:r.name}; AS.push({...r,s}); }); });
+  if(!AS.length) return; AS.sort((x,y)=>(x.np?2:x.auto?0:1)-(y.np?2:y.auto?0:1)); const d=new Date(c.at);
+  $('asSt').textContent=`저장된 조회 (${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}) · 배정할 수강권 ${AS.filter(r=>!r.np).length}건 · [조회]를 누르면 바뀐 학생만 다시 확인합니다`; asDraw(); }catch(_){} }
+document.querySelector('.tb[data-tab=pgAs]').addEventListener('click',()=>setTimeout(asShowSaved,50));
+// 휴대폰 [배정] 요청 → 이 PC가 인트라넷에 저장
+let ASR_ON=false; const ASR_Q=[]; let ASR_BUSY=false;
+async function asrRun(){ if(ASR_BUSY) return; ASR_BUSY=true; try{ while(ASR_Q.length){ const [k,v]=ASR_Q.shift();
+    if(!(KWIN.asReqClaim&&await KWIN.asReqClaim(k))) continue;
+    if(!ASC){ try{ const c=await KWIN.snapLoad('asCacheS'); ASC=(c&&c.data)||{}; }catch(_){ ASC={}; } }
+    let r=AS.find(x=>asKey(x)===k); if(!r){ const [sno,eno]=k.split('_'); const c=ASC[sno]; const o=c&&c.rows.find(x=>String(x.e.class_enrollment_no)===eno); if(o){ r={...o,s:{student_no:+sno,student_name:o.name}}; AS.push(r); } }
+    if(!r){ await KWIN.asReqSet(k,{st:'err',msg:'저장본에서 찾지 못함 — PC 배정 탭에서 조회 후 다시',done:Date.now()}); continue; }
+    r.pick=String(v.pick||r.pick); STOP=false; await asSave(r);
+    await KWIN.asReqSet(k,{st:r.ok?'ok':'err',msg:r.ok?'':(r.err||'실패'),done:Date.now()}); asDraw(); asPersist(); } }
+  finally{ ASR_BUSY=false; } }
+setInterval(()=>{ if(ASR_ON||!KGW.ready||(KWIN.apiOffline&&KWIN.apiOffline())||matchMedia('(max-width:760px)').matches||!KWIN.asReqOn) return; ASR_ON=true;
+  KWIN.asReqOn((k,v)=>{ if(v&&v.st==='wait'){ ASR_Q.push([k,v]); asrRun(); } }); },10000);
 function asDraw(){ const L=AS.map((r,i)=>[r,i]).filter(([r])=>(AS_NP||!r.np)&&(AS_F==='auto'?r.auto:AS_F==='no'?!r.auto:true));
   $('asNp').style.background=AS_NP?'#e8f0fe':''; $('asNp').textContent=`첫 수강권도 보기 (${AS.filter(r=>r.np).length})`;
   $('asOnlyAuto').style.background=AS_F==='auto'?'#e8f0fe':''; $('asOnlyNo').style.background=AS_F==='no'?'#e8f0fe':'';
@@ -2763,6 +2791,31 @@ async function asSave(r,force){ const c=r.cands.find(x=>String(x.class_time_no)=
     if(/OVER_CAPACITY/.test(code)||/정원/.test(m)) { r.err='정원 초과: '+m; r.need={...(force||{}),over_capacity_confirmed_yn:'Y'}; }
     else if(/OVERLAP/.test(code)||/같은 시간/.test(m)) { r.err='시간 겹침: '+m; r.need={...(force||{}),time_overlap_confirmed_yn:'Y'}; }
     else r.err='실패: '+m; } }
+// ── 팀장 담당 수강생 배분: 연락할 때가 된 학생 중 (남은 과목 0) 또는 (입금내역 담당멘토에 이기건 없음) → 김기은·김동혁 반반 (하루 한 번, 팀장 PC) ──
+let ASG_RUN=false;
+async function asgBuild(force){ if(ASG_RUN||!KGW.ready||!(KWIN.asgCan&&KWIN.asgCan())||matchMedia('(max-width:760px)').matches) return; const today=ymd(new Date());
+  if(!force&&(P.localStorage.getItem('kn_asg_d')===today||new Date().getHours()<9)) return; ASG_RUN=true;
+  try{ const sn=await KWIN.snapLoad('stu_me'), L=(sn&&sn.data&&sn.data.list)||[]; if(!L.length) return; const H=hLoad(), now=Date.now(), dd=x=>x.last==null?null:Math.floor((now-x.last)/864e5);
+    const hid=x=>H.has(String(x.no))||x.status==='수료', due=x=>x.limit!=null&&x.checked&&!x.err&&(x.last==null||dd(x)>=x.limit);
+    const C=L.filter(x=>hid(x)?(x.last==null||dd(x)>=30):due(x));   // 종강: 마지막 학사일지 30일+ (생성 가능) · 그 외: 연락 주기 지남
+    let PC={}; try{ PC=JSON.parse(P.localStorage.getItem('kn_payreg')||'{}'); }catch(_){}
+    const out=[];
+    for(const x of C){ let why=hid(x)?'종강'+(x.status&&x.status!=='재학'?`(${x.status})`:''):`${x.status} · 남은 ${x.rem}과목`;
+      if(x.rem>0){ let c=PC[x.no];
+        if(!c||now-c.at>7*864e5){ try{ const base={studentNo:String(x.no),site:'02',placeNo:'6',isRegister:false,onlineApplicationNo:String(x.app||''),studentName:x.name,enrollment_no:1};
+            const r=lst(await post('sv/c01/c0102/searchStudent/list',base))[0]||{}; const pl=lst(await post('sv/c01/c0102/searchC010212PaymentGrid2Info/list',{...base,enrollment_no:r.enrollment_no||1}));
+            const who=[...new Set(pl.map(p=>dec(p.mentor_name||'')).filter(Boolean))]; c={at:now,mine:who.includes('이기건'),who:who.join(',')}; PC[x.no]=c; }catch(e){ continue; } }
+        if(c.mine) continue; why+=` · 등록 ${c.who||'-'}`; }
+      out.push({no:x.no,app:x.app||'',name:x.name,st:x.status||'',ph:x.phone||'',why:`${why} · 마지막 학사일지 ${x.last==null?'없음':dd(x)+'일 전'}`}); }
+    P.localStorage.setItem('kn_payreg',JSON.stringify(PC));
+    const M=KWIN.asgMembers(); if(!M.length) return; const old=await KWIN.asgGet(), prev={}; Object.entries((old&&old.m)||{}).forEach(([id,l])=>(l||[]).forEach(y=>prev[y.no]=id));
+    const res={}, cnt={}; M.forEach(([id])=>{res[id]=[];cnt[id]=0;}); out.sort((a,b)=>(+b.app||0)-(+a.app||0));
+    out.filter(y=>res[prev[y.no]]).forEach(y=>{ res[prev[y.no]].push(y); cnt[prev[y.no]]++; });
+    out.filter(y=>!res[prev[y.no]]).forEach(y=>{ const id=M.map(m=>m[0]).sort((a,b)=>cnt[a]-cnt[b])[0]; res[id].push(y); cnt[id]++; });
+    Object.values(res).forEach(l=>l.sort((a,b)=>(+b.app||0)-(+a.app||0)));
+    await KWIN.asgSave({at:now,by:'이기건',m:res}); P.localStorage.setItem('kn_asg_d',today); }
+  catch(_){} finally{ ASG_RUN=false; } }
+setInterval(()=>asgBuild(),10*60000); setTimeout(()=>asgBuild(),60000);
 $('asLoad').onclick=asLoad;
 $('asOnlyAuto').onclick=()=>{ AS_F=AS_F==='auto'?'':'auto'; asDraw(); };
 $('asOnlyNo').onclick=()=>{ AS_F=AS_F==='no'?'':'no'; asDraw(); };
