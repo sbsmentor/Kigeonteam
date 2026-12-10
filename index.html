@@ -1715,7 +1715,7 @@ async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),
 async function recSyncDay(d){const ms=membersOn(d).filter(([,m])=>REC_USER[m.name]),put=(id,k,x)=>{S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
   try{for(const [id,m] of ms){const x=await recDay(REC_USER[m.name],d),N=x.N;delete x.N;await put(id,'rec',x);await put(id,'recN',Object.keys(N).length?N:null)}REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
   if(gwExtOk())try{const by=await gwDay(d),gb=await gwGenDay(d),now=Date.now();for(const [id,m] of ms){const y=by[m.name]||{min:0,n:0},g=gb[m.name]||{n:0,L:[]};await put(id,'recP',{min:y.min,n:y.n,at:now});await put(id,'genA',{n:g.n,L:g.L,at:now})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}}
-async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk())return;const h=new Date().getHours();if(!force&&(h<8||h>=22))return;if(!force&&Date.now()-REC_LAST<10*60000)return;
+async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk())return;const nw=new Date(),h=nw.getHours();if(!force&&(h<8||h>22||(h===22&&nw.getMinutes()>=30)))return;   // 퇴근(21:59) 뒤 통화까지 잡히게 22:30까지if(!force&&Date.now()-REC_LAST<10*60000)return;
   REC_ING=true;REC_LAST=Date.now();const t=todayStr();
   try{await recSyncDay(t);
     // 어제 것은 하루 한 번 다시 (밤늦게 한 통화·글까지)
