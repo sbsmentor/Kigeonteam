@@ -2683,7 +2683,7 @@ async function asTimes(month,wk,subj){ const k=month+'|'+wk+'|'+subj; if(AS_CT[k
   const d=await get('b01/b010206/class-times?'+asQ({siteCode:'02',placeNo:6,weekendYn:wk,startDate:month,searchString:subj})); return AS_CT[k]=Array.isArray(d)?d:((d&&d.list)||[]); }
 const asLbl=c=>`${c.start_date.slice(5).replace('-','/')} ${dec(c.class_day_type_name||'')} ${c.start_time||''} · ${dec(c.classroom_name||'')} · ${dec(c.instructor_name||'')} · ${c.assign_cnt??'?'}/${c.general_time_capacity??c.capacity??'?'}명`;
 async function asLoad(){ const me=ME(); if(!me.no){ $('asSt').textContent='로그인 정보를 읽지 못했습니다.'; return; }
-  const fI=+$('asF').value, tI=+$('asT').value; const b=$('asLoad'); b.disabled=true; GAP=180;   // 배정 조회만 빠르게 (조회 전용) $('asGo').disabled=true; STOP=false; STOP_WHY=''; AS=[];
+  const fI=+$('asF').value, tI=+$('asT').value; const b=$('asLoad'); b.disabled=true; GAP=180; $('asGo').disabled=true; STOP=false; STOP_WHY=''; AS=[];   // 배정 조회만 빠르게 (조회 전용) · 다시 조회해도 목록이 두 번 쌓이지 않게 비움
   const st=t=>$('asSt').textContent=t;
   try{
     if(!ASC){ try{ const c=KWIN.snapLoad&&await KWIN.snapLoad('asCacheS'); ASC=(c&&c.data)||{}; }catch(_){ ASC={}; } }
