@@ -1706,7 +1706,7 @@ async function gwDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=
     const ln=t.split('\n').map(x=>x.trim()).find(x=>x.split('/').length>=3),who=ln?ln.split('/')[1].trim():String(m.sendUserName||'').trim();
     const x=by[who]=by[who]||{min:0,n:0,N:{}};x.min+=+mm[1];x.n++;
     // 번호별 (전화 순서용): [건수, 연결, 마지막 시각, 통화초]
-    const pm=t.replace(/[^\d\n/]/g,'').match(/01\d{8,9}/);if(pm){const tm=String(m.createdAt||'').slice(11,16),y=x.N[pm[0]]=x.N[pm[0]]||[0,1,'',0];y[0]++;y[3]=Math.max(y[3],(+mm[1])*60);if(tm>y[2])y[2]=tm}});return by}
+    const pm=t.replace(/[^\d\n/]/g,'').match(/01\d{8,9}/);if(pm){const tm=String(m.createdAt||'').slice(11,16),y=x.N[pm[0]]=x.N[pm[0]]||[0,1,'',0,''];y[0]++;y[3]=Math.max(y[3],(+mm[1])*60);if(tm>y[2])y[2]=tm;if(ln)y[4]=ln.split('/')[0].trim().slice(0,12)}});return by}
 // DB생성 방: "DB생성 / 이민희 > 박연우 / 학생 과목 번호" — 오른쪽(생성한 사람)만 셈
 const GW_GEN=1683;
 async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=encodeURIComponent(d+'T23:59:59.000+09:00');let all=[];
@@ -1758,7 +1758,7 @@ function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.
     </div>`}
 // 재통화 목록: 최근 7일 내선으로 걸었는데 한 번도 안 받은 번호 (3번 미만) · 이미 일정 잡힌 번호는 뺌
 function recallCard(t){const id=me,m=S.members[id]||{};if(!REC_USER[m.name])return '';const a=addD(t,-6),DD=ddRange(a,t);if(!DD)return '';
-  const H={};for(let d=a;d<=t;d=addD(d,1)){const N=(((DD[d]||{})[id]||{}).recN)||(d===t?((((S.daily||{})[t]||{})[id]||{}).recN):null)||{};Object.entries(N).forEach(([ph,x])=>{const h=H[ph]=H[ph]||{n:0,ok:0,last:''};h.n+=x[0];if(x[1])h.ok=1;const l=d+' '+x[2];if(l>h.last)h.last=l})}
+  const H={};for(let d=a;d<=t;d=addD(d,1)){const N=(((DD[d]||{})[id]||{}).recN)||(d===t?((((S.daily||{})[t]||{})[id]||{}).recN):null)||{};Object.entries(N).forEach(([ph,x])=>{if(FWD_PH.has(ph))return;const h=H[ph]=H[ph]||{n:0,ok:0,last:''};h.n+=x[0];if(x[1])h.ok=1;const l=d+' '+x[2];if(l>h.last)h.last=l})}
   const nz=v=>String(v||'').replace(/\D/g,''),known={};Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.phone)known[nz(e.phone)]=e}));
   const L=Object.entries(H).filter(([ph,h])=>!h.ok&&h.n<3&&!(known[ph]&&(known[ph].type==='상담'||known[ph].type==='재상담')&&known[ph].date>=h.last.slice(0,10))).sort((x,y)=>x[1].last<y[1].last?1:-1);if(!L.length)return '';
   const fp=ph=>ph.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
@@ -1797,10 +1797,15 @@ async function phSync(){if(PH_ING||ROOT!=='team5'||!amAdmin()||KGR()||!(window.K
   catch(e){}finally{PH_ING=false}}
 setInterval(phSync,15*60000);setTimeout(phSync,25000);
 // ══ 오늘 전화 순서 (팀원이 거는 목록) ══ ① 3분+ 통화했는데 상담 안 잡힘 ② 방문·미등록 ③ 노쇼·취소 ④ 안 받은 번호(3번 미만)
-function cqList(t,id){const a=addD(t,-30),DD=ddRange(a,t);if(!DD)return null;const nz=v=>String(v||'').replace(/\D/g,'');
+// 재학생(재학·신규·휴학) 번호·이름: 각자 수강생관리 저장본(snap/{팀원}/stu_me) → 전화 순서에서 뺌
+let STU=null;const FWD_PH=new Set(['01039697445']);   // 착신전환(포워딩)으로 잡히는 번호
+function stuLoad(){if(STU)return;STU={ph:new Set(),nm:new Set(),ing:1};const nz=v=>String(v||'').replace(/\D/g,'');
+  Promise.all(Object.keys(S.members||{}).map(id=>R(`snap/${id}/stu_me`).get().then(sn=>{const v=sn.val();if(!v)return;let L=[];try{L=JSON.parse(v.data).list||[]}catch(_){}
+    L.forEach(x=>{if(!['재학','신규','휴학'].includes(x.status))return;const p=nz(x.phone);if(p)STU.ph.add(p);if(x.name)STU.nm.add(String(x.name).replace(/\s+/g,''))})}).catch(()=>{}))).then(()=>{STU.ing=0;if(curPage==='home')route()})}
+function cqList(t,id){const a=addD(t,-30),DD=ddRange(a,t);if(!DD)return null;stuLoad();if(STU.ing)return null;const nz=v=>String(v||'').replace(/\D/g,'');
   const ev={};Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.phone){const p=nz(e.phone);(ev[p]=ev[p]||[]).push(e)}}));
   const H={};for(let d=a;d<=t;d=addD(d,1)){const X=(DD[d]||{})[id]||{},T=d===t?((((S.daily||{})[t]||{})[id])||{}):{},N=X.recN||T.recN||{},PN=X.recPN||T.recPN||{};
-    [[N,'내선'],[PN,'개인']].forEach(([NN,src])=>Object.entries(NN).forEach(([ph,x])=>{const h=H[ph]=H[ph]||{n:0,ok:0,max:0,last:'',today:0};if(src==='내선')h.n+=x[0];if(x[1])h.ok=1;if((+x[3]||0)>h.max){h.max=+x[3]||0;h.maxD=d;h.maxS=src}const l=d+' '+x[2];if(l>h.last)h.last=l;if(d===t)h.today=1}))}
+    [[N,'내선'],[PN,'개인']].forEach(([NN,src])=>Object.entries(NN).forEach(([ph,x])=>{if(FWD_PH.has(ph)||STU.ph.has(ph)||(x[4]&&STU.nm.has(String(x[4]).replace(/\s+/g,''))))return;const h=H[ph]=H[ph]||{n:0,ok:0,max:0,last:'',today:0};if(src==='내선')h.n+=x[0];if(x[1])h.ok=1;if((+x[3]||0)>h.max){h.max=+x[3]||0;h.maxD=d;h.maxS=src}const l=d+' '+x[2];if(l>h.last)h.last=l;if(d===t)h.today=1}))}
   const out=[],seen=new Set(),skip=FU_SKIP||{};
   phnLoad();const PN=PHN||{};
   Object.entries(H).forEach(([ph,h])=>{if(skip['p'+ph])return;const pn=PN[ph];if(pn&&PH_SKIP.test(pn.res||''))return;const E=ev[ph]||[],nm0=E[0],nm=pn?{name:pn.n,memo:pn.s}:nm0,booked=E.some(e=>(e.type==='상담'||e.type==='재상담'||e.type==='추가')&&e.date>=h.last.slice(0,10));if(booked)return;
