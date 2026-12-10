@@ -914,7 +914,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
 </div></div>
 <div class="page" id="pgMv" hidden>
 <div class="top tt-top mvtop">
-  <div class="mvroute"><div class="mvd"><label>넘길 날짜 <small>재컨텍 날짜</small></label><input type="date" id="mvFrom"></div>
+  <div class="mvroute"><div class="mvd" id="mvWhoW" hidden><label>누구 DB <small>팀장</small></label><select id="mvWho" class="psel"></select></div><div class="mvd"><label>넘길 날짜 <small>재컨텍 날짜</small></label><input type="date" id="mvFrom"></div>
     <div class="mvarr" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12h13m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="mvd to"><label>새 날짜 <small>주말 제외</small></label><input type="date" id="mvTo"></div></div>
   <div class="mvbtns"><button class="b sec" id="mvLoad">조회</button><button class="b" id="mvGo" disabled>일자변경</button></div>
@@ -2630,7 +2630,12 @@ const mvNext=d=>{ const x=new Date(d+'T00:00'); x.setDate(x.getDate()+1); return
 let MV=[];
 const MVDOW='일월화수목금토';
 const mvLab=d=>{ const x=new Date(d+'T00:00'); return `${x.getMonth()+1}.${x.getDate()} (${MVDOW[x.getDay()]})`; };
-function mvInit(){ if($('mvFrom').value) return; const t=ymd(new Date()); $('mvFrom').value=t; $('mvTo').value=mvNext(t); }
+// 팀장은 팀원 DB도 일자변경 (인트라넷에는 팀장 계정으로 '일자변경' 상담메모가 남음)
+const MV_LEAD={'이기건':['이기건','김기은','김동혁']};
+const mvWho=()=>{ const me=ME(), L=MV_LEAD[me.name]; return L&&$('mvWho').value?$('mvWho').value:me.name; };
+function mvWhoInit(){ const L=MV_LEAD[ME().name]; if(!L||$('mvWho').options.length) return; $('mvWho').innerHTML=L.map(n=>`<option value="${n}">${n===ME().name?n+' (나)':n}</option>`).join(''); $('mvWhoW').hidden=false;
+  $('mvWho').onchange=()=>{ MV=[]; MVLOADED=false; $('mvGo').disabled=true; $('mvList').innerHTML='<div class="empty">조회를 누르세요.</div>'; $('mvSt').textContent=`${mvWho()} DB · 날짜를 고르고 조회를 누르세요.`; $('mvSt').className='status'; }; }
+function mvInit(){ mvWhoInit(); if($('mvFrom').value) return; const t=ymd(new Date()); $('mvFrom').value=t; $('mvTo').value=mvNext(t); }
 $('mvFrom').onchange=()=>{ $('mvTo').value=mvNext($('mvFrom').value); MV=[]; mvDraw(); };
 $('mvTo').onchange=()=>{ const v=$('mvTo').value; if(!v) return; const b=mvBiz(v); if(b!==v){ $('mvTo').value=b; $('mvSt').textContent=`주말은 넘길 수 없어서 ${mvLab(b)}로 바꿨습니다.`; } mvDraw(); };
 function mvDraw(){ const to=$('mvTo').value;
@@ -2664,21 +2669,21 @@ async function mvJournals(tok){ for(const o of MV){ if(tok!==MVTOK) return; if(o
 // 내 DB = 서브가 나 / 메인이 나이고 서브 없음 (메인이 나인데 서브가 다른 사람이면 제외)
 const mvNm=n=>dec(n||'').replace(/\d+$/,'').trim();
 const mvMine=(x,me)=>{ const m1=mvNm(x.mentor_name1), m2=mvNm(x.mentor_name2); return m2===me||(m1===me&&!m2); };
-async function mvFetch(day){ const me=ME(), t=new Date();
+async function mvFetch(day){ const me={...ME(),name:mvWho()}, t=new Date();
   const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:ymd(new Date(t.getTime()+86400000)),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:me.name,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
   const L=[]; for(let page=1;page<=20;page++){ const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); if(x.length<500) break; }
   // 인트라넷 목록은 다음컨택일을 월-일(11-20)로만 보여줌 → 지난 해의 같은 월-일 DB도 같이 넘김
   const on=L.filter(x=>{ const d=String(x.counsel_datetime||'').slice(0,10); return d===day||(d.slice(5)===day.slice(5)&&d<day); });
   return {mine:on.filter(x=>mvMine(x,me.name)), skip:on.filter(x=>!mvMine(x,me.name)&&mvNm(x.mentor_name1)===me.name)}; }
-$('mvLoad').onclick=async()=>{ const day=$('mvFrom').value; if(!day) return; const b=$('mvLoad'); b.disabled=true; STOP=false; STOP_WHY=''; $('mvSt').textContent='내 문의DB 불러오는 중…'; $('mvSt').className='status';
-  try{ const me=ME(); const R=await mvFetch(day); MVLOADED=true;
+$('mvLoad').onclick=async()=>{ const day=$('mvFrom').value; if(!day) return; const b=$('mvLoad'); b.disabled=true; STOP=false; STOP_WHY=''; $('mvSt').textContent=`${mvWho()} 문의DB 불러오는 중…`; $('mvSt').className='status';
+  try{ const me={...ME(),name:mvWho()}; const R=await mvFetch(day); MVLOADED=true;
     MV=R.mine.map(x=>({x,ck:true,name:dec(x.name||''),role:mvNm(x.mentor_name2)===me.name?(mvNm(x.mentor_name1)===me.name?'메인·서브':'서브'):'메인',rn:dec(x.result_name||''),cur:String(x.counsel_datetime||'').slice(0,16)+(String(x.counsel_datetime||'').slice(0,4)<day.slice(0,4)?' <b style="color:#d63b2f">(지난 해)</b>':''),dept:dec(x.desired_department||'')}));
-    $('mvSt').textContent=`${mvLab(day)} 내 DB ${MV.length}건${R.skip.length?` · 서브가 다른 사람이라 제외 ${R.skip.length}건`:''} · 일지는 한 건씩 불러오는 중이고, 그동안에도 넘기기 가능`; mvDraw(); mvJournals(++MVTOK);
+    $('mvSt').textContent=`${mvLab(day)} ${mvWho()===ME().name?'내':mvWho()} DB ${MV.length}건${R.skip.length?` · 서브가 다른 사람이라 제외 ${R.skip.length}건`:''} · 일지는 한 건씩 불러오는 중이고, 그동안에도 넘기기 가능`; mvDraw(); mvJournals(++MVTOK);
   }catch(e){ $('mvSt').textContent='불러오기 실패: '+e.message; $('mvSt').className='status err'; }
   finally{ b.disabled=false; } };
 $('mvGo').onclick=async()=>{ const to=$('mvTo').value, me=ME(), sel=MV.filter(o=>o.ck&&!o.ok); if(!to||!sel.length||!me.no) return;
   if(mvBiz(to)!==to){ $('mvSt').textContent='주말로는 넘길 수 없습니다.'; return; }
-  if(!P.confirm(`${sel.length}건을 ${mvLab(to)}로 넘깁니다.\n(상담구분은 그대로 · 상담메모 '일자변경'으로 인트라넷에 저장 — 되돌릴 수 없습니다)`)) return;
+  if(!P.confirm(`${mvWho()===ME().name?'':mvWho()+' DB '}${sel.length}건을 ${mvLab(to)}로 넘깁니다.\n(상담구분은 그대로 · 상담메모 '일자변경'으로 인트라넷에 저장 — 되돌릴 수 없습니다)`)) return;
   const b=$('mvGo'); b.disabled=true; $('mvLoad').disabled=true; STOP=false; STOP_WHY=''; let ok=0, k=0;
   for(const o of sel){ k++; $('mvSt').textContent=`넘기는 중… ${k}/${sel.length}`; const x=o.x; o.err='';
     // 인트라넷 '상담메모 등록'(상담만 저장)과 같은 형식
