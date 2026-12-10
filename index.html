@@ -1928,7 +1928,7 @@ let dashTab='team';   // 대시보드 안 탭: team = 우리 팀 · br = 지점
 // 하루 단위 업무보고 자료(daily)를 영업월 범위로 한 번에 읽어 둠 (5분 캐시)
 const DD_CACHE={};
 function ddRange(a,b){const k=a+'_'+b,c=DD_CACHE[k];if(c&&(c.v||c.ing)&&Date.now()-c.at<300000)return c.v||null;
-  DD_CACHE[k]={at:Date.now(),ing:1};R('daily').orderByKey().startAt(a).endAt(b).get().then(s=>{const v=s.val()||{};S.daily=S.daily||{};Object.keys(v).forEach(d=>{if(!S.daily[d])S.daily[d]=v[d]});DD_CACHE[k]={at:Date.now(),v};if(curPage==='dashboard'||(curPage==='admin'&&adminTab==='miss'))route()}).catch(()=>{DD_CACHE[k]={at:Date.now(),v:{}}});return null}
+  DD_CACHE[k]={at:Date.now(),ing:1};R('daily').orderByKey().startAt(a).endAt(b).get().then(s=>{const v=s.val()||{};S.daily=S.daily||{};Object.keys(v).forEach(d=>{if(!S.daily[d])S.daily[d]=v[d]});DD_CACHE[k]={at:Date.now(),v};if(curPage==='dashboard'||curPage==='home'||(curPage==='admin'&&adminTab==='miss'))route()}).catch(()=>{DD_CACHE[k]={at:Date.now(),v:{}}});return null}
 // 예상 매출: 지금까지 매출 + 오늘~마감 남은 일정마다 (단가 × 확률)
 //  단가: 일정에 넣은 예상금액 → 컨택내용에 적힌 금액(예: 300만) → 같은 과목 팀 평균 수강료 → 팀 평균 (회수는 남은 잔액)
 //  확률: 일정에 넣은 확률(상담 제외) → 팀 실적(최근 3개 영업월): 상담·재상담 = 내방률 × 등록률, 추가 = 추가 등록률, 회수 = 회수율
@@ -2995,6 +2995,7 @@ const man=n=>Math.round((Number(n)||0)/10000);   // 원 → 만원
 const fmtMan=n=>(Number(n)||0).toLocaleString('ko-KR');
 const callMembers=ids=>ids.filter(m=>(S.members[m]||{}).role!=='팀장');   // 팀장은 컨택·생성 목표 없음
 const REP_TYPES={'추가':1,'상담':1,'재상담':1,'회수':1};
+const codWhyOf=e=>{try{const o=colOrigin(e),w=o&&o[2]&&o[2].codWhy;return w&&w.tx?` - 사유: ${w.tx}`:''}catch(_){return ''}};   // 미회수 사유 (COD 유지 때 입력)
 function repEvents(d,who){const out=[];for(const k in S.cal)for(const id in (S.cal[k]||{})){const e=S.cal[k][id];if(e.date===d&&REP_TYPES[e.type]&&(who==='all'||e.owner===who)&&!(isCol(e)&&!e.time))out.push([id,e,k])}   // 시간 미정 회수(지난 미회수 정리분)는 보고에 안 넣음
   return out.sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1)}
 const hhmm=t=>t?(t.endsWith(':00')?(+t.slice(0,2))+'시':(+t.slice(0,2))+'시'+t.slice(3)):'시간미정';
@@ -3037,7 +3038,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
     const mo=dayMoney(d,who);
     L.push(`💰 금일 총매출 ${fmtMan(man(mo.nw+mo.ad+mo.col))} (신규 ${fmtMan(man(mo.nw))} · 추가 ${fmtMan(man(mo.ad))} · 회수 ${fmtMan(man(mo.col))}) · 환불 ${fmtMan(man(mo.rf))}`);
     if(ps)L.push('📈 '+psL);
-    const res=e=>{const c=e.cs||{};if(isCol(e))return c.collect==='완납'?`회수 완료 ${fmtMan(man(c.got))}`:c.collect==='COD유지'?`COD 유지${c.left!=null?` (잔액 ${fmtMan(man(c.left))})`:''}`:c.collect==='환불'?'환불':'결과 미입력';
+    const res=e=>{const c=e.cs||{};if(isCol(e))return c.collect==='완납'?`회수 완료 ${fmtMan(man(c.got))}`:c.collect==='COD유지'?`COD 유지${c.left!=null?` (잔액 ${fmtMan(man(c.left))})`:''}${codWhyOf(e)}`:c.collect==='환불'?'환불':'결과 미입력';
       if(c.visit==='취소')return `취소${c.reason?' - '+c.reason:''}`;if(c.result==='완납')return `완납 ${fmtMan(man(c.amount))}`;
       if(c.result==='COD')return `COD ${fmtMan(man(c.paid))} (잔액 ${fmtMan(man((c.amount||0)-(c.paid||0)))})`;if(c.result==='미등록')return `미등록${c.reason?' - '+c.reason:''}`;
       if(c.result==='환불')return '환불';return c.visit==='방문'?'방문 (결과 미입력)':'결과 미입력'};
@@ -3058,7 +3059,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
     L.push(`[${nm} 퇴근보고]`,`${md(d)}(${w})`,'');
     // 오늘 일정마다 결과 한 줄: "14시 전경민 상담 → COD 100만 (잔액 170만)"
     const resOf=e=>{const c=e.cs||{};
-      if(isCol(e)){if(c.collect==='완납')return `회수 완료 ${fmtMan(man(c.got))}만`;if(c.collect==='COD유지')return `COD 유지${c.left!=null?` (잔액 ${fmtMan(man(c.left))}만)`:''}`;if(c.collect==='환불')return '환불';return '결과 미입력'}
+      if(isCol(e)){if(c.collect==='완납')return `회수 완료 ${fmtMan(man(c.got))}만`;if(c.collect==='COD유지')return `COD 유지${c.left!=null?` (잔액 ${fmtMan(man(c.left))}만)`:''}${codWhyOf(e)}`;if(c.collect==='환불')return '환불';return '결과 미입력'}
       if(c.visit==='취소')return `취소${c.reason?' - '+c.reason:''}`;
       if(c.result==='완납')return `완납 ${fmtMan(man(c.amount))}만`;
       if(c.result==='COD')return `COD ${fmtMan(man(c.paid))}만 (잔액 ${fmtMan(man((c.amount||0)-(c.paid||0)))}만)`;
@@ -4872,16 +4873,18 @@ function codKeep(opid,oid,o){let cid=null,cpid=null,ce=null;const t=todayStr();
   openModal(`<h1 style="font-size:18px">${esc(o.name||'')} · COD 유지</h1><div class="muted" style="margin:4px 0 14px">잔액 <b>${won(left)}원</b>${ce?` · 지금 회수일 ${md(ce.date)}${ce.time?' '+esc(ce.time):''}${ce.date<t?' (지남)':''}`:' · 회수일 미정'}</div>
     <div class="frow"><span class="fl">다음 회수일</span><input class="inp" id="ckD" type="date" style="max-width:170px" min="${t}" value="${ce&&ce.date>=t?ce.date:''}"><input class="inp" id="ckT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(ce&&ce.date>=t?ce.time||'':'')}"></div>
     <div class="muted" style="font-size:12.5px;margin:-4px 0 10px">날짜를 넣으면 그날 회수 일정이 잡히고, 비워 두면 <b>회수일 미정</b>으로 저장됩니다.</div>
+    <div class="frow"><span class="fl">미회수 사유</span><input class="inp" id="ckW" placeholder="예: 25일 월급날 입금 예정" value="${esc((o.codWhy||{}).tx||'')}"></div>
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="ckOk">저장</button></div>`,'mid');
   $('mCancel').onclick=closeModal;
-  $('ckOk').onclick=async()=>{const d=$('ckD').value,tm=normTime($('ckT').value);
+  const whySave=async()=>{const tx=$('ckW').value.trim(),w={tx,at:Date.now(),by:me};await R(`cal/${opid}/${oid}/codWhy`).set(w);if(S.cal[opid]&&S.cal[opid][oid])S.cal[opid][oid].codWhy=w};
+  $('ckOk').onclick=async()=>{const d=$('ckD').value,tm=normTime($('ckT').value);if(!$('ckW').value.trim()){toast('미회수 사유를 넣어 주세요.');$('ckW').focus();return}
     if(!d){if(tm){toast('시간만 넣으려면 날짜도 넣어 주세요.');return}   // 날짜 없이 유지 → 회수일 미정 (잡혀 있던 회수 예정은 정리)
-      $('ckOk').disabled=true;try{if(ce){if(ce.date>=t){await R(`cal/${cpid}/${cid}`).remove();delete S.cal[cpid][cid]}else await saveCol(cpid,cid,ce,{collect:'COD유지'},colInfo(ce))}
+      $('ckOk').disabled=true;try{await whySave();if(ce){if(ce.date>=t){await R(`cal/${cpid}/${cid}`).remove();delete S.cal[cpid][cid]}else await saveCol(cpid,cid,ce,{collect:'COD유지'},colInfo(ce))}
         closeModal();toast(`${o.name||''} COD 유지 · 회수일 미정으로 저장했습니다.`);route()}catch(er){$('ckOk').disabled=false;toast('저장하지 못했습니다: '+er.message)}return}
     if(d<t){toast('오늘 이후 날짜로 넣어 주세요.');return}if(tm===null){toast('시간은 14:00, 11:30처럼 넣어 주세요.');return}
     const np=periodOf(d);if(!np){toast('그 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');return}
     $('ckOk').disabled=true;
-    try{if(ce&&ce.date>=t){const ne=Object.assign({},ce,{date:d,time:tm||'',updatedAt:Date.now()});
+    try{await whySave();if(ce&&ce.date>=t){const ne=Object.assign({},ce,{date:d,time:tm||'',updatedAt:Date.now()});
         if(np===cpid){await R(`cal/${cpid}/${cid}`).update({date:d,time:tm||'',updatedAt:ne.updatedAt});S.cal[cpid][cid]=ne}
         else{const u={};u[`cal/${cpid}/${cid}`]=null;u[`cal/${np}/${cid}`]=ne;await R('').update(u);delete S.cal[cpid][cid];ensureCal(np);S.cal[np]=S.cal[np]||{};S.cal[np][cid]=ne}}
       else if(!ce){const id=R('cal/'+np).push().key,ne={date:d,time:tm||'',type:'회수',name:o.name||'',memo:o.memo||'',owner:o.owner,link:oid,linkPid:opid,updatedAt:Date.now()};if(o.phone)ne.phone=o.phone;
@@ -4907,11 +4910,11 @@ function codBoard(){codBalLoad();const all=[],col={},t=todayStr();
   const ord={ok:0,late:1,none:2};R.sort((a,b)=>ord[a.st]-ord[b.st]||(((a.next||{}).date||'9')<((b.next||{}).date||'9')?-1:1));
   const sum=R.reduce((a,r)=>a+r.left,0),ci=R.filter(r=>r.src==='c').length;
   return `<div class="card"><h3>COD 회수 현황 <span class="muted">${R.length}건 · 잔액 ${won(sum)}</span></h3>
-    ${R.length?R.map(r=>{const m=S.members[r.e.owner]||{};return `<div class="cod-r ${r.st}"><span class="num muted">${md(r.e.date)}</span><b>${esc(r.e.name||'')}</b><span class="muted">${esc(m.name||'')}${r.src==='c'?' · 캘린더 계산':''}</span>
+    ${R.length?R.map(r=>{const m=S.members[r.e.owner]||{};return `<div class="cod-r ${r.st}"><span class="num muted">${md(r.e.date)}</span><b>${esc(r.e.name||'')}</b><span class="muted">${esc(m.name||'')}${r.src==='c'?' · 캘린더 계산':''}${(r.e.codWhy||{}).tx?` · <b class="cod-why">사유: ${esc(r.e.codWhy.tx)}</b>`:''}</span>
       <span class="num">잔액 <b>${won(r.left)}</b></span><span class="cod-s">${r.st==='none'?'회수일 미정':r.st==='late'?`${md(r.next.date)} 지남`:`${md(r.next.date)}${r.next.time?' '+esc(r.next.time):''} 회수`}</span>
       ${canEdit(r.e)?`<span class="cod-a"><button data-codact="완납" data-oid="${r.id}" data-opid="${r.pid}">완납</button><button data-codact="COD유지" data-oid="${r.id}" data-opid="${r.pid}">COD 유지</button><button class="rf" data-codact="환불" data-oid="${r.id}" data-opid="${r.pid}">환불</button></span>`:''}</div>`}).join('')
       :'<div class="empty" style="padding:14px">남은 COD 잔액이 없습니다.</div>'}
-    <div class="muted" style="font-size:12px;margin-top:6px">잔액은 인트라넷 수강생 잔액 기준${ci?` · ${ci}건은 아직 인트라넷에서 확인 전이라 캘린더 계산(수강료 − 입금액)`:''}${CODB_ING?' · 인트라넷 확인 중…':''} · [COD 유지]를 누르면 다음 회수일을 잡습니다</div></div>`}
+    <div class="muted" style="font-size:12px;margin-top:6px">잔액은 인트라넷 수강생 잔액 기준${ci?` · ${ci}건은 아직 인트라넷에서 확인 전이라 캘린더 계산(수강료 − 입금액)`:''}${CODB_ING?' · 인트라넷 확인 중…':''} · [COD 유지]를 누르면 미회수 사유와 다음 회수일(비우면 미정)을 넣습니다</div></div>`}
 // 환불 현황: 환불 예정(확정 전) · 이번 영업월 환불 완료 · [＋ 환불 예정 등록] · 예정 줄에서 [환불 확정]
 function openRefList(){const pid=selPeriod,p=S.periods[pid]||{},L=[];Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(e&&e.type==='환불'&&(csWho==='all'||e.owner===csWho))L.push({k,id,e})}));
   const plan=L.filter(x=>x.e.plan&&!x.e.done).sort((a,b)=>a.e.date<b.e.date?-1:1),done=L.filter(x=>!(x.e.plan&&!x.e.done)&&x.e.date>=(p.start||'')&&x.e.date<=(p.end||'9')).sort((a,b)=>a.e.date<b.e.date?1:-1);
