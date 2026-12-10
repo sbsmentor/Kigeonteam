@@ -508,7 +508,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .tl .cardx .mm{font-size:13px;color:#333d4b;margin-top:6px;line-height:1.5;white-space:pre-wrap}
 .ev.can{cursor:pointer}.ev.can:hover{background:#eef2f7}
 .ev.done{opacity:.45;text-decoration:line-through}.csr.late{box-shadow:inset 4px 0 0 #e5484d;background:#fff8f8}.ev.late{background:#fff0f0;box-shadow:inset 0 0 0 1px #ffc9c9}.ev.late:after{content:'결과?';margin-left:4px;font-size:10px;font-weight:800;color:#e5484d}
-.cod-r{display:grid;grid-template-columns:44px 1fr auto;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:10px;margin-bottom:6px;background:#f7f8fa;font-size:13.5px}.cod-r>span:nth-child(3){grid-column:2}.cod-r>span:nth-child(4){grid-column:3;grid-row:1}.cod-s{grid-column:3;font-size:12px;font-weight:700;color:var(--blue)}.cod-r.late{background:#fff0f0}.cod-r.late .cod-s,.cod-r.none .cod-s{color:#e03131}
+.cod-r{display:grid;grid-template-columns:44px 1fr auto;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:10px;margin-bottom:6px;background:#f7f8fa;font-size:13.5px}.cod-r>span:nth-child(3){grid-column:2}.cod-r>span:nth-child(4){grid-column:3;grid-row:1}.cod-s{grid-column:3;font-size:12px;font-weight:700;color:var(--blue)}.cod-r.late{background:#fff0f0}.cod-a{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end;margin-top:4px}.cod-a button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;color:#4e5968;cursor:pointer}.cod-a button:hover{border-color:var(--blue);color:var(--blue)}.cod-a button.rf{color:#e03131;border-color:#ffc9c9}.cod-r.late .cod-s,.cod-r.none .cod-s{color:#e03131}
 .rsn-g{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.rsn-g span{background:#f2f4f6;border-radius:999px;padding:5px 11px;font-size:12.5px}.rsn-g span.no{background:#fff0f0;color:#e03131}.rsn-g b{margin-left:3px}
 .hm-edu{cursor:pointer}.edh-r{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin-top:8px}.edh-p{font-weight:800;color:var(--blue)}.edh-bar{grid-column:1/-1;height:8px;border-radius:99px;background:#eef1f4;overflow:hidden}.edh-bar em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4dabf7,#3182f6)}
 .coach-in{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px}.coach-in textarea{flex:1;resize:vertical;font-family:inherit}.coach-r{display:grid;grid-template-columns:44px 1fr 24px;gap:8px;padding:9px 0;border-top:1px solid #f2f4f6;font-size:13.5px;white-space:pre-wrap;word-break:keep-all}.coach-x{border:0;background:none;color:#adb5bd;font-size:18px;cursor:pointer}
@@ -2716,7 +2716,9 @@ function colOrigin(e){let cur=e,guard=0;while(cur&&cur.link&&guard++<20){const f
 const isCol=e=>e.type==='회수'&&!!e.link;
 // 이 회수 줄 전에 남아 있던 잔액 (원래 수강료 − 원래 입금액 + 이 줄에서 이미 넣은 회수금액)
 function colInfo(e){const o=colOrigin(e);if(!o)return null;const oc=o[2].cs||{},got=(e.cs||{}).got||0;
-  const due=(e.cs||{}).left!=null?(e.cs.left+got):oc.amount?Math.max(0,oc.amount-(oc.paid||0)+got):null;
+  let due=(e.cs||{}).left!=null?(e.cs.left+got):oc.amount?Math.max(0,oc.amount-(oc.paid||0)+got):null;
+  // 아직 회수 안 한 줄은 인트라넷 수강생 잔액이 있으면 그걸로 (캘린더 수강료가 틀린 경우가 있음)
+  if(!(e.cs||{}).collect&&!e.done){try{codBalLoad();const cb=CODB&&CODB[codKey(o[2])];if(cb&&cb.bal!=null)due=cb.bal}catch(_){}}
   return {oid:o[0],opid:o[1],o:o[2],oc,due,got}}
 // ══════════ 보고 (오전 · 오후 · 바이럴) ══════════
 // daily/{날짜}/{팀원}: {goal:{gen,old,made}, done:{gen,old,made}} · 일정 가망: cal/../exp={amt(만원),pct}
@@ -4643,6 +4645,7 @@ RENDER.consult=function(v){
   v.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{csType=b.dataset.ctype;csOpen=null;route()});
   v.querySelectorAll('[data-cview]').forEach(b=>b.onclick=()=>{csView=b.dataset.cview;csOpen=null;route()});
   v.querySelectorAll('[data-rsn]').forEach(el=>el.onclick=()=>openReason(el.dataset.pid,el.dataset.rsn));
+  v.querySelectorAll('[data-codact]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();codAct(b.dataset.opid,b.dataset.oid,b.dataset.codact)});
   v.querySelectorAll('.csr[data-cs]').forEach(el=>el.onclick=()=>{const id=el.dataset.cs;if(csOpen===id)return;csOpen=id;csDraft=null;route()});   // 열린 줄은 눌러도 안 닫힘 (닫기 버튼으로만)
   v.querySelectorAll('[data-ct]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openContact(pid,b.dataset.ct)});
   v.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const e=(S.cal[pid]||{})[b.dataset.ok];if(!e||!amAdmin())return;const ok=!(e.cs||{}).ok;
@@ -4674,6 +4677,17 @@ async function codRefresh(rows){const K=window.KGW;if(CODB_ING||!K||!K.ready||!C
         CODB[codKey(e)]=L.length===1?{bal:+L[0].balance||0,total:+L[0].total_amount||0,paid:+L[0].paid_amount||0,st:L[0].student_status_name||'',at:Date.now()}:{none:L.length?'many':'none',at:Date.now()}}catch(_){CODB[codKey(e)]={err:1,at:Date.now()}}
       if(++n%5===0&&curPage==='consult'&&!csOpen)rerender()}
     snapSave('codBal',CODB)}finally{CODB_ING=0;if(curPage==='consult'&&!csOpen)rerender()}}
+// COD 회수 현황에서 바로 결과 넣기: 잡혀 있는 회수 일정이 있으면 그 줄, 없으면 오늘 날짜 회수 줄을 만들어 저장 (매출 리스트 회수 결과와 같은 처리)
+async function codAct(opid,oid,v){const o=(S.cal[opid]||{})[oid];if(!o)return;
+  let cid=null,cpid=null,ce=null;Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(e&&isCol(e)&&e.link===oid&&!e.done&&!(e.cs||{}).collect&&(!ce||e.date<ce.date)){cid=id;cpid=k;ce=e}}));
+  const cb=CODB&&CODB[codKey(o)],left=cb&&cb.bal!=null?cb.bal:Math.max(0,((o.cs||{}).amount||0)-((o.cs||{}).paid||0));
+  const msg=v==='완납'?`잔액 ${won(left)}원을 모두 회수한 것으로 저장합니다. 원래 ${o.type}은 완납으로 바뀝니다.`:v==='환불'?'원래 상담 결과가 환불으로 바뀝니다. 환불 금액은 [＋ 환불 예정]으로 따로 넣어 주세요.':`잔액 ${won(left)}원 그대로 COD 유지로 저장합니다.`;
+  if(!await askConfirm(`${o.name||''} · ${v==='COD유지'?'COD 유지':v}`,msg,'저장'))return;
+  try{if(!ce){const t=todayStr(),np=periodOf(t);if(!np)throw new Error('오늘이 든 영업월이 없습니다');cpid=np;cid=R('cal/'+np).push().key;
+      ce={date:t,time:'',type:'회수',name:o.name||'',memo:o.memo||'',owner:o.owner,link:oid,linkPid:opid,updatedAt:Date.now()};if(o.phone)ce.phone=o.phone;await R(`cal/${cpid}/${cid}`).set(ce);S.cal[cpid]=S.cal[cpid]||{};S.cal[cpid][cid]=ce}
+    await saveCol(cpid,cid,ce,{collect:v},colInfo(ce));
+    if(v==='완납'&&CODB&&CODB[codKey(o)]){CODB[codKey(o)].bal=0;snapSave('codBal',CODB)}
+    toast(`${o.name||''} ${v==='COD유지'?'COD 유지':v}로 저장했습니다.`);route()}catch(er){toast('저장하지 못했습니다: '+er.message)}}
 function codBoard(){codBalLoad();const all=[],col={},t=todayStr();
   Object.keys(S.cal||{}).forEach(pid=>Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(!e)return;if(isCol(e)&&!(e.cs||{}).collect&&!e.done){(col[e.link]=col[e.link]||[]).push(e)}
     const c=e.cs||{};if(c.result==='COD'&&c.amount&&c.amount>(c.paid||0)&&(csWho==='all'||e.owner===csWho))all.push({id,pid,e,left:c.amount-(c.paid||0)})}));
@@ -4685,7 +4699,8 @@ function codBoard(){codBalLoad();const all=[],col={},t=todayStr();
   const sum=R.reduce((a,r)=>a+r.left,0),ci=R.filter(r=>r.src==='c').length;
   return `<div class="card"><h3>COD 회수 현황 <span class="muted">${R.length}건 · 잔액 ${won(sum)}</span></h3>
     ${R.length?R.map(r=>{const m=S.members[r.e.owner]||{};return `<div class="cod-r ${r.st}"><span class="num muted">${md(r.e.date)}</span><b>${esc(r.e.name||'')}</b><span class="muted">${esc(m.name||'')}${r.src==='c'?' · 캘린더 계산':''}</span>
-      <span class="num">잔액 <b>${won(r.left)}</b></span><span class="cod-s">${r.st==='none'?'회수일 미정':r.st==='late'?`${md(r.next.date)} 지남`:`${md(r.next.date)}${r.next.time?' '+esc(r.next.time):''} 회수`}</span></div>`}).join('')
+      <span class="num">잔액 <b>${won(r.left)}</b></span><span class="cod-s">${r.st==='none'?'회수일 미정':r.st==='late'?`${md(r.next.date)} 지남`:`${md(r.next.date)}${r.next.time?' '+esc(r.next.time):''} 회수`}</span>
+      ${canEdit(r.e)?`<span class="cod-a"><button data-codact="완납" data-oid="${r.id}" data-opid="${r.pid}">완납</button><button data-codact="COD유지" data-oid="${r.id}" data-opid="${r.pid}">COD 유지</button><button class="rf" data-codact="환불" data-oid="${r.id}" data-opid="${r.pid}">환불</button></span>`:''}</div>`}).join('')
       :'<div class="empty" style="padding:14px">남은 COD 잔액이 없습니다.</div>'}
     <div class="muted" style="font-size:12px;margin-top:6px">잔액은 인트라넷 수강생 잔액 기준${ci?` · ${ci}건은 아직 인트라넷에서 확인 전이라 캘린더 계산(수강료 − 입금액)`:''}${CODB_ING?' · 인트라넷 확인 중…':''} · 회수 일정은 매출 리스트에서 COD 줄을 열어 잡습니다</div></div>`}
 // 환불 예정 등록: 매출 리스트 위 [＋ 환불 예정] → 환불 일정(아직 완료 안 함)으로 저장, 금액은 대시보드 환불에 들어감
