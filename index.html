@@ -763,6 +763,8 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   .mcg small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.4}
 }
 
+.rc h3{margin:0 0 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.rc-r{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr)) minmax(0,1.6fr) 96px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.rc-h{font-size:12px;color:var(--sub2);font-weight:700;padding-top:0}.rc-r em{font-style:normal;color:var(--green);font-weight:700;font-size:12.5px}.rc-r small{color:var(--sub);font-size:12px}.rc-s b{font-size:16px}
+@media(max-width:760px){.rc-h{display:none}.rc-r{grid-template-columns:1fr 1fr 1fr;gap:4px 10px}.rc-r>b{grid-column:1/3}.rc-r>span:last-child{grid-column:3;grid-row:1;text-align:right}.rc-r>span[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub)}.rc-s{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1669,6 +1671,46 @@ async function celebrateSale(pid,id,e,d){try{const r=await R(`cal/${pid}/${id}/c
 function mvpOf(t){const W=weekStats(t),rows=W.mem.map(([id,m])=>({id,nm:m.name,...W.st[id]}));const top=k=>{const mx=Math.max(0,...rows.map(r=>r[k]));return mx>0?{v:mx,who:rows.filter(r=>r[k]===mx).map(r=>r.nm)}:null};
   return {W,m:top('m'),c:top('c')}}
 function mvpReady(W){for(const pid in S.periods){const p=S.periods[pid];if(p&&p.start<=W.sun&&W.mon<=p.end&&S.cal[pid]==null)return false}let d=W.mon;for(let i=0;i<7;i++,d=addD(d,1))if(!(S.daily||{})[d])return false;return true}
+// ══ 오늘 통화: 녹취 사이트(통화이력, 내선) → 팀장 회사 PC(확장 2.5)에서 10분마다 읽어 저장 · 개인휴대폰은 각자 직접 입력 ══
+const REC_USER={'이기건':'user0358','김기은':'user6646','김동혁':'user7888'};   // 녹취 사이트 직원 = 내선 0358·6646·7888
+let RECP={},RECSEQ=0,REC_LAST=0,REC_ERR='',REC_ING=false;
+window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};if(d.t!=='kgwx-rec-res')return;const p=RECP[d.id];if(p){delete RECP[d.id];p(d)}});
+const recExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.5')};
+function recGet(q){return new Promise(res=>{const id=++RECSEQ;RECP[id]=res;window.postMessage({t:'kgwx-rec',id,q},location.origin);setTimeout(()=>{if(RECP[id]){delete RECP[id];res({status:0,err:'응답 없음'})}},30000)})}
+function recParse(h){const d=new DOMParser().parseFromString(h,'text/html');return [...d.querySelectorAll('table tr')].slice(1).map(tr=>[...tr.cells].map(c=>c.textContent.trim())).filter(r=>r.length>=11&&/^\d+$/.test(r[0]))}
+// 열: 0 NO · 1 발신번호 · 2 수신번호 · 3 시간 · 7 수/발신 · 9 호상태 · 10 실통화시간(초)
+async function recDay(uid,d){let all=[];for(let pg=0;pg<20;pg++){
+    const q=new URLSearchParams({startDate:d,startTime:'0',endDate:d,endTime:'23',areaCode:'',branchCode:'',partCode:'',userId:uid,extension:'',phone:'',callStatus:'',callType:'',etcStatus:'',page:String(pg),limit:'50'}).toString();
+    const r=await recGet(q);if(r.status!==200)throw new Error(r.err||('응답 '+r.status));if(!/호상태/.test(r.body||''))throw new Error('login');
+    const L=recParse(r.body);all=all.concat(L);if(L.length<50)break;await new Promise(z=>setTimeout(z,400))}
+  const out=all.filter(r=>r[7]==='발신'),ok=out.filter(r=>(+r[10]||0)>0);
+  return {out:out.length,ok:ok.length,okN:new Set(ok.map(r=>r[2])).size,ok30:ok.filter(r=>+r[10]>=30).length,inOk:all.filter(r=>r[7]==='수신'&&(+r[10]||0)>0).length,sec:all.reduce((a,r)=>a+(+r[10]||0),0),at:Date.now()}}
+async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk())return;const h=new Date().getHours();if(!force&&(h<8||h>=22))return;if(!force&&Date.now()-REC_LAST<10*60000)return;
+  REC_ING=true;REC_LAST=Date.now();const t=todayStr();
+  try{for(const [id,m] of membersOn(t)){const uid=REC_USER[m.name];if(!uid)continue;const x=await recDay(uid,t);await R(`daily/${t}/${id}/rec`).set(x);S.daily[t]=S.daily[t]||{};S.daily[t][id]=Object.assign({},S.daily[t][id],{rec:x})}REC_ERR=''}
+  catch(e){REC_ERR=e.message==='login'?'login':e.message}finally{REC_ING=false}if(curPage==='home')rerender()}
+setInterval(()=>recSync(),60000);setTimeout(()=>recSync(),8000);
+const recDur=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${s%60}초`:`${s}초`};
+function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.length)return '';const D=(S.daily||{})[t]||{};let last=0;
+  const rows=L.map(([id,m])=>{const r=(D[id]||{}).rec||null,p=(D[id]||{}).recM||{};if(r&&r.at>last)last=r.at;
+    const ok=(r?r.ok:0)+(+p.ok||0),sec=(r?r.sec:0)+(+p.min||0)*60,out=(r?r.out:0)+(+p.out||0),ed=id===me||amAdmin();
+    return `<div class="rc-r"><b>${esc(m.name)}</b><span data-l="발신">${r?r.out:'—'}${+p.out?` <em>+${+p.out}</em>`:''}</span><span data-l="연결">${r?`<b>${r.ok}</b>`:'—'}${+p.ok?` <em>+${+p.ok}</em>`:''}${r&&r.okN!==r.ok?` <small>(${r.okN}명)</small>`:''}</span>
+      <span data-l="통화시간">${r?recDur(r.sec):'—'}${+p.min?` <em>+${+p.min}분</em>`:''}</span><span data-l="합계" class="rc-s">연결 <b>${ok}</b> · ${recDur(sec)} <small>(발신 ${out})</small></span>
+      <span>${ed?`<button class="btn ghost sm" data-recm="${id}">개인폰${p.ok||p.min||p.out?' 수정':' 입력'}</button>`:''}</span></div>`}).join('');
+  const st=REC_ERR==='login'?'<span class="red">녹취 사이트 로그인이 풀려 있습니다 (팀장 PC에서 다시 로그인)</span>':REC_ERR?`<span class="red">녹취 확인 실패: ${esc(REC_ERR)}</span>`:last?`${new Date(last).toTimeString().slice(0,5)} 녹취 기준 · 10분마다 갱신`:'팀장 회사 PC(확장 2.5)가 켜져 있으면 10분마다 갱신';
+  return `<div class="card rc"><h3>오늘 통화 <span class="muted">${st}</span>${amAdmin()&&recExtOk()?` <button class="btn ghost sm" id="recNow" style="margin-left:6px">지금 갱신</button>`:''}</h3>
+    <div class="rc-r rc-h"><span>이름</span><span>발신</span><span>연결</span><span>통화시간</span><span>합계 (녹취 + 개인폰)</span><span></span></div>${rows}
+    <div class="muted" style="font-size:12px;margin-top:8px">녹취 통화이력(내선) 기준 · 연결 = 발신 중 실제 통화된 건(실통화 1초 이상), 괄호는 서로 다른 번호 수 · 통화시간 = 수신 포함 실통화 합 · <em style="font-style:normal;color:var(--green)">+초록</em>은 개인휴대폰 직접 입력</div></div>`}
+function recBind(v){const b=v.querySelector('#recNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='갱신 중…';await recSync(true);if(REC_ERR)toast(REC_ERR==='login'?'녹취 사이트에 로그인해 주세요.':'녹취 확인 실패: '+REC_ERR)};
+  v.querySelectorAll('[data-recm]').forEach(x=>x.onclick=()=>{const id=x.dataset.recm,t=todayStr(),p=((((S.daily||{})[t]||{})[id]||{}).recM)||{},m=S.members[id]||{};
+    openModal(`<h1 style="font-size:18px">${esc(m.name||'')} · 오늘 개인휴대폰 통화</h1><div class="muted" style="margin:4px 0 14px">녹취에 안 잡히는 개인휴대폰 통화만 넣어 주세요.</div>
+      <div class="frow"><span class="fl">발신</span><input class="inp" id="rmO" inputmode="numeric" style="max-width:110px" value="${+p.out||''}"> 건</div>
+      <div class="frow"><span class="fl">연결</span><input class="inp" id="rmK" inputmode="numeric" style="max-width:110px" value="${+p.ok||''}"> 건</div>
+      <div class="frow"><span class="fl">통화시간</span><input class="inp" id="rmM" inputmode="numeric" style="max-width:110px" value="${+p.min||''}"> 분</div>
+      <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="rmOk">저장</button></div>`,'mid');
+    $('mCancel').onclick=closeModal;$('rmOk').onclick=async()=>{const n=k=>{const s=$(k).value.replace(/[^\d]/g,'');return s?+s:0},o={out:n('rmO'),ok:n('rmK'),min:n('rmM')};
+      if(o.ok>o.out&&o.out)return toast('연결이 발신보다 많습니다.');
+      try{await R(`daily/${t}/${id}/recM`).set(o.out||o.ok||o.min?Object.assign(o,{at:Date.now()}):null);S.daily[t]=S.daily[t]||{};S.daily[t][id]=Object.assign({},S.daily[t][id],{recM:o.out||o.ok||o.min?o:null});closeModal();toast('저장했습니다.');rerender()}catch(e){toast('저장하지 못했습니다: '+e.message)}}})}
 function mvpCard(t){const M=mvpOf(t);if(!M.m&&!M.c)return '';
   return `<div class="mvp"><div class="mvp-c">🏆</div><div class="mvp-b"><small>지난주 MVP · ${md(M.W.mon)}~${md(M.W.sun)}</small>
     ${M.m?`<div><span>총매출</span><b>${M.m.who.map(esc).join(' · ')}</b><em>${fmtMan(Math.round(M.m.v/10000))}만</em></div>`:''}${M.c?`<div><span>내방</span><b>${M.c.who.map(esc).join(' · ')}</b><em>${M.c.v}건</em></div>`:''}</div></div>`}
@@ -1730,6 +1772,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
     ${cdCard(t,pid,p)}
     ${eduHomeCard()}
     ${callCard(t,ev,savedHm,due)}
+    ${recCard(t)}
     ${mvpCard(t)}
     ${weekCard(t)}
     <div class="hm-r2">
@@ -1752,7 +1795,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   newsBind();newsLoad();
   {const hl=v.querySelector('.hm-late');if(hl)hl.addEventListener('click',()=>{try{csView='period'}catch(_){}},true)}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
-  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);
+  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);recSync();
 };
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
 
@@ -4467,9 +4510,10 @@ setInterval(()=>{if(window.KGW.ready)inqSync()},10*60000);
 if(window.opener)window.KGW.hello(window.opener);
 if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)};setTimeout(kh,200);setTimeout(kh,1200);setInterval(kh,4000);document.documentElement.classList.add('kgframed')}
 // 인트라넷 자동연결 확장 프로그램: 설치된 버전이 낮으면 새 버전 받으라고 안내 (나중에 → 오늘 하루 안 보임)
-const EXT_LATEST='2.4';
+const EXT_BASE='2.4';
 const verLow=(v,l)=>{ const a=String(v||'0').split('.').map(Number), b=l.split('.').map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)<(b[i]||0); } return false; };
 function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgwExt) return;   // 확장이 없는 PC는 안내 안 함
+  const EXT_LATEST=amAdmin()?'2.5':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
   const v=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1':'1.1'), vLab=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1 이하':'1.x'); if(!verLow(v,EXT_LATEST)) return;
   const k='kgwExtSkip_'+EXT_LATEST; try{ if(localStorage.getItem(k)===todayStr()) return; }catch(e){}
   if(!$('modal').classList.contains('hidden')) return setTimeout(extUpdateCheck,5000);

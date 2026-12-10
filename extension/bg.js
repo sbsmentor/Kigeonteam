@@ -40,7 +40,7 @@ async function call(m, st) {
   return { status: r.status, body: await r.text() };
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
-  if (m && /^kd-/.test(m.t || '')) return false;   // 업무도우미 요청은 아래 kd 처리에서
+  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec')) return false;   // 업무도우미·녹취 요청은 따로 처리
   (async () => {
     let st = await chrome.storage.local.get(['token', 'user', 'store', 'at']);
     if (!st.token) { await refreshToken(); st = await chrome.storage.local.get(['token', 'user', 'store', 'at']); }
@@ -117,6 +117,18 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
       return;
     }
     reply({});
+  })();
+  return true;
+});
+
+// ══ 녹취 사이트(통화이력) 읽기 — 2.5 · 통화이력 목록 화면만 읽음(조회만, 아무것도 바꾸지 않음) · 녹취 사이트에 로그인돼 있는 PC에서만 됨 ══
+const REC = 'http://218.54.139.200:8080';
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (!m || m.t !== 'rec') return false;
+  (async () => {
+    if (!/^[\w%=&.\-+:]*$/.test(m.q || '')) { reply({ status: 0, err: '허용되지 않은 조회' }); return; }
+    try { const r = await fetch(REC + '/admin/record/record/record?' + m.q, { credentials: 'include' }); reply({ status: r.status, body: await r.text() }); }
+    catch (e) { reply({ status: 0, err: String(e) }); }
   })();
   return true;
 });
