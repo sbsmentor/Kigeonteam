@@ -3364,7 +3364,7 @@ function stuLoad(s){
     async t2(){ const L=lst(await post('sv/c01/c0102/searchCoursesInfo/list',{...base,enrollment_no:'',weekend_yn:''}))
         .sort((x,y)=>{ const a=String(x.start_date||''), b=String(y.start_date||''); return (!a)-(!b)||a.localeCompare(b)||String(x.start_time||'').localeCompare(String(y.start_time||''))||String(dec(x.subject_name||'')).localeCompare(String(dec(y.subject_name||'')),'ko',{numeric:true}); });   // 개강일 순 (개강일 없는 과목은 맨 아래)
       L.forEach((r,i)=>r._n=i+1);
-      const md2=d=>d?String(d).slice(5).replace('-','/'):'';
+      const md2=d=>d?String(d).slice(5).split('-').map(Number).join('/'):'';
       const ml=L.map(r=>{ const as=t(r.display_assignment_status_name||r.assignment_status_name), es=t(r.enrollment_status_name).replace(/^수강대기$/,'대기'), asS=as.replace('배정완료','배정');
         return `<div class="ml"><b>${t(r.subject_name)}</b> <span class="fee">${wonS(r.ss_class_fee)}</span> <span class="${/미배정/.test(as)||!as?'mx':'mo2'}">${es}${asS?'·'+asS:''}</span>${r.start_date?` <span>${md2(r.start_date)}~${md2(r.end_date)}</span> <span>${t(r.start_time)}${r.grid_weekend_yn==='Y'?' 주말':''} ${t(r.class_day_type_name)}</span>`:''}${r.free_class_yn==='Y'?' <span class="mx">무료</span>':''}${r.retake_yn==='Y'?' <span class="mx">재수강</span>':''}</div>`; }).join('');
       const feeSum=L.reduce((a,r)=>a+(+r.ss_class_fee||0),0);
@@ -3418,11 +3418,11 @@ function stuPop(s,first){
     .gw{overflow:visible}.gr,.gr tbody{display:block}.gr tr:first-child{display:none}.gr tr{display:block;border-bottom:6px solid #f4f6f9;padding:6px 0}
     .gr td{display:flex;justify-content:space-between;gap:10px;border:0;padding:4px 12px;white-space:normal;text-align:right!important}.gr td:before{content:attr(data-l);color:#8b95a1;text-align:left;flex:none}
     .gr td:empty{display:none}
-    .mlw{display:block}.sec .pco{display:none}.ml{padding:9px 10px;border-bottom:1px solid #eef0f3;font-size:12px;color:#4e5968;letter-spacing:-.3px;word-break:keep-all}.ml b{color:#191f28;font-size:13.5px}.ml .mo2{color:#1e8e5a;font-weight:700}.ml .mx{color:#d9661a;font-weight:700}.ml .fee{color:#191f28;font-weight:700}h3 .mlw{display:inline!important}}</style></head><body>
+    .mlw{display:block}.sec .pco{display:none}.ml{padding:9px 8px;border-bottom:1px solid #eef0f3;font-size:12px;color:#4e5968;letter-spacing:-.4px;white-space:nowrap;overflow:hidden}.ml b{color:#191f28;font-size:13.5px}.ml .mo2{color:#1e8e5a;font-weight:700}.ml .mx{color:#d9661a;font-weight:700}.ml .fee{color:#191f28;font-weight:700}h3 .mlw{display:inline!important}}</style></head><body>
   <div class="hd"><h1>수강생 정보 - ${esc(s.name)}</h1><button class="cx" id="cx" aria-label="닫기">✕</button><span class="tbw" style="display:contents">${STU_TABS.map(([k,l],i)=>`<button class="tb${i?'':' on'}" data-t="${k}">${l}</button>`).join('')}</span><span class="sp"></span>
   <span class="jbw" style="display:contents"><button class="jb" data-j="1">학사일지</button><button class="jb" data-j="3">교육일지</button><button class="jb" data-j="4">개강일지</button><button class="jb" data-j="2">환불일지</button></span></div>
   <div class="bd" id="bd"><div class="e">불러오는 중…</div></div></body></html>`); w.document.close(); w.focus();
-  const D=w.document, put=h=>{ D.getElementById('bd').innerHTML='<p class="ro">보기 전용입니다. 수정은 인트라넷에서 해 주세요.'+(window.__apiSnapAt&&MOB?` (회사 PC 저장본 · ${new Date(window.__apiSnapAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})})`:'')+'</p>'+h; };
+  const D=w.document, put=h=>{ D.getElementById('bd').innerHTML='<p class="ro">보기 전용입니다. 수정은 인트라넷에서 해 주세요.'+(window.__apiSnapAt&&MOB?` (회사 PC 저장본 · ${new Date(window.__apiSnapAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})})`:'')+'</p>'+h; if(MOB) requestAnimationFrame(()=>D.querySelectorAll('.ml').forEach(el=>{ let z=12; while(el.scrollWidth>el.clientWidth&&z>8.5){ z-=.5; el.style.fontSize=z+'px'; } })); };   // 휴대폰: 한 줄에 다 들어가게 글자 크기만 줄임 (잘리지 않게)
   D.getElementById('cx').onclick=()=>{ const f=document.getElementById('stuOv'); if(f) f.hidden=true; };
   if(MOB){ const sty=D.createElement('style'); sty.textContent='@media (max-width:760px){.hd .tbw{display:flex!important}.hd .jbw{display:flex!important}}'; D.head.appendChild(sty); }
   const SL=stuLoad(s),load=SL.load;
