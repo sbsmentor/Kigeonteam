@@ -3154,6 +3154,7 @@ const hLoad=()=>{try{return new Set(JSON.parse(P.localStorage.getItem(HKEY)||'[]
 // 종강 목록은 사이트에도 저장해서 휴대폰·다른 PC에서도 같게 (나중에 바꾼 쪽이 이김)
 const hSave=S=>{try{const at=Date.now();P.localStorage.setItem(HKEY,JSON.stringify([...S]));P.localStorage.setItem(HKEY+'_at',String(at));KWIN.snapSave&&KWIN.snapSave('hiddenStu',{at,list:[...S]});}catch(e){}};
 async function hSync(){try{if(!KWIN.snapLoad)return;const s=await KWIN.snapLoad('hiddenStu');const v=s&&s.data;if(!v||!Array.isArray(v.list))return;const la=+(P.localStorage.getItem(HKEY+'_at')||0);
+  if(!la){const U=hLoad();v.list.forEach(x=>U.add(String(x)));hSave(U);try{if(!$('pgCall').hidden&&CS.length)drawCall()}catch(_){}return}   // 처음 맞출 때는 이 기기 목록과 합침
   if((+v.at||0)>la){P.localStorage.setItem(HKEY,JSON.stringify(v.list.map(String)));P.localStorage.setItem(HKEY+'_at',String(v.at));try{if(!$('pgCall').hidden&&CS.length)drawCall()}catch(_){}}}catch(e){}}
 setTimeout(hSync,1500);
 let CPICK=new Set();
