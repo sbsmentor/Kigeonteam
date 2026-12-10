@@ -4638,7 +4638,7 @@ function codBoard(){codBalLoad();const all=[],col={},t=todayStr();
   const seen={};all.sort((a,b)=>a.e.date<b.e.date?1:-1);const rows=all.filter(r=>{const k=codKey(r.e);if(seen[k])return false;seen[k]=1;return true});
   rows.forEach(r=>{const c=CODB&&CODB[codKey(r.e)];if(c&&c.bal!=null){r.left=c.bal;r.src='i'}else r.src='c';const L=(col[r.id]||[]).sort((a,b)=>a.date<b.date?-1:1);r.next=L[0]||null;r.st=!r.next?'none':r.next.date<t?'late':'ok'});
   const R=rows.filter(r=>r.left>0);setTimeout(()=>codRefresh(rows),500);
-  const ord={late:0,none:1,ok:2};R.sort((a,b)=>ord[a.st]-ord[b.st]||(((a.next||{}).date||'9')<((b.next||{}).date||'9')?-1:1));
+  const ord={ok:0,late:1,none:2};R.sort((a,b)=>ord[a.st]-ord[b.st]||(((a.next||{}).date||'9')<((b.next||{}).date||'9')?-1:1));
   const sum=R.reduce((a,r)=>a+r.left,0),ci=R.filter(r=>r.src==='c').length;
   return `<div class="card"><h3>COD 회수 현황 <span class="muted">${R.length}건 · 잔액 ${won(sum)}</span></h3>
     ${R.length?R.map(r=>{const m=S.members[r.e.owner]||{};return `<div class="cod-r ${r.st}"><span class="num muted">${md(r.e.date)}</span><b>${esc(r.e.name||'')}</b><span class="muted">${esc(m.name||'')}${r.src==='c'?' · 캘린더 계산':''}</span>
