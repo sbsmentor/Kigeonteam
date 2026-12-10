@@ -965,7 +965,7 @@ async function onAuth(u){
     if(!mid)throw new Error('팀원으로 등록되지 않은 계정입니다.');
     me=mid;await subscribe();
     if(!S.members[me]||S.members[me].active===false)throw new Error('사용할 수 없는 계정입니다.');
-    enterApp();setTimeout(dayPop,400);setTimeout(roleSync,3000);setTimeout(roleSync,15000);
+    enterApp();   /* 오늘의 한마디 팝업은 끔 (2026-12-11) */setTimeout(roleSync,3000);setTimeout(roleSync,15000);
   }catch(e){me=null;$('loginErr').textContent=e.message;try{await auth.signOut()}catch(_){}showLogin()}
 }
 function showLogin(){$('boot').classList.add('hidden');$('app').classList.add('hidden');$('login').classList.remove('hidden');$('loginBtn').disabled=false;$('loginBtn').textContent='로그인'}
