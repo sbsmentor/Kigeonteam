@@ -2728,10 +2728,12 @@ async function asLoad(){ const me=ME(); if(!me.no){ $('asSt').textContent='로�
     const SL=[]; for(let page=1;page<=10;page++){ const d=await get('b01/b010201/students?'+asQ({siteCode:'02',placeNo:6,mentorNo:me.no,assignmentStatus:'UN',searchType:'studentName',searchString:'',dateFrom:'2015-01-01',dateTo:ymd(new Date()),dateBasis:'',page,length:500})); const L=(d&&d.list)||[]; SL.push(...L); if(L.length<500) break; }
     let k=0;
     for(const s of SL){ k++; st(`학생별 수강권 확인 중… ${k}/${SL.length}명 (찾은 것 ${AS.filter(r=>!r.np).length}건 · 찾는 대로 아래에 바로 나옵니다)`); if(k%3===0) asDraw();
+      const qs=fI+'|'+tI+'|'+(s.class_enrollment_nos||''), Q0=ASC[s.student_no];   // 미배정 수강권 목록이 지난번과 같으면 인트라넷 안 묻고 저장본 그대로 (3일까지)
+      if(Q0&&Q0.qs===qs&&Date.now()-Q0.at<3*864e5){ AS.push(...Q0.rows.map(r=>({...r,s}))); continue; }
       let E; try{ E=await get('b01/b010201/class-enrollments?'+asQ({siteCode:'02',placeNo:6,studentNo:s.student_no,dateFrom:'2015-01-01',dateTo:'2030-12-31'})); }catch(e){ if(STOP) throw e; continue; }
       E=(Array.isArray(E)?E:[]).filter(e=>String(e.subject_type)==='10');
       const sig=fI+'|'+tI+'|'+E.map(e=>e.class_enrollment_no+':'+e.assignment_status+':'+(e.enrollment_status_name||'')).join(','), C0=ASC[s.student_no];
-      if(C0&&C0.sig===sig&&Date.now()-C0.at<3*864e5){ AS.push(...C0.rows.map(r=>({...r,s}))); continue; }   // 바뀐 게 없으면 저장본 그대로 (3일까지)
+      if(C0&&C0.sig===sig&&Date.now()-C0.at<3*864e5){ C0.qs=qs; AS.push(...C0.rows.map(r=>({...r,s}))); continue; }   // 바뀐 게 없으면 저장본 그대로 (3일까지)
       const n0=AS.length;
       const G={}; E.forEach((e,i)=>{ const g=e.course_no+'|'+asBase(e.subject_name); (G[g]=G[g]||[]).push({...e,_i:i}); });
       for(const g of Object.values(G)){
@@ -2776,7 +2778,7 @@ async function asLoad(){ const me=ME(); if(!me.no){ $('asSt').textContent='로�
           if(!ref){ stop=true; break; }
           PE[slot]=(best||ref).end_date||''; }
       }
-      ASC[s.student_no]={sig,at:Date.now(),rows:AS.slice(n0).map(r=>{const o={...r}; delete o.s; return o;})};
+      ASC[s.student_no]={sig,qs,at:Date.now(),rows:AS.slice(n0).map(r=>{const o={...r}; delete o.s; return o;})};
     }
     { const keep=new Set(SL.map(x=>String(x.student_no))); Object.keys(ASC).forEach(k=>{ if(!keep.has(k)) delete ASC[k]; }); }
     AS.sort((x,y)=>(x.np?2:x.auto?0:1)-(y.np?2:y.auto?0:1));
