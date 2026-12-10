@@ -1781,7 +1781,7 @@ function cqList(t,id){const a=addD(t,-30),DD=ddRange(a,t);if(!DD)return null;con
   const out=[],seen=new Set(),skip=FU_SKIP||{};
   Object.entries(H).forEach(([ph,h])=>{if(skip['p'+ph])return;const E=ev[ph]||[],nm=E[0],booked=E.some(e=>(e.type==='상담'||e.type==='재상담'||e.type==='추가')&&e.date>=h.last.slice(0,10));if(booked)return;
     if(h.max>=180){out.push({g:1,k:'p'+ph,ph,nm:nm&&nm.name,memo:nm&&nm.memo,h,why:`${Math.floor(h.max/60)}분 통화 · 상담 안 잡힘`,sc:h.max});seen.add(ph)}
-    else if(!h.ok&&h.n<3){out.push({g:4,k:'p'+ph,ph,nm:nm&&nm.name,memo:nm&&nm.memo,h,why:`${h.n}번 안 받음`,sc:0});seen.add(ph)}});
+    else if(!h.ok&&h.n<3&&h.last.slice(0,10)>=addD(t,-6)){out.push({g:4,k:'p'+ph,ph,nm:nm&&nm.name,memo:nm&&nm.memo,h,why:`${h.n}번 안 받음`,sc:0});seen.add(ph)}});
   fuList(t).filter(x=>x.e.owner===id&&!skip[x.id]).forEach(x=>{const ph=nz(x.e.phone);if(ph&&seen.has(ph))return;out.push({g:x.why==='방문 · 미등록'?2:3,k:x.id,ph,nm:x.e.name,memo:x.e.memo,ev:x,why:x.why+' · '+md(x.e.date),sc:0})});
   const h=new Date().getHours(),late=h>=14&&h<15||h>=18;   // 잘 받는 시간(14시·18시대)엔 안 받은 번호를 위로
   const ord=g=>late&&g===4?1.5:g;return out.sort((x,y)=>ord(x.g)-ord(y.g)||y.sc-x.sc||(x.h&&y.h?(x.h.last<y.h.last?1:-1):0))}
@@ -1793,7 +1793,7 @@ function cqCard(t){if(!FU_SKIP){FU_SKIP={};fuSkipLoad()}const team=membersOn(t).
       <span class="fu-a">${x.ph?`<a class="btn ghost sm" href="tel:${x.ph}">전화</a>`:''}${id===me?`<button class="btn sm" data-cqre="${esc(x.k)}">재상담 잡기</button>`:''}<button class="btn ghost sm" data-cqsk="${esc(x.k)}">빼기</button></span></div>`).join('')+(L.length>40?`<div class="muted" style="font-size:12px;margin-top:6px">외 ${L.length-40}명</div>`:'');
   if(amAdmin()&&team.length){const rows=team.map(([id,m])=>{const L=cqList(t,id);if(!L)return null;const c=[1,2,3,4].map(g=>L.filter(x=>x.g===g).length);const N=((((S.daily||{})[t]||{})[id]||{}).recN)||{},done=L.filter(x=>x.h&&x.h.today).length;return [id,m,L,c,Object.keys(N).length]}).filter(Boolean);if(!rows.length)return '';
     const w=cqWho&&rows.find(r=>r[0]===cqWho);
-    return `<div class="card cq"><h3>팀원 전화 순서 <span class="muted">최근 30일 · 3분+ 통화 후 상담 미확보 → 방문 미등록 → 노쇼·취소 → 안 받은 번호</span></h3>
+    return `<div class="card cq"><h3>팀원 전화 순서 <span class="muted">3분+ 통화 후 상담 미확보(30일) → 방문 미등록 → 노쇼·취소 → 안 받은 번호(7일)</span></h3>
       <div class="cq-t">${rows.map(([id,m,L,c,tn])=>`<button class="cq-m${cqWho===id?' on':''}" data-cqw="${id}"><b>${esc(m.name)}</b><span class="cq-n">${L.length}<small>명</small></span><span class="muted">길게 ${c[0]} · 방문 ${c[1]} · 노쇼 ${c[2]} · 안받음 ${c[3]}</span><span class="muted">오늘 내선 건 번호 ${tn}개</span></button>`).join('')}</div>
       ${w?`<div style="margin-top:10px">${list(w[0],w[2])}</div>`:'<div class="muted" style="font-size:12px;margin-top:8px">이름을 누르면 그 팀원 목록이 열립니다</div>'}</div>`}
   const m=S.members[me]||{};if(!REC_USER[m.name])return '';const L=cqList(t,me);if(!L||!L.length)return '';
