@@ -2679,7 +2679,7 @@ $('mvGo').onclick=async()=>{ const to=$('mvTo').value, me=ME(), sel=MV.filter(o=
   let left=null; try{ $('mvSt').textContent='인트라넷에서 결과 확인 중…'; const L=(await mvFetch($('mvFrom').value)).mine; left=L.filter(x=>sel.some(o=>o.ok&&o.x.inquiry_no===x.inquiry_no)).length; }catch(e){}
   $('mvSt').textContent=`${ok}건 ${mvLab(to)}로 넘김${sel.length-ok?` · 실패 ${sel.length-ok}건`:''}${left===null?'':left?` · ⚠ ${left}건은 인트라넷에 아직 원래 날짜로 남아 있습니다`:' · 인트라넷 확인 완료'}`;
   $('mvLoad').disabled=false; mvDraw(); };
-document.querySelector('.tb[data-tab=pgMv]').addEventListener('click',mvInit);
+document.querySelector('.tb[data-tab=pgMv]').addEventListener('click',()=>{ mvInit(); if(KGW.ready&&!MVLOADED&&!$('mvLoad').disabled&&$('mvFrom').value===ymd(new Date())) setTimeout(()=>{ if(!MVLOADED&&!$('mvLoad').disabled) $('mvLoad').click(); },300); });   // 연결돼 있으면 오늘 다음컨택 자동 조회
 
 /* ---------- 배정: 미배정 수강권 → 전 수업과 같은 요일·시간 반으로 일괄 배정 ----------
    인트라넷 '과목/시간 배정' 화면과 같은 요청 (2026-11-23 확인):
@@ -3124,7 +3124,7 @@ function cAuto(){ if(CAUTO||!KGW||!KGW.ready||$('pgCall').hidden) return; CAUTO=
 $('cTo').value=ymd(new Date());
 KWIN.addEventListener('kgw',()=>setTimeout(cAuto,300));
 document.querySelector('.tb[data-tab=pgCall]').addEventListener('click',()=>setTimeout(()=>{ if(KGW.ready) cAuto(); else if(!CS.length) cLoadSnap('me'); },0));
-document.querySelector('.tb[data-tab=pgCt]').addEventListener('click',()=>{ if(!KGW.ready) setTimeout(()=>{ if(!TS.length) ctLoadSnap(); },0); });
+document.querySelector('.tb[data-tab=pgCt]').addEventListener('click',()=>{ if(!KGW.ready) setTimeout(()=>{ if(!TS.length) ctLoadSnap(); },0); else setTimeout(()=>{ if(!TS.length&&!$('tGo').disabled) $('tGo').click(); },300); });   // 연결돼 있으면 내 DB 자동 조회
 setTimeout(()=>{ if(KGW.ready) cAuto(); else if(!$('pgCall').hidden&&!CS.length) cLoadSnap('me'); },1200);
 const days=s=>s.last==null?null:Math.round((TODAY0-d0(s.last))/DAY);
 const isDue=s=>s.limit!=null&&s.checked&&!s.err&&(s.last==null||days(s)>=s.limit);
