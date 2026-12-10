@@ -284,7 +284,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .ln-stage{position:relative;margin:0 auto}.ln-stage.on3d{width:100%;max-width:440px;aspect-ratio:1/1.08}.ln-stage.on3d .ln-2d{display:none}
 .gx-rec{margin-top:12px;border-radius:20px;padding:16px 16px 12px;background:#15181c;color:#e9ecef;box-shadow:0 10px 26px rgba(0,0,0,.18)}.gx-rec h4{margin:0 0 10px;font-size:15px;font-weight:800}.gx-rec h4 span{font-size:12px;color:#868e96;margin-left:8px;font-weight:600}
 .gx-rk{display:grid;grid-template-columns:20px minmax(54px,auto) 1fr 38px;align-items:center;gap:8px;margin:7px 0;font-size:13.5px}.gx-rk i{font-style:normal;color:#868e96;font-weight:900;text-align:center}.gx-rk:nth-of-type(1) i{color:#fcc419}.gx-rk em{height:9px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.gx-rk s{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff922b,#e03131);text-decoration:none}.gx-rk span{text-align:right;color:#adb5bd;font-size:12.5px}
-.gx-recent{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gx-recent span{font-size:12.5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:99px;padding:5px 11px;color:#ced4da}.gx-recent em{font-style:normal;color:#868e96;margin-left:5px;font-size:11.5px}
+.gx-del{border:0;background:rgba(255,255,255,.1);color:#ced4da;width:18px;height:18px;border-radius:50%;margin-left:6px;font-size:12px;line-height:18px;padding:0;cursor:pointer}.gx-del:hover{background:#e03131;color:#fff}.gx-recent{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gx-recent span{font-size:12.5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:99px;padding:5px 11px;color:#ced4da}.gx-recent em{font-style:normal;color:#868e96;margin-left:5px;font-size:11.5px}
 .cslk{background:#e9f9f1;color:#0f7a52;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
 .cl{margin-top:14px}.cl h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 10px}.cl h3 em{font-style:normal;background:#e8f3ff;color:#1b64da;border-radius:999px;padding:1px 9px;font-size:13px}.cl h3 .muted{margin-left:auto;font-size:12px;font-weight:500}
 .cl-l{display:flex;flex-direction:column;max-height:420px;overflow:auto}.cl-r{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line,#eef0f3)}.cl-r:first-child{border-top:0}
@@ -1794,6 +1794,7 @@ function renderMissAdmin(v){const ps=sortedPeriods();if(!dutyPid||!S.periods[dut
   v.innerHTML=`<div class="card"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">보고 누락 기록 <select class="period-sel" id="msP">${ps.slice().reverse().filter(([id,x])=>x.start<=t).map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select></h3>${body}</div>`;
   $('msP').onchange=e=>{dutyPid=e.target.value;route()}}
 // ══ 멘토 › 내기 게임: 러시안룰렛 · 점심 뽑기 (3D · three.js, 못 불러오면 2D) · 결과는 팀 기록(daily/{날짜}/{나}/gm) ══
+const GMDEL={};const gmCanDel=()=>me==='m1';   // 기록 지우기는 이기건 팀장만
 let gmTab='rr',RR=null,LN={spin:false,pick:null,noRecent:true},GX3=null,GMLOCAL=[];
 const gmRand=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
 const gmLines=s=>String(s||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
@@ -1867,7 +1868,7 @@ function lnSpin(){if(LN.spin)return;const all=lnGet(),rec=lnRecent();let pool=LN
 // ── 팀 기록: 이번 영업월 daily/{날짜}/{팀원}/gm ──
 function gmRecs(){const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid];ensureDaily(t);let v={},ok=true;
   if(p&&p.start<t){const r=ddRange(p.start,addD(t,-1));if(r==null)ok=false;else v=r}
-  const L=[],add=(d,o)=>Object.entries(o||{}).forEach(([mid,x])=>Object.values((x&&x.gm)||{}).forEach(e=>{if(e&&e.g&&e.r)L.push(Object.assign({d,mid},e))}));
+  const L=[],add=(d,o)=>Object.entries(o||{}).forEach(([mid,x])=>Object.entries((x&&x.gm)||{}).forEach(([k,e])=>{if(e&&e.g&&e.r&&!GMDEL[d+'/'+mid+'/'+k])L.push(Object.assign({d,mid,k},e))}));
   Object.entries(v).forEach(([d,o])=>add(d,o));add(t,(S.daily||{})[t]);
   GMLOCAL.forEach(e=>{if(!L.some(x=>x.at===e.at&&x.r===e.r))L.push(e)});
   L.sort((a,b)=>(b.at||0)-(a.at||0));return {ok,L,p}}
@@ -1876,11 +1877,14 @@ function gxRecPaint(){const el=$('gxRec');if(!el)return;const G=gmRecs();clearTi
   const pn=G.p?esc(G.p.name)+' ':'';
   if(gmTab==='rr'){const L=G.L.filter(e=>e.g==='rr'),c={};L.forEach(e=>{c[e.r]=(c[e.r]||0)+1});const rk=Object.entries(c).sort((a,b)=>b[1]-a[1]),mx=rk.length?rk[0][1]:1;
     el.innerHTML=`<h4>☕ ${pn}커피 당첨 순위<span>팀 전체 ${L.length}판</span></h4>${rk.length?rk.slice(0,10).map(([n,k],i)=>`<div class="gx-rk"><i>${i+1}</i><b>${esc(n)}</b><em><s style="width:${k/mx*100}%"></s></em><span>${k}번</span></div>`).join(''):'<div class="gx-small">아직 기록이 없습니다. 한 판 하면 팀 전체에 기록됩니다.</div>'}
-      ${L.length?`<div class="gx-recent">${L.slice(0,5).map(e=>`<span>${md(e.d)} <b>${esc(e.r)}</b> 당첨<em>${(e.n||[]).length}명 중</em></span>`).join('')}</div>`:''}`}
+      ${L.length?`<div class="gx-recent">${L.slice(0,gmCanDel()?30:5).map(e=>`<span>${md(e.d)} <b>${esc(e.r)}</b> 당첨<em>${(e.n||[]).length}명 중</em>${gmCanDel()&&e.k?`<button class="gx-del" data-gdel="${e.d}/${e.mid}/${e.k}" aria-label="기록 지우기">×</button>`:''}</span>`).join('')}</div>`:''}`}
   else{const L=G.L.filter(e=>e.g==='ln');
-    el.innerHTML=`<h4>🍚 ${pn}팀 점심 기록<span>${L.length}번</span></h4>${L.length?`<div class="gx-recent">${L.slice(0,10).map(e=>`<span>${lnEmo(e.r)} <b>${esc(e.r)}</b><em>${md(e.d)}</em></span>`).join('')}</div>`:'<div class="gx-small">아직 기록이 없습니다. 뽑으면 팀 전체에 기록됩니다.</div>'}`}}
-function gmSave(o){const e=Object.assign({},o,{at:Date.now()});GMLOCAL.push(Object.assign({d:todayStr(),mid:me},e));
-  try{R(`daily/${todayStr()}/${me}/gm`).push(e).catch(er=>toast('기록을 저장하지 못했습니다: '+er.message))}catch(_){}gxRecPaint()}
+    el.innerHTML=`<h4>🍚 ${pn}팀 점심 기록<span>${L.length}번</span></h4>${L.length?`<div class="gx-recent">${L.slice(0,gmCanDel()?30:10).map(e=>`<span>${lnEmo(e.r)} <b>${esc(e.r)}</b><em>${md(e.d)}</em>${gmCanDel()&&e.k?`<button class="gx-del" data-gdel="${e.d}/${e.mid}/${e.k}" aria-label="기록 지우기">×</button>`:''}</span>`).join('')}</div>`:'<div class="gx-small">아직 기록이 없습니다. 뽑으면 팀 전체에 기록됩니다.</div>'}`}
+  if(gmCanDel())el.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=async()=>{const k=b.dataset.gdel,[d,mid,key]=k.split('/');if(!await askConfirm('이 기록을 지울까요?','팀 전체 순위에서 빠집니다.','지우기'))return;
+    try{await R(`daily/${d}/${mid}/gm/${key}`).remove();GMDEL[k]=1;const x=((S.daily||{})[d]||{})[mid];if(x&&x.gm)delete x.gm[key];Object.values(DD_CACHE).forEach(c=>{const y=c&&c.v&&c.v[d]&&c.v[d][mid];if(y&&y.gm)delete y.gm[key]});
+      for(let i=GMLOCAL.length-1;i>=0;i--){const e=GMLOCAL[i];if(e.k===key)GMLOCAL.splice(i,1)}toast('지웠습니다.');gxRecPaint()}catch(er){toast('지우지 못했습니다: '+er.message)}})}
+function gmSave(o){const e=Object.assign({},o,{at:Date.now()}),ref=R(`daily/${todayStr()}/${me}/gm`).push();GMLOCAL.push(Object.assign({d:todayStr(),mid:me,k:ref.key},e));
+  try{ref.set(e).catch(er=>toast('기록을 저장하지 못했습니다: '+er.message))}catch(_){}gxRecPaint()}
 // ── 3D (three.js) ──
 const T3URL='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';let T3P=null;
 const t3=()=>T3P||(T3P=import(T3URL).catch(e=>{T3P=null;throw e}));
