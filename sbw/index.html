@@ -1845,8 +1845,8 @@ function rrBind(){
     if(hit){RR.dead=who;gmBuzz([400,80,400])}else gmBuzz(35);RR.shot++;rrPaint({bang:hit});if(hit)gmSave({g:'rr',r:who,n:RR.names})};
   $('rrNew').onclick=()=>{RR=rrNew(RR.names.slice());rrPaint({spin:true});gmBuzz(20)}}
 // ── 점심 뽑기 ──
-const LUNCH_DEF=['한식뷔페','돈가스','백반','제육볶음','국밥','순대국','김치찌개','부대찌개','짜장면·짬뽕','감자탕','뼈해장국','칼국수','닭갈비','수육','고기덮밥','쌀국수','라멘','햄버거','김치볶음밥','냉면'];
-const LN_EMO={'한식뷔페':'🍱','돈가스':'🥩','백반':'🍚','제육볶음':'🌶️','국밥':'🍲','순대국':'🍲','김치찌개':'🥘','부대찌개':'🥘','짜장면·짬뽕':'🍜','감자탕':'🍖','뼈해장국':'🍖','칼국수':'🍜','닭갈비':'🍗','수육':'🥓','고기덮밥':'🍛','쌀국수':'🍜','라멘':'🍥','햄버거':'🍔','김치볶음밥':'🍳','냉면':'🥢'};
+const LUNCH_DEF=['한식뷔페','돈가스','백반','제육볶음','국밥','순대국','김치찌개','부대찌개','짜장면·짬뽕','감자탕','뼈해장국','칼국수','닭갈비','설렁탕','고기덮밥','쌀국수','라멘','햄버거','김치볶음밥','냉면'];
+const LN_EMO={'한식뷔페':'🍱','돈가스':'🥩','백반':'🍚','제육볶음':'🌶️','국밥':'🍲','순대국':'🍲','김치찌개':'🥘','부대찌개':'🥘','짜장면·짬뽕':'🍜','감자탕':'🍖','뼈해장국':'🍖','칼국수':'🍜','닭갈비':'🍗','설렁탕':'🍲','고기덮밥':'🍛','쌀국수':'🍜','라멘':'🍥','햄버거':'🍔','김치볶음밥':'🍳','냉면':'🥢'};
 const lnEmo=m=>LN_EMO[m]||'🍽️';
 const lnGet=()=>{try{const v=JSON.parse(localStorage.getItem('kg_lunch')||'null');return Array.isArray(v)&&v.length?v:LUNCH_DEF.slice()}catch(_){return LUNCH_DEF.slice()}};
 const lnHist=()=>{try{return JSON.parse(localStorage.getItem('kg_lunch_h')||'[]')}catch(_){return []}};
