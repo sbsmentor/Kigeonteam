@@ -2498,10 +2498,10 @@ function openPrep(pid,id){const e=(S.cal[pid]||{})[id];if(!e)return;if(!PREP_T[e
       <div><small>메모</small>${esc(e.memo||'—')}</div><div><small>컨택 결과</small>${e.contact?esc([e.contact.result,e.contact.memo].filter(Boolean).join(' · ')):'—'}</div></div>
     ${dupPhone(e.phone,id).length?`<div class="dupw" style="margin:0 0 10px">${dupTxt(dupPhone(e.phone,id))}</div>`:''}
     ${hist.length?`<h3 class="prep-s">같은 번호 지난 일정 ${hist.length}건</h3><div class="prep-hist">${hist.slice(0,6).map(x=>`<div><span class="num muted">${md(x.date)}</span><b>${esc(x.type||'')}</b><span>${esc((S.members[x.owner]||{}).name||'')}</span><em>${esc(hs(x))}</em></div>`).join('')}</div>`:''}
-    ${e.inq?`<h3 class="prep-s">인트라넷 상담일지</h3><div class="jlw" id="jlBox"></div>`:''}
+    ${e.inq?`<h3 class="prep-s">인트라넷 상담일지</h3><div class="jlw" id="jlBox"></div>`:e.type==='회수'||e.type==='추가'?`<h3 class="prep-s">인트라넷 학사일지</h3><div class="jlw" id="sjBox"></div>`:''}
     <div class="row-actions"><button class="btn ghost" id="prFee">견적서</button><button class="btn ghost" id="prEdit">일정 열기</button><button class="btn" id="mCancel">닫기</button></div></div>`,'wide');
   $('mCancel').onclick=closeModal;$('prEdit').onclick=()=>openEvent(id,null,pid);$('prFee').onclick=()=>{closeModal();setTimeout(()=>{location.hash='fee'},50)};
-  if(e.inq){jlFill($('jlBox'),e);jlLive(e)}}
+  if(e.inq){jlFill($('jlBox'),e);jlLive(e)}else if(e.type==='회수'||e.type==='추가')stuJlFill($('sjBox'),e)}
 function openJournal(pid,id){
   const e=(S.cal[pid]||{})[id];if(!e)return;const ed=e.owner===me||amAdmin(),who=(S.members[e.owner]||{}).name||'';
   openModal(`<h1 style="font-size:18px">상담일지 · ${esc(e.name||'')}</h1><p class="sub">${esc(who)} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type||'')}${e.memo?' · '+esc(e.memo):''}</p>
@@ -4808,6 +4808,21 @@ function ctText(e,c){const nm=(S.members[e.owner]||{}).name||'';
     if(k==='who')return [label+' : '+v,''];
     return [label+' :'+(v?'\n\n'+v:''),''];})].join('\n').replace(/\n{3,}/g,'\n\n').trim();}
 const CT_RES=['컨텍중','상담예정','상담완료','세미나','완납','COD','국비등록','재컨텍요망','전화안받음','사업부더블','장기가망고객','관심없음','값없음','기타','컨텍금지','삭제요청'];   // 인트라넷 메모작성 '컨택결과'와 같은 목록
+// 회수(수강생) 일정: 인트라넷 수강생 검색(이름, 번호 뒤 4자리로 확인) → 학사일지
+async function stuJlFill(el,e){if(!el)return;const K=window.KGW;el.innerHTML='<div class="jle">학사일지 불러오는 중…</div>';
+  try{if(!K||(!K.ready&&!apiOffline()))throw new Error('회사 PC가 인트라넷에 연결돼 있어야 볼 수 있습니다');
+    const nm=String(e.name||'').replace(/\s+/g,'');if(!nm)throw new Error('이름이 없습니다');
+    const r=await K.fetch(`/api/sv/c01/student-search?siteCode=02&placeNo=6&scopeViewId=C010101Page&startDate=2007-01-01&endDate=${todayStr()}&searchType=STU&searchString=${encodeURIComponent(nm)}&mineOnlyYn=N&pageNo=1&pageSize=30`,{method:'GET'});
+    const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'수강생 검색 실패');
+    let L=((j.data&&j.data.list)||[]).filter(x=>inqDec(x.student_name||'').replace(/\s+/g,'')===nm);const p4=String(e.phone||'').replace(/\D/g,'').slice(-4);
+    if(L.length>1&&p4.length===4){const M=L.filter(x=>String(x.smart_phone_masked||'').replace(/\D/g,'').slice(-4)===p4);if(M.length)L=M}
+    if(!L.length)throw new Error(`인트라넷 수강생에서 "${e.name}"을(를) 찾지 못했습니다`);
+    const st=L[0];const r2=await K.fetch('/api/cm09/search/getStudentNoteList01',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',studentNo:String(st.student_no),extInfo1:'1'})});
+    const j2=await r2.json();if(!j2||!j2.errorCode||j2.errorCode.code!=='OK')throw new Error((j2&&j2.errorCode&&j2.errorCode.message)||'학사일지 조회 실패');
+    const N=((j2.data&&j2.data.list)||[]).slice().sort((a,b)=>(+b.reg_date||0)-(+a.reg_date||0));if(!el.isConnected)return;
+    el.innerHTML=`<div class="jle" style="text-align:left;padding:2px 2px 8px">${esc(inqDec(st.student_name||''))} · ${esc(inqDec(st.course_name||st.remaining_subject_names||''))} · ${esc(st.student_status_name||'')}${L.length>1?` · 같은 이름 ${L.length}명 중 첫 번째`:''}${r.fromSnap||r2.fromSnap?' · 회사 PC 저장본':''}</div>`+
+      (N.length?N.slice(0,20).map(n=>`<div class="jl"><div class="jlh"><b>${jlDt(n.reg_date)}</b><span class="jlt">학사일지</span>${n.counsel_result?`<span class="jlr">${esc(inqDec(n.counsel_result))}</span>`:''}<span class="jlm">${esc(inqDec(n.employee_name||''))}</span></div><div class="jlb">${esc(jlBr(n.content||''))}</div></div>`).join(''):'<div class="jle">학사일지가 없습니다.</div>')}
+  catch(er){if(el.isConnected)el.innerHTML=`<div class="jle err">${esc(er.message||er)}</div>`}}
 function openContact(pid,id){
   const e=(S.cal[pid]||{})[id];if(!e)return;const c=e.contact||{},own=canEdit(e),dis=own?'':' disabled';
   const text=c.text!=null?c.text:(Object.keys(c).some(k=>CT_FIELDS.find(f=>f[0]===k))?ctText(e,c):'');   // 예전 칸별 저장분은 한 덩어리 글로 보여 줌
@@ -4819,10 +4834,10 @@ function openContact(pid,id){
         <input class="inp" id="ctRm" placeholder="결과메모" value="${esc(c.rmemo||'')}"${dis}></div></div>
       <div class="ctfr"><div class="ctfl">컨택내용</div><div class="ctfv"><textarea class="inp ta" id="ctText" rows="${e.inq?10:16}"${dis}>${esc(text)}</textarea></div></div>
     </details>
-    ${e.inq?`<label>인트라넷 상담일지</label><div class="jlw" id="ctJl"></div>`:''}
+    ${e.inq?`<label>인트라넷 상담일지</label><div class="jlw" id="ctJl"></div>`:e.type==='회수'?`<label>인트라넷 학사일지</label><div class="jlw" id="ctSj"></div>`:''}
     <div class="err" id="ctErr"></div>
     <div class="row-actions"><button class="btn ghost" id="ctCopy">복사</button><button class="btn ghost" id="mCancel">닫기</button>${own?'<button class="btn" id="mSave">저장</button>':''}</div>`,'wide');
-  if(e.inq)jlFill($('ctJl'),e);
+  if(e.inq)jlFill($('ctJl'),e);else if(e.type==='회수')stuJlFill($('ctSj'),e);
   $('mCancel').onclick=closeModal;
   $('ctCopy').onclick=async()=>{const t=$('ctText').value;if(!t.trim()){$('ctErr').textContent='복사할 내용이 없습니다.';return}try{await navigator.clipboard.writeText(t);toast('컨택내용을 복사했습니다.')}catch(er){const ta=$('ctText');ta.disabled=false;ta.select();try{document.execCommand('copy');toast('컨택내용을 복사했습니다.')}catch(_){$('ctErr').textContent='복사하지 못했습니다.'}ta.disabled=!own}};
   if($('mSave'))$('mSave').onclick=async()=>{const t=$('ctText').value,r=$('ctRes').value,d=$('ctDate').value,m=$('ctRm').value.trim();
