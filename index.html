@@ -1691,7 +1691,7 @@ async function recDay(uid,d){let all=[];for(let pg=0;pg<20;pg++){
     const L=recParse(r.body);all=all.concat(L);if(L.length<50)break;await new Promise(z=>setTimeout(z,400))}
   const out=all.filter(r=>r[7]==='발신'),ok=out.filter(r=>(+r[10]||0)>0);
   // 번호별: [건 횟수, 연결됐나, 마지막 시각] — 재통화 목록용
-  const N={};out.forEach(r=>{const a=r[2].replace(/\D/g,''),b=r[1].replace(/\D/g,''),ph=a.length>=9?a:(b.length>=9?b:'');if(!/^01\d{8,9}$/.test(ph))return;const x=N[ph]=N[ph]||[0,0,'',0];x[0]++;if((+r[10]||0)>0)x[1]=1;x[3]=Math.max(x[3],+r[10]||0);const tm=r[3].slice(11,16);if(tm>x[2])x[2]=tm});
+  const N={};out.forEach(r=>{const a=r[2].replace(/\D/g,''),b=r[1].replace(/\D/g,''),ph=FWD_PH.has(a)&&b.length>=9?b:a.length>=9?a:(b.length>=9?b:'');   // 착신전환(콜백→휴대폰)은 발신번호가 고객if(!/^01\d{8,9}$/.test(ph))return;const x=N[ph]=N[ph]||[0,0,'',0];x[0]++;if((+r[10]||0)>0)x[1]=1;x[3]=Math.max(x[3],+r[10]||0);const tm=r[3].slice(11,16);if(tm>x[2])x[2]=tm});
   return {out:out.length,ok:ok.length,okN:new Set(ok.map(r=>r[2])).size,ok30:ok.filter(r=>+r[10]>=30).length,l3:ok.filter(r=>+r[10]>=180).length,inOk:all.filter(r=>r[7]==='수신'&&(+r[10]||0)>0).length,sec:all.reduce((a,r)=>a+(+r[10]||0),0),at:Date.now(),N}}
 const GW_ROOM=1699,GW_USER=2736;   // 다우메신저 '개인폰통화량' 방 번호 · 조회에 쓰는 팀장 사용자 번호
 let GWP={},GWSEQ=0,GW_ERR='';
