@@ -1472,7 +1472,7 @@ function brGoalH(ym,net,cur,day,days){const g=+((S.brGoal||{})[ym]||0),adm=isAdm
   const cell=(k,v,c,s2)=>`<div><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b>${s2?`<small>${s2}</small>`:''}</div>`;
   return `<div class="card bgoal"><div class="bg-h"><h3>${mm}월 결산 목표 <b>${won(g)}원</b></h3>${edit}</div>
     <div class="bg-bar"><i style="width:${Math.max(0,Math.min(100,rate))}%"></i><em style="left:${Math.min(100,day/days*100)}%" title="오늘까지 계획"></em></div>
-    <div class="bg-p"><b>${rate.toFixed(1)}%</b> 달성 · 순매출 ${won(net)}원${cur?` · 오늘까지 계획 ${won(plan)}원 (${day}/${days}일)`:''}</div>
+    <div class="bg-p"><b>${rate.toFixed(1)}%</b> 달성 · 순매출 ${won(net)}원${cur?` · 오늘까지 계획 ${won(plan)}원 (${days}일 중 ${day}일째)`:''}</div>
     <div class="bg-g">${cell('하루 목표',won(g/days)+'원','',`${won(g)} ÷ ${days}일`)}
       ${cell(cur?'오늘까지 계획 대비':'목표 대비',(gap>=0?'+':'−')+won(Math.abs(cur?gap:net-g))+'원',(cur?gap:net-g)>=0?'pos':'neg',(cur?gap:net-g)>=0?'초과':'모자람')}
       ${cell('목표까지 남은 금액',won(left)+'원',left?'':'pos',left?'':'목표 달성')}
@@ -2738,7 +2738,8 @@ function openEventEdit(id,date,pid){
     <div id="eExWrap" class="${EXPT[e.type]?'':'hidden'}"><label>예상금액 · 확률 <span class="muted">출근보고 가망과 같은 값 · 100%면 확정</span></label><div style="display:flex;gap:6px;align-items:center"><input class="inp r" id="eExAmt" inputmode="numeric" placeholder="예: 300" style="max-width:130px" value="${(e.exp||{}).amt!=null?esc(String(e.exp.amt)):''}"><span class="muted">만원</span><input class="inp r" id="eExPct" inputmode="numeric" placeholder="예: 70" style="max-width:90px" value="${(e.exp||{}).pct!=null?esc(String(e.exp.pct)):''}"><span class="muted">%</span></div></div>
     <div id="eRfWrap" class="${e.type==='환불'?'':'hidden'}"><label>등록금액 − 공제금 = <b id="eRfNet">실 환불 ${won((e.cs||{}).refund||0)}원</b></label>
       <div style="display:flex;gap:6px"><input class="inp r money" id="eRfAmt" placeholder="등록금액" inputmode="numeric" value="${(e.cs||{}).paidAmt?won(e.cs.paidAmt):''}"><input class="inp r money" id="eRfDed" placeholder="공제금" inputmode="numeric" value="${(e.cs||{}).deduct?won(e.cs.deduct):''}"></div>
-      <label>환불 사유</label><input class="inp" id="eRfWhy" value="${esc((e.cs||{}).reason||'')}"></div>
+      <label>환불 사유</label><input class="inp" id="eRfWhy" value="${esc((e.cs||{}).reason||'')}">
+      <label>환불 예정 상태 <span class="muted">확정이면 매출계획에서 실 환불만큼 뺌 · 환불막음이면 안 뺌</span></label><select class="inp" id="eRfSt"><option value="확정"${e.rfSt!=='막음'?' selected':''}>확정</option><option value="막음"${e.rfSt==='막음'?' selected':''}>환불막음</option></select></div>
     <label>이름</label><input class="inp" id="eNm" value="${esc(e.name||'')}">
     <label>내용</label><input class="inp" id="eMemo" value="${esc(e.memo||'')}">
     <div id="eIvWrap" class="ivbox ${e.type==='면접'?'':'hidden'}">
@@ -2770,7 +2771,8 @@ function openEventEdit(id,date,pid){
     const data=Object.assign({},id?e:{}, {date:d,time:tm,type:$('eType').value.trim(),name:nm,memo,owner:e.owner,updatedAt:Date.now()});   // 다른 칸(문의번호·인트라넷 연결 등)은 그대로 둠
     if(e.done){data.done=true;data.doneAt=e.doneAt||Date.now()}
     if(data.type==='환불'){const a=toNum($('eRfAmt').value),dd=toNum($('eRfDed').value),why=$('eRfWhy').value.trim();
-      const c=Object.assign({},e.cs||{},{paidAmt:a||null,deduct:dd||null,refund:Math.max(0,a-dd)||null,reason:why||null});Object.keys(c).forEach(k=>{if(c[k]==null)delete c[k]});data.cs=Object.keys(c).length?c:undefined;if(!data.cs)delete data.cs}
+      const c=Object.assign({},e.cs||{},{paidAmt:a||null,deduct:dd||null,refund:Math.max(0,a-dd)||null,reason:why||null});Object.keys(c).forEach(k=>{if(c[k]==null)delete c[k]});data.cs=Object.keys(c).length?c:undefined;if(!data.cs)delete data.cs;
+      data.rfSt=$('eRfSt').value==='막음'?'막음':'확정';}
     if(EXPT[data.type]){const amt=toNum($('eExAmt').value),pv=$('eExPct').value.trim(),pct=pv===''?null:Math.min(100,toNum(pv));if(amt||pct!=null){data.exp={};if(amt)data.exp.amt=amt;if(pct!=null)data.exp.pct=pct}else data.exp=null}
     const ph=fmtPhone($('ePhone').value);if(ph&&(CS_TYPES[data.type]||data.type==='면접'))data.phone=ph;
     if(data.type==='면접'){const g=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;data.ivType=g('eIvT')||'멘토';data.ivMethod=g('eIvM')||'방문';data.ivRound=g('eIvR')||'1차';
@@ -4726,7 +4728,10 @@ RENDER.plan=function(v){
   const tdy=todayStr(),keepPast=o=>isCol(o.e)?o.done:['완납','COD','미등록'].includes((o.e.cs||{}).result);
   L.splice(0,L.length,...L.filter(o=>o.e.date>=tdy?true:keepPast(o)));
   const open=L.filter(o=>!o.done).sort((a,b)=>(a.e.date+(a.e.time||'99'))<(b.e.date+(b.e.time||'99'))?-1:1),dn=L.filter(o=>o.done).sort((a,b)=>(a.e.date+(a.e.time||''))>(b.e.date+(b.e.time||''))?-1:1);
-  const potAll=open.reduce((a,o)=>a+o.amt,0),fix=open.filter(o=>o.pct>=100).reduce((a,o)=>a+o.amt,0),exp=open.reduce((a,o)=>a+o.amt*((o.pct||0)/100),0);
+  // 환불 예정(아직 안 된 것): 확정이면 실 환불만큼 예상 매출에서 뺌 · 환불막음이면 안 뺌
+  const RF=Object.entries(S.cal[pid]||{}).filter(([,e])=>e.owner===who&&e.type==='환불'&&e.plan&&!e.done).map(([id,e])=>({id,e,amt:+((e.cs||{}).refund)||0,pct:e.rfSt==='막음'?0:100})).sort((a,b)=>(a.e.date+(a.e.time||'99'))<(b.e.date+(b.e.time||'99'))?-1:1);
+  const rfExp=RF.reduce((a,o)=>a+o.amt*o.pct/100,0),rfN=RF.filter(o=>o.pct).length;
+  const potAll=open.reduce((a,o)=>a+o.amt,0),fix=open.filter(o=>o.pct>=100).reduce((a,o)=>a+o.amt,0),exp=open.reduce((a,o)=>a+o.amt*((o.pct||0)/100),0)-rfExp;
   const tot=c.net+exp,gap=goal?goal-tot:null,pa=goal?Math.max(0,Math.min(100,c.net/goal*100)):0,pb=goal?Math.max(0,Math.min(100-pa,exp/goal*100)):0;
   const whoBtns=amAdmin()?membersIn(pid).map(([id,m])=>[id,m.name]):[];
   const res=e=>{const cc=e.cs||{};return isCol(e)?(cc.collect||''):(cc.result||'')};
@@ -4745,13 +4750,13 @@ RENDER.plan=function(v){
   <div class="kpis">
     <div class="kpi"><div class="k">목표 매출 (대시보드)</div><div class="v num">${goal?won(goal)+'원':'—'}</div><div class="s">${goal?(gap>0?`<b style="color:#e03131">${won(gap)}원 부족</b> (순매출 + 예상)`:`<b style="color:#2b8a3e">${won(-gap)}원 초과 예상</b>`):'관리 › 목표에서 입력'}</div></div>
     <div class="kpi best"><div class="k">현재 순매출 (대시보드)</div><div class="v num">${won(c.net)}원</div><div class="s">신규 ${won(c.nw)} · 추가 ${won(c.ad)} · 환불 ${won(c.rf)}</div></div>
-    <div class="kpi"><div class="k">남은 가망 (영업캘린더)</div><div class="v num">${won(potAll)}원</div><div class="s">${open.length}건 · 확정(100%) ${won(fix)}원</div></div>
-    <div class="kpi"><div class="k">예상 매출 (확률 반영)</div><div class="v num">${won(Math.round(exp))}원</div><div class="s">순매출 + 예상 ${won(Math.round(tot))}원${goal?` · 목표 대비 ${Math.round(tot/goal*1000)/10}%`:''}</div>${goal?`<div class="plbar"><i class="a" style="width:${pa}%"></i><i class="b" style="width:${pb}%"></i></div>`:''}</div>
+    <div class="kpi"><div class="k">남은 가망 (영업캘린더)</div><div class="v num">${won(potAll)}원</div><div class="s">${open.length}건 · 확정(100%) ${won(fix)}원${RF.length?` · <b style="color:#e03131">환불 확정 −${won(Math.round(rfExp))}원</b> (${rfN}건)`:''}</div></div>
+    <div class="kpi"><div class="k">예상 매출 (확률 반영)</div><div class="v num">${won(Math.round(exp))}원</div><div class="s">${RF.length?'환불 예정 뺀 값 · ':''}순매출 + 예상 ${won(Math.round(tot))}원${goal?` · 목표 대비 ${Math.round(tot/goal*1000)/10}%`:''}</div>${goal?`<div class="plbar"><i class="a" style="width:${pa}%"></i><i class="b" style="width:${pb}%"></i></div>`:''}</div>
   </div>
-  <p class="muted" style="font-size:12.5px;margin:-6px 2px 12px">가망 금액·확률은 보고의 '금일 예정 · 가망'과 같은 기준입니다 (상담 100만원·50% 고정, 회수는 남은 잔액). 줄을 누르면 일정이 열립니다.</p>
+  <p class="muted" style="font-size:12.5px;margin:-6px 2px 12px">가망 금액·확률은 보고의 '금일 예정 · 가망'과 같은 기준입니다 (상담 100만원·50% 고정, 회수는 남은 잔액). 환불 예정은 '확정'이면 실 환불만큼 예상에서 빼고, '환불막음'이면 빼지 않습니다. 줄을 누르면 일정이 열립니다.</p>
   <div class="card" style="padding:0;overflow:hidden">
     <div class="plr h"><span>날짜</span><span class="mh">시간</span><span>일정</span><span class="mh">결과</span><span class="r mh">가망 금액</span><span class="r mh">확률</span><span class="r">예상 · 입금</span></div>
-    ${loading?'<div class="empty">불러오는 중…</div>':L.length?`${open.length?`<div class="plsec">진행 중<span>${open.length}건 · 예상 ${won(Math.round(exp))}원</span></div>${open.map(line).join('')}`:''}${dn.length?`<div class="plsec">결과 나옴<span>${dn.length}건 · 입금 ${won(dn.reduce((a,o)=>a+o.got,0))}원</span></div>${dn.map(line).join('')}`:''}`
+    ${loading?'<div class="empty">불러오는 중…</div>':L.length?`${open.length?`<div class="plsec">진행 중<span>${open.length}건 · 예상 ${won(Math.round(exp))}원</span></div>${open.map(line).join('')}`:''}${RF.length?`<div class="plsec">환불 예정<span>${RF.length}건 · 예상 −${won(Math.round(rfExp))}원</span></div>${RF.map(o=>`<div class="plr" data-pl="${o.id}"><span class="num">${md(o.e.date)}</span><span class="num mh">${o.e.time?esc(o.e.time):'미정'}</span><span class="ell"><span class="ttag" style="background:#ffe3e3;color:#e03131">환불</span> <b>${esc(o.e.name||'')}</b>${o.e.memo?` <span class="muted">${esc(o.e.memo)}</span>`:''}</span><span class="mh">${o.pct?'<b style="color:#e03131">확정</b>':'<b style="color:#2b8a3e">환불막음</b>'}</span><span class="r num mh">${o.amt?'−'+won(o.amt)+'원':'<span class="muted">금액 없음</span>'}</span><span class="r mh">${o.pct?'확정':'막음'}</span><span class="r num" style="color:${o.pct?'#e03131':'#2b8a3e'}">${o.pct?(o.amt?'−'+won(o.amt)+'원':'—'):'0원'}</span></div>`).join('')}`:''}${dn.length?`<div class="plsec">결과 나옴<span>${dn.length}건 · 입금 ${won(dn.reduce((a,o)=>a+o.got,0))}원</span></div>${dn.map(line).join('')}`:''}`
       :'<div class="empty">이 영업월에 상담·재상담·추가·회수 일정이 없습니다.<br>영업캘린더에 일정을 넣으면 여기에 모입니다.</div>'}
   </div>`;
   $('pPrev').onclick=()=>{if(i>0){selPeriod=ps[i-1][0];route()}};$('pNext').onclick=()=>{if(i<ps.length-1){selPeriod=ps[i+1][0];route()}};
@@ -4927,7 +4932,7 @@ function openRefund(){const t=todayStr(),adm=amAdmin(),mem=adm?membersOn(t):[[me
       <div><label>이름</label><input class="inp" id="rfN" placeholder="이기건"></div><div><label>전화번호</label><input class="inp" id="rfP" inputmode="tel"></div>
       <div><label>과목·메모</label><input class="inp" id="rfM" placeholder="게임원화 6개월"></div><div><label>담당</label><select class="inp" id="rfO">${mem.map(([id,m])=>`<option value="${id}"${id===me?' selected':''}>${esc(m.name||'')}</option>`).join('')}</select></div>
       <div><label>등록금액</label><input class="inp r money" id="rfA" inputmode="numeric" placeholder="0"></div><div><label>공제금</label><input class="inp r money" id="rfX" inputmode="numeric" placeholder="0"></div>
-      <div class="full"><label>실 환불 예정금</label><b id="rfNet" style="color:var(--red)">0원</b></div>
+      <div><label>실 환불 예정금</label><b id="rfNet" style="color:var(--red)">0원</b></div><div><label>상태</label><select class="inp" id="rfSt"><option value="확정">확정 (매출계획에서 뺌)</option><option value="막음">환불막음 (안 뺌)</option></select></div>
       <div class="full"><label>환불 사유</label><input class="inp" id="rfW" placeholder="개인 사정 / 일정 변경 등"></div></div>
     <div class="err" id="rfErr"></div><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="rfSave">저장</button></div>`,'mid');
   moneyInputs($('modalBox'));const net=()=>{const a=toNum($('rfA').value),x=toNum($('rfX').value);$('rfNet').textContent=won(Math.max(0,a-x))+'원'};['rfA','rfX'].forEach(i=>$(i).addEventListener('input',net));
@@ -4936,7 +4941,7 @@ function openRefund(){const t=todayStr(),adm=amAdmin(),mem=adm?membersOn(t):[[me
     if(!d)return $('rfErr').textContent='날짜를 넣어 주세요.';if(!nm)return $('rfErr').textContent='이름을 넣어 주세요.';if(tm===null)return $('rfErr').textContent='시간은 14:00처럼 넣어 주세요.';
     if(x>a)return $('rfErr').textContent='공제금이 등록금액보다 큽니다.';const np=periodOf(d);if(!np)return $('rfErr').textContent='이 날짜가 든 영업월이 없습니다.';
     const cs={paidAmt:a||null,deduct:x||null,refund:Math.max(0,a-x)||null,reason:$('rfW').value.trim()||null};Object.keys(cs).forEach(k=>{if(cs[k]==null)delete cs[k]});
-    const o={date:d,time:tm||'',type:'환불',name:nm,memo:$('rfM').value.trim(),owner:$('rfO').value,updatedAt:Date.now(),plan:true};   // 예정: 완료 전까지 매출 환불에 안 넣음const ph=$('rfP').value.trim();if(ph)o.phone=ph;if(Object.keys(cs).length)o.cs=cs;
+    const o={date:d,time:tm||'',type:'환불',name:nm,memo:$('rfM').value.trim(),owner:$('rfO').value,updatedAt:Date.now(),plan:true};o.rfSt=$('rfSt').value==='막음'?'막음':'확정';   // 예정: 완료 전까지 매출 환불에 안 넣음const ph=$('rfP').value.trim();if(ph)o.phone=ph;if(Object.keys(cs).length)o.cs=cs;
     const key=R('cal/'+np).push().key;try{await R(`cal/${np}/${key}`).set(o);ensureCal(np);S.cal[np]=S.cal[np]||{};S.cal[np][key]=o;toast('환불 예정을 저장했습니다.');try{notifyNewEv([{...o,_go:np+'/'+key}])}catch(_){}openRefList()}catch(er){$('rfErr').textContent='저장하지 못했습니다: '+er.message}}}
 function drawRefForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
