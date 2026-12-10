@@ -4871,10 +4871,14 @@ function codKeep(opid,oid,o){let cid=null,cpid=null,ce=null;const t=todayStr();
   const cb=CODB&&CODB[codKey(o)],left=cb&&cb.bal!=null?cb.bal:Math.max(0,((o.cs||{}).amount||0)-((o.cs||{}).paid||0));
   openModal(`<h1 style="font-size:18px">${esc(o.name||'')} · COD 유지</h1><div class="muted" style="margin:4px 0 14px">잔액 <b>${won(left)}원</b>${ce?` · 지금 회수일 ${md(ce.date)}${ce.time?' '+esc(ce.time):''}${ce.date<t?' (지남)':''}`:' · 회수일 미정'}</div>
     <div class="frow"><span class="fl">다음 회수일</span><input class="inp" id="ckD" type="date" style="max-width:170px" min="${t}" value="${ce&&ce.date>=t?ce.date:''}"><input class="inp" id="ckT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(ce&&ce.date>=t?ce.time||'':'')}"></div>
+    <div class="muted" style="font-size:12.5px;margin:-4px 0 10px">날짜를 넣으면 그날 회수 일정이 잡히고, 비워 두면 <b>회수일 미정</b>으로 저장됩니다.</div>
     <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="ckOk">저장</button></div>`,'mid');
   $('mCancel').onclick=closeModal;
   $('ckOk').onclick=async()=>{const d=$('ckD').value,tm=normTime($('ckT').value);
-    if(!d){toast('다음 회수일을 넣어 주세요.');return}if(d<t){toast('오늘 이후 날짜로 넣어 주세요.');return}if(tm===null){toast('시간은 14:00, 11:30처럼 넣어 주세요.');return}
+    if(!d){if(tm){toast('시간만 넣으려면 날짜도 넣어 주세요.');return}   // 날짜 없이 유지 → 회수일 미정 (잡혀 있던 회수 예정은 정리)
+      $('ckOk').disabled=true;try{if(ce){if(ce.date>=t){await R(`cal/${cpid}/${cid}`).remove();delete S.cal[cpid][cid]}else await saveCol(cpid,cid,ce,{collect:'COD유지'},colInfo(ce))}
+        closeModal();toast(`${o.name||''} COD 유지 · 회수일 미정으로 저장했습니다.`);route()}catch(er){$('ckOk').disabled=false;toast('저장하지 못했습니다: '+er.message)}return}
+    if(d<t){toast('오늘 이후 날짜로 넣어 주세요.');return}if(tm===null){toast('시간은 14:00, 11:30처럼 넣어 주세요.');return}
     const np=periodOf(d);if(!np){toast('그 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');return}
     $('ckOk').disabled=true;
     try{if(ce&&ce.date>=t){const ne=Object.assign({},ce,{date:d,time:tm||'',updatedAt:Date.now()});
