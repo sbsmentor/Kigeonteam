@@ -534,6 +534,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .fc-k{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin-bottom:12px}.fc-k>div:not(.pl){flex:1;min-width:140px;background:#f7f8fa;border-radius:14px;padding:12px 14px}.fc-k small{display:block;font-size:12px;color:var(--sub);font-weight:700}.fc-k b{display:block;font-size:20px;margin-top:2px}.fc-k em{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:2px}.fc-k .pl{align-self:center;font-size:20px;font-weight:800;color:var(--sub)}.fc-k .hi{background:var(--grad)!important;color:#fff}.fc-k .hi small,.fc-k .hi em{color:#dbe8ff}
 .fc-t{overflow:auto}.fc-t table{width:100%;border-collapse:collapse;font-size:13px}.fc-t th,.fc-t td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.fc-t th:first-child,.fc-t td:first-child{text-align:left}.fc-t th{color:var(--sub);font-weight:700;font-size:12px}.fc-t small{color:var(--sub);margin-left:4px}.fc-t td.ok{color:var(--green);font-weight:800}.fc-b{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f7f8fa;font-size:12.5px;line-height:1.7;color:var(--sub2)}.fc-b b{color:var(--text)}.fc-d{margin-top:10px}.fc-d summary{cursor:pointer;font-weight:700;font-size:13px}.fc-d table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.fc-d th,.fc-d td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.fc-d th:nth-child(-n+3),.fc-d td:nth-child(-n+3){text-align:left}.fc-d small{display:block;color:var(--sub);font-size:11px}.fc-d{overflow:auto}
 @media(max-width:600px){.fc-k .pl{display:none}.fc-k>div:not(.pl){min-width:calc(50% - 4px)}.fc-k .hi{min-width:100%!important}}
+.rfadd{background:#fff0f0!important;color:#e03131!important;border:1px solid #ffc9c9!important;font-weight:800}.rfg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:12px 0}.rfg label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px}.rfg .full{grid-column:1/-1}.rfg .inp{width:100%;box-sizing:border-box}
 .dupw{display:block;color:#e03131;font-size:12px;font-weight:700;margin-top:4px}.qr .dupw{display:inline;margin:0}
 .hm-late{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff0f0;border:1px solid #ffc9c9;color:#c92a2a;font-weight:700;cursor:pointer}.hm-late b{font-size:18px}.hm-late span{margin-left:auto;font-size:12.5px;font-weight:600;color:#e03131}.tl .cardx.done{opacity:.5}.tl .cardx.done .n{text-decoration:line-through}
 .mbadge.ck{background:#fff1e6;color:#d9480f;margin-right:4px}.mbadge.ck+.mbadge{margin-left:0}
@@ -1089,7 +1090,7 @@ function autoSales(pid){
   const all=[];for(const k in S.cal)for(const id in (S.cal[k]||{}))all.push([k,id,S.cal[k][id]]);
   const colGot={};all.forEach(([,id,e])=>{if(isCol(e)&&e.cs&&e.cs.got){const o=colOrigin(e);if(o)colGot[o[0]]=(colGot[o[0]]||0)+e.cs.got}});
   all.forEach(([k,id,e])=>{if(k!==pid||e.intra)return;const c=e.cs||{},kind=e.type==='추가'?'ad':'nw';
-    if(e.type==='환불'){add(e.owner,'rf',c.refund||0);return}
+    if(e.type==='환불'){if(!(e.plan&&!e.done))add(e.owner,'rf',c.refund||0);return}
     if(isCol(e)){if(c.got){const o=colOrigin(e);add(e.owner,o&&o[2].type==='추가'?'ad':'nw',c.got)}return}
     if(e.type!=='상담'&&e.type!=='재상담'&&e.type!=='추가')return;
     const paid=c.result==='완납'?(c.paid||c.amount||0):(c.result==='COD'||c.result==='환불')?(c.paid||0):0;
@@ -2686,7 +2687,7 @@ function csRows(pid){
     .map(([id,e])=>[id,e,pid]).sort((a,b)=>(a[1].date+(a[1].time||'99'))<(b[1].date+(b[1].time||'99'))?-1:1);
 }
 const csPill=(t,cls)=>`<span class="cpill ${cls}">${t}</span>`;
-function refCells(e){const c=e.cs||{};return `<span>${csPill('환불','r')}</span><span class="resl">${c.refund?csPill('실 환불 '+won(c.refund),'r'):csPill('금액 미입력','n')}${c.paidAmt?`<span class="muted">등록 ${won(c.paidAmt)} − 공제 ${won(c.deduct||0)}</span>`:''}${c.reason?`<span class="muted">${esc(c.reason)}</span>`:''}</span><span class="r num">${c.refund?`<span style="color:var(--red)">−${won(c.refund)}</span>`:'—'}</span>`}
+function refCells(e){const c=e.cs||{};return `<span>${e.plan&&!e.done?csPill('환불 예정','n'):csPill('환불','r')}</span><span class="resl">${c.refund?csPill('실 환불 '+won(c.refund),'r'):csPill('금액 미입력','n')}${c.paidAmt?`<span class="muted">등록 ${won(c.paidAmt)} − 공제 ${won(c.deduct||0)}</span>`:''}${c.reason?`<span class="muted">${esc(c.reason)}</span>`:''}</span><span class="r num">${c.refund?`<span style="color:var(--red)">−${won(c.refund)}</span>`:'—'}</span>`}
 function colCells(e,ci){const c=e.cs||{},from=ci?`${md(ci.o.date)} ${esc(ci.o.type)}${ci.oc.result?' '+esc(ci.oc.result):''}`:'';
   const left=c.left!=null?c.left:ci&&ci.due!=null?Math.max(0,ci.due-(c.got||0)):null;   // 그 회수 때 남은 잔액 (저장 시점 기록)
   if(c.collect==='완납')return `<span>${csPill('완납','g')}</span><span class="resl">${csPill('회수 완료 '+won(c.got||0),'g')}</span><span class="r num">${won(c.got||0)}</span>`;
@@ -2827,7 +2828,7 @@ function dayMoney(d,who){const r={nw:0,ad:0,col:0,rf:0};
   const all=[];for(const k in S.cal)for(const id in (S.cal[k]||{}))all.push([id,S.cal[k][id]]);
   const colGot={};all.forEach(([,e])=>{if(isCol(e)&&e.cs&&e.cs.got){const o=colOrigin(e);if(o)colGot[o[0]]=(colGot[o[0]]||0)+e.cs.got}});
   all.forEach(([id,e])=>{if(e.date!==d||(who!=='all'&&e.owner!==who))return;const c=e.cs||{};
-    if(e.type==='환불'){r.rf+=c.refund||0;return}
+    if(e.type==='환불'){if(!(e.plan&&!e.done))r.rf+=c.refund||0;return}
     if(isCol(e)){r.col+=c.got||0;return}
     if(e.type!=='상담'&&e.type!=='재상담'&&e.type!=='추가')return;
     const paid=c.result==='완납'?(c.paid||c.amount||0):(c.result==='COD'||c.result==='환불')?(c.paid||0):0;
@@ -4570,6 +4571,7 @@ RENDER.consult=function(v){
       <div class="seg">${CS_GROUPS.map(([k,n])=>`<button class="${csType===k?'on':''}" data-ctype="${k}">${n}</button>`).join('')}</div>
       <div class="seg"><button class="${csView==='day'?'on':''}" data-cview="day">오늘 ${md(tdy)}</button><button class="${csView==='period'?'on':''}" data-cview="period">영업월로 보기</button></div>
     </div>
+    <div class="r"><button class="btn sm rfadd" id="csRefAdd">＋ 환불 예정</button></div>
   </div>
   <div class="kpis">
     <div class="kpi"><div class="k">전체 <small style="font-weight:500;color:var(--sub)">영업월</small></div><div class="v num">${K.n}건</div><div class="s">팀장 확인 ${K.ok} / ${K.n}</div></div>
@@ -4599,7 +4601,7 @@ RENDER.consult=function(v){
       return `<div class="rsn-g">${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span${k==='사유 없음'?' class="no"':''}>${esc(k)} <b>${n}</b></span>`).join('')}</div>`})():''}
     ${reasons.length?reasons.map(([id,e,rp])=>{const c=e.cs||{},ed=canEdit(e);return `<div class="rsn${ed?' can':''}"${ed?` data-rsn="${id}" data-pid="${rp}" title="눌러서 사유 쓰기"`:''}><span class="num muted">${md(e.date)}</span><b>${esc(e.name||'')}</b><span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>${c.result==='미등록'?csPill('미등록','r'):csPill('취소','r')}<span class="rtx">${c.reason?esc(c.reason):'<span class="muted">사유 미입력</span>'}</span>${ed?'<span class="red">✎</span>':''}</div>`}).join(''):'<div class="muted">아직 없습니다.</div>'}
   </div>`;
-  $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
+  $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);$('csRefAdd').onclick=()=>openRefund();
   v.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{csWho=b.dataset.who;csOpen=null;route()});
   v.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{csType=b.dataset.ctype;csOpen=null;route()});
   v.querySelectorAll('[data-cview]').forEach(b=>b.onclick=()=>{csView=b.dataset.cview;csOpen=null;route()});
@@ -4649,6 +4651,24 @@ function codBoard(){codBalLoad();const all=[],col={},t=todayStr();
       <span class="num">잔액 <b>${won(r.left)}</b></span><span class="cod-s">${r.st==='none'?'회수일 미정':r.st==='late'?`${md(r.next.date)} 지남`:`${md(r.next.date)}${r.next.time?' '+esc(r.next.time):''} 회수`}</span></div>`}).join('')
       :'<div class="empty" style="padding:14px">남은 COD 잔액이 없습니다.</div>'}
     <div class="muted" style="font-size:12px;margin-top:6px">잔액은 인트라넷 수강생 잔액 기준${ci?` · ${ci}건은 아직 인트라넷에서 확인 전이라 캘린더 계산(수강료 − 입금액)`:''}${CODB_ING?' · 인트라넷 확인 중…':''} · 회수 일정은 매출 리스트에서 COD 줄을 열어 잡습니다</div></div>`}
+// 환불 예정 등록: 매출 리스트 위 [＋ 환불 예정] → 환불 일정(아직 완료 안 함)으로 저장, 금액은 대시보드 환불에 들어감
+function openRefund(){const t=todayStr(),adm=amAdmin(),mem=adm?membersOn(t):[[me,S.members[me]||{}]];
+  openModal(`<h1 style="font-size:18px">환불 예정 등록</h1><p class="sub">매출 리스트에 '환불 예정'으로 들어갑니다. 예정일 때는 매출 환불에 안 들어가고, 실제 환불되면 그 줄을 열어 금액 확인 후 [저장]하면 환불로 잡힙니다.</p>
+    <div class="rfg"><div><label>날짜</label><input class="inp" id="rfD" type="date" value="${t}"></div><div><label>시간 (선택)</label><input class="inp" id="rfT" placeholder="14:00"></div>
+      <div><label>이름</label><input class="inp" id="rfN" placeholder="이기건"></div><div><label>전화번호</label><input class="inp" id="rfP" inputmode="tel"></div>
+      <div><label>과목·메모</label><input class="inp" id="rfM" placeholder="게임원화 6개월"></div><div><label>담당</label><select class="inp" id="rfO">${mem.map(([id,m])=>`<option value="${id}"${id===me?' selected':''}>${esc(m.name||'')}</option>`).join('')}</select></div>
+      <div><label>등록금액</label><input class="inp r money" id="rfA" inputmode="numeric" placeholder="0"></div><div><label>공제금</label><input class="inp r money" id="rfX" inputmode="numeric" placeholder="0"></div>
+      <div class="full"><label>실 환불 예정금</label><b id="rfNet" style="color:var(--red)">0원</b></div>
+      <div class="full"><label>환불 사유</label><input class="inp" id="rfW" placeholder="개인 사정 / 일정 변경 등"></div></div>
+    <div class="err" id="rfErr"></div><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="rfSave">저장</button></div>`,'mid');
+  moneyInputs($('modalBox'));const net=()=>{const a=toNum($('rfA').value),x=toNum($('rfX').value);$('rfNet').textContent=won(Math.max(0,a-x))+'원'};['rfA','rfX'].forEach(i=>$(i).addEventListener('input',net));
+  $('mCancel').onclick=closeModal;$('rfN').focus();
+  $('rfSave').onclick=async()=>{const d=$('rfD').value,tm=normTime($('rfT').value),nm=$('rfN').value.trim(),a=toNum($('rfA').value),x=toNum($('rfX').value);
+    if(!d)return $('rfErr').textContent='날짜를 넣어 주세요.';if(!nm)return $('rfErr').textContent='이름을 넣어 주세요.';if(tm===null)return $('rfErr').textContent='시간은 14:00처럼 넣어 주세요.';
+    if(x>a)return $('rfErr').textContent='공제금이 등록금액보다 큽니다.';const np=periodOf(d);if(!np)return $('rfErr').textContent='이 날짜가 든 영업월이 없습니다.';
+    const cs={paidAmt:a||null,deduct:x||null,refund:Math.max(0,a-x)||null,reason:$('rfW').value.trim()||null};Object.keys(cs).forEach(k=>{if(cs[k]==null)delete cs[k]});
+    const o={date:d,time:tm||'',type:'환불',name:nm,memo:$('rfM').value.trim(),owner:$('rfO').value,updatedAt:Date.now(),plan:true};   // 예정: 완료 전까지 매출 환불에 안 넣음const ph=$('rfP').value.trim();if(ph)o.phone=ph;if(Object.keys(cs).length)o.cs=cs;
+    const key=R('cal/'+np).push().key;try{await R(`cal/${np}/${key}`).set(o);ensureCal(np);closeModal();toast('환불 예정을 저장했습니다.');try{notifyNewEv([{...o,_go:np+'/'+key}])}catch(_){}route()}catch(er){$('rfErr').textContent='저장하지 못했습니다: '+er.message}}}
 function drawRefForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
   const own=canEdit(e),adm=amAdmin(),c=e.cs||{},dis=own?'':' disabled';
@@ -4668,7 +4688,7 @@ function drawRefForm(pid,id){
     if(!paid){$('csErr').textContent='등록금액을 넣어 주세요.';return}
     if(ded>paid){$('csErr').textContent='공제금이 등록금액보다 큽니다.';return}
     const cs={paidAmt:paid,deduct:ded||null,refund:paid-ded||null,reason:why||null,ok:c.ok||null,okAt:c.okAt||null};Object.keys(cs).forEach(k=>{if(cs[k]==null)delete cs[k]});
-    const u={[`cal/${pid}/${id}/cs`]:cs};if(!e.done){u[`cal/${pid}/${id}/done`]=true;u[`cal/${pid}/${id}/doneAt`]=Date.now()}
+    const u={[`cal/${pid}/${id}/cs`]:cs,[`cal/${pid}/${id}/plan`]:null};if(!e.done){u[`cal/${pid}/${id}/done`]=true;u[`cal/${pid}/${id}/doneAt`]=Date.now()}
     try{await db.ref(ROOT).update(u);csOpen=null;route();toast('저장했습니다.')}catch(er){$('csErr').textContent='저장하지 못했습니다: '+er.message}};
 }
 function drawColForm(pid,id){
