@@ -3025,7 +3025,7 @@ function renderViral(v,tabH,d){
     ${kdLine()}
     <div class="repgrid vwrap${virLoading&&virLoading.d===d?' busy':''}"><div>${sec('blog','블로그')}${sec('sns','SNS')}${sec('kin','지식인')}</div>
       <div class="card"><h3>미리보기<button class="btn sm" id="virCopy" style="margin-left:auto">${svgI('copy',15)} 바이럴방 보고</button></h3><pre class="tamt vtx">${linkify(teamViralText(d))}</pre></div></div>`;
-  v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
+  recBind(v);v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   $('rPrev').onclick=()=>{repDate=addD(repDate,-1);virManual=null;route()};$('rNext').onclick=()=>{repDate=addD(repDate,1);virManual=null;route()};
   if($('rToday'))$('rToday').onclick=ev=>{ev.preventDefault();repDate=todayStr();route()};
   if($('virLoad'))$('virLoad').onclick=()=>virLoadAll(d,$('virLoad'));
@@ -3237,8 +3237,8 @@ RENDER.daily=function(v){
           <label>생성<input class="inp r" data-cl="${m}" data-f="gen" inputmode="numeric" value="${x.gen||''}"${ok?'':' disabled'}></label>
           <span class="muted">→</span><label>상담확보<input class="inp r" data-cl="${m}" data-f="made" inputmode="numeric" value="${x.made||''}"${ok?'':' disabled'}></label></div>`}).join('')}
         <p class="muted" style="margin:6px 0 0;font-size:12px">입력하면 바로 저장됩니다. 상담확보 = 내방 상담 일정을 잡은 건수</p></div>`:''}
+      ${!am&&ROOT==='team5'?recCard(d):''}
     </div>
-    ${!am&&ROOT==='team5'?recCard(d):''}
     <div class="card"><h3>${am?'출근보고':'퇴근보고'} <span class="muted">자동 작성</span>${(()=>{if(team)return '';const r=(((dy[who]||{}).rep)||{})[repTab];return `<span class="rstat${r?' ok':''}">${r?'저장함 '+new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 저장 안 함'}</span>`})()}${!team&&canMe(who)?`<button class="btn sm" id="repSend" style="margin-left:auto">저장</button>`:''}</h3>
       <textarea class="inp ta" id="repTxt" rows="24" style="font-size:13px;line-height:1.6">${esc(repDraft(repTab))}</textarea>
       <p class="muted" style="margin:6px 0 0;font-size:12px">여기서 고친 글 그대로 저장됩니다.</p></div>
