@@ -3261,7 +3261,7 @@ const lst=d=>Array.isArray(d)?d:((d&&(d.list||d.rows))||[]);
 function stuLoad(s){
   const base={studentNo:String(s.no),site:'02',placeNo:'6',isRegister:false,onlineApplicationNo:String(s.app||''),studentName:s.name,enrollment_no:1};
   const kv=(rows,cols=3)=>{ let h='<table class="kv">'; for(let i=0;i<rows.length;i+=cols){ h+='<tr>'+rows.slice(i,i+cols).map(([k,v])=>`<th>${k}</th><td>${v==null||v===''?'':v}</td>`).join('')+'</tr>'; } return h+'</table>'; };
-  const grid=(L,cols)=>L.length?`<div class="gw"><table class="gr"><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${L.map(r=>`<tr>${cols.map(c=>{ const v=c[1](r); return `<td class="${c[2]||''}">${v==null?'':v}</td>`; }).join('')}</tr>`).join('')}</table></div>`:'<div class="e">자료가 없습니다.</div>';
+  const grid=(L,cols)=>L.length?`<div class="gw"><table class="gr"><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${L.map(r=>`<tr>${cols.map(c=>{ const v=c[1](r); return `<td class="${c[2]||''}" data-l="${esc(String(c[0]).replace(/<[^>]*>/g,''))}">${v==null?'':v}</td>`; }).join('')}</tr>`).join('')}</table></div>`:'<div class="e">자료가 없습니다.</div>';
   const t=v=>esc(dec(v==null?'':String(v)));
   let ENO=1, ST=null;
   const load={
@@ -3297,9 +3297,11 @@ function stuLoad(s){
   return {load,st:()=>ST};
 }
 function stuPop(s,first){
-  const w=window.open('','stu_'+s.no); if(!w){ cSt('팝업이 막혔습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.',1); return; }
+  const MOB=matchMedia('(max-width:760px)').matches; let w;
+  if(MOB){ let f=document.getElementById('stuOv'); if(!f){ f=document.createElement('iframe'); f.id='stuOv'; f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#f4f6f9'; document.body.appendChild(f); } f.hidden=false; w=f.contentWindow; }   // 휴대폰: 새 창 대신 화면 위에 PC와 같은 수강생 정보
+  else w=window.open('','stu_'+s.no); if(!w){ cSt('팝업이 막혔습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.',1); return; }
   const base={studentNo:String(s.no),site:'02',placeNo:'6',isRegister:false,onlineApplicationNo:String(s.app||''),studentName:s.name,enrollment_no:1};
-  w.document.open(); w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수강생 정보 - ${esc(s.name)}</title><style>
+  w.document.open(); w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수강생 정보 - ${esc(s.name)}</title><style>
   *{box-sizing:border-box}body{margin:0;font-family:'Malgun Gothic','Dotum',sans-serif;font-size:12.5px;color:#333;background:#f4f6f9}
   .hd{display:flex;align-items:center;gap:0;background:#fff;border-bottom:1px solid #d9dee5;padding:0 16px;position:sticky;top:0;z-index:5}
   .hd h1{font-size:15px;margin:0 22px 0 0;padding:14px 0;white-space:nowrap}
@@ -3312,11 +3314,21 @@ function stuPop(s,first){
   .gr th{background:#eff5ff;text-align:center;white-space:nowrap;font-weight:700}.gr td{text-align:center;white-space:nowrap}.gr td.r{text-align:right}.gr td.l{text-align:left}
   .gw{overflow:auto}.e{padding:28px;text-align:center;color:#8b95a1;background:#fff;border:1px solid #d9dee5}.er{color:#e53935}
   .O{color:#2b8a3e;font-weight:700}.X{color:#e53935;font-weight:700}.L{color:#e8590c;font-weight:700}.M{color:#9aa6b4}
-  .ro{font-size:11.5px;color:#8b95a1;margin:0 0 10px}</style></head><body>
-  <div class="hd"><h1>수강생 정보 - ${esc(s.name)}</h1>${STU_TABS.map(([k,l],i)=>`<button class="tb${i?'':' on'}" data-t="${k}">${l}</button>`).join('')}<span class="sp"></span>
-  <button class="jb" data-j="1">학사일지</button><button class="jb" data-j="3">교육일지</button><button class="jb" data-j="4">개강일지</button><button class="jb" data-j="2">환불일지</button></div>
+  .ro{font-size:11.5px;color:#8b95a1;margin:0 0 10px}.cx{display:none}
+  @media (max-width:760px){body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13.5px}
+    .hd{flex-wrap:wrap;padding:0 10px;gap:0}.hd h1{flex:1 1 auto;margin:0;padding:12px 4px 6px;font-size:16px}.cx{display:block;order:0;border:0;background:none;font-size:24px;line-height:1;padding:8px 4px;color:#4e5968}
+    .hd .tb{flex:none;border:0!important;padding:9px 10px;font-size:13px}.hd .tbw{display:flex;overflow-x:auto;flex-basis:100%;order:2}.hd .sp{display:none}.hd .jbw{flex-basis:100%;order:3;display:flex;gap:6px;padding:6px 0 10px}.hd .jb{margin:0;flex:1;padding:7px 4px}
+    .bd{padding:10px}.sec{border-radius:12px;overflow:hidden}
+    .kv,.kv tbody{display:block}.kv tr{display:grid;grid-template-columns:112px 1fr}.kv th{white-space:normal!important;font-size:12.5px}.kv th,.kv td{display:block;border:0;border-bottom:1px solid #eef0f3;width:auto;min-width:0;word-break:break-all}
+    .gw{overflow:visible}.gr,.gr tbody{display:block}.gr tr:first-child{display:none}.gr tr{display:block;border-bottom:6px solid #f4f6f9;padding:6px 0}
+    .gr td{display:flex;justify-content:space-between;gap:10px;border:0;padding:4px 12px;white-space:normal;text-align:right!important}.gr td:before{content:attr(data-l);color:#8b95a1;text-align:left;flex:none}
+    .gr td:empty{display:none}}</style></head><body>
+  <div class="hd"><h1>수강생 정보 - ${esc(s.name)}</h1><button class="cx" id="cx" aria-label="닫기">✕</button><span class="tbw" style="display:contents">${STU_TABS.map(([k,l],i)=>`<button class="tb${i?'':' on'}" data-t="${k}">${l}</button>`).join('')}</span><span class="sp"></span>
+  <span class="jbw" style="display:contents"><button class="jb" data-j="1">학사일지</button><button class="jb" data-j="3">교육일지</button><button class="jb" data-j="4">개강일지</button><button class="jb" data-j="2">환불일지</button></span></div>
   <div class="bd" id="bd"><div class="e">불러오는 중…</div></div></body></html>`); w.document.close(); w.focus();
-  const D=w.document, put=h=>{ D.getElementById('bd').innerHTML='<p class="ro">보기 전용입니다. 수정은 인트라넷에서 해 주세요.</p>'+h; };
+  const D=w.document, put=h=>{ D.getElementById('bd').innerHTML='<p class="ro">보기 전용입니다. 수정은 인트라넷에서 해 주세요.'+(window.__apiSnapAt&&MOB?` (회사 PC 저장본 · ${new Date(window.__apiSnapAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})})`:'')+'</p>'+h; };
+  D.getElementById('cx').onclick=()=>{ const f=document.getElementById('stuOv'); if(f) f.hidden=true; };
+  if(MOB){ const sty=D.createElement('style'); sty.textContent='@media (max-width:760px){.hd .tbw{display:flex!important}.hd .jbw{display:flex!important}}'; D.head.appendChild(sty); }
   const SL=stuLoad(s),load=SL.load;
   const show=async k=>{ D.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t===k)); D.getElementById('bd').innerHTML='<div class="e">불러오는 중…</div>';
     try{ STOP=false; if(k!=='t1'&&!SL.st()){ try{ await load.t1(); }catch(_){} } put(await load[k]()); }catch(e){ put(`<div class="e er">불러오기 실패: ${esc(e.message||e)}</div>`); } };
@@ -3324,6 +3336,17 @@ function stuPop(s,first){
   D.querySelectorAll('.jb').forEach(b=>b.onclick=()=>jnPop(s,b.dataset.j));
   show(first||'t1');
 }
+// 회사 PC가 쉬는 동안(2분 이상 입력 없음) 담당 학생의 수강생 정보 6개 탭을 미리 불러 둠 → 휴대폰에서 저장본으로 보임 (학생마다 하루 한 번)
+let STP_IN=Date.now(), STP_RUN=false; ['pointerdown','keydown','wheel'].forEach(ev=>{ try{ addEventListener(ev,()=>STP_IN=Date.now(),true); KWIN.addEventListener(ev,()=>STP_IN=Date.now(),true); }catch(_){} });
+const stpIdle=()=>Date.now()-STP_IN>120000&&!ASGOING;
+async function stuPre(){ if(STP_RUN||!KGW.ready||(KWIN.apiOffline&&KWIN.apiOffline())||matchMedia('(max-width:760px)').matches||!KWIN.snapLoad||!stpIdle()) return; STP_RUN=true;
+  try{ const sn=await KWIN.snapLoad('stu_me'), L=((sn&&sn.data&&sn.data.list)||[]), H=hLoad(), K='kn_stupre';
+    let D={}; try{ D=JSON.parse(P.localStorage.getItem(K)||'{}'); }catch(_){}
+    const todo=L.filter(s=>!H.has(String(s.no))&&Date.now()-(D[s.no]||0)>20*3600e3);
+    for(const s of todo){ if(!stpIdle()||!KGW.ready) break; const {load}=stuLoad(s);
+      try{ for(const k of STU_TABS.map(x=>x[0])){ if(!stpIdle()) throw 0; await load[k](); } D[s.no]=Date.now(); P.localStorage.setItem(K,JSON.stringify(D)); }catch(e){ if(e===0) break; } } }
+  catch(_){} finally{ STP_RUN=false; } }
+setInterval(stuPre,60000);
 function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
@@ -3358,8 +3381,7 @@ function drawCall(){
 $('cChips').onclick=e=>{const f=e.target.dataset.f; if(f){CF=f; drawCall();}};
 $('cList').onclick=async e=>{ const ap=e.target.closest('[data-app]'); if(ap){ e.preventDefault(); const st=CS.find(x=>String(x.no)===ap.dataset.app); if(st) appPop(st); return; }
   const cp=e.target.closest('[data-cpn]'); if(cp){ e.preventDefault(); const t=cp.dataset.cpn; let ok=false; try{ await navigator.clipboard.writeText(t); ok=true; }catch(_){ try{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(__){} } cp.textContent=ok?'복사됨':'복사 실패'; setTimeout(()=>{cp.textContent='번호 복사'},1500); return; }
-  const sl=e.target.closest('[data-stu]'); if(sl){ e.preventDefault(); const st=CS.find(x=>String(x.no)===sl.dataset.stu); if(st){ if(!matchMedia('(max-width:760px)').matches){ stuPop(st); return; }   // PC: 원래대로 수강생 정보 새 탭 · 휴대폰: 학사일지 창
-    CSEL=st; $('cPvW').classList.add('open'); drawCall(); openCall(st); } return; }
+  const sl=e.target.closest('[data-stu]'); if(sl){ e.preventDefault(); const st=CS.find(x=>String(x.no)===sl.dataset.stu); if(st) stuPop(st); return; }   // PC·휴대폰 모두 수강생 정보 (휴대폰은 회사 PC 저장본)
   const jn=e.target.closest('[data-jn]'); if(jn){ const tr=jn.closest('tr[data-no]'), st=tr&&CS.find(x=>String(x.no)===tr.dataset.no); if(st) jnPop(st,jn.dataset.jn); return; }
   if(e.target.dataset.pk!=null){ const k=e.target.dataset.pk; e.target.checked?CPICK.add(k):CPICK.delete(k); drawCall(); return; }
   };   // 줄을 눌러도 창은 열지 않음 (원서·성명은 인트라넷 새 탭, 일지 수는 일지 창)
