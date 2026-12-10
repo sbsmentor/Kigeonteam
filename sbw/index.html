@@ -529,6 +529,9 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 @keyframes celxPulse{50%{transform:scale(1.12);opacity:.75}}@keyframes celxSpark{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-75vh)}}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:600px){.vgrid{grid-template-columns:1fr}}.vgrid h4{font-size:13px;margin:0 0 6px;color:var(--sub)}.vb{display:grid;grid-template-columns:58px 1fr 40px 44px;align-items:center;gap:8px;font-size:13px;margin:5px 0}.vb em{height:10px;border-radius:9px;background:#eef1f4;overflow:hidden}.vb s{display:block;height:100%;border-radius:9px;background:#adb5bd;text-decoration:none}.vb s.hi{background:linear-gradient(90deg,#51cf66,#2f9e44)}.vb b{text-align:right}.vb i{font-style:normal;color:var(--sub);font-size:12px}
 .bzst{margin-top:12px;padding:10px 12px;border-radius:12px;background:#f7f8fa;font-size:13px;line-height:1.7}.bzst .ok{color:var(--green)}.bzst .no{color:#e03131}.bzst .btn{margin-left:6px;padding:3px 10px}.bzh{margin-bottom:6px}.bzr{display:flex;align-items:center;gap:6px;margin-bottom:4px}.bzr label{font-weight:700;margin-right:4px}.bzr .inp{width:110px;height:34px;margin:0}
+.fc-k{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin-bottom:12px}.fc-k>div:not(.pl){flex:1;min-width:140px;background:#f7f8fa;border-radius:14px;padding:12px 14px}.fc-k small{display:block;font-size:12px;color:var(--sub);font-weight:700}.fc-k b{display:block;font-size:20px;margin-top:2px}.fc-k em{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:2px}.fc-k .pl{align-self:center;font-size:20px;font-weight:800;color:var(--sub)}.fc-k .hi{background:var(--grad)!important;color:#fff}.fc-k .hi small,.fc-k .hi em{color:#dbe8ff}
+.fc-t{overflow:auto}.fc-t table{width:100%;border-collapse:collapse;font-size:13px}.fc-t th,.fc-t td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.fc-t th:first-child,.fc-t td:first-child{text-align:left}.fc-t th{color:var(--sub);font-weight:700;font-size:12px}.fc-t small{color:var(--sub);margin-left:4px}.fc-t td.ok{color:var(--green);font-weight:800}.fc-b{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f7f8fa;font-size:12.5px;line-height:1.7;color:var(--sub2)}.fc-b b{color:var(--text)}.fc-d{margin-top:10px}.fc-d summary{cursor:pointer;font-weight:700;font-size:13px}.fc-d table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.fc-d th,.fc-d td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.fc-d th:nth-child(-n+3),.fc-d td:nth-child(-n+3){text-align:left}.fc-d small{display:block;color:var(--sub);font-size:11px}.fc-d{overflow:auto}
+@media(max-width:600px){.fc-k .pl{display:none}.fc-k>div:not(.pl){min-width:calc(50% - 4px)}.fc-k .hi{min-width:100%!important}}
 .dupw{display:block;color:#e03131;font-size:12px;font-weight:700;margin-top:4px}.qr .dupw{display:inline;margin:0}
 .hm-late{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff0f0;border:1px solid #ffc9c9;color:#c92a2a;font-weight:700;cursor:pointer}.hm-late b{font-size:18px}.hm-late span{margin-left:auto;font-size:12.5px;font-weight:600;color:#e03131}.tl .cardx.done{opacity:.5}.tl .cardx.done .n{text-decoration:line-through}
 .mbadge.ck{background:#fff1e6;color:#d9480f;margin-right:4px}.mbadge.ck+.mbadge{margin-left:0}
@@ -1760,6 +1763,43 @@ let dashTab='team';   // 대시보드 안 탭: team = 우리 팀 · br = 지점
 const DD_CACHE={};
 function ddRange(a,b){const k=a+'_'+b,c=DD_CACHE[k];if(c&&(c.v||c.ing)&&Date.now()-c.at<300000)return c.v||null;
   DD_CACHE[k]={at:Date.now(),ing:1};R('daily').orderByKey().startAt(a).endAt(b).get().then(s=>{const v=s.val()||{};S.daily=S.daily||{};Object.keys(v).forEach(d=>{if(!S.daily[d])S.daily[d]=v[d]});DD_CACHE[k]={at:Date.now(),v};if(curPage==='dashboard'||(curPage==='admin'&&adminTab==='miss'))route()}).catch(()=>{DD_CACHE[k]={at:Date.now(),v:{}}});return null}
+// 예상 매출: 지금까지 매출 + 오늘~마감 남은 일정마다 (단가 × 확률)
+//  단가: 일정에 넣은 예상금액 → 컨택내용에 적힌 금액(예: 300만) → 같은 과목 팀 평균 수강료 → 팀 평균 (회수는 남은 잔액)
+//  확률: 일정에 넣은 확률(상담 제외) → 팀 실적(최근 3개 영업월): 상담·재상담 = 내방률 × 등록률, 추가 = 추가 등록률, 회수 = 회수율
+const FC_SUBJ=[['아트웍',/아트웍|아트워크/],['게임원화',/원화/],['게임그래픽',/그래픽|3d|모델링/i],['게임기획',/기획/],['게임프로그래밍',/프로그래밍|유니티|언리얼|코딩/],['게임QA',/qa|큐에이/i],['웹툰',/웹툰/],['웹소설',/웹소설/]];
+const fcSubj=t=>{for(const [k,r] of FC_SUBJ)if(r.test(t||''))return k;return ''};
+function fcHist(pid){const ps=sortedPeriods().map(x=>x[0]).filter(k=>(S.periods[k]||{}).start<=todayStr()),i=ps.indexOf(pid),use=ps.slice(Math.max(0,i-2),i+1);use.forEach(ensureCal);
+  const H={v:0,c:0,reg:0,an:0,areg:0,cn:0,cok:0,pr:{},prN:[],prA:[],t:todayStr(),ps:use};
+  use.forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(!e||e.date>=H.t)return;const c=e.cs||{};
+    if(e.type==='상담'||e.type==='재상담'){if(/일자변경/.test(c.reason||''))return;if(c.visit==='방문'){H.v++;if(c.result==='완납'||c.result==='COD')H.reg++}else if(c.visit==='취소')H.c++}
+    else if(e.type==='추가'){if(c.result==='완납'||c.result==='COD'){H.an++;H.areg++}else if(c.result==='미등록'||c.visit==='취소')H.an++}
+    else if(isCol(e)&&c.collect){H.cn++;if(c.collect==='완납'||(c.got||0)>0)H.cok++}
+    if((c.result==='완납'||c.result==='COD')&&+c.amount>0){const sj=fcSubj(evSubj(e)||e.memo||'');(e.type==='추가'?H.prA:H.prN).push(+c.amount);if(sj)(H.pr[sj]=H.pr[sj]||[]).push(+c.amount)}}));
+  const avg=L=>L.length?L.reduce((a,b)=>a+b,0)/L.length:0;H.pVisit=H.v+H.c?H.v/(H.v+H.c):0;H.pReg=H.v?H.reg/H.v:0;H.pNew=H.pVisit*H.pReg;H.pAdd=H.an?H.areg/H.an:0;H.pCol=H.cn?H.cok/H.cn:0;
+  H.avgN=avg(H.prN);H.avgA=avg(H.prA);H.avgS={};for(const k in H.pr)if(H.pr[k].length>=2)H.avgS[k]=avg(H.pr[k]);return H}
+function fcEvent(e,H){const c0=e.contact||{},ct=c0.text!=null?c0.text:(typeof ctText==='function'&&Object.keys(c0).length?ctText(e,c0):''),x=e.exp||{};let price=0,ps='',prob=null,pb='';
+  if(isCol(e)||e.type==='회수'){codBalLoad();const o=isCol(e)?colOrigin(e):null,cb=CODB&&CODB[codKey(o?o[2]:e)];if(cb&&cb.bal!=null){price=cb.bal;ps='인트라넷 잔액'}else{const d=colDue(e);if(d!=null){price=d*10000;ps='남은 잔액'}}}
+  if(!price&&e.type!=='상담'&&+x.amt>0){price=+x.amt*10000;ps='일정 예상금액'}
+  if(!price&&ct){const m=[...String(ct).matchAll(/(\d{2,4})\s*만/g)].map(m=>+m[1]).filter(v=>v>=50&&v<=3000);if(m.length){price=Math.max(...m)*10000;ps='컨택내용 금액'}}
+  if(!price){const sj=fcSubj(evSubj(e))||fcSubj(e.memo)||fcSubj(ct);if(sj&&H.avgS[sj]){price=H.avgS[sj];ps=sj+' 평균'}}
+  if(!price){price=e.type==='추가'?(H.avgA||H.avgN):(H.avgN||H.avgA);ps='팀 평균'}
+  if(e.type!=='상담'&&x.pct!=null&&x.pct!==''){prob=Math.min(100,+x.pct)/100;pb='일정 확률'}
+  else if(e.type==='상담'||e.type==='재상담'){prob=H.pNew;pb='내방×등록'}else if(e.type==='추가'){prob=H.pAdd;pb='추가 등록률'}else{prob=H.pCol||1;pb=H.pCol?'회수율':'회수(실적 없음)'}
+  return {price,ps,prob,pb,ev:price*prob}}
+let FC_OPEN=false;
+function dashFcst(pid,p,rows,target){const t=todayStr();if(!p||!p.end||t>p.end)return '';const H=fcHist(pid);if(H.ps.some(k=>S.cal[k]==null))return `<div class="card fc"><h3>예상 매출</h3><div class="muted">불러오는 중…</div></div>`;
+  const st={},det=[];rows.forEach(r=>st[r.id]={nm:r.m.name,tot:r.c.total,net:r.c.net,tg:r.target,ev:0,n:0});
+  Object.values(S.cal[pid]||{}).forEach(e=>{if(!e||!st[e.owner]||e.date<t||e.date>p.end)return;if(!['상담','재상담','추가','회수'].includes(e.type))return;const c=e.cs||{};if(e.done||c.result||c.collect||c.visit==='취소')return;
+    const f=fcEvent(e,H);if(!f.price)return;st[e.owner].ev+=f.ev;st[e.owner].n++;det.push([e,f])});
+  det.sort((a,b)=>(a[0].date+(a[0].time||'99'))<(b[0].date+(b[0].time||'99'))?-1:1);
+  const L=Object.values(st),S0=L.reduce((a,o)=>({tot:a.tot+o.tot,net:a.net+o.net,ev:a.ev+o.ev,n:a.n+o.n}),{tot:0,net:0,ev:0,n:0});
+  const man=v=>fmtMan(Math.round(v/10000))+'만',pc=v=>Math.round(v*1000)/10+'%',pr=(v,g)=>g?Math.round(v/g*1000)/10+'%':'—',expT=S0.tot+S0.ev;
+  return `<div class="card fc"><h3>예상 매출 <span class="muted">${md(t)}~${md(p.end)} 남은 일정 ${S0.n}건 · 단가 × 확률</span></h3>
+    <div class="fc-k"><div><small>지금까지 총매출</small><b>${man(S0.tot)}</b></div><div class="pl">+</div><div><small>남은 일정 기대 매출</small><b>${man(S0.ev)}</b><em>${S0.n}건 · 일정별 단가 × 확률 합</em></div><div class="pl">=</div><div class="hi"><small>예상 총매출</small><b>${man(expT)}</b><em>${target?`목표 ${man(target)}의 ${pr(S0.net+S0.ev,target)} (순매출 기준)`:'목표 미설정'}</em></div></div>
+    <div class="fc-t"><table><tr><th>이름</th><th>지금 총매출</th><th>남은 기대 매출</th><th>예상 총매출</th><th>목표</th><th>예상 달성</th></tr>${L.map(o=>`<tr><td>${esc(o.nm||'')}</td><td>${man(o.tot)}</td><td>${man(o.ev)}<small>${o.n}건</small></td><td><b>${man(o.tot+o.ev)}</b></td><td>${o.tg?man(o.tg):'—'}</td><td class="${o.tg&&o.net+o.ev>=o.tg?'ok':''}">${pr(o.net+o.ev,o.tg)}</td></tr>`).join('')}</table></div>
+    <div class="fc-b">팀 실적 (최근 ${H.ps.length}개 영업월): 신규 내방률 ${pc(H.pVisit)} × 등록률 ${pc(H.pReg)} = <b>${pc(H.pNew)}</b> · 추가 등록률 <b>${pc(H.pAdd)}</b> · 회수율 <b>${H.cn?pc(H.pCol):'—'}</b> · 평균 수강료 신규 ${man(H.avgN)} · 추가 ${man(H.avgA)}${Object.keys(H.avgS).length?' · '+Object.entries(H.avgS).map(([k,v])=>`${k} ${man(v)}`).join(' · '):''}</div>
+    ${det.length?`<details class="fc-d"${FC_OPEN?' open':''} ontoggle="FC_OPEN=this.open"><summary>일정별 계산 보기 (${det.length}건)</summary><table><tr><th>날짜</th><th>이름</th><th>담당</th><th>단가</th><th>확률</th><th>기대</th></tr>${det.map(([e,f])=>`<tr><td>${md(e.date)} ${esc(e.time||'')}</td><td>${esc(e.name||'')} <small>${esc(e.type)}</small></td><td>${esc((S.members[e.owner]||{}).name||'')}</td><td>${man(f.price)}<small>${esc(f.ps)}</small></td><td>${pc(f.prob)}<small>${esc(f.pb)}</small></td><td><b>${man(f.ev)}</b></td></tr>`).join('')}</table></details>`:''}
+    <div class="muted" style="font-size:12px;margin-top:8px">단가: 일정 예상금액 → 컨택내용에 적힌 금액 → 같은 과목 팀 평균 → 팀 평균 (회수는 남은 잔액) · 확률: 일정에 넣은 확률(상담 제외) → 팀 실적 · 목표가 순매출이라 예상 달성은 순매출 + 남은 기대 매출로 계산</div></div>`}
 function dashTrend(pid,p,target){const t=todayStr(),end=p.end<t?p.end:t;if(!p.start||end<p.start)return '';
   const mem=membersIn(pid).map(x=>x[0]),days=[];for(let d=p.start;d<=end;d=addD(d,1))days.push(d);
   let ct=0,cn=0;const pts=days.map(d=>{let tt=0,rf=0;mem.forEach(id=>{const x=dayMoney(d,id);tt+=(x.nw||0)+(x.ad||0)+(x.col||0);rf+=(x.rf||0)});ct+=tt;cn+=tt-rf;return {d,ct,cn}});
@@ -2053,6 +2093,7 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
+  ${dashFcst(pid,p,rows,teamTarget)}
   ${dashTrend(pid,p,teamTarget)}
   ${dashFlow(pid,p)}
   <div class="card">
