@@ -4669,7 +4669,7 @@ function visBoard(){const ps=sortedPeriods().map(x=>x[0]).filter(pid=>(S.periods
 let CODB=null,CODB_ING=0;
 const codKey=e=>String(e.name||'').replace(/\s+/g,'')+'|'+String(e.phone||'').replace(/\D/g,'').slice(-4);
 async function codBalLoad(){if(CODB)return;CODB={};try{const v=await snapLoad('codBal');if(v&&v.data)CODB=v.data}catch(_){}if(curPage==='consult')rerender()}
-async function codRefresh(rows){const K=window.KGW;if(CODB_ING||!K||!K.ready||!CODB)return;const now=Date.now(),need=rows.filter(r=>{const c=CODB[codKey(r.e)];return !c||now-c.at>6*3600e3});if(!need.length)return;CODB_ING=1;
+async function codRefresh(rows){const K=window.KGW;if(CODB_ING||!K||!K.ready||!CODB)return;const now=Date.now(),need=rows.filter(r=>{const c=CODB[codKey(r.e)];return !c||now-c.at>3600e3});if(!need.length)return;CODB_ING=1;
   try{let n=0;for(const r of need){const e=r.e,nm=String(e.name||'').replace(/\s+/g,''),p4=String(e.phone||'').replace(/\D/g,'').slice(-4),own=((S.members[e.owner]||{}).name||'');
       try{const x=await K.fetch(`/api/sv/c01/student-search?siteCode=02&placeNo=6&scopeViewId=C010101Page&startDate=2007-01-01&endDate=${todayStr()}&searchType=STU&searchString=${encodeURIComponent(nm)}&mineOnlyYn=N&pageNo=1&pageSize=30`,{method:'GET'});if(x.fromSnap)break;const j=await x.json();
         let L=((j.data&&j.data.list)||[]).filter(y=>inqDec(y.student_name||'').replace(/\s+/g,'')===nm);
@@ -4677,7 +4677,7 @@ async function codRefresh(rows){const K=window.KGW;if(CODB_ING||!K||!K.ready||!C
         if(L.length>1&&own){const M=L.filter(y=>inqDec(y.mentor_name||'').replace(/\d+$/,'').trim()===own);if(M.length)L=M}
         CODB[codKey(e)]=L.length===1?{bal:+L[0].balance||0,total:+L[0].total_amount||0,paid:+L[0].paid_amount||0,st:L[0].student_status_name||'',at:Date.now()}:{none:L.length?'many':'none',at:Date.now()}}catch(_){CODB[codKey(e)]={err:1,at:Date.now()}}
       if(++n%5===0&&curPage==='consult'&&!csOpen)rerender()}
-    snapSave('codBal',CODB)}finally{CODB_ING=0;if(curPage==='consult'&&!csOpen)rerender()}}
+    snapSave('codBal',CODB)}finally{CODB_ING=0;codClean();if(curPage==='consult'&&!csOpen)rerender()}}
 // COD 회수 현황에서 바로 결과 넣기: 잡혀 있는 회수 일정이 있으면 그 줄, 없으면 오늘 날짜 회수 줄을 만들어 저장 (매출 리스트 회수 결과와 같은 처리)
 async function codAct(opid,oid,v){const o=(S.cal[opid]||{})[oid];if(!o)return;
   let cid=null,cpid=null,ce=null;Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(e&&isCol(e)&&e.link===oid&&!e.done&&!(e.cs||{}).collect&&(!ce||e.date<ce.date)){cid=id;cpid=k;ce=e}}));
@@ -4689,6 +4689,15 @@ async function codAct(opid,oid,v){const o=(S.cal[opid]||{})[oid];if(!o)return;
     await saveCol(cpid,cid,ce,{collect:v},colInfo(ce));
     if(v==='완납'&&CODB&&CODB[codKey(o)]){CODB[codKey(o)].bal=0;snapSave('codBal',CODB)}
     toast(`${o.name||''} ${v==='COD유지'?'COD 유지':v}로 저장했습니다.`);route()}catch(er){toast('저장하지 못했습니다: '+er.message)}}
+// 인트라넷 잔액이 0(완납)이 된 학생: 아직 결과 안 넣은 '회수 예정' 줄(돈 없는 자리 표시)은 지움 · 회사 PC(팀장)에서만
+async function codClean(){try{if(!CODB||!amAdmin()||!window.KGW||!window.KGW.ready||KGR())return;const u={};let n=0;
+  Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(!e||!isCol(e)||e.done)return;const c=e.cs||{};if(c.collect||c.got)return;
+    const o=colOrigin(e);if(!o)return;const cb=CODB[codKey(o[2])];if(!cb||cb.bal!==0)return;u[`cal/${k}/${id}`]=null;n++}));
+  if(n){await db.ref(ROOT).update(u);toast(`인트라넷에서 완납된 학생의 회수 예정 ${n}건을 정리했습니다.`)}}catch(_){}}
+function codRowsAll(){const all=[];Object.keys(S.cal||{}).forEach(pid=>Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{const c=(e||{}).cs||{};if(e&&c.result==='COD'&&c.amount&&c.amount>(c.paid||0))all.push({id,pid,e})}));
+  const seen={};all.sort((a,b)=>a.e.date<b.e.date?1:-1);return all.filter(r=>{const k=codKey(r.e);if(seen[k])return false;seen[k]=1;return true})}
+// 회사 PC(팀장): 30분마다 COD 학생 인트라넷 잔액 확인 → 완납된 학생 회수 예정 정리
+setInterval(()=>{try{if(me&&amAdmin()&&window.KGW&&window.KGW.ready&&!KGR()){codBalLoad();if(CODB)codRefresh(codRowsAll())}}catch(_){}},30*60000);
 function codBoard(){codBalLoad();const all=[],col={},t=todayStr();
   Object.keys(S.cal||{}).forEach(pid=>Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(!e)return;if(isCol(e)&&!(e.cs||{}).collect&&!e.done){(col[e.link]=col[e.link]||[]).push(e)}
     const c=e.cs||{};if(c.result==='COD'&&c.amount&&c.amount>(c.paid||0)&&(csWho==='all'||e.owner===csWho))all.push({id,pid,e,left:c.amount-(c.paid||0)})}));
