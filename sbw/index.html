@@ -1729,6 +1729,9 @@ async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk
     let yd='';try{yd=localStorage.getItem('kg_recY')||''}catch(e){}if(yd!==t){await recSyncDay(addD(t,-1));try{localStorage.setItem('kg_recY',t)}catch(e){}}}
   finally{REC_ING=false}if(curPage==='home'||curPage==='dashboard'||curPage==='daily')rerender()}
 setInterval(()=>recSync(),60000);setTimeout(()=>recSync(),8000);
+// 휴대폰 등에서 [PC에 갱신 요청]을 누르면 → 녹취 확장이 있는 팀장 PC가 바로 갱신 (시간 제한 없이)
+let RQ_ON=false,RQ_DONE=Date.now();setInterval(()=>{if(RQ_ON||!me||!db||!amAdmin()||KGR()||!recExtOk())return;RQ_ON=true;
+  R('recReq').on('value',sn=>{const x=sn.val();if(!x||!(x.at>RQ_DONE)||Date.now()-x.at>10*60000)return;RQ_DONE=x.at;REC_LAST=0;recSync(true)})},5000);
 // 밤(22시~8시)에는 집계 대신 30분마다 가볍게 한 번씩 조회만 — 녹취 사이트·그룹웨어·인트라넷 로그인이 밤새 풀리지 않게 (팀장 PC)
 let KA_LAST=0;setInterval(async()=>{if(!amAdmin()||KGR()||ROOT!=='team5')return;const h=new Date().getHours();if(h>=8&&h<22)return;if(Date.now()-KA_LAST<30*60000)return;KA_LAST=Date.now();const t=todayStr();
   try{if(recExtOk())await recGet(new URLSearchParams({startDate:t,startTime:'0',endDate:t,endTime:'23',areaCode:'',branchCode:'',partCode:'',userId:'',extension:'0358',phone:'',callStatus:'',callType:'',etcStatus:'',page:'0',limit:'1'}).toString())}catch(e){}
@@ -1754,7 +1757,7 @@ function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.
       <span class="rc-q">${q.lv} ${q.we?'주말':'평일'} 일일 ${q.base[0]}분 · 최소 ${q.base[1]}분${q.ded?` · 차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} ${q.ded}분${q.used<q.ded?` 중 ${q.used}분만 인정`:''}`:''} → 오늘 기준 ${q.need}분</span></div>`}).join('');
   const st=REC_ERR==='login'?'<span class="red">녹취 사이트 로그인이 풀려 있습니다 (팀장 PC에서 다시 로그인)</span>':REC_ERR?`<span class="red">녹취 확인 실패: ${esc(REC_ERR)}</span>`:last?`${new Date(last).toTimeString().slice(0,5)} 녹취 기준 · 10분마다 갱신`:'팀장 회사 PC(확장 2.6)가 켜져 있으면 10분마다 갱신';
   const gst=GW_ERR==='gwlogin'?' · <span class="red">그룹웨어(다우) 로그인이 풀려 개인폰 미반영 — 팀장 PC에서 gw.koreaedugroup.com 로그인</span>':GW_ERR?` · <span class="red">개인폰 확인 실패: ${esc(GW_ERR)}</span>`:'';
-  return `<div class="card tcl"><h3>오늘 통화량 <span class="muted">${st}${gst}</span>${amAdmin()&&recExtOk()?` <button class="btn ghost sm" id="recNow" style="margin-left:6px">지금 갱신</button>`:''}</h3>
+  return `<div class="card tcl"><h3>오늘 통화량 <span class="muted">${st}${gst}</span>${amAdmin()&&recExtOk()?` <button class="btn ghost sm" id="recNow" style="margin-left:6px">지금 갱신</button>`:` <button class="btn ghost sm" id="recReq" style="margin-left:6px">PC에 갱신 요청</button>`}</h3>
     <div class="rc-r rc-h"><span>이름</span><span>발신</span><span>연결</span><span>통화시간</span><span>오늘 기준</span></div>${rows}
     </div>`}
 // 재통화 목록: 최근 7일 내선으로 걸었는데 한 번도 안 받은 번호 (3번 미만) · 이미 일정 잡힌 번호는 뺌
@@ -1835,7 +1838,8 @@ setInterval(cqPush,5*60000);setTimeout(cqPush,20000);
 // 퇴근보고용 한 줄: "발신 12 · 연결 5 · 통화 34분 → 기준 30분 달성"
 function recRepLine(id,d){const m=S.members[id]||{},X=(((S.daily||{})[d]||{})[id]||{}),r=X.rec||null,pp=X.recP||null;if(!REC_USER[m.name])return null;if(!r&&!pp)return '녹취 기록 없음';
   const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(id,m,d,ok,sec/60),mm=sec/60;return `통화 ${recDur(sec)} (내선 ${recDur(r?r.sec:0)}, 개인 ${pp?pp.min:0}분) · 연결 ${ok}건 (내선 ${r?r.ok:0}건, 개인 ${pp?pp.n:0}건) → 기준 ${q.need}분 ${q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-mm)}분 부족)`}${d===todayStr()&&r?` · ${new Date(r.at).toTimeString().slice(0,5)} 기준`:''}`}
-function recBind(v){v.querySelectorAll('.rcl [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp);toast('번호를 복사했습니다.')}catch(e){}});const b=v.querySelector('#recNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='갱신 중…';await recSync(true);if(REC_ERR)toast(REC_ERR==='login'?'녹취 사이트에 로그인해 주세요.':'녹취 확인 실패: '+REC_ERR)}}
+function recBind(v){v.querySelectorAll('.rcl [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp);toast('번호를 복사했습니다.')}catch(e){}});const rq=v.querySelector('#recReq');if(rq)rq.onclick=()=>{rq.disabled=true;rq.textContent='요청함';R('recReq').set({at:Date.now(),by:me}).then(()=>toast('회사 PC에 갱신을 요청했습니다. PC가 켜져 있으면 1분 안에 반영됩니다.')).catch(e=>{rq.disabled=false;rq.textContent='PC에 갱신 요청';toast('요청 실패: '+e.message)})};
+  const b=v.querySelector('#recNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='갱신 중…';await recSync(true);if(REC_ERR)toast(REC_ERR==='login'?'녹취 사이트에 로그인해 주세요.':'녹취 확인 실패: '+REC_ERR)}}
 function mvpCard(t){const M=mvpOf(t);if(!M.m&&!M.c)return '';
   return `<div class="mvp"><div class="mvp-c">🏆</div><div class="mvp-b"><small>지난주 MVP · ${md(M.W.mon)}~${md(M.W.sun)}</small>
     ${M.m?`<div><span>총매출</span><b>${M.m.who.map(esc).join(' · ')}</b><em>${fmtMan(Math.round(M.m.v/10000))}만</em></div>`:''}${M.c?`<div><span>내방</span><b>${M.c.who.map(esc).join(' · ')}</b><em>${M.c.v}건</em></div>`:''}</div></div>`}
