@@ -2207,7 +2207,7 @@ async function ln3(stage){let T;try{T=await t3()}catch(e){return}
     const a=cam.aspect,k=a<.85?.85/a:1;cam.position.set(CP[0]*k,CP[1]*k,CP[2]*k);cam.lookAt(.15,.35,0)})}
 // 멘토키우기 (방치형 RPG, idle.js) — 5팀 팀원만: 로그인한 팀원이 주인공, 나머지 팀원이 동료
 let idleLd=null;
-function idleLoad(){if(window.IDLE)return Promise.resolve();if(!idleLd)idleLd=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='idle.js?v=3';sc.onload=()=>{if(!document.getElementById('idleCss')){const st=document.createElement('style');st.id='idleCss';st.textContent=IDLE.css;document.head.appendChild(st)}ok()};sc.onerror=()=>{idleLd=null;no(new Error('게임 파일을 불러오지 못했습니다.'))};document.head.appendChild(sc)});return idleLd}
+function idleLoad(){if(window.IDLE)return Promise.resolve();if(!idleLd)idleLd=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='idle.js?v=4';sc.onload=()=>{if(!document.getElementById('idleCss')){const st=document.createElement('style');st.id='idleCss';st.textContent=IDLE.css;document.head.appendChild(st)}ok()};sc.onerror=()=>{idleLd=null;no(new Error('게임 파일을 불러오지 못했습니다.'))};document.head.appendChild(sc)});return idleLd}
 RENDER.game=function(v){gx3Stop();try{window.IDLE&&IDLE.stop()}catch(_){}
   if(!RR)RR=rrNew(gmDefNames().length>=2?gmDefNames():['참가자1','참가자2']);
   v.innerHTML=`<div class="gx${gmTab==='idle'?' gx-idle':''}"><div class="gx-tabs"><button class="${gmTab==='idle'?'on':''}" data-gmt="idle">⚔️ 멘토키우기</button><button class="${gmTab==='rr'?'on':''}" data-gmt="rr">🔫 러시안룰렛</button><button class="${gmTab==='lunch'?'on':''}" data-gmt="lunch">🍚 점심 뽑기</button></div>
