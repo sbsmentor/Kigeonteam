@@ -4650,6 +4650,7 @@ async function codRefresh(rows){const K=window.KGW;if(CODB_ING||!K||!K.ready||!C
     snapSave('codBal',CODB)}finally{CODB_ING=0;codClean();if(curPage==='consult'&&!csOpen)rerender()}}
 // COD 회수 현황에서 바로 결과 넣기: 잡혀 있는 회수 일정이 있으면 그 줄, 없으면 오늘 날짜 회수 줄을 만들어 저장 (매출 리스트 회수 결과와 같은 처리)
 async function codAct(opid,oid,v){const o=(S.cal[opid]||{})[oid];if(!o)return;
+  if(v==='COD유지')return codKeep(opid,oid,o);
   let cid=null,cpid=null,ce=null;Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(e&&isCol(e)&&e.link===oid&&!e.done&&!(e.cs||{}).collect&&(!ce||e.date<ce.date)){cid=id;cpid=k;ce=e}}));
   const cb=CODB&&CODB[codKey(o)],left=cb&&cb.bal!=null?cb.bal:Math.max(0,((o.cs||{}).amount||0)-((o.cs||{}).paid||0));
   const msg=v==='완납'?`잔액 ${won(left)}원을 모두 회수한 것으로 저장합니다. 원래 ${o.type}은 완납으로 바뀝니다.`:v==='환불'?'원래 상담 결과가 환불으로 바뀝니다. 환불 금액은 [＋ 환불 예정]으로 따로 넣어 주세요.':`잔액 ${won(left)}원 그대로 COD 유지로 저장합니다.`;
@@ -4659,6 +4660,25 @@ async function codAct(opid,oid,v){const o=(S.cal[opid]||{})[oid];if(!o)return;
     await saveCol(cpid,cid,ce,{collect:v},colInfo(ce));
     if(v==='완납'&&CODB&&CODB[codKey(o)]){CODB[codKey(o)].bal=0;snapSave('codBal',CODB)}
     toast(`${o.name||''} ${v==='COD유지'?'COD 유지':v}로 저장했습니다.`);route()}catch(er){toast('저장하지 못했습니다: '+er.message)}}
+// COD 유지: 다음 회수일 지정 → 아직 안 지난 회수 예정 줄이 있으면 날짜만 옮기고, 없거나 지났으면 그 줄을 'COD 유지'로 남기고 새 회수 줄 생성
+function codKeep(opid,oid,o){let cid=null,cpid=null,ce=null;const t=todayStr();
+  Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(e&&isCol(e)&&e.link===oid&&!e.done&&!(e.cs||{}).collect&&(!ce||e.date<ce.date)){cid=id;cpid=k;ce=e}}));
+  const cb=CODB&&CODB[codKey(o)],left=cb&&cb.bal!=null?cb.bal:Math.max(0,((o.cs||{}).amount||0)-((o.cs||{}).paid||0));
+  openModal(`<h1 style="font-size:18px">${esc(o.name||'')} · COD 유지</h1><div class="muted" style="margin:4px 0 14px">잔액 <b>${won(left)}원</b>${ce?` · 지금 회수일 ${md(ce.date)}${ce.time?' '+esc(ce.time):''}${ce.date<t?' (지남)':''}`:' · 회수일 미정'}</div>
+    <div class="frow"><span class="fl">다음 회수일</span><input class="inp" id="ckD" type="date" style="max-width:170px" min="${t}" value="${ce&&ce.date>=t?ce.date:''}"><input class="inp" id="ckT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(ce&&ce.date>=t?ce.time||'':'')}"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="ckOk">저장</button></div>`,'mid');
+  $('mCancel').onclick=closeModal;
+  $('ckOk').onclick=async()=>{const d=$('ckD').value,tm=normTime($('ckT').value);
+    if(!d){toast('다음 회수일을 넣어 주세요.');return}if(d<t){toast('오늘 이후 날짜로 넣어 주세요.');return}if(tm===null){toast('시간은 14:00, 11:30처럼 넣어 주세요.');return}
+    const np=periodOf(d);if(!np){toast('그 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');return}
+    $('ckOk').disabled=true;
+    try{if(ce&&ce.date>=t){const ne=Object.assign({},ce,{date:d,time:tm||'',updatedAt:Date.now()});
+        if(np===cpid){await R(`cal/${cpid}/${cid}`).update({date:d,time:tm||'',updatedAt:ne.updatedAt});S.cal[cpid][cid]=ne}
+        else{const u={};u[`cal/${cpid}/${cid}`]=null;u[`cal/${np}/${cid}`]=ne;await R('').update(u);delete S.cal[cpid][cid];ensureCal(np);S.cal[np]=S.cal[np]||{};S.cal[np][cid]=ne}}
+      else{if(!ce){cpid=periodOf(t);if(!cpid)throw new Error('오늘이 든 영업월이 없습니다');cid=R('cal/'+cpid).push().key;
+          ce={date:t,time:'',type:'회수',name:o.name||'',memo:o.memo||'',owner:o.owner,link:oid,linkPid:opid,updatedAt:Date.now()};if(o.phone)ce.phone=o.phone;await R(`cal/${cpid}/${cid}`).set(ce);S.cal[cpid]=S.cal[cpid]||{};S.cal[cpid][cid]=ce}
+        await saveCol(cpid,cid,ce,{collect:'COD유지',nextCol:1,colDate:d,colTime:tm||''},colInfo(ce))}
+      closeModal();toast(`${o.name||''} COD 유지 · ${md(d)}${tm?' '+tm:''} 회수로 잡았습니다.`);route()}catch(er){$('ckOk').disabled=false;toast('저장하지 못했습니다: '+er.message)}}}
 // 인트라넷 잔액이 0(완납)이 된 학생: 아직 결과 안 넣은 '회수 예정' 줄(돈 없는 자리 표시)은 지움 · 회사 PC(팀장)에서만
 async function codClean(){try{if(!CODB||!amAdmin()||!window.KGW||!window.KGW.ready||KGR())return;const u={};let n=0;
   Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(!e||!isCol(e)||e.done)return;const c=e.cs||{};if(c.collect||c.got)return;
@@ -4682,7 +4702,7 @@ function codBoard(){codBalLoad();const all=[],col={},t=todayStr();
       <span class="num">잔액 <b>${won(r.left)}</b></span><span class="cod-s">${r.st==='none'?'회수일 미정':r.st==='late'?`${md(r.next.date)} 지남`:`${md(r.next.date)}${r.next.time?' '+esc(r.next.time):''} 회수`}</span>
       ${canEdit(r.e)?`<span class="cod-a"><button data-codact="완납" data-oid="${r.id}" data-opid="${r.pid}">완납</button><button data-codact="COD유지" data-oid="${r.id}" data-opid="${r.pid}">COD 유지</button><button class="rf" data-codact="환불" data-oid="${r.id}" data-opid="${r.pid}">환불</button></span>`:''}</div>`}).join('')
       :'<div class="empty" style="padding:14px">남은 COD 잔액이 없습니다.</div>'}
-    <div class="muted" style="font-size:12px;margin-top:6px">잔액은 인트라넷 수강생 잔액 기준${ci?` · ${ci}건은 아직 인트라넷에서 확인 전이라 캘린더 계산(수강료 − 입금액)`:''}${CODB_ING?' · 인트라넷 확인 중…':''} · 회수 일정은 매출 리스트에서 COD 줄을 열어 잡습니다</div></div>`}
+    <div class="muted" style="font-size:12px;margin-top:6px">잔액은 인트라넷 수강생 잔액 기준${ci?` · ${ci}건은 아직 인트라넷에서 확인 전이라 캘린더 계산(수강료 − 입금액)`:''}${CODB_ING?' · 인트라넷 확인 중…':''} · [COD 유지]를 누르면 다음 회수일을 잡습니다</div></div>`}
 // 환불 현황: 환불 예정(확정 전) · 이번 영업월 환불 완료 · [＋ 환불 예정 등록] · 예정 줄에서 [환불 확정]
 function openRefList(){const pid=selPeriod,p=S.periods[pid]||{},L=[];Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(e&&e.type==='환불'&&(csWho==='all'||e.owner===csWho))L.push({k,id,e})}));
   const plan=L.filter(x=>x.e.plan&&!x.e.done).sort((a,b)=>a.e.date<b.e.date?-1:1),done=L.filter(x=>!(x.e.plan&&!x.e.done)&&x.e.date>=(p.start||'')&&x.e.date<=(p.end||'9')).sort((a,b)=>a.e.date<b.e.date?1:-1);
@@ -4774,7 +4794,7 @@ async function saveCol(pid,id,e,d,ci){
     const res=d.collect==='환불'?'환불':oc.amount&&paid>=oc.amount?'완납':paid>0?'COD':base;
     const pp=`cal/${ci.opid}/${ci.oid}/cs/`;if(oc.amount)u[pp+'paid']=paid||null;u[pp+'result']=res;u[pp+'baseResult']=base;}
   // 다음 회수 줄 (COD 유지일 때만)
-  const lid=id+'_col',want=false;
+  const lid=id+'_col',want=!!(d.nextCol&&d.collect==='COD유지'&&d.colDate);
   if(want){const np=periodOf(d.colDate);if(!np)throw new Error('다음 회수일정 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');
     putLinked(u,np,lid,{date:d.colDate,time:ct||'',type:'회수',name:e.name,memo:e.memo||'회수',owner:e.owner,link:ci?ci.oid:e.link,linkPid:ci?ci.opid:(e.linkPid||null),phone:e.phone||(ci&&ci.o.phone)||null,updatedAt:Date.now()},old.colPid)}
   else if(old.colPid)dropLinked(u,old.colPid,lid);
