@@ -772,8 +772,8 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 .mm-tx{flex:1;border:0;outline:none;resize:none;padding:18px;font:inherit;font-size:15.5px;line-height:1.75;min-height:60vh}
 @media(max-width:760px){.mm{grid-template-columns:1fr;min-height:0}.mm-l.hidden{display:none}.mm-tx{min-height:calc(100vh - 230px)}}
 
-.rc h3{margin:0 0 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.rc-r{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr)) minmax(0,1.6fr) 96px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.rc-h{font-size:12px;color:var(--sub2);font-weight:700;padding-top:0}.rc-r em{font-style:normal;color:var(--green);font-weight:700;font-size:12.5px}.rc-r small{color:var(--sub);font-size:12px}.rc-s b{font-size:16px}.rc-q{grid-column:1/-1;font-size:12.5px;color:var(--sub2);margin-top:-2px}.rc-q b{margin-right:6px}.rc-q.ok b{color:var(--green)}.rc-q.ex b{color:var(--green)}.rc-q.no b{color:var(--red)}
-@media(max-width:760px){.rc-h{display:none}.rc-r{grid-template-columns:1fr 1fr 1fr;gap:4px 10px}.rc-r>b{grid-column:1/3}.rc-r>.rc-b{grid-column:3;grid-row:1;text-align:right}.rc-r>span[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub)}.rc-s{grid-column:1/-1}}
+.tcl h3{margin:0 0 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.rc-r{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:4px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.rc-r>*{min-width:0}.rc-h{font-size:12px;color:var(--sub2);font-weight:700;padding-top:0}.rc-r small{color:var(--sub);font-size:12px}.rc-st.ok,.rc-st.ex{color:var(--green)}.rc-st.no{color:var(--red)}.tcl .rc-r>.rc-q{grid-column:1/-1;font-size:12px;color:var(--sub);white-space:normal!important;overflow-wrap:anywhere}
+@media(max-width:760px){.rc-h{display:none}.rc-r{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-r>b{grid-column:1/-1}.rc-r>span[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub)}.rc-r>.rc-s{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1709,27 +1709,19 @@ function recRule(id,m,t,okN,min){const we=[0,6].includes(dowOf(t)),lead=/팀장|
   const need=Math.max(base[1],base[0]-ded),used=base[0]-need,st=exempt?'ex':min>=need?'ok':'no';   // 차감은 최소 통화량 밑으로는 안 내려감 (팀장 20/20 · 초경력 30/30은 차감 없음)
   return {we,lv,base,ded,used,dd,need,st,exempt,cons,itv}}
 function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.length)return '';const D=(S.daily||{})[t]||{};let last=0;
-  const rows=L.map(([id,m])=>{const r=(D[id]||{}).rec||null,p=(D[id]||{}).recM||{};if(r&&r.at>last)last=r.at;
-    const ok=(r?r.ok:0)+(+p.ok||0),sec=(r?r.sec:0)+(+p.min||0)*60,out=(r?r.out:0)+(+p.out||0),ed=id===me||amAdmin();
-    return `<div class="rc-r"><b>${esc(m.name)}</b><span data-l="발신">${r?r.out:'—'}${+p.out?` <em>+${+p.out}</em>`:''}</span><span data-l="연결">${r?`<b>${r.ok}</b>`:'—'}${+p.ok?` <em>+${+p.ok}</em>`:''}${r&&r.okN!==r.ok?` <small>(${r.okN}명)</small>`:''}</span>
-      <span data-l="통화시간">${r?recDur(r.sec):'—'}${+p.min?` <em>+${+p.min}분</em>`:''}</span><span data-l="합계" class="rc-s">연결 <b>${ok}</b> · ${recDur(sec)} <small>(발신 ${out})</small></span>
-      <span class="rc-b">${ed?`<button class="btn ghost sm" data-recm="${id}">개인폰${p.ok||p.min||p.out?' 수정':' 입력'}</button>`:''}</span>
-      ${(()=>{const q=recRule(id,m,t,ok,sec/60),mm=sec/60,lab=q.st==='ex'?`업무량 제외 (${q.cons>=2?'상담 '+q.cons+'건':'면접 '+q.itv+'건'})`:q.st==='ok'?'통화량 달성':`미달 · ${Math.ceil(q.need-mm)}분 더`;
-        return `<span class="rc-q ${q.st}"><b>${lab}</b> ${q.lv} ${q.we?'주말':'평일'} 일일 ${q.base[0]}분 · 최소 ${q.base[1]}분${q.ded?` · 차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} ${q.ded}분${q.used<q.ded?` 중 ${q.used}분만 인정 (최소 통화량 밑으로 안 내려감)`:''}`:''} → 오늘 기준 <b style="color:inherit">${q.need}분</b></span>`})()}</div>`}).join('');
+  const rows=L.map(([id,m])=>{const r=(D[id]||{}).rec||null;if(r&&r.at>last)last=r.at;const ok=r?r.ok:0,sec=r?r.sec:0;
+    const q=recRule(id,m,t,ok,sec/60),mm=sec/60,lab=q.st==='ex'?`업무량 제외 (${q.cons>=2?'상담 '+q.cons+'건':'면접 '+q.itv+'건'})`:q.st==='ok'?'통화량 달성':`미달 · ${Math.ceil(q.need-mm)}분 더`;
+    return `<div class="rc-r"><b>${esc(m.name)}</b><span data-l="발신">${r?r.out:'—'}</span><span data-l="연결">${r?`<b>${r.ok}</b>`:'—'}${r&&r.okN!==r.ok?` <small>(${r.okN}명)</small>`:''}</span>
+      <span data-l="통화시간"><b>${r?recDur(r.sec):'—'}</b></span><span data-l="오늘 기준" class="rc-s"><b class="rc-st ${q.st}">${lab}</b> <small>${q.need}분</small></span>
+      <span class="rc-q">${q.lv} ${q.we?'주말':'평일'} 일일 ${q.base[0]}분 · 최소 ${q.base[1]}분${q.ded?` · 차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} ${q.ded}분${q.used<q.ded?` 중 ${q.used}분만 인정`:''}`:''} → 오늘 기준 ${q.need}분</span></div>`}).join('');
   const st=REC_ERR==='login'?'<span class="red">녹취 사이트 로그인이 풀려 있습니다 (팀장 PC에서 다시 로그인)</span>':REC_ERR?`<span class="red">녹취 확인 실패: ${esc(REC_ERR)}</span>`:last?`${new Date(last).toTimeString().slice(0,5)} 녹취 기준 · 10분마다 갱신`:'팀장 회사 PC(확장 2.5)가 켜져 있으면 10분마다 갱신';
-  return `<div class="card rc"><h3>오늘 통화 <span class="muted">${st}</span>${amAdmin()&&recExtOk()?` <button class="btn ghost sm" id="recNow" style="margin-left:6px">지금 갱신</button>`:''}</h3>
-    <div class="rc-r rc-h"><span>이름</span><span>발신</span><span>연결</span><span>통화시간</span><span>합계 (녹취 + 개인폰)</span><span></span></div>${rows}
-    <div class="muted" style="font-size:12px;margin-top:8px">녹취 통화이력(내선) 기준 · 연결 = 발신 중 실제 통화된 건(실통화 1초 이상), 괄호는 서로 다른 번호 수 · 통화시간 = 수신 포함 실통화 합 · 차감은 최소 통화량 밑으로는 안 내려감 · 차감·제외는 매출 리스트에 방문으로 넣은 상담, 캘린더의 면접·교육 기준 (당일 퇴근 전 증빙돼야 인정, 비대면상담은 상담 아님) · 경력은 평일 블로그 1건 필수 · <em style="font-style:normal;color:var(--green)">+초록</em>은 개인휴대폰 직접 입력</div></div>`}
-function recBind(v){const b=v.querySelector('#recNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='갱신 중…';await recSync(true);if(REC_ERR)toast(REC_ERR==='login'?'녹취 사이트에 로그인해 주세요.':'녹취 확인 실패: '+REC_ERR)};
-  v.querySelectorAll('[data-recm]').forEach(x=>x.onclick=()=>{const id=x.dataset.recm,t=todayStr(),p=((((S.daily||{})[t]||{})[id]||{}).recM)||{},m=S.members[id]||{};
-    openModal(`<h1 style="font-size:18px">${esc(m.name||'')} · 오늘 개인휴대폰 통화</h1><div class="muted" style="margin:4px 0 14px">녹취에 안 잡히는 개인휴대폰 통화만 넣어 주세요.</div>
-      <div class="frow"><span class="fl">발신</span><input class="inp" id="rmO" inputmode="numeric" style="max-width:110px" value="${+p.out||''}"> 건</div>
-      <div class="frow"><span class="fl">연결</span><input class="inp" id="rmK" inputmode="numeric" style="max-width:110px" value="${+p.ok||''}"> 건</div>
-      <div class="frow"><span class="fl">통화시간</span><input class="inp" id="rmM" inputmode="numeric" style="max-width:110px" value="${+p.min||''}"> 분</div>
-      <div class="row-actions"><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="rmOk">저장</button></div>`,'mid');
-    $('mCancel').onclick=closeModal;$('rmOk').onclick=async()=>{const n=k=>{const s=$(k).value.replace(/[^\d]/g,'');return s?+s:0},o={out:n('rmO'),ok:n('rmK'),min:n('rmM')};
-      if(o.ok>o.out&&o.out)return toast('연결이 발신보다 많습니다.');
-      try{await R(`daily/${t}/${id}/recM`).set(o.out||o.ok||o.min?Object.assign(o,{at:Date.now()}):null);S.daily[t]=S.daily[t]||{};S.daily[t][id]=Object.assign({},S.daily[t][id],{recM:o.out||o.ok||o.min?o:null});closeModal();toast('저장했습니다.');rerender()}catch(e){toast('저장하지 못했습니다: '+e.message)}}})}
+  return `<div class="card tcl"><h3>오늘 통화량 <span class="muted">${st}</span>${amAdmin()&&recExtOk()?` <button class="btn ghost sm" id="recNow" style="margin-left:6px">지금 갱신</button>`:''}</h3>
+    <div class="rc-r rc-h"><span>이름</span><span>발신</span><span>연결</span><span>통화시간</span><span>오늘 기준</span></div>${rows}
+    <div class="muted" style="font-size:12px;margin-top:8px">녹취 통화이력(내선) 기준 · 연결 = 발신 중 실제 통화된 건(실통화 1초 이상), 괄호는 서로 다른 번호 수 · 통화시간 = 수신 포함 실통화 합 · 개인휴대폰 통화는 다우메신저로 체크 · 차감은 최소 통화량 밑으로 안 내려감 · 차감·제외는 매출 리스트에 방문으로 넣은 상담, 캘린더의 면접·교육 기준 (당일 퇴근 전 증빙돼야 인정, 비대면상담은 상담 아님) · 경력은 평일 블로그 1건 필수</div></div>`}
+// 퇴근보고용 한 줄: "발신 12 · 연결 5 · 통화 34분 → 기준 30분 달성"
+function recRepLine(id,d){const m=S.members[id]||{},r=((((S.daily||{})[d]||{})[id]||{}).rec)||null;if(!REC_USER[m.name])return null;if(!r)return '녹취 기록 없음';
+  const q=recRule(id,m,d,r.ok,r.sec/60),mm=r.sec/60;return `발신 ${r.out} · 연결 ${r.ok} · 통화 ${recDur(r.sec)} → 기준 ${q.need}분 ${q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-mm)}분 부족)`}${d===todayStr()?` · ${new Date(r.at).toTimeString().slice(0,5)} 기준`:''}`}
+function recBind(v){const b=v.querySelector('#recNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='갱신 중…';await recSync(true);if(REC_ERR)toast(REC_ERR==='login'?'녹취 사이트에 로그인해 주세요.':'녹취 확인 실패: '+REC_ERR)}}
 function mvpCard(t){const M=mvpOf(t);if(!M.m&&!M.c)return '';
   return `<div class="mvp"><div class="mvp-c">🏆</div><div class="mvp-b"><small>지난주 MVP · ${md(M.W.mon)}~${md(M.W.sun)}</small>
     ${M.m?`<div><span>총매출</span><b>${M.m.who.map(esc).join(' · ')}</b><em>${fmtMan(Math.round(M.m.v/10000))}만</em></div>`:''}${M.c?`<div><span>내방</span><b>${M.c.who.map(esc).join(' · ')}</b><em>${M.c.v}건</em></div>`:''}</div></div>`}
@@ -2157,7 +2149,6 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
-  ${pid===periodOf(todayStr())?recCard(todayStr()):''}
   ${dashFcst(pid,p,rows,teamTarget)}
   ${dashTrend(pid,p,teamTarget)}
   ${dashFlow(pid,p)}
@@ -2190,7 +2181,7 @@ RENDER.dashboard=function(v){
       <div class="mcg"><div><span>순매출</span><b>${won(T.net)}</b></div><div><span>목표</span><b>${teamTarget?won(teamTarget):'—'}</b></div><div><span>총매출</span><b>${won(T.total)}</b><small>신규 ${won(T.nw)} · 추가 ${won(T.ad)}</small></div><div><span>환불</span><b>${won(T.rf)}</b><small>환불율 ${pct(T.rf,T.total)}</small></div></div></div>
     </div>
   </div>`;
-  $('pSel').onchange=e=>{dashPid=e.target.value;route()};recBind(v);
+  $('pSel').onchange=e=>{dashPid=e.target.value;route()};
 };
 
 function openSales(pid,mid){
@@ -2938,6 +2929,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
     if(mids.length){L.push('■ 컨택·생성 → 상담확보');let ct=0,gt=0,mt=0;mids.forEach(m=>{const x=(dy[m]||{}).done||{},g=(dy[m]||{}).goal||{},c=+x.contact||0;ct+=c;gt+=+x.gen||0;mt+=+x.made||0;
       L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${c} · 생성 ${x.gen||0} → 상담확보 ${x.made||0}${g.made?` (목표 ${g.made})`:''}`)});
       if(team&&mids.length>1)L.push(`팀 합계 컨택 ${ct} · 생성 ${gt} → 상담확보 ${mt}`);L.push('')}
+    {const rl=(team?membersOn(d).map(x=>x[0]):[who]).map(id=>[id,recRepLine(id,d)]).filter(x=>x[1]);if(rl.length){L.push('■ 통화량 (녹취)');rl.forEach(([id,x])=>L.push(`${team?(S.members[id]||{}).name+' ':''}${x}`));L.push('')}}
     const nx=addD(d,1),nev=repEvents(nx,who),[nt,nf]=expSum(nev);
     L.push(`■ 내일 예정 (${md(nx)})`);nev.length?nev.forEach(([,e])=>L.push(expLine(e))):L.push('없음');L.push(`총 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
   }
@@ -3238,6 +3230,7 @@ RENDER.daily=function(v){
           <span class="muted">→</span><label>상담확보<input class="inp r" data-cl="${m}" data-f="made" inputmode="numeric" value="${x.made||''}"${ok?'':' disabled'}></label></div>`}).join('')}
         <p class="muted" style="margin:6px 0 0;font-size:12px">입력하면 바로 저장됩니다. 상담확보 = 내방 상담 일정을 잡은 건수</p></div>`:''}
     </div>
+    ${!am&&ROOT==='team5'?recCard(d):''}
     <div class="card"><h3>${am?'출근보고':'퇴근보고'} <span class="muted">자동 작성</span>${(()=>{if(team)return '';const r=(((dy[who]||{}).rep)||{})[repTab];return `<span class="rstat${r?' ok':''}">${r?'저장함 '+new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 저장 안 함'}</span>`})()}${!team&&canMe(who)?`<button class="btn sm" id="repSend" style="margin-left:auto">저장</button>`:''}</h3>
       <textarea class="inp ta" id="repTxt" rows="24" style="font-size:13px;line-height:1.6">${esc(repDraft(repTab))}</textarea>
       <p class="muted" style="margin:6px 0 0;font-size:12px">여기서 고친 글 그대로 저장됩니다.</p></div>
@@ -3255,6 +3248,7 @@ RENDER.daily=function(v){
   if($('repSend'))$('repSend').onclick=async()=>{const t=$('repTxt').value.trim();if(!t){toast('보고 내용이 없습니다.');return}
     try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('저장했습니다. 팀장 화면에 바로 보입니다.');
       route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
+  recBind(v);
   if(ROOT==='team5'&&$('repSend')&&repTab==='am'&&who===me&&d===todayStr()){const b=document.createElement('div');b.className='bzst';b.id='bzSt';b.textContent='인트라넷 영업일지 확인 중…';const host=$('repSend').closest('.card')||$('repSend').parentNode;host.appendChild(b);bzPaint(d)}
 };
 // ── 신입교육: 30일 온보딩 체크리스트 · 교육자료 · 퀴즈 ──
