@@ -4660,7 +4660,7 @@ async function codAct(opid,oid,v){const o=(S.cal[opid]||{})[oid];if(!o)return;
     await saveCol(cpid,cid,ce,{collect:v},colInfo(ce));
     if(v==='완납'&&CODB&&CODB[codKey(o)]){CODB[codKey(o)].bal=0;snapSave('codBal',CODB)}
     toast(`${o.name||''} ${v==='COD유지'?'COD 유지':v}로 저장했습니다.`);route()}catch(er){toast('저장하지 못했습니다: '+er.message)}}
-// COD 유지: 다음 회수일 지정 → 아직 안 지난 회수 예정 줄이 있으면 날짜만 옮기고, 없거나 지났으면 그 줄을 'COD 유지'로 남기고 새 회수 줄 생성
+// COD 유지: 다음 회수일 지정 → 안 지난 회수 예정 줄은 날짜만 옮기고, 지난 줄은 'COD 유지'로 남기고 새 회수 줄, 없으면 그 날짜에 회수 줄 생성
 function codKeep(opid,oid,o){let cid=null,cpid=null,ce=null;const t=todayStr();
   Object.keys(S.cal||{}).forEach(k=>Object.entries(S.cal[k]||{}).forEach(([id,e])=>{if(e&&isCol(e)&&e.link===oid&&!e.done&&!(e.cs||{}).collect&&(!ce||e.date<ce.date)){cid=id;cpid=k;ce=e}}));
   const cb=CODB&&CODB[codKey(o)],left=cb&&cb.bal!=null?cb.bal:Math.max(0,((o.cs||{}).amount||0)-((o.cs||{}).paid||0));
@@ -4675,9 +4675,9 @@ function codKeep(opid,oid,o){let cid=null,cpid=null,ce=null;const t=todayStr();
     try{if(ce&&ce.date>=t){const ne=Object.assign({},ce,{date:d,time:tm||'',updatedAt:Date.now()});
         if(np===cpid){await R(`cal/${cpid}/${cid}`).update({date:d,time:tm||'',updatedAt:ne.updatedAt});S.cal[cpid][cid]=ne}
         else{const u={};u[`cal/${cpid}/${cid}`]=null;u[`cal/${np}/${cid}`]=ne;await R('').update(u);delete S.cal[cpid][cid];ensureCal(np);S.cal[np]=S.cal[np]||{};S.cal[np][cid]=ne}}
-      else{if(!ce){cpid=periodOf(t);if(!cpid)throw new Error('오늘이 든 영업월이 없습니다');cid=R('cal/'+cpid).push().key;
-          ce={date:t,time:'',type:'회수',name:o.name||'',memo:o.memo||'',owner:o.owner,link:oid,linkPid:opid,updatedAt:Date.now()};if(o.phone)ce.phone=o.phone;await R(`cal/${cpid}/${cid}`).set(ce);S.cal[cpid]=S.cal[cpid]||{};S.cal[cpid][cid]=ce}
-        await saveCol(cpid,cid,ce,{collect:'COD유지',nextCol:1,colDate:d,colTime:tm||''},colInfo(ce))}
+      else if(!ce){const id=R('cal/'+np).push().key,ne={date:d,time:tm||'',type:'회수',name:o.name||'',memo:o.memo||'',owner:o.owner,link:oid,linkPid:opid,updatedAt:Date.now()};if(o.phone)ne.phone=o.phone;
+        await R(`cal/${np}/${id}`).set(ne);ensureCal(np);S.cal[np]=S.cal[np]||{};S.cal[np][id]=ne}
+      else await saveCol(cpid,cid,ce,{collect:'COD유지',nextCol:1,colDate:d,colTime:tm||''},colInfo(ce))
       closeModal();toast(`${o.name||''} COD 유지 · ${md(d)}${tm?' '+tm:''} 회수로 잡았습니다.`);route()}catch(er){$('ckOk').disabled=false;toast('저장하지 못했습니다: '+er.message)}}}
 // 인트라넷 잔액이 0(완납)이 된 학생: 아직 결과 안 넣은 '회수 예정' 줄(돈 없는 자리 표시)은 지움 · 회사 PC(팀장)에서만
 async function codClean(){try{if(!CODB||!amAdmin()||!window.KGW||!window.KGW.ready||KGR())return;const u={};let n=0;
