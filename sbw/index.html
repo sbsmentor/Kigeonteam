@@ -4768,7 +4768,8 @@ RENDER.plan=function(v){
   L.splice(0,L.length,...L.filter(o=>o.e.date>=tdy?true:keepPast(o)));
   const open=L.filter(o=>!o.done).sort((a,b)=>(a.e.date+(a.e.time||'99'))<(b.e.date+(b.e.time||'99'))?-1:1),dn=L.filter(o=>o.done).sort((a,b)=>(a.e.date+(a.e.time||''))>(b.e.date+(b.e.time||''))?-1:1);
   // 환불 예정(아직 안 된 것): 확정이면 실 환불만큼 예상 매출에서 뺌 · 환불막음이면 안 뺌
-  const RF=Object.entries(S.cal[pid]||{}).filter(([,e])=>e.owner===who&&e.type==='환불'&&e.plan&&!e.done).map(([id,e])=>({id,e,amt:+((e.cs||{}).refund)||0,pct:e.rfSt==='막음'?0:100})).sort((a,b)=>(a.e.date+(a.e.time||'99'))<(b.e.date+(b.e.time||'99'))?-1:1);
+  // 인트라넷 매출 기준일 때는 오늘 이후 날짜로 넣은 환불(아직 인트라넷에 안 잡힘)도 빼야 함
+  const RF=Object.entries(S.cal[pid]||{}).filter(([,e])=>e.owner===who&&e.type==='환불'&&((e.plan&&!e.done)||(row&&row.intra&&e.date>=tdy))).map(([id,e])=>({id,e,amt:+((e.cs||{}).refund)||0,pct:e.rfSt==='막음'?0:100})).sort((a,b)=>(a.e.date+(a.e.time||'99'))<(b.e.date+(b.e.time||'99'))?-1:1);
   const rfExp=RF.reduce((a,o)=>a+o.amt*o.pct/100,0),rfN=RF.filter(o=>o.pct).length;
   const potAll=open.reduce((a,o)=>a+o.amt,0),fix=open.filter(o=>o.pct>=100).reduce((a,o)=>a+o.amt,0),exp=open.reduce((a,o)=>a+o.amt*((o.pct||0)/100),0)-rfExp;
   const tot=c.net+exp,gap=goal?goal-tot:null,pa=goal?Math.max(0,Math.min(100,c.net/goal*100)):0,pb=goal?Math.max(0,Math.min(100-pa,exp/goal*100)):0;
