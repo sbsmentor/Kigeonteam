@@ -1729,6 +1729,11 @@ async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk
     let yd='';try{yd=localStorage.getItem('kg_recY')||''}catch(e){}if(yd!==t){await recSyncDay(addD(t,-1));try{localStorage.setItem('kg_recY',t)}catch(e){}}}
   finally{REC_ING=false}if(curPage==='home'||curPage==='dashboard'||curPage==='daily')rerender()}
 setInterval(()=>recSync(),60000);setTimeout(()=>recSync(),8000);
+// 밤(22시~8시)에는 집계 대신 30분마다 가볍게 한 번씩 조회만 — 녹취 사이트·그룹웨어·인트라넷 로그인이 밤새 풀리지 않게 (팀장 PC)
+let KA_LAST=0;setInterval(async()=>{if(!amAdmin()||KGR()||ROOT!=='team5')return;const h=new Date().getHours();if(h>=8&&h<22)return;if(Date.now()-KA_LAST<30*60000)return;KA_LAST=Date.now();const t=todayStr();
+  try{if(recExtOk())await recGet(new URLSearchParams({startDate:t,startTime:'0',endDate:t,endTime:'23',areaCode:'',branchCode:'',partCode:'',userId:'',extension:'0358',phone:'',callStatus:'',callType:'',etcStatus:'',page:'0',limit:'1'}).toString())}catch(e){}
+  try{if(gwExtOk())await gwGet(`offset=1&page=0&userSeq=${GW_USER}&fromDate=${encodeURIComponent(t+'T00:00:00.000+09:00')}&toDate=${encodeURIComponent(t+'T23:59:59.000+09:00')}&roomType=room`)}catch(e){}
+  try{if(window.KGW&&KGW.ready)await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02'})}catch(e){}},5*60000);
 const recBig=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return (h?`${h}<small>시간</small> `:'')+`${m}<small>분</small>`+(c&&!h?` ${c}<small>초</small>`:'')};
 const recDur=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${s%60}초`:`${s}초`};
 // 게임강남 업무량 규정: 통화량(분) 기준 · 차감(면접·교육·상담 건당 10분, 통화연결 15건당 10분) · 업무량 제외(상담·면접 건수)
