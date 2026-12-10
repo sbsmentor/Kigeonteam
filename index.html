@@ -1522,7 +1522,16 @@ async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(
     for(const [no,url] of D){const d=await intraPost('st/a02/search/getInqDbList',{siteCode:'02',placeNo:'',dateType:'01',startDate:from+' 00:00:00',endDate:t+' 23:59:59',domainGrpNo:'',domainGubun:'',domainNo:no,domain:url,dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,excludeLongProspect:null,userSiteCode:'02',ownSiteCrossPlace:'',page:1,length:500,skipCount:'Y'});((d&&d.list)||[]).forEach(r=>seen.add(r.inquiry_no+'_'+r.asis_db_no))}
     HM.pdb={d:t,n:seen.size,at:Date.now()}}
   catch(e){HM.pdb=HM.pdb||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.pdb;if(curPage==='home')rerender()}}
-function hmDue(t){try{const x=JSON.parse(localStorage.getItem('kn_home_due')||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}catch(e){}return null}
+// 오늘 연락할 수강생: 수강생관리 계산값(업무 화면 저장 키는 'kgw_{me}_' 접두어) → 없으면 수강생관리 저장본(snap/{me}/stu_me)으로 오늘 기준 다시 계산
+let HDS=null;
+function hmDue(t){try{for(const k of ['kgw_'+me+'_kn_home_due','kn_home_due']){const x=JSON.parse(localStorage.getItem(k)||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}}catch(e){}
+  try{if(!me)return null;if(!HDS||HDS.me!==me||HDS.t!==t&&!HDS.ing&&Date.now()-HDS.got>600000){HDS={me,t,ing:1,got:Date.now()};
+      R(`snap/${me}/stu_me`).get().then(sn=>{const v=sn.val();let L=[];try{L=JSON.parse(v.data).list||[]}catch(_){}HDS={me,t,L,got:Date.now()};if(curPage==='home')rerender()}).catch(()=>{HDS={me,t,L:[],got:Date.now()}});return null}
+    if(HDS.ing||!HDS.L||!HDS.L.length)return null;
+    let hid=new Set();try{hid=new Set(JSON.parse(localStorage.getItem('kgw_'+me+'_kn_hidden_students_v1')||'[]').map(String))}catch(_){}
+    const T0=new Date(t+'T00:00:00').getTime(),d0=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
+    const D=HDS.L.filter(s=>!hid.has(String(s.no))&&s.limit!=null&&s.checked&&!s.err&&(s.last==null||Math.round((T0-d0(s.last))/864e5)>=s.limit));
+    return {d:t,who:(S.members[me]||{}).name,n:D.length,L:D.slice(0,40).map(s=>({no:String(s.no),n:s.name,p:s.phone||'',c:s.dept||s.course||''})),snap:1}}catch(e){return null}}
 const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
 function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
 function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:virDone(y,id)}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
