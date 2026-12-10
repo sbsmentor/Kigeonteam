@@ -40,7 +40,7 @@ async function call(m, st) {
   return { status: r.status, body: await r.text() };
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
-  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec' || m.t === 'gwchat')) return false;   // 업무도우미·녹취 요청은 따로 처리
+  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec' || m.t === 'gwchat' || m.t === 'ws')) return false;   // 업무도우미·녹취 요청은 따로 처리
   (async () => {
     let st = await chrome.storage.local.get(['token', 'user', 'store', 'at']);
     if (!st.token) { await refreshToken(); st = await chrome.storage.local.get(['token', 'user', 'store', 'at']); }
@@ -141,6 +141,28 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     if (!/^\d+$/.test(String(m.room || '')) || !/^[\w%=&.\-+:]*$/.test(m.q || '')) { reply({ status: 0, err: '허용되지 않은 조회' }); return; }
     try { const r = await fetch(GW + '/api/chat/' + m.room + '/search?' + m.q, { credentials: 'include', headers: { Accept: 'application/json' } }); reply({ status: r.status, body: await r.text() }); }
     catch (e) { reply({ status: 0, err: String(e) }); }
+  })();
+  return true;
+});
+
+// ══ 2.7 전자원서 자동 작성: 휴대폰에서 보낸 원서를 인트라넷 전자원서 창으로 채우고 제출·서명 ══
+importScripts('wsbot.js');
+let wsBusy = false;
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (!m || m.t !== 'ws') return false;
+  (async () => {
+    if (wsBusy) { reply({ ok: 0, err: '다른 원서를 작성하는 중입니다' }); return; }
+    wsBusy = true; let tab = null;
+    try {
+      tab = await chrome.tabs.create({ url: KG + '/st/a06/a060101', active: false });
+      let ok = false;
+      for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 500)); const tb = await chrome.tabs.get(tab.id); const u = tb.url || tb.pendingUrl || '';
+        if (/\/login/.test(u)) break; if (tb.status === 'complete' && /\/st\/a06\/a060101/.test(u)) { ok = true; break; } }
+      if (!ok) { reply({ ok: 0, err: '인트라넷이 열리지 않았습니다 (회사 PC에서 인트라넷 로그인 확인)' }); return; }
+      const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: wsBot, args: [m.job] });
+      reply((r && r.result) || { ok: 0, err: '결과 없음' });
+    } catch (e) { reply({ ok: 0, err: String(e && e.message || e) }); }
+    finally { wsBusy = false; if (tab) { setTimeout(() => chrome.tabs.remove(tab.id).catch(() => {}), 3000); } }
   })();
   return true;
 });
