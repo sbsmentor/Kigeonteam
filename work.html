@@ -3091,7 +3091,7 @@ async function cRaw(who){ const r=cRange(), me=ME();
 // 목록 불러오기 → 전화번호 → 학사일지(오늘 연락 판단)
 const stuSlim=list=>list.map(s=>{const o={};for(const k in s){if(k==='notes')continue;o[k]=s[k];}return o;});
 async function cLoadSnap(who){ if(!(KWIN.snapLoad)){ cSt('이 기기에서는 저장본을 읽을 수 없습니다.',1); return; }
-  cSt('저장본 불러오는 중…'); const s=await KWIN.snapLoad('stu_'+who);
+  cSt('저장본 불러오는 중…'); await hSync(); const s=await KWIN.snapLoad('stu_'+who);
   if(!s||!s.data||!Array.isArray(s.data.list)){ cSt('집에서 볼 저장본이 없습니다. 회사에서 수강생관리를 한 번 연 뒤 다시 보세요.',1); return; }
   CS=s.data.list; CSEL=null; $('cPvW').classList.remove('open'); CSC[who]=CS;
   if(!$('cWho').children.length){ const me=ME(); $('cWho').innerHTML=`<button data-w="me" class="on">${esc(me.name||'나')}</button>`; }
@@ -3151,7 +3151,11 @@ const ORDER=['재학','신규','휴학','중퇴','수료'];
 const appNo=s=>{const n=parseInt(String(s.app||'').replace(/\D/g,''),10); return isNaN(n)?-1:n;};
 const HKEY='kn_hidden_students_v1';   // 수강생관리 목록에서 숨긴 학생 (이 PC에만 저장, 인트라넷 정보는 그대로)
 const hLoad=()=>{try{return new Set(JSON.parse(P.localStorage.getItem(HKEY)||'[]').map(String))}catch(e){return new Set()}};
-const hSave=S=>{try{P.localStorage.setItem(HKEY,JSON.stringify([...S]));}catch(e){}};
+// 종강 목록은 사이트에도 저장해서 휴대폰·다른 PC에서도 같게 (나중에 바꾼 쪽이 이김)
+const hSave=S=>{try{const at=Date.now();P.localStorage.setItem(HKEY,JSON.stringify([...S]));P.localStorage.setItem(HKEY+'_at',String(at));KWIN.snapSave&&KWIN.snapSave('hiddenStu',{at,list:[...S]});}catch(e){}};
+async function hSync(){try{if(!KWIN.snapLoad)return;const s=await KWIN.snapLoad('hiddenStu');const v=s&&s.data;if(!v||!Array.isArray(v.list))return;const la=+(P.localStorage.getItem(HKEY+'_at')||0);
+  if((+v.at||0)>la){P.localStorage.setItem(HKEY,JSON.stringify(v.list.map(String)));P.localStorage.setItem(HKEY+'_at',String(v.at));try{if(!$('pgCall').hidden&&CS.length)drawCall()}catch(_){}}}catch(e){}}
+setTimeout(hSync,1500);
 let CPICK=new Set();
 function barHtml(n,total,o){ const u=o.unit||'명'; return `<label><input type="checkbox" id="${o.id}All"${total&&n===total?' checked':''}>전체 선택</label><span class="cnt"><b>${n}</b>${u} 선택</span><span class="sp2"></span>
   <button class="act${o.restore?' rs':''}" id="${o.id}Act"${n?'':' disabled'}>${o.lab||(o.restore?'선택 복원':'선택 삭제')}</button>`; }
