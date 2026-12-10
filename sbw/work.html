@@ -3251,7 +3251,7 @@ function stuLoad(s){
       return h; } };
   return {load,st:()=>ST};
 }
-function stuPop(s){
+function stuPop(s,first){
   const w=window.open('','stu_'+s.no); if(!w){ cSt('팝업이 막혔습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.',1); return; }
   const base={studentNo:String(s.no),site:'02',placeNo:'6',isRegister:false,onlineApplicationNo:String(s.app||''),studentName:s.name,enrollment_no:1};
   w.document.open(); w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수강생 정보 - ${esc(s.name)}</title><style>
@@ -3277,7 +3277,7 @@ function stuPop(s){
     try{ STOP=false; if(k!=='t1'&&!SL.st()){ try{ await load.t1(); }catch(_){} } put(await load[k]()); }catch(e){ put(`<div class="e er">불러오기 실패: ${esc(e.message||e)}</div>`); } };
   D.querySelectorAll('.tb').forEach(b=>b.onclick=()=>show(b.dataset.t));
   D.querySelectorAll('.jb').forEach(b=>b.onclick=()=>jnPop(s,b.dataset.j));
-  show('t1');
+  show(first||'t1');
 }
 function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
@@ -3342,7 +3342,7 @@ async function openCall(s){
       <div class="meta">${s.app?esc(s.app):'-'}${s.by?` · ${s.by.slice(2)}년생`:''}${s.age!=null&&s.age!==''?` · 만 ${s.age}세`:''}${s.course?' · '+esc(s.course):''}</div>
       <div class="sctags"><span class="sct g">${esc(s.status||'-')}</span>${isDue(s)?'<span class="sct b">오늘 연락</span>':''}${s.todayNote?'<span class="sct o">오늘 일지 씀</span>':''}${s.unpaid?'<span class="sct r">미수금</span>':''}<span id="scAbs"></span></div>
       <label class="mg${mg?' on':''}" id="scMg"><input type="checkbox"${mg?' checked':''}> 관리완료</label>
-      <div class="lk"><a href="${LK('tab1')}" target="_blank">수강생정보 ↗</a><a href="#" id="scTt">시간표 (지금 반)</a><a href="#" id="scDc">디코링크</a><a href="#" id="scCrt" style="background:#191f28;color:#fff">재원증명서</a></div>
+      <div class="lk"><a href="${LK('tab1')}" target="_blank" data-pt="t1">수강생정보 ↗</a><a href="${LK('tab2')}" target="_blank" data-pt="t2">수강정보 ↗</a><a href="${LK('tab3')}" target="_blank" data-pt="t3">입금정보 ↗</a><a href="${LK('tab6')}" target="_blank" data-pt="t6">출석관리 ↗</a><a href="#" id="scTt">시간표 (지금 반)</a><a href="#" id="scDc">디코링크</a><a href="#" id="scCrt" style="background:#191f28;color:#fff">재원증명서</a></div>
       <div id="scDcBox"></div>
       <div class="meta" style="margin:10px 0 0">남은 과목 ${s.rem}개${s.remNames?' ('+esc(s.remNames)+')':''}${s.balance?` · 잔액 ${s.balance.toLocaleString()}원`:''}</div>
     </div><div>
@@ -3353,7 +3353,6 @@ async function openCall(s){
       <div class="jc" style="cursor:default"><span class="k f">환불일지</span><div class="v">${s.rcnt?s.rcnt+'건':'없음'}</div></div>
       <div class="at" id="scAt"><div class="t">최근 10회 출석</div><div class="sm">불러오는 중…</div></div>
     </div></div>
-    <div class="box spi"><div class="spt"><button data-si="t2">수강정보</button><button data-si="t3">입금정보</button><button data-si="t6">출석</button></div><div id="scInfo"><div class="spe">누르면 인트라넷에서 불러옵니다</div></div></div>
     <div class="box"><h3>학사일지 쓰기 <span style="font-weight:400;font-size:12.5px;color:#4e5968">(면담결과: 기타)</span></h3><textarea id="cMemo" placeholder="통화·카톡 내용을 적어 주세요."></textarea>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="b ok" id="cSave">학사일지 저장</button><span class="msg" id="cMsg"></span></div></div>
     <div class="box"><div class="jt" id="cJt"></div><div id="cNotes"></div></div></div>`;
@@ -3362,12 +3361,8 @@ async function openCall(s){
   $('cJt').onclick=e=>{const k=e.target.dataset.j; if(k){JSEL=k; showJ(s); $('cPv').querySelectorAll('.jc[data-j]').forEach(x=>x.classList.toggle('on',x.dataset.j===k));}};
   $('cPv').querySelectorAll('.jc[data-j]').forEach(x=>x.onclick=()=>{ JSEL=x.dataset.j; $('cPv').querySelectorAll('.jc[data-j]').forEach(y=>y.classList.toggle('on',y===x)); showJ(s); $('cJt').scrollIntoView({behavior:'smooth',block:'nearest'}); });
   $('scCrt').onclick=e=>{ e.preventDefault(); crtOpen(s); };
-  { let SL=null,busy=0; $('cPv').querySelectorAll('[data-si]').forEach(b=>b.onclick=async()=>{ if(busy) return; const k=b.dataset.si; $('cPv').querySelectorAll('[data-si]').forEach(x=>x.classList.toggle('on',x===b));
-      const box=$('scInfo'); box.innerHTML='<div class="spe">불러오는 중…</div>'; busy=1;
-      try{ STOP=false; if(!SL) SL=stuLoad(s); if(!SL.st()){ try{ await SL.load.t1(); }catch(_){} } const h=await SL.load[k](); if(CSEL===s&&box.isConnected) box.innerHTML=h; }
-      catch(e){ if(box.isConnected) box.innerHTML=`<div class="spe er">불러오기 실패: ${esc(e.message||e)}</div>`; } finally{ busy=0; } }); }
   $('scTt').onclick=e=>{ e.preventDefault(); ttGotoStu(s,e.currentTarget); };
-  $('cPv').querySelectorAll('.lk a[target="_blank"]').forEach(a=>a.addEventListener('click',ev=>{ if(KGW.mode==='r'||!KGW.ready){ ev.preventDefault(); alert('이 버튼은 인트라넷 화면을 여는 것이라 회사 PC에서만 열립니다.'); } }));
+  $('cPv').querySelectorAll('.lk a[target="_blank"]').forEach(a=>a.addEventListener('click',ev=>{ if(KGW.mode==='r'||!KGW.ready){ ev.preventDefault(); if(KGW.mode==='r'&&a.dataset.pt) stuPop(s,a.dataset.pt); else alert('회사 PC가 인트라넷에 연결돼 있어야 볼 수 있습니다.'); } }));   // 휴대폰·집: 인트라넷 화면 대신 같은 내용을 새 창으로
   $('scDc').onclick=async e=>{ e.preventDefault(); const btn=e.currentTarget, box=$('scDcBox'); btn.textContent='찾는 중…';
     try{ STOP=false; const b={site_code:'02',place_no:6,student_no:s.no}; const d=await post('sv/c01/c010235/attend-by-class/classes',{...b,include_past_classes:false});
       const today=ymd(new Date()), L=((d&&d.list)||[]).filter(c=>c.class_start_date&&(c.class_end_date||'9')>=today).sort((x,y)=>x.class_start_date.localeCompare(y.class_start_date));

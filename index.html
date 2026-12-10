@@ -3019,12 +3019,12 @@ function repView(text,kind,who){
   return (chips.length?`<div class="rchips">${chips.map(([k,v,hi])=>`<div class="rc${hi?' hi':''}"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:'')+html}
 // ── 인트라넷 영업일지작성 (팀장 · 사업부 영업일지): 출근보고를 저장하면 같이 제출 ──
 // 저장 형식(2026-12-10 팀장 직접 제출로 확인): POST op/bz/bz0a06/save {goalWeek1~4, goodGoalAmount, dueSalesAmount, adSpend}
-// 주차 목표·따즈아 목표·광고비는 인트라넷에 들어 있는 값 그대로, 금일 입금예정 = 팀 전체 금일 예정 중 확정(확률 100%) 금액
+// 주차 목표·따즈아 목표·광고비는 인트라넷에 들어 있는 값 그대로, 금일 입금예정 = 본인 금일 예정 중 확정(확률 100%) 금액 (각자 작성)
 let BZ={at:0,f:null,err:''};
 async function bzPost(path,body){const r=await window.KGW.fetch('/api/op/bz/bz0a06/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
   if(r.fromSnap)throw new Error('인트라넷 연결이 없습니다');const j=await r.json();const c=j&&j.errorCode&&j.errorCode.code;if(!/OK|SUCCESS/.test(c||''))throw new Error((j&&j.errorCode&&j.errorCode.message)||'인트라넷 응답 오류');return j.data}
 async function bzForm(force){if(!force&&BZ.f&&Date.now()-BZ.at<120000)return BZ.f;const f=await bzPost('form',{});BZ={at:Date.now(),f,err:''};return f}
-const bzDue=d=>{const [,fix]=expSum(repEvents(d,'all'));return Math.round((+fix||0)*10000)};
+const bzDue=d=>{const [,fix]=expSum(repEvents(d,me));return Math.round((+fix||0)*10000)};
 async function bzSubmit(d){const K=window.KGW;if(!K||!K.ready)throw new Error('인트라넷 연결이 없습니다 (회사 PC 연결 후 다시 저장해 주세요)');
   const f=await bzForm(true);if(f.work_date!==d)throw new Error(`인트라넷 영업일지는 오늘(${f.work_date})만 저장됩니다`);if(!f.available||!f.can_write)throw new Error(f.unavailable_reason||'인트라넷에서 작성할 수 없는 상태입니다');
   const body={goalWeek1:+f.goal_week1||0,goalWeek2:+f.goal_week2||0,goalWeek3:+f.goal_week3||0,goalWeek4:+f.goal_week4||0,goodGoalAmount:+f.good_goal_amount||0,dueSalesAmount:bzDue(d),adSpend:+f.ad_spend||0};
