@@ -3033,7 +3033,8 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
   const psL=ps?`영업월 총매출 ${fmtMan(man(ps.tot))} / 목표 ${fmtMan(man(ps.tg))} (${ps.tg?(ps.tot/ps.tg*100).toFixed(1):'0'}%) · D-${ps.left+1}`:'';
   if(!team&&kind==='am'){
     L.push(`[${nm} 출근보고] ${md(d)}(${w})`);
-    if(ps){const days=ps.left+1;L.push('🎯 '+psL,`🔥 하루 필요 ${fmtMan(man(Math.max(0,ps.tg-ps.tot)/days))}`)}
+    if(ps){let n=0;for(const id in (S.cal[ps.pid]||{})){const e=S.cal[ps.pid][id];const c=(e&&e.cs)||{};if(e&&e.owner===who&&(e.type==='상담'||e.type==='재상담')&&e.date>=d&&e.date<=ps.p.end&&c.visit!=='취소'&&!c.result)n++}
+      L.push('🎯 '+psL,`🔥 영업월 남은 상담 ${n}건 (${md(d)}~${md(ps.p.end)})`)}   // 오늘~마감, 결과·취소 안 된 상담·재상담
     L.push('📅 금일 예정');ev.length?ev.forEach(([,e])=>L.push('· '+expLine(e))):L.push('· 없음');
     L.push(`➡ 총 가망 ${fmtMan(tot)} / 확정 ${fmtMan(fix)}`);
     mids.forEach(m=>{const g=(dy[m]||{}).goal||{};L.push(`📞 목표 컨택 ${g.contact||0} · 생성 ${g.gen||0} → 상담확보 ${g.made||0}`)});
@@ -3244,7 +3245,7 @@ function repView(text,kind,who){
   const g=(re,i=1)=>{const m=text.match(re);return m?m[i]:null};
   const chips=[];
   if(kind==='am'){const r=g(/순매출 [\d,]+ \(([\d.]+)%\)/),need=g(/하루 필요 ([\d,]+)/),ex=text.match(/총 가망 ([\d,]+) \/ 확정 ([\d,]+)/),mk=g(/상담확보 (\d+)/);
-    const rA=g(/총매출 [\d,]+ \/ 목표 [\d,]+ \(([\d.]+)%\)/);if(ex)chips.push(['가망 / 확정',ex[1]+' / '+ex[2],1]);if(r||rA)chips.push(['달성률',(r||rA)+'%']);if(need)chips.push(['하루 필요',need]);if(mk)chips.push(['상담확보 목표',mk]);}
+    const rA=g(/총매출 [\d,]+ \/ 목표 [\d,]+ \(([\d.]+)%\)/),lc=g(/남은 상담 (\d+)건/);if(lc!=null)chips.push(['남은 상담',lc+'건']);if(ex)chips.push(['가망 / 확정',ex[1]+' / '+ex[2],1]);if(r||rA)chips.push(['달성률',(r||rA)+'%']);if(need)chips.push(['하루 필요',need]);if(mk)chips.push(['상담확보 목표',mk]);}
   else{const net=g(/→ 순 ([\d,]+)/),vs=g(/가망 [\d,]+ 대비 (\d+)%/),reg=g(/등록 (\d+)건/),mk=g(/→ 상담확보 (\d+)/),r=g(/달성 ([\d.]+)%/);
     const gt=g(/금일 총매출 ([\d,]+)/),rA=g(/총매출 [\d,]+ \/ 목표 [\d,]+ \(([\d.]+)%\)/);if(gt)chips.push(['오늘 총매출',gt,1]);if(rA&&!r)chips.push(['달성률',rA+'%']);if(net)chips.push(['오늘 순매출',net,1]);if(vs)chips.push(['가망 대비',vs+'%']);if(reg)chips.push(['등록',reg+'건']);if(mk)chips.push(['상담확보',mk]);else if(r)chips.push(['달성률',r+'%']);}
   const TY=/(상담|재상담|추가|회수)/;
