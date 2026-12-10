@@ -2690,7 +2690,8 @@ async function asTimes(month,wk,subj){ const k=month+'|'+wk+'|'+subj; if(AS_CT[k
   const q=dec(subj||'').replace(/\s+/g,''), qb=asBase(q), L=await asSched(month,wk);
   return AS_CT[k]=L.filter(c=>{ const n=dec(c.subject_short_name||'').replace(/\s+/g,''); return !!n&&(n===q||n===qb||(q.startsWith(n)&&/^\d*$/.test(q.slice(n.length)))); }); }
 const asLbl=c=>`${c.start_date.slice(5).replace('-','/')} ${dec(c.class_day_type_name||'')} ${c.start_time||''} · ${dec(c.classroom_name||'')} · ${dec(c.instructor_name||'')} · ${c.assign_cnt??'?'}/${c.general_time_capacity??c.capacity??'?'}명`;
-async function asLoad(){ const me=ME(); if(!me.no){ $('asSt').textContent='로그인 정보를 읽지 못했습니다.'; return; }
+async function asLoad(){ if(KWIN.apiOffline&&KWIN.apiOffline()){ AS=[]; await asShowSaved(true); if(!AS.length) $('asSt').textContent='휴대폰에서는 회사 PC가 마지막으로 조회한 결과만 볼 수 있습니다. 아직 저장된 조회가 없습니다.'; return; }   // 휴대폰: 인트라넷 대신 회사 PC 저장본
+  const me=ME(); if(!me.no){ $('asSt').textContent='로그인 정보를 읽지 못했습니다.'; return; }
   const fI=+$('asF').value, tI=+$('asT').value; const b=$('asLoad'); b.disabled=true; GAP=180; $('asGo').disabled=true; STOP=false; STOP_WHY=''; AS=[];   // 배정 조회만 빠르게 (조회 전용) · 다시 조회해도 목록이 두 번 쌓이지 않게 비움
   const st=t=>$('asSt').textContent=t;
   try{
@@ -2761,7 +2762,7 @@ function asPersist(){ try{ if(!KWIN.snapSave||!ASC) return; Object.values(ASC).f
   KWIN.snapSave('asCacheS',ASC);
   KWIN.snapSave('asHome',{rows:AS.filter(r=>!r.np).map(r=>{ const c=r.cands.find(x=>String(x.class_time_no)===r.pick); return {k:asKey(r),name:r.name,subj:r.subj,mon:r.mon,pick:r.pick,lbl:c?asLbl(c):'',start:c?c.start_date:'',ok:!!r.ok}; })}); }catch(_){} }
 // 배정 탭을 열면 마지막 조회 저장본을 바로 보여 줌
-async function asShowSaved(){ if(AS.length||$('asLoad').disabled||!KWIN.snapLoad) return; try{ const c=await KWIN.snapLoad('asCacheS'); if(!c||!c.data) return; ASC=c.data; const pre=$('asF').value+'|'+$('asT').value+'|';
+async function asShowSaved(force){ if(!force&&(AS.length||$('asLoad').disabled)||!KWIN.snapLoad) return; try{ const c=await KWIN.snapLoad('asCacheS'); if(!c||!c.data) return; ASC=c.data; const pre=$('asF').value+'|'+$('asT').value+'|';
   const by={}; Object.entries(ASC).forEach(([no,x])=>{ if(String(x.sig).startsWith('v2|'+pre)) x.rows.forEach(r=>{ const s=r._s||{student_no:+no,student_name:r.name}; AS.push({...r,s}); }); });
   if(!AS.length) return; AS.sort((x,y)=>(x.np?2:x.auto?0:1)-(y.np?2:y.auto?0:1)); const d=new Date(c.at);
   $('asSt').textContent=`저장된 조회 (${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}) · 배정할 수강권 ${AS.filter(r=>!r.np).length}건 · [조회]를 누르면 바뀐 학생만 다시 확인합니다`; asDraw(); }catch(_){} }
