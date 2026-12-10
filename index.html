@@ -2157,8 +2157,6 @@ RENDER.dashboard=function(v){
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
     <div class="kpi"><div class="k">환불 · 환불율</div><div class="v num" style="color:${T.rf?'var(--red)':'inherit'}">${won(T.rf)}</div><div class="s">환불율 ${pct(T.rf,T.total)}</div></div>
   </div>
-  ${dashFcst(pid,p,rows,teamTarget)}
-  ${dashTrend(pid,p,teamTarget)}
   ${dashFlow(pid,p)}
   <div class="card">
     <h3>개인별 매출 ${needIntra&&!((/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=820)&&!(window.KGW&&window.KGW.ext()))&&!(window.KGW&&window.KGW.ready)&&!(window.KGW&&window.KGW.x()&&!window.KGW.xNoLogin)?'<button class="btn sm" id="dIntra" style="margin-left:8px">인트라넷 연결</button>':''} <span class="muted">${useIntra?`인트라넷 매출관리(개인매출기준) · ${(()=>{const d=new Date(IN.at);return (ymd0(d)===todayStr()?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준${window.KGW&&window.KGW.ready?'':' (회사 PC 저장본)'} · 단위: 원`:needIntra?'인트라넷 연결 전이라 매출 리스트 금액으로 표시 중 · 연결되면 인트라넷 숫자로 바뀝니다 · 단위: 원':'매출 리스트 금액 자동 합산 + 직접 입력 · 단위: 원'}</span></h3>
@@ -2188,7 +2186,9 @@ RENDER.dashboard=function(v){
       <div class="mc tot"><div class="mch"><b>팀 합계</b>${teamTarget?`<span class="pill${T.net>=teamTarget?' g':''}">${pct(T.net,teamTarget)}</span>`:''}</div>
       <div class="mcg"><div><span>순매출</span><b>${won(T.net)}</b></div><div><span>목표</span><b>${teamTarget?won(teamTarget):'—'}</b></div><div><span>총매출</span><b>${won(T.total)}</b><small>신규 ${won(T.nw)} · 추가 ${won(T.ad)}</small></div><div><span>환불</span><b>${won(T.rf)}</b><small>환불율 ${pct(T.rf,T.total)}</small></div></div></div>
     </div>
-  </div>`;
+  </div>
+  ${dashFcst(pid,p,rows,teamTarget)}
+  ${dashTrend(pid,p,teamTarget)}`;
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
 };
 
