@@ -4581,18 +4581,33 @@ function visBoard(){const ps=sortedPeriods().map(x=>x[0]).filter(pid=>(S.periods
   return `<div class="card"><h3>내방률 분석 <span class="muted">${esc(ps0.name||'')}부터 ${ps.length}개 영업월 · 신규 ${tn}건 · 평균 ${tn?Math.round(tv/tn*100):0}%</span></h3>
     ${tn?`<div class="vgrid"><div><h4>요일별</h4>${bars(W,['월','화','수','목','금','토','일'])}</div><div><h4>시간대별</h4>${bars(H,['오전','12~14시','14~16시','16~18시','18~20시','20시~'])}</div></div>
     <div class="muted" style="font-size:12px;margin-top:8px">방문 ÷ (방문+취소) · 일자변경으로 옮긴 건은 뺌 · 평균보다 높은 칸은 초록색</div>`:'<div class="muted">아직 방문·취소 기록이 없습니다.</div>'}</div>`}
-// B1 COD 회수 현황: 불러온 모든 영업월에서 잔액 남은 COD (원래 수강료 − 입금액) + 잡혀 있는 회수 일정
-function codBoard(){const all=[],col={},t=todayStr();
+// B1 COD 회수 현황: 잔액은 인트라넷 수강생 잔액(이름·번호 뒤 4자리·담당으로 찾음, 6시간마다 다시 확인) · 아직 못 찾은 건만 캘린더 계산(수강료 − 입금액)
+let CODB=null,CODB_ING=0;
+const codKey=e=>String(e.name||'').replace(/\s+/g,'')+'|'+String(e.phone||'').replace(/\D/g,'').slice(-4);
+async function codBalLoad(){if(CODB)return;CODB={};try{const v=await snapLoad('codBal');if(v&&v.data)CODB=v.data}catch(_){}if(curPage==='consult')rerender()}
+async function codRefresh(rows){const K=window.KGW;if(CODB_ING||!K||!K.ready||!CODB)return;const now=Date.now(),need=rows.filter(r=>{const c=CODB[codKey(r.e)];return !c||now-c.at>6*3600e3});if(!need.length)return;CODB_ING=1;
+  try{let n=0;for(const r of need){const e=r.e,nm=String(e.name||'').replace(/\s+/g,''),p4=String(e.phone||'').replace(/\D/g,'').slice(-4),own=((S.members[e.owner]||{}).name||'');
+      try{const x=await K.fetch(`/api/sv/c01/student-search?siteCode=02&placeNo=6&scopeViewId=C010101Page&startDate=2007-01-01&endDate=${todayStr()}&searchType=STU&searchString=${encodeURIComponent(nm)}&mineOnlyYn=N&pageNo=1&pageSize=30`,{method:'GET'});if(x.fromSnap)break;const j=await x.json();
+        let L=((j.data&&j.data.list)||[]).filter(y=>inqDec(y.student_name||'').replace(/\s+/g,'')===nm);
+        if(L.length>1&&p4.length===4){const M=L.filter(y=>String(y.smart_phone_masked||'').replace(/\D/g,'').slice(-4)===p4);if(M.length)L=M}
+        if(L.length>1&&own){const M=L.filter(y=>inqDec(y.mentor_name||'').replace(/\d+$/,'').trim()===own);if(M.length)L=M}
+        CODB[codKey(e)]=L.length===1?{bal:+L[0].balance||0,total:+L[0].total_amount||0,paid:+L[0].paid_amount||0,st:L[0].student_status_name||'',at:Date.now()}:{none:L.length?'many':'none',at:Date.now()}}catch(_){CODB[codKey(e)]={err:1,at:Date.now()}}
+      if(++n%5===0&&curPage==='consult'&&!csOpen)rerender()}
+    snapSave('codBal',CODB)}finally{CODB_ING=0;if(curPage==='consult'&&!csOpen)rerender()}}
+function codBoard(){codBalLoad();const all=[],col={},t=todayStr();
   Object.keys(S.cal||{}).forEach(pid=>Object.entries(S.cal[pid]||{}).forEach(([id,e])=>{if(!e)return;if(isCol(e)&&!(e.cs||{}).collect&&!e.done){(col[e.link]=col[e.link]||[]).push(e)}
     const c=e.cs||{};if(c.result==='COD'&&c.amount&&c.amount>(c.paid||0)&&(csWho==='all'||e.owner===csWho))all.push({id,pid,e,left:c.amount-(c.paid||0)})}));
-  all.forEach(r=>{const L=(col[r.id]||[]).sort((a,b)=>a.date<b.date?-1:1);r.next=L[0]||null;r.st=!r.next?'none':r.next.date<t?'late':'ok'});
-  const ord={late:0,none:1,ok:2};all.sort((a,b)=>ord[a.st]-ord[b.st]||(((a.next||{}).date||'9')<((b.next||{}).date||'9')?-1:1));
-  const sum=all.reduce((a,r)=>a+r.left,0);
-  return `<div class="card"><h3>COD 회수 현황 <span class="muted">${all.length}건 · 잔액 ${won(sum)}</span></h3>
-    ${all.length?all.map(r=>{const m=S.members[r.e.owner]||{};return `<div class="cod-r ${r.st}"><span class="num muted">${md(r.e.date)}</span><b>${esc(r.e.name||'')}</b><span class="muted">${esc(m.name||'')}</span>
+  // 같은 학생 COD가 여러 줄이면 최근 줄 하나만 (인트라넷 잔액은 학생 단위)
+  const seen={};all.sort((a,b)=>a.e.date<b.e.date?1:-1);const rows=all.filter(r=>{const k=codKey(r.e);if(seen[k])return false;seen[k]=1;return true});
+  rows.forEach(r=>{const c=CODB&&CODB[codKey(r.e)];if(c&&c.bal!=null){r.left=c.bal;r.src='i'}else r.src='c';const L=(col[r.id]||[]).sort((a,b)=>a.date<b.date?-1:1);r.next=L[0]||null;r.st=!r.next?'none':r.next.date<t?'late':'ok'});
+  const R=rows.filter(r=>r.left>0);setTimeout(()=>codRefresh(rows),500);
+  const ord={late:0,none:1,ok:2};R.sort((a,b)=>ord[a.st]-ord[b.st]||(((a.next||{}).date||'9')<((b.next||{}).date||'9')?-1:1));
+  const sum=R.reduce((a,r)=>a+r.left,0),ci=R.filter(r=>r.src==='c').length;
+  return `<div class="card"><h3>COD 회수 현황 <span class="muted">${R.length}건 · 잔액 ${won(sum)}</span></h3>
+    ${R.length?R.map(r=>{const m=S.members[r.e.owner]||{};return `<div class="cod-r ${r.st}"><span class="num muted">${md(r.e.date)}</span><b>${esc(r.e.name||'')}</b><span class="muted">${esc(m.name||'')}${r.src==='c'?' · 캘린더 계산':''}</span>
       <span class="num">잔액 <b>${won(r.left)}</b></span><span class="cod-s">${r.st==='none'?'회수일 미정':r.st==='late'?`${md(r.next.date)} 지남`:`${md(r.next.date)}${r.next.time?' '+esc(r.next.time):''} 회수`}</span></div>`}).join('')
       :'<div class="empty" style="padding:14px">남은 COD 잔액이 없습니다.</div>'}
-    <div class="muted" style="font-size:12px;margin-top:6px">불러온 영업월 기준 · 회수 일정은 매출 리스트에서 COD 줄을 열어 잡습니다</div></div>`}
+    <div class="muted" style="font-size:12px;margin-top:6px">잔액은 인트라넷 수강생 잔액 기준${ci?` · ${ci}건은 아직 인트라넷에서 확인 전이라 캘린더 계산(수강료 − 입금액)`:''}${CODB_ING?' · 인트라넷 확인 중…':''} · 회수 일정은 매출 리스트에서 COD 줄을 열어 잡습니다</div></div>`}
 function drawRefForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
   const own=canEdit(e),adm=amAdmin(),c=e.cs||{},dis=own?'':' disabled';
