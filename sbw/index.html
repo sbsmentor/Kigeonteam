@@ -1644,9 +1644,10 @@ function weekStats(t){const mon=addD(t,-((dowOf(t)+6)%7)-7),sun=addD(mon,6),days
     mem.forEach(([id,m])=>{if(isAdmin(id)||(m.joined&&m.joined>d)||offOf(d,id))return;if(!((dy[id]||{}).rep||{}).am)st[id].miss++})});
   return {mon,sun,mem,st}}
 // 팀 전체 휴대폰 알림 (pushQ → 블로그 도구가 바로 보냄)
-function pushTeam(title,body,o){o=o||{};try{const t=todayStr(),to=membersOn(t).map(([id])=>id).filter(id=>!(o.except||[]).includes(id));if(!to.length)return;
+function pushTeam(title,body,o){o=o||{};try{const t=todayStr(),to=(o.to||membersOn(t).map(([id])=>id)).filter(id=>!(o.except||[]).includes(id));if(!to.length)return;
   const u={['pushQ/'+R('pushQ').push().key]:{at:Date.now(),to,title,body,hash:o.hash||'',go:o.go||''}};
   db.ref(ROOT).update(u).then(()=>{const api=blogApi;if(api)fetch(api+'?pushq='+(ROOT==='team5'?1:ROOT),{mode:'no-cors'}).catch(()=>{})}).catch(()=>{})}catch(_){}}
+window.pushMe=(title,body,hash)=>pushTeam(title,body,{to:[me],hash:hash||''});
 // 매출 확정 순간 (금색 카드 · 금액 올라가는 숫자 · 빛 지나감) — 누르거나 4초 뒤 닫힘
 function celebrateFx(o){try{o=o||{};const d=document.createElement('div');d.className='celx';
   d.innerHTML=`<div class="celx-glow"></div><div class="celx-card"><div class="celx-shine"></div><div class="celx-k">SALE CONFIRMED</div>
@@ -4406,6 +4407,13 @@ async function pdbWatch(){const K=window.KGW;if(KGR()||pdbBusy||!K||!K.ready||!m
       const kind=/추천/.test(inqDec(x.manager))?'추천DB':'개인DB',subj=inqDec(x.desired_department||'').replace(/학과$/,'');
       const to=[who,...Object.keys(S.members||{}).filter(id=>id!==who&&(S.members[id]||{}).active!==false&&isAdmin(id))];
       q['pushQ/'+R('pushQ').push().key]={at:now,to,hash:'#work:pgPdb',title:`${kind} 들어옴 - ${(S.members[who]||{}).name||''}`,body:`${inqDec(x.name||'').trim()}${subj?' · '+subj:''} · 바로 전화하세요`}});
+    // C3 개인·추천 말고 새로 배정된 DB도 담당자에게 (공식·단과 등 전부) — 처음 켤 때는 기록만
+    const seen2=(await R('dbSeen').get()).val()||{},first2=!Object.keys(seen2).length;
+    ((j.data&&j.data.list)||[]).forEach(x=>{if(/\[강남(개인|추천)\]/.test(inqDec(x.manager||'')))return;const who=byName[inqNm(x.mentor_name2)||inqNm(x.mentor_name1)];if(!who)return;
+      const key=x.inquiry_no+'_'+who;if(seen2[key])return;u['dbSeen/'+key]=now;if(first2)return;
+      const subj=inqDec(x.desired_department||'').replace(/학과$/,''),mg=(inqDec(x.manager||'').match(/\[([^\]]+)\]/)||[])[1]||'';
+      q['pushQ/'+R('pushQ').push().key]={at:now,to:[who],hash:'#work:pgCt',title:`새 DB 배정${mg?' · '+mg:''}`,body:`${inqDec(x.name||'').trim()}${subj?' · '+subj:''} · 바로 전화하세요`}});
+    Object.entries(seen2).forEach(([k,v])=>{if(now-v>3*864e5)u['dbSeen/'+k]=null});
     // 이틀 지난 기록은 정리
     Object.entries(seen).forEach(([k,v])=>{if(now-v>3*864e5)u['pdbSeen/'+k]=null});
     if(Object.keys(u).length)await db.ref(ROOT).update(u);

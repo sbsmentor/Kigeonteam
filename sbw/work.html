@@ -3766,9 +3766,19 @@ $('gGo').onclick=async()=>{
     }
     gcSave(gc);
     drawGen(); gSt(`${gf} ~ ${gt} 등록 문의DB ${n}건 중 오늘 생성 가능 ${GS.filter(o=>!o.mine).length}건 · 내 권한 ${GS.filter(o=>o.mine).length}건`);
+    genNotify();
   }catch(e){gSt('조회 실패: '+(e.message||e),1);}
   finally{b.disabled=false;}
 };
+// C2 생성 가능해진 DB 알림: DB생성 조회(회사 PC가 1시간마다 뒤에서도 함)에서 새로 생성 가능해진 DB만 내 휴대폰으로 (처음엔 기록만)
+async function genNotify(){ try{ if(!KGW.ready||KGW.mode==='r'||!KWIN.snapLoad||!KWIN.snapSave||!KWIN.pushMe) return;
+  const L=GS.filter(o=>!o.mine); const s=await KWIN.snapLoad('genSeen'), seen=(s&&s.data)||{}, first=!s, now=Date.now(), nw=[];
+  L.forEach(o=>{ const k=String(o.x.inquiry_no); if(!seen[k]) nw.push(o); seen[k]=seen[k]||now; });
+  Object.keys(seen).forEach(k=>{ if(now-seen[k]>14*864e5) delete seen[k]; });
+  KWIN.snapSave('genSeen',seen);
+  if(first||!nw.length) return;
+  KWIN.pushMe(`생성 가능 DB ${nw.length}건 새로 생김`,nw.slice(0,4).map(o=>`${o.name}${o.dept?' '+o.dept.replace(/학과$/,''):''}`).join(', ')+(nw.length>4?` 외 ${nw.length-4}건`:'')+` · 오늘 생성 가능 전체 ${L.length}건`,'#work:pgGen');
+}catch(_){} }
 function drawGen(){
   const grps=['전화안받음','재컨텍요망','상담완료','기타','날짜'];
   const F={all:['생성 가능 전체',o=>!o.mine],...Object.fromEntries(grps.map(g=>[g,[g==='날짜'?'다음컨택일 미지정·지남':g==='기타'?'기타 상태':g,o=>o.grp===g]])),mine:['내 권한',o=>!!o.mine]};
