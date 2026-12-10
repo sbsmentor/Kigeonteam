@@ -1989,7 +1989,7 @@ function dashFlow(pid,p){const t=todayStr(),end=p.end<t?p.end:t;if(!p.start||end
   return `<div class="card dfl"><h3>팀원별 영업 흐름 <span class="muted">신규(상담·재상담) 기준${DD?'':' · 업무보고 실적 불러오는 중'}</span></h3>
     <div class="tbl-wrap"><table class="dfl-t"><tr><th></th><th>컨택</th><th>연결<small>연결률</small></th><th>통화</th><th>생성</th><th>상담확보</th><th>내방<small>내방률</small></th><th>등록<small>등록률</small></th><th>평균 수강료</th></tr>
     ${rows.map(([id,m])=>tr(m.name,st[id])).join('')}${tr('팀 합계',tot,'tot')}</table></div>
-    <p class="muted" style="font-size:12px;margin:6px 0 0">컨택 = 내선 발신 + 개인폰 통화 건수 · 연결·통화 = 내선 + 개인폰 · 생성 = DB생성 방에서 생성한 건 (자동 기록이 없는 날은 퇴근보고 입력값) · 상담확보는 퇴근보고 실적 · 내방·등록·수강료는 매출 리스트 결과입니다. 내방률 = 방문 ÷ (방문+취소), 등록률 = (완납+COD) ÷ (완납+COD+미등록).</p></div>`}
+    </div>`}
 function renderMissAdmin(v){const ps=sortedPeriods();if(!dutyPid||!S.periods[dutyPid])dutyPid=defaultPeriod();const pid=dutyPid,p=S.periods[pid]||{},t=todayStr(),end=p.end<t?p.end:t;
   const DD=end>=p.start?ddRange(addD(p.start,-1),end):{};
   let body='<div class="empty">불러오는 중…</div>';
