@@ -4751,10 +4751,10 @@ setInterval(()=>{if(window.KGW.ready)inqSync()},10*60000);
 if(window.opener)window.KGW.hello(window.opener);
 if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)};setTimeout(kh,200);setTimeout(kh,1200);setInterval(kh,4000);document.documentElement.classList.add('kgframed')}
 // 인트라넷 자동연결 확장 프로그램: 설치된 버전이 낮으면 새 버전 받으라고 안내 (나중에 → 오늘 하루 안 보임)
-const EXT_BASE='2.4';
+const EXT_BASE='2.7';   // 2.7: 휴대폰 원서 작성을 각자 회사 PC가 처리
 const verLow=(v,l)=>{ const a=String(v||'0').split('.').map(Number), b=l.split('.').map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)<(b[i]||0); } return false; };
 function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgwExt) return;   // 확장이 없는 PC는 안내 안 함
-  const EXT_LATEST=amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
+  const EXT_LATEST=EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
   const v=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1':'1.1'), vLab=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1 이하':'1.x'); if(!verLow(v,EXT_LATEST)) return;
   const k='kgwExtSkip_'+EXT_LATEST; try{ if(localStorage.getItem(k)===todayStr()) return; }catch(e){}
   if(!$('modal').classList.contains('hidden')) return setTimeout(extUpdateCheck,5000);
