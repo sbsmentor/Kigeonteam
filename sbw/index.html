@@ -3002,7 +3002,7 @@ const man=n=>Math.round((Number(n)||0)/10000);   // 원 → 만원
 const fmtMan=n=>(Number(n)||0).toLocaleString('ko-KR');
 const callMembers=ids=>ids.filter(m=>(S.members[m]||{}).role!=='팀장');   // 팀장은 컨택·생성 목표 없음
 const REP_TYPES={'추가':1,'상담':1,'재상담':1,'회수':1};
-function repEvents(d,who){const out=[];for(const k in S.cal)for(const id in (S.cal[k]||{})){const e=S.cal[k][id];if(e.date===d&&REP_TYPES[e.type]&&(who==='all'||e.owner===who))out.push([id,e,k])}
+function repEvents(d,who){const out=[];for(const k in S.cal)for(const id in (S.cal[k]||{})){const e=S.cal[k][id];if(e.date===d&&REP_TYPES[e.type]&&(who==='all'||e.owner===who)&&!(isCol(e)&&!e.time))out.push([id,e,k])}   // 시간 미정 회수(지난 미회수 정리분)는 보고에 안 넣음
   return out.sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1)}
 const hhmm=t=>t?(t.endsWith(':00')?(+t.slice(0,2))+'시':(+t.slice(0,2))+'시'+t.slice(3)):'시간미정';
 const colDue=e=>{if(!isCol(e))return null;const ci=colInfo(e);return ci&&ci.due!=null?man(ci.due):null};   // 회수: 원래 상담의 COD 잔액(만원)
