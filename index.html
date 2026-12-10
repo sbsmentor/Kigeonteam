@@ -3235,12 +3235,13 @@ function repView(text,kind,who){
   const g=(re,i=1)=>{const m=text.match(re);return m?m[i]:null};
   const chips=[];
   if(kind==='am'){const r=g(/순매출 [\d,]+ \(([\d.]+)%\)/),need=g(/하루 필요 ([\d,]+)/),ex=text.match(/총 가망 ([\d,]+) \/ 확정 ([\d,]+)/),mk=g(/상담확보 (\d+)/);
-    if(ex)chips.push(['가망 / 확정',ex[1]+' / '+ex[2],1]);if(r)chips.push(['달성률',r+'%']);if(need)chips.push(['하루 필요',need]);if(mk)chips.push(['상담확보 목표',mk]);}
+    const rA=g(/총매출 [\d,]+ \/ 목표 [\d,]+ \(([\d.]+)%\)/);if(ex)chips.push(['가망 / 확정',ex[1]+' / '+ex[2],1]);if(r||rA)chips.push(['달성률',(r||rA)+'%']);if(need)chips.push(['하루 필요',need]);if(mk)chips.push(['상담확보 목표',mk]);}
   else{const net=g(/→ 순 ([\d,]+)/),vs=g(/가망 [\d,]+ 대비 (\d+)%/),reg=g(/등록 (\d+)건/),mk=g(/→ 상담확보 (\d+)/),r=g(/달성 ([\d.]+)%/);
-    if(net)chips.push(['오늘 순매출',net,1]);if(vs)chips.push(['가망 대비',vs+'%']);if(reg)chips.push(['등록',reg+'건']);if(mk)chips.push(['상담확보',mk]);else if(r)chips.push(['달성률',r+'%']);}
+    const gt=g(/금일 총매출 ([\d,]+)/),rA=g(/총매출 [\d,]+ \/ 목표 [\d,]+ \(([\d.]+)%\)/);if(gt)chips.push(['오늘 총매출',gt,1]);if(rA&&!r)chips.push(['달성률',rA+'%']);if(net)chips.push(['오늘 순매출',net,1]);if(vs)chips.push(['가망 대비',vs+'%']);if(reg)chips.push(['등록',reg+'건']);if(mk)chips.push(['상담확보',mk]);else if(r)chips.push(['달성률',r+'%']);}
   const TY=/(상담|재상담|추가|회수)/;
   let html='',open=false,sec='';
-  lines.forEach(l=>{const t=l.trim();if(!t)return;
+  lines.forEach(l=>{let t=l.trim();if(!t)return;t=t.replace(/^·\s*/,'');   // 한눈형(A): '· ' 줄머리, 📅·✅ 제목
+    const eh=t.match(/^(📅|✅)\s*(.+)$/);if(eh){if(open)html+='</div>';html+=`<div class="rs"><div class="rsh">${esc(eh[2])}</div>`;open=true;return}
     if(t.startsWith('■')){if(open)html+='</div>';sec=t.replace(/^■\s*/,'');html+=`<div class="rs"><div class="rsh">${esc(sec)}</div>`;open=true;return}
     // 금일 매출: 신규·추가·회수·환불 네 칸 (순매출·가망 대비·등록은 위 숫자 칸에 있음)
     const mm=t.match(/^신규 ([\d,]+) · 추가 ([\d,]+) · 회수 ([\d,]+) · 환불 ([\d,]+)/);
