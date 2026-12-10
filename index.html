@@ -4221,7 +4221,7 @@ function bgPrefetch(){try{const K=window.KGW;if(KGR()||!K||!K.ready||!me||docume
     const clk=async(id,ms)=>{const b=d.getElementById(id);if(b&&!b.disabled)b.click();await sl(ms)};const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
     const t=new Date(),f3=new Date(t);f3.setMonth(f3.getMonth()-3);
     try{await sl(3000);
-      await tab('pgCall',40000);await tab('pgTt',20000);await tab('pgOpen',15000);{const td=new Date().toDateString();if(new Date().getHours()>=9&&localStorage.getItem('kg_opDay')!==td){localStorage.setItem('kg_opDay',td);await clk('go',180000)}}await tab('pgCal',15000);await tab('pgSl',20000);await tab('pgPl',20000);await tab('pgPay',20000);
+      await tab('pgCall',40000);{const h=new Date().getHours(),td=new Date().toDateString();if(h>=4&&h<7&&localStorage.getItem('kg_callDay')!==td){localStorage.setItem('kg_callDay',td);const t0=Date.now();while(Date.now()-t0<15*60000){const st=(d.getElementById('cStatus')||{}).textContent||'';if(!/확인 중|불러오는 중/.test(st))break;await sl(10000)}}}await tab('pgTt',20000);await tab('pgOpen',15000);{const td=new Date().toDateString();if(new Date().getHours()>=9&&localStorage.getItem('kg_opDay')!==td){localStorage.setItem('kg_opDay',td);await clk('go',180000)}}await tab('pgCal',15000);await tab('pgSl',20000);await tab('pgPl',20000);await tab('pgPay',20000);
       await tab('pgPdb',3000);await clk('dbGo',30000);
       await tab('pgCt',2000);d.getElementById('tFrom').value=ymd(f3);d.getElementById('tTo').value=ymd(t);await clk('tGo',60000);
       await tab('pgGen',2000);const g3=d.querySelector('[data-gm="3"]');if(g3)g3.click();await clk('gGo',90000);
