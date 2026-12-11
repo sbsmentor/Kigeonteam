@@ -4807,7 +4807,7 @@ function wsJobsDraw(){const el=$('wsJobs');if(!el)return;const L=Object.entries(
     ${j.st==='check'&&sm?`<div style="margin-top:8px;border:1.5px solid #f59f00;border-radius:12px;padding:10px 12px"><div style="font-size:12.5px;color:var(--sub2);margin-bottom:4px">인트라넷이 계산한 내용</div>
       ${(sm.subs||[]).map(s=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0"><span>${esc(s.name)}</span><span>${s.free?'<b style="color:#0a8754">무료</b>':s.disc?'':'<span class="muted">할인 제외</span>'}</span></div>`).join('')}
       ${(sm.discs||[]).map(x=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0;color:#e5484d"><span>${esc(x.name)} ${esc(x.rate)}</span><span>−${won(x.amt)}원</span></div>`).join('')}
-      <div style="font-size:13px;color:var(--sub2);margin-top:4px">과목 합계 ${won(sm.subTotal)}원 · 할인 ${esc(sm.disc)}${sm.req?' · 요청내역 '+esc(sm.req):''}</div>
+      <div style="font-size:13px;color:var(--sub2);margin-top:4px">할인 ${esc(sm.disc)} · 할인 후 과목 수강료 ${won(sm.subTotal)}원${sm.req?' · 요청내역 '+esc(sm.req):''}</div>
       <div style="font-size:18px;font-weight:800;margin:6px 0 10px">총 견적금액 ${won(sm.total)}원</div>
       <div style="display:flex;gap:8px"><button class="btn ghost" data-wsno="${k}" style="flex:1">취소</button><button class="btn" data-wsgo="${k}" style="flex:2">확정 · 제출</button></div>
       <div class="muted" style="font-size:12px;margin-top:6px">12분 안에 확정하지 않으면 제출하지 않습니다.</div></div>`:''}
