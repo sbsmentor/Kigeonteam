@@ -1,12 +1,12 @@
 // 2.7 전자원서 자동 작성: 인트라넷 '등록대기원서현황'에서 [원서 작성]을 눌러 인트라넷 전자원서 창을 그대로 채움
 // 1) 채우기 → 인트라넷이 계산한 금액·할인을 window.__wsSum 에 둠 → 2) 휴대폰에서 [확정]하면(window.__wsGo=true) 제출 → 서명
-// job: { kind:'add', db:{n,ph4,dt}, subs:[{no,name,free,nodisc}], discs:[{no,name}], damt(직권할인 금액, 0이면 무료 과목 값 그대로), cut(천원 끝자리 절사), memo, sig:[[[x,y]..]..], gsig }
+// job: { kind:'add'|'new' (new: nw:{by,bm,bd,gender,email,addr,course,guard,guardPh}, consent:[5], csig), db:{n,ph4,dt}, subs:[{no,name,free,nodisc}], discs:[{no,name}], damt(직권할인 금액, 0이면 무료 과목 값 그대로), cut(천원 끝자리 절사), memo, sig:[[[x,y]..]..], gsig }
 async function wsBot(job) {
   const W = window, sl = ms => new Promise(r => setTimeout(r, ms)), log = [];
   const until = async (f, ms = 15000, step = 250) => { const t = Date.now(); while (Date.now() - t < ms) { try { const v = f(); if (v) return v; } catch (e) {} await sl(step); } return null; };
   const num = s => Number(String(s || '').replace(/[^\d]/g, '')) || 0;
-  let w = null;
-  const fail = err => { const r = { ok: 0, err, log }; try { r.page = w && !w.closed ? w.location.pathname + ' · ' + w.document.body.innerText.replace(/\s+/g, ' ').slice(0, 300) : ''; } catch (e) {} try { if (w && !w.closed) w.close(); } catch (e) {} W.__wsSum = { st: 'err', err }; return r; };
+  let w = null, keep = false;
+  const fail = err => { const r = { ok: 0, err, log }; try { r.page = w && !w.closed ? w.location.pathname + ' · ' + w.document.body.innerText.replace(/\s+/g, ' ').slice(0, 300) : ''; } catch (e) {} try { if (w && !w.closed && !keep) w.close(); } catch (e) {} if (keep) r.err += ' — 원서 창을 열어 뒀습니다. 회사 PC에서 이어서 마무리해 주세요.'; W.__wsSum = { st: 'err', err: r.err }; return r; };
   try { if (W.__wsPw && !W.__wsPw.closed) W.__wsPw.close(); } catch (e) {}
   W.__wsPw = null; W.__wsLog = []; W.__wsSum = { st: 'fill' }; W.__wsGo = null;
   if (!W.__wsOw) W.__wsOw = W.open.bind(W);
@@ -50,10 +50,32 @@ async function wsBot(job) {
     pick.click(); const ri = pick.querySelector('input'); if (ri && !ri.checked) ri.click(); await sl(400);
     B('선택').click();
     await until(() => B('추가원서 작성') || (path() === '/tablet/E050401' && [...d().querySelectorAll('input')].some(i => i.placeholder === '수강생 이름 입력' && i.value)), 15000);
-    if (job.kind !== 'add') return fail('신규원서는 아직 자동 작성이 열리지 않았습니다');
-    if (!B('추가원서 작성')) return fail('기존 수강생이 아니라서 추가원서를 쓸 수 없습니다 (신규원서 대상)');
-    B('추가원서 작성').click();
-    if (!(await back('/tablet/E051101'))) return fail('추가원서 화면이 열리지 않았습니다');
+    const pickSel = async (id, txt) => { const inp = d().getElementById(id); if (!inp) return false; const box = inp.closest('.ant-select');
+      if (!box.classList.contains('ant-select-open')) { box.querySelector('.ant-select-selector').dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true, view: w })); await sl(600); }
+      const lb = d().getElementById(id + '_list'), D = lb && lb.closest('.ant-select-dropdown'); if (!D) return false;
+      const h = D.querySelector('.rc-virtual-list-holder'); if (h) h.scrollTop = 0; await sl(150); let o = null;
+      for (let k = 0; k < 90 && !o; k++) { o = [...D.querySelectorAll('.ant-select-item-option')].find(x => x.innerText.trim() === txt); if (!o) { if (!h) break; const b0 = h.scrollTop; h.scrollTop += 200; await sl(90); if (h.scrollTop === b0) break; } }
+      if (o) o.click(); await sl(450);
+      if (box.classList.contains('ant-select-open')) { inp.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true })); await sl(200); }
+      return !!o && ((box.querySelector('.ant-select-selection-item') || {}).innerText || '').trim() === txt; };
+    if (job.kind === 'add') {
+      if (!B('추가원서 작성')) return fail('기존 수강생이 아니라서 추가원서를 쓸 수 없습니다 (신규원서 대상)');
+      B('추가원서 작성').click();
+      if (!(await back('/tablet/E051101'))) return fail('추가원서 화면이 열리지 않았습니다');
+    } else {
+      // 신규원서: 수강생 정보 채우기 (이메일·주소는 비워도 됨)
+      if (B('추가원서 작성')) return fail('이미 등록된 수강생입니다. 추가원서로 보내 주세요.');
+      if (!(await back('/tablet/E050401'))) return fail('신규원서 화면이 열리지 않았습니다');
+      const n = job.nw || {}, byId = id => d().getElementById(id);
+      if (n.by) { if (!(await pickSel('rc_select_1', n.by + '년')) || !(await pickSel('rc_select_2', n.bm + '월')) || !(await pickSel('rc_select_3', n.bd + '일'))) return fail('생년월일이 들어가지 않았습니다'); }
+      if (n.gender) { const g = [...d().querySelectorAll('input[type=radio]')].find(r => r.value === (n.gender === '여' ? '2' : '1') && vis(r)); if (!g) return fail('성별 칸을 찾지 못했습니다'); g.click(); await sl(250); }
+      if (n.email && byId('email')) { setv(byId('email'), n.email); blur(byId('email')); }
+      if (n.addr) { const lb = [...d().querySelectorAll('label')].find(l => vis(l) && l.innerText.trim() === '간편입력'); if (lb) { lb.click(); await sl(600); } const a = byId('addressSimpleText'); if (!a) return fail('주소 간편입력 칸을 찾지 못했습니다'); setv(a, n.addr); blur(a); }
+      if (n.course) { if (!(await pickSel('studentCourseNo', n.course))) return fail('과정을 고르지 못했습니다: ' + n.course); }
+      if (n.guard && byId('legalGuardian')) { setv(byId('legalGuardian'), n.guard); blur(byId('legalGuardian')); }
+      if (n.guardPh && byId('legalGuardianPhone')) { setv(byId('legalGuardianPhone'), n.guardPh); blur(byId('legalGuardianPhone')); }
+      log.push('수강생 정보');
+    }
     const form = path();
     // ② 과목수강료에 과목 담기
     const eb = sec('과목수강료'); if (!eb) return fail('과목수강료 [추가] 버튼을 찾지 못했습니다');
@@ -146,7 +168,8 @@ async function wsBot(job) {
     const sum = { st: 'check', total: num((t.match(/총 견적금액\n([^\n]+)/) || [])[1]), subTotal: num((t.match(/과목 총 수강료: ([\d,]+)/) || [])[1]),
       disc: (t.match(/총 할인금액\/할인율: ([^\n]+)/) || [])[1] || '',
       subs: job.subs.map(s => { const r = subRow(s.name), c = r ? r.querySelectorAll('input[type=checkbox]') : []; return { name: s.name, disc: !!(c[0] && c[0].checked), free: !!(c[1] && c[1].checked) }; }),
-      discs: [], req: job.req && job.req.text ? job.req.cat : '' };
+      discs: [], req: job.req && job.req.text ? job.req.cat : '', kind: job.kind,
+      stu: job.kind === 'new' ? { name: (d().getElementById('name') || {}).value || '', birth: ['rc_select_1', 'rc_select_2', 'rc_select_3'].map(id => { const i = d().getElementById(id); return i ? ((i.closest('.ant-select').querySelector('.ant-select-selection-item') || {}).innerText || '') : ''; }).join(' '), course: (() => { const i = d().getElementById('studentCourseNo'); return i ? ((i.closest('.ant-select').querySelector('.ant-select-selection-item') || {}).innerText || '') : ''; })() } : null };
     { const hdr = secEl('과목 할인 내역'); let tb = hdr; for (let k = 0; k < 8 && tb && !tb.querySelector('tbody'); k++) tb = tb.parentElement;
       (tb ? [...tb.querySelectorAll('tbody tr')] : []).forEach(r => { const c = cells(r); if (!/^\d+$/.test(c[0] || '')) return; const ti = [...r.querySelectorAll('input[type=text]')]; const nm2 = (ti[0] && ti[0].value) || (c[1] || '').replace(/할인율\s*할인금액/, '').trim();
         if (!nm2) return; const amt = ti.slice(1).map(i => i.value).find(v => /\d/.test(v)); sum.discs.push({ name: nm2, rate: (c[3] || '').replace(/\s/g, ''), amt: num(amt || c[4]) }); }); }
@@ -155,17 +178,7 @@ async function wsBot(job) {
     const go = await until(() => W.__wsGo !== null ? { v: W.__wsGo } : null, 12 * 60000, 1000);
     if (!go) return fail('12분 안에 확정하지 않아서 제출하지 않았습니다');
     if (!go.v) { try { w.close(); } catch (e) {} W.__wsSum = { st: 'no' }; return { ok: 0, err: '확정 안 함 (제출하지 않음)', log, sum }; }
-    // ⑨ 제출
-    const mark = W.__wsLog.length;
-    B('전자원서 작성').click();
-    const ins = await until(() => W.__wsLog.slice(mark).find(x => /\/insert(Additional)?Application/.test(x.u) && x.s), 60000);
-    if (!ins) return fail('전자원서 저장 응답이 없습니다' + (alerts.length ? ' · ' + alerts.join(' / ') : ''));
-    let rj = null; try { rj = JSON.parse(ins.r); } catch (e) {}
-    if (!rj || !rj.errorCode || rj.errorCode.code !== 'OK') return fail('인트라넷이 저장을 거절했습니다: ' + ((rj && rj.errorCode && rj.errorCode.message) || ins.s));
-    const res = { ok: 1, appNo: rj.data && rj.data.applicationno, issueNo: rj.data && rj.data.applicationissueno, round: rj.data && rj.data.enrollmentno, total: sum.total, sum, log, alerts };
-    W.__wsSum = { st: 'sign' };
-    // ⑩ 서명: 휴대폰에서 쓴 획을 서명칸에 그대로 다시 그림
-    if (!(await back('/tablet/E050404'))) { res.sign = '서명 화면이 열리지 않음'; return res; }
+    keep = true;   // 여기부터는 실패해도 원서 창을 닫지 않음 (회사 PC에서 이어서 마무리)
     const draw = async strokes => {
       const c = await until(() => [...d().querySelectorAll('canvas')].find(vis)); if (!c) throw new Error('서명칸이 열리지 않았습니다');
       const R = c.getBoundingClientRect(), ev = (t, p) => c.dispatchEvent(new w.MouseEvent(t, { bubbles: true, cancelable: true, view: w, button: 0, buttons: t === 'mouseup' ? 0 : 1, clientX: R.left + p[0] * R.width, clientY: R.top + p[1] * R.height }));
@@ -174,6 +187,36 @@ async function wsBot(job) {
       if (n < 30) throw new Error('서명이 그려지지 않았습니다');
       B('저장').click(); await until(() => !vis(c), 8000); await sl(500);
     };
+    // ⑧-2 신규원서: 개인정보 수집·이용 동의 (수강생이 휴대폰에서 고른 그대로) + 서명 → 동의서 저장
+    let consentRes = null;
+    if (job.kind === 'new') {
+      const cb = B('개인정보 수집·이용 동의 작성'); if (!cb) return fail('[개인정보 수집·이용 동의 작성] 버튼을 찾지 못했습니다');
+      const m0 = W.__wsLog.length; cb.click();
+      if (!(await back('/tablet/E050901'))) return fail('개인정보 동의 화면이 열리지 않았습니다');
+      await until(() => d().querySelector('input[type=radio][name=dynamicConsentField1]'), 8000);
+      const txt = d().body.innerText; if (!/만 19세 이상/.test(txt) ) log.push('동의서: 성인 본인 서명 화면이 아님');
+      for (let i = 1; i <= 5; i++) { const v = (job.consent || [])[i - 1] ? 'Y' : 'N'; const r = d().querySelector(`input[type=radio][name=dynamicConsentField${i}][value=${v}]`); if (!r) return fail('동의 항목 ' + i + '번을 찾지 못했습니다'); if (!r.checked) { r.click(); await sl(200); } if (!r.checked) return fail('동의 항목 ' + i + '번이 선택되지 않았습니다'); }
+      B('서명').click(); await draw(job.csig && job.csig.length ? job.csig : job.sig);
+      const sv = B('동의서 저장'); if (!sv) return fail('[동의서 저장] 버튼을 찾지 못했습니다'); sv.click();
+      await until(() => W.__wsLog.slice(m0).some(x => x.s && /insert|update|save/i.test(x.u)), 20000);
+      consentRes = W.__wsLog.slice(m0).filter(x => /insert|update|save/i.test(x.u)).map(x => x.u + ' ' + (x.s || '') + ' ' + (x.r || '').slice(0, 160));
+      if (!consentRes.length) return fail('동의서 저장 응답이 없습니다' + (alerts.length ? ' · ' + alerts.join(' / ') : ''));
+      if (!(await back(form))) return fail('동의서 저장 뒤 원서 화면으로 돌아오지 못했습니다 (' + path() + ')');
+      log.push('개인정보 동의 저장'); await sl(800);
+      const t2 = d().body.innerText.replace(/\n\s*\n/g, '\n'), tot2 = num((t2.match(/총 견적금액\n([^\n]+)/) || [])[1]);
+      if (tot2 !== sum.total) return fail(`동의서 저장 뒤 원서 금액이 달라졌습니다 (${tot2.toLocaleString()}원)`);
+    }
+    // ⑨ 제출
+    const mark = W.__wsLog.length;
+    B('전자원서 작성').click();
+    const ins = await until(() => W.__wsLog.slice(mark).find(x => /\/insert(Additional)?Application/.test(x.u) && x.s), 60000);
+    if (!ins) return fail('전자원서 저장 응답이 없습니다' + (alerts.length ? ' · ' + alerts.join(' / ') : '') + ' ' + [...d().querySelectorAll('.ant-form-item-explain-error,.ant-message-notice')].map(e => e.innerText.trim()).filter(Boolean).slice(0, 5).join(' / '));
+    let rj = null; try { rj = JSON.parse(ins.r); } catch (e) {}
+    if (!rj || !rj.errorCode || rj.errorCode.code !== 'OK') return fail('인트라넷이 저장을 거절했습니다: ' + ((rj && rj.errorCode && rj.errorCode.message) || ins.s));
+    const res = { ok: 1, appNo: rj.data && rj.data.applicationno, issueNo: rj.data && rj.data.applicationissueno, round: rj.data && rj.data.enrollmentno, total: sum.total, sum, log, alerts, consentRes };
+    W.__wsSum = { st: 'sign' };
+    // ⑩ 서명: 휴대폰에서 쓴 획을 서명칸에 그대로 다시 그림
+    if (!(await back('/tablet/E050404'))) { res.sign = '서명 화면이 열리지 않음'; return res; }
     try {
       if (job.sig && job.sig.length) { B('서명').click(); await draw(job.sig); log.push('수강생 서명'); }
       if (job.gsig && job.gsig.length) { B('법정대리인 서명').click(); await draw(job.gsig); log.push('법정대리인 서명'); }
