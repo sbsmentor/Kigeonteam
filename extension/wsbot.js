@@ -55,21 +55,38 @@ async function wsBot(job) {
     // ② 과목수강료에 과목 담기
     const eb = sec('과목수강료'); if (!eb) return fail('과목수강료 [추가] 버튼을 찾지 못했습니다');
     eb.click(); await until(() => path() !== form);
-    for (const s of job.subs) {
-      const q = await until(() => [...d().querySelectorAll('input')].find(i => i.placeholder === '과목 입력' && vis(i)));
-      if (!q) return fail('과목 검색창을 찾지 못했습니다');
-      setv(q, s.name); await sl(300); B('조회').click();
-      const r = await until(() => rows().find(r => cells(r).includes(String(s.no))), 12000);
-      if (!r) return fail(`과목을 찾지 못했습니다: ${s.name} (${s.no})`);
-      const cb = r.querySelector('input[type=checkbox]'); if (!cb.checked) cb.click(); await sl(250);
-      B('추가').click();
-      if (!(await until(() => [...d().querySelectorAll('.ant-modal')].some(m => vis(m) && /담았습니다/.test(m.innerText)), 8000))) return fail('과목 담기 확인이 안 됩니다: ' + s.name);
+    // 같은 과목(게임원화(3H/격)1~8)은 이름으로 한 번 검색해서 쪽마다 한꺼번에 체크 → 빠름. 못 담은 과목만 하나씩 다시
+    const added = new Set(); let bag = 0;
+    const search = async txt => { const q = await until(() => [...d().querySelectorAll('input')].find(i => i.placeholder === '과목 입력' && vis(i))); if (!q) throw new Error('과목 검색창을 찾지 못했습니다'); setv(q, txt); await sl(250); B('조회').click(); await sl(900); };
+    const putPage = async want => { const hit = rows().filter(r => want.some(s => !added.has(s.no) && cells(r).includes(String(s.no)))); if (!hit.length) return 0;
+      const nos = []; for (const r of hit) { const cb = r.querySelector('input[type=checkbox]'); if (!cb.checked) cb.click(); nos.push(want.find(s => cells(r).includes(String(s.no))).no); await sl(60); }
+      await sl(200); B('추가').click();
+      const md = await until(() => [...d().querySelectorAll('.ant-modal')].find(m => vis(m) && /담았습니다/.test(m.innerText)), 8000); if (!md) throw new Error('과목 담기 확인이 안 됩니다');
+      const tot = num((md.innerText.match(/담은 과목 (\d+)개/) || [])[1]);
+      if (tot === bag + nos.length) { nos.forEach(n => added.add(n)); } bag = tot;
+      const more = await until(() => B('더 추가'), 3000); if (more) more.click(); await sl(450); return nos.length; };
+    const groups = {}; job.subs.forEach(s => { const k = s.name.replace(/\d+$/, ''); (groups[k] = groups[k] || []).push(s); });
+    for (const [base, list] of Object.entries(groups)) {
+      if (W.__wsGo === false) return fail('취소했습니다 (제출하지 않음)');
+      if (list.length < 2) continue;
+      await search(base); await until(() => rows().length, 8000);
+      for (let pg = 1; pg <= 6 && list.some(s => !added.has(s.no)); pg++) {
+        if (pg > 1) { const pb = [...d().querySelectorAll('.ant-pagination-item')].find(x => vis(x) && x.innerText.trim() === String(pg)); if (!pb) break; pb.click(); await sl(1100); }
+        await putPage(list);
+      }
+      log.push(`담음 ${base} ${list.filter(s => added.has(s.no)).length}/${list.length}`);
+    }
+    for (const s of job.subs.filter(x => !added.has(x.no))) {
+      if (W.__wsGo === false) return fail('취소했습니다 (제출하지 않음)');
+      await search(s.name);
+      if (!(await until(() => rows().find(r => cells(r).includes(String(s.no))), 12000))) return fail(`과목을 찾지 못했습니다: ${s.name} (${s.no})`);
+      await putPage([s]); if (!added.has(s.no)) return fail('과목 담기 수가 맞지 않습니다: ' + s.name);
       log.push('담음 ' + s.name);
-      const more = await until(() => B('더 추가'), 3000); if (more) more.click(); await sl(500);
     }
     const done = await until(() => [...d().querySelectorAll('button')].find(b => /^완료/.test(b.innerText.trim()) && vis(b)));
     if (num((done.innerText.match(/\((\d+)\)/) || [])[1]) !== job.subs.length) return fail('담긴 과목 수가 다릅니다');
     done.click(); if (!(await back(form))) return fail('원서 화면으로 돌아오지 못했습니다');
+    if (W.__wsGo === false) return fail('취소했습니다 (제출하지 않음)');
     // ③ 과목별 할인 제외(첫 칸) · 무료(둘째 칸)
     for (const s of job.subs) {
       const r = await until(() => subRow(s.name)); if (!r) return fail('과목 줄을 찾지 못했습니다: ' + s.name);
@@ -77,6 +94,7 @@ async function wsBot(job) {
       if (s.nodisc && dc.checked) { dc.click(); await sl(300); }
       if (s.free && !fc.checked) { fc.click(); await sl(500); }
     }
+    if (W.__wsGo === false) return fail('취소했습니다 (제출하지 않음)');
     // ④ 할인 목록에서 할인 더하기
     for (const x of job.discs || []) {
       const db2 = sec('과목 할인 내역'); if (!db2) return fail('과목 할인 [추가] 버튼을 찾지 못했습니다');
@@ -99,6 +117,7 @@ async function wsBot(job) {
     if (job.damt > 0) { const r = [...d().querySelectorAll('tr')].find(r => [...r.querySelectorAll('input')].some(i => i.value === '직권할인')); if (!r) return fail('직권할인 줄이 없습니다 (무료 과목이 있어야 금액을 넣을 수 있음)');
       const ti = [...r.querySelectorAll('input[type=text]')], amt = ti[ti.length - 1]; setv(amt, String(job.damt)); blur(amt); await sl(1200);
       if (num(amt.value) !== job.damt) return fail('직권할인 금액이 들어가지 않았습니다'); log.push('직권할인 ' + job.damt); }
+    if (W.__wsGo === false) return fail('취소했습니다 (제출하지 않음)');
     // ⑥ 천원 끝자리 절사 (단위 '천원' 그대로 두고 [끝자리 절사] 버튼을 누르면 총액 끝자리가 잘림)
     if (job.cut) { await sl(600); const cb = B('끝자리 절사'); if (!cb) return fail('[끝자리 절사] 버튼을 찾지 못했습니다'); cb.click(); await sl(1200); log.push('끝자리 절사'); }
     // ⑦ 메모
