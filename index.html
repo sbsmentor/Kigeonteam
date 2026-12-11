@@ -1230,8 +1230,11 @@ async function intraLive(){
         if(first){
           const cs=remain>0?{visit:'방문',result:'COD',baseResult:'COD',amount:a+remain,paid:a}:{visit:'방문',result:'완납',amount:a,paid:a};
           // 직접 넣어 둔 같은 날 일정(결과 없음)이 있으면 거기에 채움
-          const hit=all.find(({e})=>!e.intra&&e.owner===mid&&liveNz(e.name)===liveNz(nm)&&e.date===day&&!(e.cs||{}).result&&(isAdd?e.type==='추가':(e.type==='상담'||e.type==='재상담')));
-          if(hit){const b=`cal/${hit.p}/${hit.id}/`;u[b+'cs']={...(hit.e.cs||{}),...cs};u[b+'intra']=key;u[b+'pen']=pen;if(!hit.e.time&&time)u[b+'time']=time;if(!hit.e.done){u[b+'done']=true;u[b+'doneAt']=now}u[b+'updatedAt']=now;upd++}
+          const okT=e=>!e.intra&&liveNz(e.name)===liveNz(nm)&&e.date===day&&!(e.cs||{}).result&&(isAdd?e.type==='추가':(e.type==='상담'||e.type==='재상담'));
+          // 같은 담당 일정이 없으면: 다른 팀원 이름으로 잡혀 있던 같은 날·같은 이름 일정(팀장이 팀원에게 준 매출 등)을 매출 잡은 사람 일정으로 바꿔서 채움
+          let hit=all.find(({e})=>okT(e)&&e.owner===mid),gave=null;
+          if(!hit){hit=all.find(({e})=>okT(e)&&e.owner!==mid&&S.members[e.owner]);if(hit)gave=hit.e.owner}
+          if(hit){const b=`cal/${hit.p}/${hit.id}/`;if(gave){u[b+'owner']=mid;u[b+'gave']=gave;if(hit.e.inq)u[`members/${gave}/inqHide/${hit.e.inq}`]=true}u[b+'cs']={...(hit.e.cs||{}),...cs};u[b+'intra']=key;u[b+'pen']=pen;if(!hit.e.time&&time)u[b+'time']=time;if(!hit.e.done){u[b+'done']=true;u[b+'doneAt']=now}u[b+'updatedAt']=now;upd++}
           else{u[`cal/${np}/${R('cal/'+np).push().key}`]={date:day,time,type:isAdd?'추가':'상담',name:nm,memo:ls,owner:mid,cs,intra:key,pen,done:true,doneAt:now,updatedAt:now};add++}
         }else{
           // 잔금·분할 → 회수 줄 (원래 줄 찾아 연결하고 원래 줄 입금액·결과 갱신)
