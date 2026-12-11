@@ -3,7 +3,8 @@
 // job: { kind:'add'|'new' (new: nw:{by,bm,bd,gender,email,addr,course,guard,guardPh}, consent:[5], csig), db:{n,ph4,dt}, subs:[{no,name,free,nodisc}], discs:[{no,name}], damt(직권할인 금액, 0이면 무료 과목 값 그대로), cut(천원 끝자리 절사), memo, sig:[[[x,y]..]..], gsig }
 async function wsBot(job) {
   const W = window, sl = ms => new Promise(r => setTimeout(r, ms)), log = [];
-  const until = async (f, ms = 15000, step = 250) => { const t = Date.now(); while (Date.now() - t < ms) { try { const v = f(); if (v) return v; } catch (e) {} await sl(step); } return null; };
+  let went = false, stopped = '';   // 확정 뒤 휴대폰에서 [중단]을 누르거나 원서 창이 닫히면 기다리던 단계를 바로 끝냄
+  const until = async (f, ms = 15000, step = 250) => { const t = Date.now(); while (Date.now() - t < ms) { if (went) { if (W.__wsGo === false) { stopped = '중단했습니다'; throw new Error(stopped); } if (w && w.closed) { stopped = '원서 창이 닫혔습니다'; throw new Error(stopped); } } try { const v = f(); if (v) return v; } catch (e) {} await sl(step); } return null; };
   const num = s => Number(String(s || '').replace(/[^\d]/g, '')) || 0;
   let w = null, keep = false;
   const fail = err => { const r = { ok: 0, err, log }; try { r.page = w && !w.closed ? w.location.pathname + ' · ' + w.document.body.innerText.replace(/\s+/g, ' ').slice(0, 300) : ''; } catch (e) {} try { if (w && !w.closed && !keep) w.close(); } catch (e) {} if (keep) r.err += ' — 원서 창을 열어 뒀습니다. 회사 PC에서 이어서 마무리해 주세요.'; W.__wsSum = { st: 'err', err: r.err }; return r; };
@@ -181,7 +182,7 @@ async function wsBot(job) {
     const go = await until(() => W.__wsGo !== null ? { v: W.__wsGo } : null, 12 * 60000, 1000);
     if (!go) return fail('12분 안에 확정하지 않아서 제출하지 않았습니다');
     if (!go.v) { try { w.close(); } catch (e) {} W.__wsSum = { st: 'no' }; return { ok: 0, err: '확정 안 함 (제출하지 않음)', log, sum }; }
-    keep = true;   // 여기부터는 실패해도 원서 창을 닫지 않음 (회사 PC에서 이어서 마무리)
+    went = true; keep = true;   // 여기부터는 실패해도 원서 창을 닫지 않음 (회사 PC에서 이어서 마무리)
     const draw = async strokes => {
       const c = await until(() => [...d().querySelectorAll('canvas')].find(vis)); if (!c) throw new Error('서명칸이 열리지 않았습니다');
       const R = c.getBoundingClientRect(), ev = (t, p) => c.dispatchEvent(new w.MouseEvent(t, { bubbles: true, cancelable: true, view: w, button: 0, buttons: t === 'mouseup' ? 0 : 1, clientX: R.left + p[0] * R.width, clientY: R.top + p[1] * R.height }));
@@ -238,10 +239,10 @@ async function wsBot(job) {
         res.after = path() + ' · ' + sm.join(' / ').slice(0, 200);
         res.sign = rq.some(x => x.s >= 200 && x.s < 300) ? 'done' : '저장 안 됨 — 원서 창을 열어 뒀습니다. 회사 PC에서 서명완료를 마무리해 주세요' + (sm.length ? ' (' + sm.join(' / ').slice(0, 120) + ')' : '');
       } else res.sign = '서명 없음 (회사 PC 창에서 서명 필요)';
-    } catch (e) { res.sign = String(e.message || e); }
+    } catch (e) { res.sign = String(e.message || e); if (stopped) { res.sign = stopped + ' — 원서는 제출됐고 서명은 저장되지 않았습니다'; try { if (W.__wsGo === false && w && !w.closed) w.close(); } catch (_) {} } }
     res.alerts = alerts;
     if (res.sign === 'done') { try { w.close(); } catch (e) {} }
     W.__wsSum = { st: 'done' };
     return res;
-  } catch (e) { return fail(String(e.message || e)); }
+  } catch (e) { if (stopped && W.__wsGo === false) keep = false; return fail(String(e.message || e) + (stopped ? ' — 제출 전후가 불확실하니 인트라넷 등록대기목록을 확인해 주세요' : '')); }
 }
