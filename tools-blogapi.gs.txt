@@ -5,7 +5,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {}, out;
   try {
     if (p.url) out = readPost(p.url);
-    else if (p.blog) out = { posts: listDay(p.blog, p.date) };
+    else if (p.blog) out = { posts: listDay(p.blog, p.date, p.skip) };
     else if (p.yt) out = { posts: ytDay(p.yt, p.date) };
     else if (p.tt) out = { posts: ttDay(p.tt, p.date) };
     else if (p.ig) out = { posts: igDay(p.ig, p.date) };
@@ -37,7 +37,12 @@ function clean(s) {
 }
 
 function readPost(url) {
-  var id = idsOf(url), html = getHtml('https://blog.naver.com/PostView.naver?blogId=' + id[0] + '&logNo=' + id[1]);
+  var id = idsOf(url);
+  return parsePost_(id, getHtml(postViewUrl_(id)));
+}
+function postViewUrl_(id) { return 'https://blog.naver.com/PostView.naver?blogId=' + id[0] + '&logNo=' + id[1]; }
+var UA_ = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36' };
+function parsePost_(id, html) {
   var t = html.match(/<div class="se-module se-module-text se-title-text[^"]*">([\s\S]*?)<\/div>/) || html.match(/se-title-text[\s\S]*?>([\s\S]*?)<\/div>/);
   var title = t ? clean(t[1]).replace(/\s+/g, ' ').trim() : '';
   if (!title) { var og = html.match(/<meta property="og:title" content="([^"]*)"/); title = og ? clean(og[1]).trim() : ''; }
@@ -72,17 +77,30 @@ function pickKeyword(title, text) {
   return best;
 }
 
-function listDay(blog, date) {
+// skip: 이미 받아 둔 글번호(쉼표로 구분) → 그 글은 다시 읽지 않고 { url, skip:true } 만 돌려줌
+// 새로 읽을 글이 여러 개면 한꺼번에 요청 (fetchAll)
+function listDay(blog, date, skip) {
   var day = date || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  var sk = {}; String(skip || '').split(',').forEach(function (x) { if (x) sk[x] = 1; });
   var xml = getHtml('https://rss.blog.naver.com/' + encodeURIComponent(blog) + '.xml');
-  var items = xml.split('<item>').slice(1), out = [];
+  var items = xml.split('<item>').slice(1), out = [], need = [];
   items.forEach(function (it) {
     var link = (it.match(/<link>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/) || [])[1] || '';
     var pub = (it.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || '';
     if (!link || !pub) return;
     if (Utilities.formatDate(new Date(pub), 'Asia/Seoul', 'yyyy-MM-dd') !== day) return;
-    try { out.push(readPost(link.split('?')[0].trim())); } catch (e) { out.push({ url: link.split('?')[0].trim(), error: String(e) }); }
+    var u = link.split('?')[0].trim(), id;
+    try { id = idsOf(u); } catch (e) { out.push({ url: u, error: String(e) }); return; }
+    if (sk[id[1]]) { out.push({ url: 'https://blog.naver.com/' + id[0] + '/' + id[1], skip: true }); return; }
+    need.push({ at: out.length, id: id, url: u }); out.push(null);
   });
+  if (need.length) {
+    var res;
+    try { res = UrlFetchApp.fetchAll(need.map(function (n) { return { url: postViewUrl_(n.id), muteHttpExceptions: true, followRedirects: true, headers: UA_ }; })); } catch (e) { res = null; }
+    need.forEach(function (n, i) {
+      try { out[n.at] = res ? parsePost_(n.id, res[i].getContentText('UTF-8')) : readPost(n.url); } catch (e) { out[n.at] = { url: n.url, error: String(e) }; }
+    });
+  }
   return out;
 }
 

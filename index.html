@@ -3225,8 +3225,8 @@ function kdLine(){const t=todayStr();ensureDaily(t);const hm=x=>{const d=new Dat
 let virLoading=null;
 async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K});virErrs=[];
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
-  try{for(const [k,[id,m]] of list.entries()){show(`${m.name} 불러오는 중… (${k+1}/${list.length})`);const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
-      await virSave(d,id,virMerge(virOf(d,id),got))}
+  try{let fin=0;show(`불러오는 중… (0/${list.length})`);   // 팀원도 동시에 조회
+    await Promise.all(list.map(async([id,m])=>{const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;await virSave(d,id,virMerge(virOf(d,id),got));fin++;show(`불러오는 중… (${fin}/${list.length})`)}));
     toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`+(virErrs.length?` · 못 불러온 곳: ${[...new Set(virErrs)].join(' / ')}`:''))}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
 function renderViral(v,tabH,d){
   const ms=membersOn(d),can=id=>(id===me||amAdmin())&&(S.members[id]||{}).active!==false;
@@ -3285,24 +3285,24 @@ let blogApi=null;const virAuto={};
 function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';const seg=t.split(/\s*[|｜:]\s*/)[0].trim();if(seg&&seg!==t&&!/\s/.test(seg)&&seg.length<=25)return seg;
   const W=t.split(/[\s,·|\[\]()\/!?:~"'“”‘’<>.\-]+/).filter(Boolean),hw=W.find(w=>/학원$/.test(w));if(!hw)return kw||'';
   const reg=W[0].replace(/(에서는|에서|으로|에|의|은|는)$/,'');return (reg&&reg!==hw&&!/학원/.test(reg)&&reg.length<=4?reg:'')+hw}
-async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})})}return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
-async function igDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?ig='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
+// have: 이미 키워드·글자수까지 받아 둔 글 주소 → 블로그 도구가 그 글은 다시 읽지 않음 (skip=글번호들). 예전 버전 도구는 skip을 무시하고 전부 읽어 줌
+async function blogDay(blogs,d,have){const sk=[...new Set((have||[]).map(u=>(String(u).match(/(\d+)\/?$/)||[])[1]).filter(Boolean))].join(',');const out=[];(await Promise.all(blogs.map(b=>fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d+(sk?'&skip='+sk:'')).then(x=>x.json())))).forEach(r=>(r.posts||[]).forEach(p=>{if(p.url&&!p.error&&!p.skip)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})}));return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
+async function igDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?ig='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
 // 블로그 도구 호출: 오류면 한 번 더, 그래도 안 되면 virErrs에 남겨 화면에 알림 (예전엔 조용히 0건 처리)
 let virErrs=[];
 async function vApi(q,label){for(let k=0;k<2;k++){try{const r=await fetch(blogApi+'?'+q).then(x=>x.json());if(!r.error)return r.posts||[];if(k)virErrs.push(label+': '+r.error)}catch(e){if(k)virErrs.push(label+': '+e.message)}}return []}
-async function clipDay(us,d){const out=[];for(const u of us){(await vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')).forEach(p=>p.url&&out.push(p.url))}return out}
-async function ttDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
-async function ytDay(chs,d){const out=[];for(const c of chs){(await vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)).forEach(p=>p.url&&out.push(p.url))}return out}
+async function clipDay(us,d){const out=[];(await Promise.all(us.map(u=>vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
+async function ttDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
+async function ytDay(chs,d){const out=[];(await Promise.all(chs.map(c=>vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
 // 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈 (목록 날짜는 질문 날짜라서)
 const virSrc=m=>({C:String(m.clip||'').split(/[,\s]+/).filter(Boolean),L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),T:String(m.tt||'').split(/[,\s]+/).filter(Boolean),I:String(m.ig||miOf(m).insta||'').split(/[,\s]+/).filter(x=>/^@?[\w.]+$|instagram\.com\//.test(x)),K:m.kin||''});
 async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc(m),out={blog:[],sns:[],kin:[]};
-  if(L.length)out.blog=await blogDay(L,d);
-  if(Y.length)out.sns=await ytDay(Y,d);
-  if(T.length)out.sns=out.sns.concat(await ttDay(T,d));
-  if(I.length)out.sns=out.sns.concat(await igDay(I,d));
-  if(C.length)out.sns=out.sns.concat(await clipDay(C,d));
-  if(K){const list=await kinList(K),seen=Object.assign({},m.kinSeen||{}),upd={};
+  // 채널을 한꺼번에 조회 (예전엔 하나 끝나야 다음 것) · 이미 키워드·글자수까지 있는 블로그 글은 다시 읽지 않음
+  const have=((virOf(d,who)||{}).blog||[]).filter(o=>o&&o.url&&o.kw&&o.chars).map(o=>o.url);
+  const [bl,yt,tt,ig,cl,kl]=await Promise.all([L.length?blogDay(L,d,have):[],Y.length?ytDay(Y,d):[],T.length?ttDay(T,d):[],I.length?igDay(I,d):[],C.length?clipDay(C,d):[],K?kinList(K):null]);
+  out.blog=bl;out.sns=[].concat(yt,tt,ig,cl);
+  if(K){const list=kl||[],seen=Object.assign({},m.kinSeen||{}),upd={};
     list.forEach(k=>{if(!seen[k.docId]&&d===todayStr()){seen[k.docId]=d;upd[`members/${who}/kinSeen/${k.docId}`]=d}if(seen[k.docId]===d)out.kin.push(k.url)});
     if(Object.keys(upd).length){await R('').update(upd);m.kinSeen=seen}}
   return out}
@@ -3391,8 +3391,8 @@ function renderInbox(v,tabH,d){
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
   if($('virAll'))$('virAll').onclick=async()=>{const b=$('virAll');b.disabled=true;b.textContent='불러오는 중…';let n=0;
-    virErrs=[];try{for(const [id,m] of membersOn(d)){const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K))continue;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
-        const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}
+    virErrs=[];try{await Promise.all(membersOn(d).map(async([id,m])=>{const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K))return;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
+        const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}));
       toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`+(virErrs.length?` · 못 불러온 곳: ${[...new Set(virErrs)].join(' / ')}`:''))}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
   if($('tamCopy'))$('tamCopy').onclick=()=>{const t=k==='viral'?teamViralText(d):teamAmText(d);
     openModal(`<h1 style="font-size:17px">${k==='viral'?'바이럴방 보고':'팀장방 보고'}</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · ${k==='viral'?'각자 저장한 바이럴 보고를 모아 자동 작성':'팀원 캘린더의 상담·회수·추가 일정으로 자동 작성'}</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">${svgI('copy',15)} 복사</button></div>`);
