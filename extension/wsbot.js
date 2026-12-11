@@ -18,6 +18,26 @@ async function wsBot(job) {
   // 인트라넷 화면이 다 뜬 뒤에 누르고, 창이 안 열리면 다시 누름 (최대 4번)
   try { W.requestAnimationFrame = cb => W.setTimeout(() => cb(W.performance.now()), 16); } catch (e) {}
   await until(() => /총\s*[\d,]+\s*건/.test(document.body.innerText), 10000); await sl(1500);
+  // 팀장확인만 하는 작업 (휴대폰 '보낸 원서'의 [팀장확인]): 등록대기목록에서 그 원서의 [팀장확인] → [확인]
+  if (job.kind === 'tc') {
+    const waitP = async (f, ms) => { const t = Date.now(); while (Date.now() - t < ms) { try { const v = f(); if (v) return v; } catch (_) {} await sl(300); } return null; };
+    const vis0 = e => e && e.getClientRects().length > 0, nm = String(job.db.n), no = String(job.appNo);
+    const find = () => [...document.querySelectorAll('tbody tr')].find(r => r.innerText.includes('(' + no + ')') && r.innerText.includes(nm));
+    const done = r => { W.alert = oa; W.__wsSum = { st: 'done' }; return r; };
+    const row = await waitP(find, 12000);
+    if (!row) { W.alert = oa; return fail('등록대기목록에서 원서 ' + no + ' (' + nm + ')를 찾지 못했습니다'); }
+    if (/✓\s*팀장확인/.test(row.innerText)) return done({ ok: 1, tc: 'done', log: ['이미 팀장확인된 원서'] });
+    const tb = [...row.querySelectorAll('button')].find(x => x.innerText.trim() === '[팀장확인]');
+    if (!tb) { W.alert = oa; return fail('[팀장확인] 버튼을 찾지 못했습니다'); }
+    tb.click();
+    const got = await waitP(() => { const m = [...document.querySelectorAll('.ant-modal-wrap')].find(e => vis0(e) && /팀장 확인/.test(e.innerText) && e.innerText.includes(nm)); if (m) return { m }; const n = [...document.querySelectorAll('.ant-notification,.ant-message')].filter(vis0).map(e => e.innerText.replace(/\s+/g, ' ')).find(t => /확인을 진행할 수 없습니다|서명이 완료되지 않은/.test(t)); return n ? { n } : null; }, 8000);
+    if (!got) { W.alert = oa; return fail('팀장확인 창이 열리지 않았습니다'); }
+    if (got.n) { W.alert = oa; return fail('인트라넷: ' + got.n.slice(0, 80)); }
+    [...got.m.querySelectorAll('button')].find(x => x.innerText.replace(/\s/g, '') === '확인').click();
+    const fin = await waitP(() => { const r2 = find(); return (r2 && /✓\s*팀장확인/.test(r2.innerText)) || [...document.querySelectorAll('.ant-notification,.ant-message')].filter(vis0).some(e => /팀장 확인이 완료/.test(e.innerText)); }, 10000);
+    if (!fin) { W.alert = oa; return fail('팀장확인 완료를 확인하지 못했습니다 — 인트라넷에서 확인해 주세요'); }
+    return done({ ok: 1, tc: 'done', log: ['팀장확인 완료'] });
+  }
   for (let k = 0; k < 4 && !W.__wsPw; k++) { const b2 = [...document.querySelectorAll('button')].find(b => b.innerText.trim() === '원서 작성') || btn; b2.click(); await until(() => W.__wsPw || alerts.length, 5000, 200); if (alerts.length) break; }
   // 회사 PC 화면이 잠겨 있어도 멈추지 않게 화면 그리기를 타이머로 바꾸고, 인트라넷 요청을 기록
   const hook = p => { try { if (!p.__wsRaf) { p.requestAnimationFrame = cb => p.setTimeout(() => cb(p.performance.now()), 16); p.cancelAnimationFrame = id => p.clearTimeout(id); p.__wsRaf = 1; }
@@ -252,22 +272,16 @@ async function wsBot(job) {
         const qb = [...document.querySelectorAll('button')].find(x => x.innerText.replace(/\s/g, '') === '조회'); if (qb) qb.click(); await sl(2500);
         const row = await waitP(find, 12000);
         if (!row) res.sign = '원서 창은 닫혔지만 등록대기목록에서 원서를 찾지 못해 서명 저장을 확인하지 못했습니다';
-        else if (job.kind !== 'new') { res.sign = 'done-unchecked'; }
+        else if (/✓\s*팀장확인/.test(row.innerText)) { res.sign = 'done'; res.tc = 'done'; }
         else {
           const tb = [...row.querySelectorAll('button')].find(x => x.innerText.trim() === '[팀장확인]');
-          if (!tb) { res.sign = 'done'; res.tc = /✓\s*팀장확인/.test(row.innerText) ? 'done' : '[팀장확인] 버튼을 찾지 못했습니다'; }
+          if (!tb) res.sign = 'done-unchecked';
           else {
             tb.click();
             const got = await waitP(() => { const m = [...document.querySelectorAll('.ant-modal-wrap')].find(e => vis0(e) && /팀장 확인/.test(e.innerText) && e.innerText.includes(nm)); if (m) return { m }; const n = [...document.querySelectorAll('.ant-notification,.ant-message')].filter(vis0).map(e => e.innerText.replace(/\s+/g, ' ')).find(t => /서명이 완료되지 않은/.test(t)); return n ? { n } : null; }, 8000);
-            if (!got) { res.sign = 'done-unchecked'; res.tc = '팀장확인 창이 열리지 않았습니다'; }
-            else if (got.n) { res.sign = '서명이 저장되지 않았습니다 (인트라넷: ' + got.n.slice(0, 60) + ')'; }
-            else {
-              res.sign = 'done';
-              if (W.__wsGo === false) res.tc = '중단해서 팀장확인은 하지 않았습니다';
-              else { const ok = [...got.m.querySelectorAll('button')].find(x => x.innerText.replace(/\s/g, '') === '확인'); ok.click();
-                const fin = await waitP(() => { const r2 = find(); return (r2 && /✓\s*팀장확인/.test(r2.innerText)) || [...document.querySelectorAll('.ant-notification,.ant-message')].filter(vis0).some(e => /팀장 확인이 완료/.test(e.innerText)); }, 10000);
-                res.tc = fin ? 'done' : '팀장확인 완료를 확인하지 못했습니다 — 인트라넷에서 확인해 주세요'; log.push('팀장확인 ' + (fin ? '완료' : '미확인')); }
-            }
+            if (!got) res.sign = 'done-unchecked';
+            else if (got.n) res.sign = '서명이 저장되지 않았습니다 (인트라넷: ' + got.n.slice(0, 60) + ')';
+            else { res.sign = 'done'; const cx = [...got.m.querySelectorAll('button')].find(x => x.innerText.replace(/\s/g, '') === '취소'); if (cx) cx.click(); await sl(600); log.push('서명 저장 확인'); }
           }
         }
         // 작성된 전자원서 그림을 줄여서 함께 보냄 (휴대폰 [원서 보기]용)
