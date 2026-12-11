@@ -2739,7 +2739,7 @@ const asLbl=c=>`${c.start_date.slice(5).replace('-','/')} ${dec(c.class_day_type
 async function asStu(s,fI,tI,qs){ const AS=[];
       let E; try{ E=await get('b01/b010201/class-enrollments?'+asQ({siteCode:'02',placeNo:6,studentNo:s.student_no,dateFrom:'2015-01-01',dateTo:'2030-12-31'})); }catch(e){ if(STOP) throw e; return []; }
       E=(Array.isArray(E)?E:[]).filter(e=>String(e.subject_type)==='10');
-      const sig='v4|'+fI+'|'+tI+'|'+E.map(e=>e.class_enrollment_no+':'+e.assignment_status+':'+(e.enrollment_status_name||'')).join(','), C0=ASC[s.student_no];
+      const sig='v5|'+fI+'|'+tI+'|'+E.map(e=>e.class_enrollment_no+':'+e.assignment_status+':'+(e.enrollment_status_name||'')).join(','), C0=ASC[s.student_no];
       if(C0&&C0.sig===sig&&Date.now()-C0.at<3*864e5){ C0.qs=qs; return C0.rows.map(r=>({...r,s})); }   // 바뀐 게 없으면 저장본 그대로 (3일까지)
       const n0=AS.length;
       const G={}; E.forEach((e,i)=>{ const g=e.course_no+'|'+asBase(e.subject_name); (G[g]=G[g]||[]).push({...e,_i:i}); });
@@ -2780,7 +2780,13 @@ async function asStu(s,fI,tI,qs){ const AS=[];
           if(ref){ const r0=new Date(ref.start_date+'T00:00'), r1=new Date(r0); r1.setDate(r1.getDate()+10); r0.setDate(r0.getDate()-10); row.cands=L.filter(c=>c.start_date>=ymd(r0)&&c.start_date<=ymd(r1)); }
           if(best){ row.pick=String(best.class_time_no); row.auto=true; row.ck=true; used.add(best.class_time_no); }
           else row.note=L.length?'같은 요일·시간 반 없음 — 직접 선택':'개강하는 반이 아직 없음';
-          if(!ref){ row.mon=m1; row.nf=true; if(m1<=MON[tI]){ if(skipped.length) row.warn=`앞 수강권 ${skipped.join(', ')} 미배정`; AS.push(row); } }   // 못 찾은 것도 보여 줌 (개강 반이 아직 없음)
+          if(!ref){   // 바로 다음 두 달에 개강 반이 없으면: 조회 범위(개강월~까지) 안의 같은 과목 반을 후보로 보여 줌 → 수강권이 남아 있으면 직접 골라 배정
+            try{ const wk=[prev.weekend_yn||'N',(prev.weekend_yn==='Y'?'N':'Y')]; let R=[];
+              for(const mo of MON.slice(fI,tI+1)) for(const w of wk){ let x=await asTimes(mo,w,row.subj); if(!x.length){ const bn=asBase(row.subj); if(bn&&bn!==row.subj) x=await asTimes(mo,w,bn); } R.push(...x); }
+              R=R.filter((c,i,A)=>c.start_date>pe&&A.findIndex(y=>y.class_time_no===c.class_time_no)===i).sort((x,y)=>((x.weekend_yn||'N')===(prev.weekend_yn||'N')?0:1)-((y.weekend_yn||'N')===(prev.weekend_yn||'N')?0:1)||x.start_date.localeCompare(y.start_date));
+              row.cands=R; }catch(er){ if(STOP) throw er; }
+            if(row.cands.length) row.note=`다음 달 개강 반 없음 — ${+MON[fI].slice(5)}월~${+MON[tI].slice(5)}월 개강 반에서 직접 선택`; }
+          if(!ref){ row.mon=row.cands.length?row.cands.map(c=>c.start_date).sort()[0].slice(0,7):m1; row.nf=true; if(m1<=MON[tI]){ if(skipped.length) row.warn=`앞 수강권 ${skipped.join(', ')} 미배정`; AS.push(row); } }   // 못 찾은 것도 보여 줌 (개강 반이 아직 없음)
           else if(row.mon&&row.mon>=MON[fI]&&row.mon<=MON[tI]) AS.push(row);
           else if(row.mon&&row.mon<MON[fI]) skipped.push(`${row.subj}(${+row.mon.slice(5)}월)`);
           if(!ref){ stop=true; break; }
@@ -2801,7 +2807,7 @@ async function asLoad(){ if(KWIN.apiOffline&&KWIN.apiOffline()){ AS=[]; await as
     let k=0;
     for(const s of SL){ k++; st(`학생별 수강권 확인 중… ${k}/${SL.length}명 (찾은 것 ${AS.filter(r=>!r.np).length}건 · 찾는 대로 아래에 바로 나옵니다)`); if(k%3===0) asDraw();
       if(AS_BAL[s.student_no]>0){ AS_COD++; continue; }   // COD(잔액 있음) 제외
-      const qs='v4|'+fI+'|'+tI+'|'+(s.class_enrollment_nos||''), Q0=ASC[s.student_no];   // 미배정 수강권 목록이 지난번과 같으면 인트라넷 안 묻고 저장본 그대로 (3일까지)
+      const qs='v5|'+fI+'|'+tI+'|'+(s.class_enrollment_nos||''), Q0=ASC[s.student_no];   // 미배정 수강권 목록이 지난번과 같으면 인트라넷 안 묻고 저장본 그대로 (3일까지)
       if(Q0&&Q0.qs===qs&&Date.now()-Q0.at<3*864e5){ AS.push(...Q0.rows.map(r=>({...r,s}))); continue; }
       AS.push(...await asStu(s,fI,tI,qs));
     }
@@ -2816,7 +2822,7 @@ function asPersist(){ try{ if(!KWIN.snapSave||!ASC) return; Object.values(ASC).f
   KWIN.snapSave('asHome',{rows:AS.filter(r=>!r.np).map(r=>{ const c=r.cands.find(x=>String(x.class_time_no)===r.pick); return {k:asKey(r),name:r.name,subj:r.subj,mon:r.mon,pick:r.pick,lbl:c?asLbl(c):'',start:c?c.start_date:'',ok:!!r.ok}; })}); }catch(_){} }
 // 배정 탭을 열면 마지막 조회 저장본을 바로 보여 줌
 async function asShowSaved(force){ if(!force&&(AS.length||$('asLoad').disabled)||!KWIN.snapLoad) return; try{ const c=await KWIN.snapLoad('asCacheS'); if(!c||!c.data) return; ASC=c.data; const pre=$('asF').value+'|'+$('asT').value+'|';
-  const by={}; Object.entries(ASC).forEach(([no,x])=>{ if(String(x.sig).startsWith('v4|'+pre)) x.rows.forEach(r=>{ const s=r._s||{student_no:+no,student_name:r.name}; AS.push({...r,s}); }); });
+  const by={}; Object.entries(ASC).forEach(([no,x])=>{ if(String(x.sig).startsWith('v5|'+pre)) x.rows.forEach(r=>{ const s=r._s||{student_no:+no,student_name:r.name}; AS.push({...r,s}); }); });
   try{ const sn=await KWIN.snapLoad('stu_me'); AS_BAL={}; ((sn&&sn.data&&sn.data.list)||[]).forEach(x=>AS_BAL[x.no]=+x.balance||0); }catch(_){}
   AS=AS.filter(r=>!(AS_BAL[r.s.student_no]>0));
   if(!AS.length) return; AS.sort((x,y)=>(x.np?2:x.auto?0:1)-(y.np?2:y.auto?0:1)); const d=new Date(c.at);
