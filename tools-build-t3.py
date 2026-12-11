@@ -49,6 +49,7 @@ s = s.replace("](edufiles/", "](../edufiles/")
 s = sub(s, "async function eduDec(path,kid){", "async function eduDec(path,kid){path=String(path).replace(/^edufiles\\//,'../edufiles/');")
 s = sub(s, "const GUIDE_IMG='guide/';", "const GUIDE_IMG='../guide/';")
 # 사람·번호
+s = sub(s, "const GW_ROOM=1699,GW_USER=2736;", "const GW_ROOM=1699,GW_USER=959;")   # 다우메신저 조회는 안소현 팀장 PC에서 (안소현 사용자 번호 959)
 s = sub(s, "const REC_USER={'이기건':'0358','김기은':'6646','김동혁':'7888'};", "const REC_USER={'안소현':'7875','이연재':'7869'};")
 s, n = re.subn(r"const FWD_PH=new Set\(\[[^\]]*\]\);", "const FWD_PH=new Set(['01022179309','01064198498']);   /* 착신전환: 안소현 010-2217-9309 · 이연재 010-6419-8498 (인트라넷 담당멘토 연락처) */", s, count=1)
 if n != 1: raise SystemExit('FWD_PH 못 바꿈')
