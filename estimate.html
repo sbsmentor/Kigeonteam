@@ -526,7 +526,7 @@ function drawRefund(){
   if(!document.querySelector('#apaper .lg')) drawAgree();
   const lg=(document.querySelector('#apaper .lg')||{}).src||'';
   const v=id=>esc($(id).value), d=$('r_date').value.split('-'), blank=$('r_dateBlank').checked||!$('r_date').value;
-  const Y=blank?String(new Date().getFullYear()):d[0], M=blank?'':String(+d[1]), D=blank?'':String(+d[2]);
+  const Y=blank?'':d[0], M=blank?'':String(+d[1]), D=blank?'':String(+d[2]);   // 날짜를 안 고르면 연도까지 빈칸 (손으로 기입)
   $('rpaper').innerHTML=`<div class="ahd"><img class="lg" alt="SBS아카데미게임학원" src="${lg}"><small>REFUND · WITHDRAWAL</small></div>
   <div class="att"><h1>수강포기 증명서</h1><span>SBS아카데미게임학원 강남지점</span></div>
   <table class="info rinfo">
@@ -539,7 +539,7 @@ function drawRefund(){
     <tr><td style="letter-spacing:0">수강포기 사유</td><td class="tall">${v('r_why')}</td></tr>
   </table>
   <div class="rsay">위 사람은 본 SBS아카데미학원에서<br>상기의 과정을 수강포기함을 확인합니다.</div>
-  <div class="dt">${Y} 년 <span>${M}</span> 월 <span>${D}</span> 일</div>
+  <div class="dt"><span style="min-width:64px">${Y}</span> 년 <span>${M}</span> 월 <span>${D}</span> 일</div>
   <table class="rsign">
     <tr><td class="k">이 름</td><td class="v">${v('r_sname')}<span class="in">(서명)</span></td></tr>
     <tr><td class="k">전화번호</td><td class="v">${v('r_tel')}</td></tr>
