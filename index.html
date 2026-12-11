@@ -1010,8 +1010,8 @@ function ifrFit(){const on=document.documentElement.classList.contains('ifr')&&w
 addEventListener('resize',ifrFit);if(window.visualViewport)visualViewport.addEventListener('resize',ifrFit);setInterval(()=>{if(document.documentElement.classList.contains('ifr'))ifrFit()},2000);
 // 인트라넷 로그인 만료(TOKEN_EXPIRED): 이 창을 '연결 끊김'으로 바꾸고 내 휴대폰으로 알림 (30분에 한 번)
 let INTRA_EXP=0;
-async function intraExpired(){const K=window.KGW;if(!K||Date.now()-INTRA_EXP<60000)return;INTRA_EXP=Date.now();
-  if(K.ready){K.ready=false;try{K.emit()}catch(_){}}try{toast('인트라넷 로그인이 만료됐습니다. 인트라넷에 다시 로그인해 주세요.')}catch(_){}
+async function intraExpired(relay){const K=window.KGW;if(!K||Date.now()-INTRA_EXP<60000)return;INTRA_EXP=Date.now();
+  if(K.ready){K.ready=false;if(relay)K.mode=null;try{K.emit()}catch(_){}}try{updateLoginBar()}catch(_){}if(relay){try{toast('회사 PC 인트라넷 로그인이 만료됐습니다. 회사 PC에서 다시 로그인해야 조회·저장이 됩니다.')}catch(_){}return}try{toast('인트라넷 로그인이 만료됐습니다. 인트라넷에 다시 로그인해 주세요.')}catch(_){}
   if(!me||!db)return;try{const k='kg_intraExp_'+me,v=+localStorage.getItem(k)||0;if(Date.now()-v<30*60000)return;localStorage.setItem(k,String(Date.now()))}catch(_){}
   pushTeam('인트라넷 로그인 만료','회사 PC 인트라넷에 다시 로그인해 주세요. 로그인 전까지 조회·저장이 안 됩니다.',{to:[me],hash:'home'})}
 function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
@@ -1768,7 +1768,7 @@ function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)r
     let out;try{if(!/^\/api\//.test(String(q.url)))throw new Error('허용되지 않은 주소');
       const o={method:q.o.m||'GET',headers:q.o.h||{}};
       if(q.o.fd){const fd=new FormData();q.o.fd.forEach(x=>x.blob?fd.append(x.k,new Blob([x.text||''],{type:x.type||''}),x.name||'file'):fd.append(x.k,x.v==null?'':x.v));o.body=fd}else if(q.o.b!=null)o.body=q.o.b;
-      const r=await K._fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음'}
+      const r=await K._fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음';if(out.status===401&&/TOKEN_EXPIRED|Expired Token/i.test(t))setTimeout(()=>intraExpired(false),0)}
     catch(e){out={status:0,err:String(e.message||e).slice(0,200),at:Date.now()}}
     try{await RQ(`kgr/${k}`).set(out)}catch(_){}RQ(`kgq/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
@@ -1776,7 +1776,7 @@ let RLM_ON=null,RLM_A=0,RLM_U='',RLM_D='',RLM_DL=0;
 function rlModeTick(){const K=window.KGW;if(!me||!K)return;
   if(RLM_ON!==me){RLM_ON=me;R('relayAlive/'+me).on('value',x=>{RLM_A=x.val()||0;rlModeTick()},()=>{});R('relayUser/'+me).on('value',x=>{RLM_U=x.val()||'';rlModeTick()},()=>{});R('relayDev/'+me).on('value',x=>{RLM_D=x.val()||'';RLM_DL=1;rlModeTick()},()=>{})}
   if(K.ext()||K.mode==='x'||(K.ready&&K.mode!=='r')||Date.now()-RL_SELF<5*60000||!RLM_DL||RLM_D===RL_DEV)return;   // 확장 있는 PC·직접 연결된 창·바로 그 회사 PC는 제외   // 이 창이 직접 연결돼 있거나 이 창이 바로 그 회사 PC
-  const alive=RLM_A&&Date.now()-RLM_A<150000&&RLM_U;
+  const alive=RLM_A&&Date.now()-RLM_A<150000&&RLM_U&&RLM_A>INTRA_EXP;
   if(alive&&!K.ready){K.mode='r';K.ready=true;K._user=RLM_U;const q=K.q||[];K.q=[];q.forEach(r=>{try{r()}catch(_){}});K._asked=0;try{if($('kgwOpen')&&!$('modal').classList.contains('hidden'))closeModal()}catch(_){}K.emit()}
   else if(!alive&&K.mode==='r'){K.ready=false;K.mode=null;K.emit()}}
 setInterval(rlModeTick,15000);setTimeout(rlModeTick,1500);setTimeout(rlModeTick,5000);
@@ -4870,7 +4870,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
       (window.__apiMiss=window.__apiMiss||[]).push(meth+' '+url+' '+String(bd).slice(0,300));
       throw new Error('저장된 자료가 없습니다. 회사 PC에서 이 화면을 한 번 열면 저장됩니다.');}
     const r=await apiQueue(()=>this._fetch(url,opt));
-    if(r&&r.status===401&&this.mode!=='r'){try{const tx=await r.clone().text();if(/TOKEN_EXPIRED|Expired Token/i.test(tx))intraExpired()}catch(_){}}
+    if(r&&r.status===401){try{const tx=r.clone?await r.clone().text():await r.text();if(/TOKEN_EXPIRED|Expired Token/i.test(tx))intraExpired(this.mode==='r')}catch(_){}}
     if(ok&&r&&r.status===200){const t=await r.text();apiPut(k1,k2,url,t);return {status:r.status,ok:true,text:async()=>t,json:async()=>JSON.parse(t)}}
     return r},
   async _fetch(url,opt){opt=opt||{};if(this.mode==='r')return relayFetch(url,opt);await this.wait();
