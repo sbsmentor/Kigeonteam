@@ -185,7 +185,7 @@ async function wsBot(job) {
     const draw = async strokes => {
       const c = await until(() => [...d().querySelectorAll('canvas')].find(vis)); if (!c) throw new Error('서명칸이 열리지 않았습니다');
       const R = c.getBoundingClientRect(), ev = (t, p) => c.dispatchEvent(new w.MouseEvent(t, { bubbles: true, cancelable: true, view: w, button: 0, buttons: t === 'mouseup' ? 0 : 1, clientX: R.left + p[0] * R.width, clientY: R.top + p[1] * R.height }));
-      for (const s of strokes) { if (!s.length) continue; ev('mousedown', s[0]); for (const p of s.slice(1)) { ev('mousemove', p); await sl(4); } ev('mouseup', s[s.length - 1]); await sl(30); }
+      for (const s of strokes) { if (!s.length) continue; ev('mousedown', s[0]); for (const p of s.slice(1)) ev('mousemove', p); ev('mouseup', s[s.length - 1]); } await sl(50);
       const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++;
       if (n < 30) throw new Error('서명이 그려지지 않았습니다');
       B('저장').click(); await until(() => !vis(c), 8000); await sl(500);
