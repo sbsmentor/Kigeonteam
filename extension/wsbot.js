@@ -1,6 +1,6 @@
 // 2.7 전자원서 자동 작성: 인트라넷 '등록대기원서현황'에서 [원서 작성]을 눌러 인트라넷 전자원서 창을 그대로 채움
 // 1) 채우기 → 인트라넷이 계산한 금액·할인을 window.__wsSum 에 둠 → 2) 휴대폰에서 [확정]하면(window.__wsGo=true) 제출 → 서명
-// job: { kind:'add', db:{n,ph4,dt}, subs:[{no,name,free,nodisc}], discs:[{no,name}], cut(천원 끝자리 절사), memo, sig:[[[x,y]..]..], gsig }
+// job: { kind:'add', db:{n,ph4,dt}, subs:[{no,name,free,nodisc}], discs:[{no,name}], damt(직권할인 금액, 0이면 무료 과목 값 그대로), cut(천원 끝자리 절사), memo, sig:[[[x,y]..]..], gsig }
 async function wsBot(job) {
   const W = window, sl = ms => new Promise(r => setTimeout(r, ms)), log = [];
   const until = async (f, ms = 15000, step = 250) => { const t = Date.now(); while (Date.now() - t < ms) { try { const v = f(); if (v) return v; } catch (e) {} await sl(step); } return null; };
@@ -95,6 +95,10 @@ async function wsBot(job) {
     for (const r of [...d().querySelectorAll('tr')].filter(r => [...r.querySelectorAll('input')].some(i => i.value === '직권할인'))) {
       const a = [...r.querySelectorAll('input[type=radio]')].find(i => i.value === 'AMOUNT'); if (a && !a.checked) { a.click(); await sl(400); }
     }
+    // ⑤-2 직권할인 금액을 따로 정했으면(무료 과목 값 + 추가 지원) 그 금액으로 바꿈
+    if (job.damt > 0) { const r = [...d().querySelectorAll('tr')].find(r => [...r.querySelectorAll('input')].some(i => i.value === '직권할인')); if (!r) return fail('직권할인 줄이 없습니다 (무료 과목이 있어야 금액을 넣을 수 있음)');
+      const ti = [...r.querySelectorAll('input[type=text]')], amt = ti[ti.length - 1]; setv(amt, String(job.damt)); blur(amt); await sl(1200);
+      if (num(amt.value) !== job.damt) return fail('직권할인 금액이 들어가지 않았습니다'); log.push('직권할인 ' + job.damt); }
     // ⑥ 천원 끝자리 절사 (단위 '천원' 그대로 두고 [끝자리 절사] 버튼을 누르면 총액 끝자리가 잘림)
     if (job.cut) { await sl(600); const cb = B('끝자리 절사'); if (!cb) return fail('[끝자리 절사] 버튼을 찾지 못했습니다'); cb.click(); await sl(1200); log.push('끝자리 절사'); }
     // ⑦ 메모

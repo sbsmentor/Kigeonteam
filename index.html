@@ -4789,7 +4789,7 @@ window.apiOffline=apiOffline;
 function estGo(){}
 // ══ 원서 작성 (2.7, 이기건 팀장 전용): 휴대폰에서 추가원서를 쓰면 회사 PC가 인트라넷 전자원서를 그대로 채움 ══
 // 회사 PC가 채운 뒤 인트라넷이 계산한 금액·할인을 휴대폰으로 보내고, [확정]을 눌러야 제출 → 서명까지 넣음
-const WS={kind:'add',db:null,dbs:null,q:'',subs:[],discs:[],cut:false,memo:'',sig:[],gsig:[],gOn:false,L:null,lErr:'',sq:'',jobs:{},on:null};
+const WS={kind:'add',db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',sig:[],gsig:[],gOn:false,L:null,lErr:'',sq:'',jobs:{},on:null};
 const wsMine=()=>(S.members[me]||{}).name==='이기건';
 const wsDec=s=>{const t=document.createElement('textarea');t.innerHTML=String(s||'');return t.value};
 const wsUser=()=>{try{return JSON.parse(window.KGW.user()||'{}')}catch(e){return {}}};
@@ -4839,7 +4839,9 @@ function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔
     $('mCancel').onclick=list;
     $('mSave').onclick=()=>{const subs=[],miss=[];G.forEach((x,i)=>{const st=x.num?Math.max(1,+(document.querySelector(`[data-wsst="${i}"]`)||{}).value||1):0;
         for(let k=0;k<x.n;k++){const f=x.num?wsFindSub(x.g.name,st+k):(k===0?wsFindSub(x.g.name,0):null);if(!f){if(x.num||k===0)miss.push(x.g.name+(x.num?(st+k):''));continue}if(!subs.some(s=>s.no===f.no))subs.push({no:f.no,name:f.name,free:k>=x.n-x.fr,nodisc:false})}});
-      if(!subs.length)return toast('넣을 수 있는 과목이 없습니다.');WS.subs=subs;if(!WS.db&&(q.info||{}).name)WS.q=q.info.name;closeModal();toast(miss.length?'못 찾은 과목: '+miss.join(', '):`과목 ${subs.length}개를 넣었습니다.`)}};
+      if(!subs.length)return toast('넣을 수 있는 과목이 없습니다.');WS.subs=subs;
+      {const sup=(q.sups||[]).reduce((a,x)=>a+toNum(x.amt),0),fr=subs.filter(x=>x.free).reduce((a,x)=>a+wsFee(x),0);WS.damt=fr&&sup>fr?sup:0}
+      if(!WS.db&&(q.info||{}).name)WS.q=q.info.name;closeModal();toast(miss.length?'못 찾은 과목: '+miss.join(', '):`과목 ${subs.length}개를 넣었습니다.`)}};
   list()}
 RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 작성은 이기건 팀장 전용입니다.</div>';return}
   wsListen();const K=window.KGW,ok=K&&K.ready;if(ok&&!WS.L)wsLists();const u=wsUser();
@@ -4858,9 +4860,10 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
     <input class="inp" id="wsSq" placeholder="과목 검색 (예: 게임원화(3H/격))" value="${esc(WS.sq)}" style="margin-top:8px">${pick()}</div>
   <div class="card"><h3>③ 할인</h3><div class="muted" style="font-size:12.5px;margin-bottom:6px">무료 과목은 인트라넷에 직권할인(할인금액)으로 자동으로 들어갑니다.</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px">${(WS.L?WS.L.discs:[]).map(x=>{const on=WS.discs.some(d=>d.no===x.no);return `<button class="btn ${on?'':'ghost'} sm" data-wsdc="${x.no}">${esc(x.name)} ${x.rate?x.rate+'%':won(x.amt)+'원'}</button>`}).join('')}</div>
+    <label style="margin-top:10px">직권할인 금액 (원) <span class="muted" style="font-weight:400">· 비우면 무료 과목 값 ${won(free)}원 그대로</span></label><input class="inp" id="wsDamt" inputmode="numeric" value="${WS.damt?won(WS.damt):''}" placeholder="예: 무료 60만 + 상품권 20만 = 800,000">
     <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px"><input type="checkbox" id="wsCut" ${WS.cut?'checked':''}> 천원 끝자리 절사</label></div>
   <div class="card"><h3>④ 메모 · 서명</h3><textarea class="inp ta" id="wsMemo" rows="2" placeholder="전자원서 메모 (선택)">${esc(WS.memo)}</textarea>
-    <div style="font-size:14px;line-height:1.8;margin:8px 0 12px">유료 과목 ${won(paid)}원${free?` · 무료 ${won(free)}원`:''}${WS.discs.length?` · 할인 ${WS.discs.map(d=>esc(d.name)).join(', ')}`:''}<br><span class="muted" style="font-size:12.5px">최종 금액은 회사 PC가 인트라넷에 채운 뒤 아래 '보낸 원서'에 뜹니다. 확인하고 [확정]해야 제출됩니다.</span></div>
+    <div style="font-size:14px;line-height:1.8;margin:8px 0 12px">유료 과목 ${won(paid)}원${free?` · 무료 ${won(free)}원`:''}${WS.damt>free?` · 직권할인 ${won(WS.damt)}원`:''}${WS.discs.length?` · 할인 ${WS.discs.map(d=>esc(d.name)).join(', ')}`:''}<br><span class="muted" style="font-size:12.5px">최종 금액은 회사 PC가 인트라넷에 채운 뒤 아래 '보낸 원서'에 뜹니다. 확인하고 [확정]해야 제출됩니다.</span></div>
     <div style="font-weight:600;margin-bottom:4px">수강생 서명</div><canvas id="wsSig" style="width:100%;border:1.5px dashed #b0b8c1;border-radius:10px;touch-action:none;background:#fff;display:block"></canvas><button class="btn ghost sm" id="wsSigX" style="margin-top:6px">지우기</button>
     <label style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:14px"><input type="checkbox" id="wsGOn" ${WS.gOn?'checked':''}> 법정대리인 서명도 넣기 (미성년자)</label>
     ${WS.gOn?`<canvas id="wsGSig" style="width:100%;border:1.5px dashed #b0b8c1;border-radius:10px;touch-action:none;background:#fff;display:block;margin-top:6px"></canvas><button class="btn ghost sm" id="wsGSigX" style="margin-top:6px">지우기</button>`:''}
@@ -4869,7 +4872,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   wsJobsDraw();wsPad('wsSig','sig');if(WS.gOn)wsPad('wsGSig','gsig');
   $('wsImp').onclick=wsImport;
   $('wsKN').onclick=()=>{WS.kind='new';route()};$('wsKA').onclick=()=>{WS.kind='add';route()};
-  $('wsMemo').oninput=e=>WS.memo=e.target.value;$('wsCut').onchange=e=>WS.cut=e.target.checked;
+  $('wsMemo').oninput=e=>WS.memo=e.target.value;$('wsDamt').onchange=e=>{WS.damt=toNum(e.target.value);route()};$('wsCut').onchange=e=>WS.cut=e.target.checked;
   if($('wsRe'))$('wsRe').onclick=()=>{WS.lErr='';wsLists()};
   const q=$('wsQ');if(q){q.oninput=()=>WS.q=q.value;q.onkeydown=e=>{if(e.key==='Enter')$('wsQGo').click()}}
   if($('wsQGo'))$('wsQGo').onclick=async()=>{const n=WS.q.trim();if(!n)return;$('wsQGo').disabled=true;try{const r=await intraPost('st/e05/search/getInquiryDbList',{name:n,mentor:u.name||'',mentorNo:String(u.employeeNo||''),siteCode:'02',placeNo:6,page:1,length:20});
@@ -4886,9 +4889,10 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   $('wsGOn').onchange=ev=>{WS.gOn=ev.target.checked;if(!WS.gOn)WS.gsig=[];route()};
   $('wsSend').onclick=async()=>{const er=t=>$('wsErr').textContent=t;
     if(WS.kind!=='add')return er('지금은 추가원서만 됩니다.');if(!WS.db)return er('문의DB를 골라 주세요.');if(!WS.subs.length)return er('과목을 넣어 주세요.');
+    if(WS.damt&&!free)return er('직권할인 금액은 무료 과목이 있어야 넣을 수 있습니다.');if(WS.damt&&WS.damt<free)return er(`직권할인 금액이 무료 과목 값(${won(free)}원)보다 적습니다.`);if(WS.damt>paid+free)return er('직권할인 금액이 과목 합계보다 큽니다.');
     if(!WS.sig.length)return er('수강생 서명을 받아 주세요.');if(WS.gOn&&!WS.gsig.length)return er('법정대리인 서명을 받거나 체크를 풀어 주세요.');
-    const job={kind:'add',db:{n:WS.db.n,ph4:String(WS.db.ph).slice(-4),dt:WS.db.dt,ph:WS.db.ph},subs:WS.subs.map(({no,name,free,nodisc})=>({no,name,free:!!free,nodisc:!!nodisc})),discs:WS.discs.map(({no,name})=>({no,name})),cut:!!WS.cut,memo:WS.memo.trim(),sig:WS.sig,gsig:WS.gOn?WS.gsig:[]};
-    try{await RQ('wsJob').push({at:Date.now(),st:'wait',job});Object.assign(WS,{db:null,dbs:null,q:'',subs:[],discs:[],cut:false,memo:'',sig:[],gsig:[],gOn:false,sq:''});toast('회사 PC로 보냈습니다. 1~2분 뒤 금액 확인이 뜹니다.');route()}catch(ex){er('보내지 못했습니다: '+ex.message)}}};
+    const job={kind:'add',db:{n:WS.db.n,ph4:String(WS.db.ph).slice(-4),dt:WS.db.dt,ph:WS.db.ph},subs:WS.subs.map(({no,name,free,nodisc})=>({no,name,free:!!free,nodisc:!!nodisc})),discs:WS.discs.map(({no,name})=>({no,name})),damt:WS.damt>free?WS.damt:0,cut:!!WS.cut,memo:WS.memo.trim(),sig:WS.sig,gsig:WS.gOn?WS.gsig:[]};
+    try{await RQ('wsJob').push({at:Date.now(),st:'wait',job});Object.assign(WS,{db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',sig:[],gsig:[],gOn:false,sq:''});toast('회사 PC로 보냈습니다. 1~2분 뒤 금액 확인이 뜹니다.');route()}catch(ex){er('보내지 못했습니다: '+ex.message)}}};
 // 회사 PC 쪽: 확장 2.7 + 본인 인트라넷 로그인이면 쌓인 원서를 하나씩 인트라넷 전자원서로 채움
 let WSR_ON=null,WSR_BUSY=0,WSR_K=null;const WSP={};
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};
