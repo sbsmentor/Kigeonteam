@@ -179,6 +179,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .hline:not(.on){visibility:hidden}
 @media (max-width:1100px){.hline{display:none}}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
 header{position:sticky;top:0;z-index:30;height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
+#loginBar{position:sticky;top:var(--hd);z-index:29;background:#fdecea;color:#8a1c12;border-bottom:1px solid #f3b8b0;padding:9px 16px;font-size:13px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:8px}
+#loginBar b{font-weight:800}
+html.dark #loginBar{background:#3a211e;color:#f6b8ae;border-bottom-color:#5a2a24}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}#menuBtn .ico{display:block;margin:auto}
 .who{display:flex;align-items:center;gap:4px;white-space:nowrap;position:relative}
@@ -808,6 +811,7 @@ html,body{overflow-x:clip}
         <div class="dd hidden" id="moreMenu"><button id="darkBtn">다크 모드</button><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
       </div>
     </header>
+    <div id="loginBar" class="hidden"></div>
     <div id="view"></div>
     <div id="estWrap" class="hidden"><iframe id="estF" title="견적서"></iframe></div>
     <div id="workWrap" class="hidden"><iframe id="workF" title="업무" allow="clipboard-write; clipboard-read"></iframe></div>
@@ -1054,7 +1058,9 @@ function route(){
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
   window.scrollTo(0,y);
   updateBadges();
+  try{updateLoginBar()}catch(_){}
 }
+setInterval(()=>{try{updateLoginBar()}catch(_){}},60000);
 
 // ── 모달 ──
 function openModal(html,size){$('modalBox').style.maxWidth=size==='wide'?'720px':size==='mid'?'540px':'';$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');histPush('modal');const f=$('modalBox').querySelector('input');if(f&&!IS_MOB)f.focus()}
@@ -1563,7 +1569,7 @@ function callItems(t,ev,saved,due){const L=[];
   const seen=new Set();return L.filter(x=>{const id=x.n+'|'+String(x.p).replace(/\D/g,'');if(x.n&&seen.has(id))return false;seen.add(id);return true})
     .sort((a,b)=>(a.tm||'99:99').localeCompare(b.tm||'99:99'))}
 let RL_ON=null;function relayListen(){if(!me||RL_ON===me)return;RL_ON=me;S.relay={};S.relayAlive={};
-  RQ('relay').on('value',x=>{S.relay[me]=x.val()||{};if(curPage==='home')rerender()},()=>{});R('relayAlive/'+me).on('value',x=>{S.relayAlive[me]=x.val()||0},()=>{})}
+  RQ('relay').on('value',x=>{S.relay[me]=x.val()||{};if(curPage==='home')rerender()},()=>{});R('relayAlive/'+me).on('value',x=>{S.relayAlive[me]=x.val()||0;try{updateLoginBar()}catch(_){}},()=>{})}
 function callCard(t,ev,saved,due){relayListen();const L=callItems(t,ev,saved,due);if(!L.length)return '';
   const R0=((((S.daily||{})[t]||{})[me]||{}).call)||{},left=L.filter(x=>!R0[x.k]),done=L.filter(x=>R0[x.k]);
   const RL=((S.relay||{})[me])||{},jobOf=x=>{if(!x.db)return null;let j=null;for(const v of Object.values(RL))if(v&&v.inq===x.db.no&&v.d===t&&(!j||v.at>j.at))j=v;return j};
@@ -4605,6 +4611,14 @@ const apiReadable=(u,m)=>{u=String(u);if(/\/save\/|\/save$|unmask|class-assignme
 const apiNorm=b=>String(b||'').replace(/\d{4}-?\d{2}-?\d{2}(T[\d:.]+Z?)?/g,'D');   // 날짜만 다른 같은 조회는 마지막 저장본으로
 const apiKey=(u,b)=>{let h=2166136261;const x=String(u)+'|'+String(b);for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return 'a'+(h>>>0).toString(36)+x.length.toString(36)};
 const apiOffline=()=>{const K=window.KGW;return !!K&&!K.ready&&((KG_MOB()&&!K.ext())||K.xNoLogin)};
+// 폰에서 인트라넷을 못 쓰는 상태면 화면 위에 띠로 알림 (회사 PC가 꺼졌거나 인트라넷 로그인이 풀렸을 때)
+function updateLoginBar(){const el=$('loginBar');if(!el)return;const K=window.KGW;
+  const phone=KG_MOB()&&!(K&&K.ext());   // 폰(확장 없는 중계 사용자)에서만
+  let show=false,msg='';
+  if(phone&&me){ const al=relayAliveTxt();
+    if(!al.ok){ show=true; msg='회사 PC와 연결되지 않았습니다 — 회사 PC가 켜져 있고 크롬에 이 사이트 탭이 열려 있는지, <b>인트라넷에 로그인</b>돼 있는지 확인해 주세요. (인트라넷 자료 조회·원서 작성이 안 됩니다)'; } }
+  el.classList.toggle('hidden',!show);
+  if(show)el.innerHTML=`<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>${msg}</span>`;}
 const API_MEM={};
 // 인트라넷 차단 방지: 사이트 전체(업무 화면·뒤에서 저장하는 화면)에서 요청이 동시에 몰리지 않게 한 줄로, 최소 0.3초 간격
 let API_Q=Promise.resolve(),API_LAST=0;
