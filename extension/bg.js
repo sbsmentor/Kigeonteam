@@ -150,22 +150,32 @@ importScripts('wsbot.js');
 // 원서 작성 창은 인트라넷이 팝업으로 엶 → 이 확장이 kegone 팝업만 허용으로 바꿔 둠 (다른 사이트는 그대로)
 const wsPopup = () => { try { chrome.contentSettings.popups.set({ primaryPattern: 'https://kegone.koreagroupware.com/*', setting: 'allow' }); } catch (e) {} };
 chrome.runtime.onInstalled.addListener(wsPopup); chrome.runtime.onStartup.addListener(wsPopup); wsPopup();
-let wsBusy = false;
+let wsBusy = false, wsTab = null;
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (!m || m.t !== 'ws-go') return false;
+  (async () => { if (!wsTab) { reply({ ok: 0, err: '작성 중인 원서가 없습니다' }); return; }
+    try { await chrome.scripting.executeScript({ target: { tabId: wsTab }, world: 'MAIN', func: g => { window.__wsGo = g; }, args: [!!m.go] }); reply({ ok: 1 }); } catch (e) { reply({ ok: 0, err: String(e && e.message || e) }); } })();
+  return true;
+});
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || m.t !== 'ws') return false;
+  const site = sender && sender.tab && sender.tab.id;
   (async () => {
     if (wsBusy) { reply({ ok: 0, err: '다른 원서를 작성하는 중입니다' }); return; }
-    wsBusy = true; let tab = null;
+    wsBusy = true; let tab = null, poll = null, last = '';
     try {
-      tab = await chrome.tabs.create({ url: KG + '/st/a06/a060101', active: false });
+      tab = await chrome.tabs.create({ url: KG + '/st/a06/a060101', active: false }); wsTab = tab.id;
       let ok = false;
       for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 500)); const tb = await chrome.tabs.get(tab.id); const u = tb.url || tb.pendingUrl || '';
         if (/\/login/.test(u)) break; if (tb.status === 'complete' && /\/st\/a06\/a060101/.test(u)) { ok = true; break; } }
       if (!ok) { reply({ ok: 0, err: '인트라넷이 열리지 않았습니다 (회사 PC에서 인트라넷 로그인 확인)' }); return; }
+      // 인트라넷 계산 결과가 나오면 사이트로 바로 알림 (휴대폰에서 확정)
+      poll = setInterval(async () => { try { const [x] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: () => JSON.stringify(window.__wsSum || null) });
+        const v = x && x.result; if (v && v !== last) { last = v; if (site) chrome.tabs.sendMessage(site, { t: 'ws-sum', id: m.id, sum: JSON.parse(v) }).catch(() => {}); } } catch (e) {} }, 2000);
       const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: wsBot, args: [m.job] });
       reply((r && r.result) || { ok: 0, err: '결과 없음' });
     } catch (e) { reply({ ok: 0, err: String(e && e.message || e) }); }
-    finally { wsBusy = false; if (tab) { setTimeout(() => chrome.tabs.remove(tab.id).catch(() => {}), 3000); } }
+    finally { wsBusy = false; wsTab = null; if (poll) clearInterval(poll); if (tab) { setTimeout(() => chrome.tabs.remove(tab.id).catch(() => {}), 3000); } }
   })();
   return true;
 });
