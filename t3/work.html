@@ -2314,7 +2314,7 @@ async function tmLoad(quiet){ if(TMBUSY) return; TMBUSY=true; if(!quiet){ $('cSt
   catch(e){ TMERR=e.message; if(CVIEW==='team'){ $('cSt').textContent='3팀 일정표 불러오기 실패: '+e.message; $('cSt').className='status err'; cDraw(); } }
   finally{ TMBUSY=false; } }
 // 3팀 일정표 = 문의DB 상담예정(나·팀원) + 시트의 시간 있는 일정 · 시트에 같은 이름이 있으면 DB 상담만 표시
-const TMCOL={'안소현':'#191f28','이연재':'#16a974'};
+const TMCOL={'안소현': '#191f28', '이연재': '#16a974'};
 const tmName=t=>String(t||'').trim().split(/\s+/)[0];
 function tmMerge(mine){ const me=ME().name, db=mine.filter(e=>e.dbNo).map(e=>{ const who=e.sub2||me; return {id:'tmdb'+e.dbNo,date:e.date,start:e.start,dur:e.dur||60,type:'상담',text:`${e.name||''} ${e.remote?'비대면 ':''}상담`,who,wc:TMCOL[who]||'#8b5cf6',db:1}; });
   const names=new Set(db.map(e=>tmName(e.text)).filter(Boolean));
@@ -2642,7 +2642,7 @@ let MV=[];
 const MVDOW='일월화수목금토';
 const mvLab=d=>{ const x=new Date(d+'T00:00'); return `${x.getMonth()+1}.${x.getDate()} (${MVDOW[x.getDay()]})`; };
 // 팀장은 팀원 DB도 일자변경 (인트라넷에는 팀장 계정으로 '일자변경' 상담메모가 남음)
-const MV_LEAD={'안소현':['안소현','이연재']};
+const MV_LEAD={'안소현': ['안소현', '이연재']};
 const mvWho=()=>{ const me=ME(), L=MV_LEAD[me.name]; return L&&$('mvWho').value?$('mvWho').value:me.name; };
 function mvWhoInit(){ const L=MV_LEAD[ME().name]; if(!L||$('mvWho').options.length) return; $('mvWho').innerHTML=L.map(n=>`<option value="${n}">${n===ME().name?n+' (나)':n}</option>`).join(''); $('mvWhoW').hidden=false;
   $('mvWho').onchange=()=>{ MV=[]; MVLOADED=false; $('mvGo').disabled=true; $('mvList').innerHTML='<div class="empty">조회를 누르세요.</div>'; $('mvSt').textContent=`${mvWho()} DB · 날짜를 고르고 조회를 누르세요.`; $('mvSt').className='status'; }; }

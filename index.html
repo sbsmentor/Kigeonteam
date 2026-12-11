@@ -1711,7 +1711,7 @@ const gwExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&
 function gwGet(q){return new Promise(res=>{const id=++GWSEQ;GWP[id]=res;window.postMessage({t:'kgwx-gw',id,room:GW_ROOM,q},location.origin);setTimeout(()=>{if(GWP[id]){delete GWP[id];res({status:0,err:'응답 없음'})}},30000)})}
 // 개인폰통화량 방: "12.10 / 학생 / 멘토 / 번호 / 총 13분" 글을 멘토별로 합침 (멘토 칸이 없으면 올린 사람)
 async function gwDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=encodeURIComponent(d+'T23:59:59.000+09:00');let all=[];
-  for(let pg=0;pg<15;pg++){const r=await gwGet(`offset=20&page=${pg}&userSeq=${GW_USER}&fromDate=${fd}&toDate=${td}&roomType=room`);if(r.status!==200)throw new Error(r.err||('응답 '+r.status));
+  for(let pg=0;pg<15;pg++){const r=await gwGet(`offset=20&page=${pg}&fromDate=${fd}&toDate=${td}&roomType=room`);if(r.status!==200)throw new Error(r.err||('응답 '+r.status));
     let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
   const by={};all.forEach(m=>{const t=String(m.message||''),mm=t.match(/총\s*(\d+)\s*분/);if(!mm||String(m.createdAt||'').slice(0,10)!==d)return;
     const ln=t.split('\n').map(x=>x.trim()).find(x=>x.split('/').length>=3),who=ln?ln.split('/')[1].trim():String(m.sendUserName||'').trim();
@@ -1721,7 +1721,7 @@ async function gwDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=
 // DB생성 방: "DB생성 / 이민희 > 박연우 / 학생 과목 번호" — 오른쪽(생성한 사람)만 셈
 const GW_GEN=1683;
 async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=encodeURIComponent(d+'T23:59:59.000+09:00');let all=[];
-  for(let pg=0;pg<20;pg++){const r=await new Promise(res=>{const id=++GWSEQ;GWP[id]=res;window.postMessage({t:'kgwx-gw',id,room:GW_GEN,q:`offset=20&page=${pg}&userSeq=${GW_USER}&fromDate=${fd}&toDate=${td}&roomType=room`},location.origin);setTimeout(()=>{if(GWP[id]){delete GWP[id];res({status:0,err:'응답 없음'})}},30000)});
+  for(let pg=0;pg<20;pg++){const r=await new Promise(res=>{const id=++GWSEQ;GWP[id]=res;window.postMessage({t:'kgwx-gw',id,room:GW_GEN,q:`offset=20&page=${pg}&fromDate=${fd}&toDate=${td}&roomType=room`},location.origin);setTimeout(()=>{if(GWP[id]){delete GWP[id];res({status:0,err:'응답 없음'})}},30000)});
     if(r.status!==200)throw new Error(r.err||('응답 '+r.status));let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
   const by={};all.forEach(m=>{if(String(m.createdAt||'').slice(0,10)!==d)return;const t=String(m.message||'').split('\n').map(x=>x.trim()).filter(Boolean),i=t.findIndex(x=>/^\S+\s*>\s*\S+$/.test(x));if(i<0)return;
     const b=t[i].split('>')[1].trim(),x=by[b]=by[b]||{n:0,L:[]};x.n++;x.L.push(((t[0]!==t[i]?t[0]+' ':'')+(t[i+1]||'')).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3').slice(0,60))});return by}
@@ -1741,7 +1741,7 @@ let RQ_ON=false,RQ_DONE=Date.now();setInterval(()=>{if(RQ_ON||!me||!db||!amAdmin
 // 밤(22시~8시)에는 집계 대신 30분마다 가볍게 한 번씩 조회만 — 녹취 사이트·그룹웨어·인트라넷 로그인이 밤새 풀리지 않게 (팀장 PC)
 let KA_LAST=0;setInterval(async()=>{if(!amAdmin()||KGR()||ROOT!=='team5')return;const h=new Date().getHours();if(h>=8&&h<22)return;if(Date.now()-KA_LAST<30*60000)return;KA_LAST=Date.now();const t=todayStr();
   try{if(recExtOk())await recGet(new URLSearchParams({startDate:t,startTime:'0',endDate:t,endTime:'23',areaCode:'',branchCode:'',partCode:'',userId:'',extension:'0358',phone:'',callStatus:'',callType:'',etcStatus:'',page:'0',limit:'1'}).toString())}catch(e){}
-  try{if(gwExtOk())await gwGet(`offset=1&page=0&userSeq=${GW_USER}&fromDate=${encodeURIComponent(t+'T00:00:00.000+09:00')}&toDate=${encodeURIComponent(t+'T23:59:59.000+09:00')}&roomType=room`)}catch(e){}
+  try{if(gwExtOk())await gwGet(`offset=1&page=0&fromDate=${encodeURIComponent(t+'T00:00:00.000+09:00')}&toDate=${encodeURIComponent(t+'T23:59:59.000+09:00')}&roomType=room`)}catch(e){}
   try{if(window.KGW&&KGW.ready)await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02'})}catch(e){}},5*60000);
 const recBig=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return (h?`${h}<small>시간</small> `:'')+`${m}<small>분</small>`+(c&&!h?` ${c}<small>초</small>`:'')};
 const recDur=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${s%60}초`:`${s}초`};
