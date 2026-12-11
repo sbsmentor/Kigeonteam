@@ -1728,7 +1728,7 @@ async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),
 async function recSyncDay(d){const ms=membersOn(d).filter(([,m])=>REC_USER[m.name]),put=(id,k,x)=>{S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
   try{for(const [id,m] of ms){const x=await recDay(REC_USER[m.name],d),N=x.N;delete x.N;await put(id,'rec',x);await put(id,'recN',Object.keys(N).length?N:null)}REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
   if(gwExtOk())try{const by=await gwDay(d),gb=await gwGenDay(d),now=Date.now();for(const [id,m] of ms){const y=by[m.name]||{min:0,n:0,N:{}},g=gb[m.name]||{n:0,L:[]};await put(id,'recP',{min:y.min,n:y.n,at:now});await put(id,'recPN',Object.keys(y.N||{}).length?y.N:null);await put(id,'genA',{n:g.n,L:g.L,at:now})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}}
-async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk())return;const nw=new Date(),h=nw.getHours();if(!force&&(h<8||h>22||(h===22&&nw.getMinutes()>=30)))return;   // 퇴근(21:59) 뒤 통화까지 잡히게 22:30까지if(!force&&Date.now()-REC_LAST<10*60000)return;
+async function recSync(force){if(REC_ING||!me||!db||!amAdmin()||KGR()||!recExtOk())return;const nw=new Date(),h=nw.getHours();if(!force&&(h<8||h>22||(h===22&&nw.getMinutes()>=30)))return;   /* 퇴근(21:59) 뒤 통화까지 잡히게 22:30까지 */if(!force&&Date.now()-REC_LAST<10*60000)return;
   REC_ING=true;REC_LAST=Date.now();const t=todayStr();
   try{await recSyncDay(t);
     // 어제 것은 하루 한 번 다시 (밤늦게 한 통화·글까지)
@@ -5190,7 +5190,7 @@ function openRefund(){const t=todayStr(),adm=amAdmin(),mem=adm?membersOn(t):[[me
     if(!d)return $('rfErr').textContent='날짜를 넣어 주세요.';if(!nm)return $('rfErr').textContent='이름을 넣어 주세요.';if(tm===null)return $('rfErr').textContent='시간은 14:00처럼 넣어 주세요.';
     if(x>a)return $('rfErr').textContent='공제금이 등록금액보다 큽니다.';const np=periodOf(d);if(!np)return $('rfErr').textContent='이 날짜가 든 영업월이 없습니다.';
     const cs={paidAmt:a||null,deduct:x||null,refund:Math.max(0,a-x)||null,reason:$('rfW').value.trim()||null};Object.keys(cs).forEach(k=>{if(cs[k]==null)delete cs[k]});
-    const o={date:d,time:tm||'',type:'환불',name:nm,memo:$('rfM').value.trim(),owner:$('rfO').value,updatedAt:Date.now(),plan:true};o.rfSt=$('rfSt').value==='막음'?'막음':'확정';   // 예정: 완료 전까지 매출 환불에 안 넣음const ph=$('rfP').value.trim();if(ph)o.phone=ph;if(Object.keys(cs).length)o.cs=cs;
+    const o={date:d,time:tm||'',type:'환불',name:nm,memo:$('rfM').value.trim(),owner:$('rfO').value,updatedAt:Date.now(),plan:true};o.rfSt=$('rfSt').value==='막음'?'막음':'확정';   /* 예정: 완료 전까지 매출 환불에 안 넣음 */const ph=$('rfP').value.trim();if(ph)o.phone=ph;if(Object.keys(cs).length)o.cs=cs;
     const key=R('cal/'+np).push().key;try{await R(`cal/${np}/${key}`).set(o);ensureCal(np);S.cal[np]=S.cal[np]||{};S.cal[np][key]=o;toast('환불 예정을 저장했습니다.');try{notifyNewEv([{...o,_go:np+'/'+key}])}catch(_){}openRefList()}catch(er){$('rfErr').textContent='저장하지 못했습니다: '+er.message}}}
 function drawRefForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
