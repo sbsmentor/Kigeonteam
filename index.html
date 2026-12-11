@@ -4824,6 +4824,21 @@ function wsPad(id,key){const c=$(id);if(!c)return;const dpr=window.devicePixelRa
   c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);cur=[pt(e)];WS[key].push(cur)};
   c.onpointermove=e=>{if(!cur)return;e.preventDefault();const p=pt(e),l=cur[cur.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])<0.004)return;cur.push(p);g.beginPath();g.moveTo(l[0]*W,l[1]*H);g.lineTo(p[0]*W,p[1]*H);g.stroke()};
   c.onpointerup=c.onpointercancel=()=>{if(cur&&cur.length===1)cur.push([cur[0][0]+0.002,cur[0][1]]);cur=null}}
+// 원서 ← 사이트 견적서(이 기기에 저장된 견적) 불러오기: 견적 과목명 + 단계 번호로 인트라넷 과목을 찾음
+const wsNorm=s=>String(s||'').replace(/\s/g,'').toUpperCase();
+const wsQuotes=()=>{try{return JSON.parse(localStorage.getItem('sbs_fee_quotes_v1')||'[]')}catch(e){return []}};
+const wsFindSub=(name,step)=>{const a=wsNorm(name),L=WS.L.subs;return step?L.find(x=>wsNorm(x.name)===a+step):L.find(x=>wsNorm(x.name)===a)};
+function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔습니다.');const Q=wsQuotes().slice().reverse();
+  const cnt=g=>Math.max(1,Math.min(24,Math.round(+g.cnt)||1)),grp=q=>(q.subs||[]).filter(g=>g.name);
+  const list=()=>{openModal(`<h3>견적서 불러오기</h3><p class="muted" style="font-size:12.5px;margin:4px 0 8px">이 기기에서 저장한 견적서입니다.</p>${Q.length?Q.map((q,i)=>`<div data-wsq="${i}" style="padding:10px 4px;border-top:1px solid var(--line);cursor:pointer"><b>${esc(q.title||'(제목 없음)')}</b> <span class="muted">${esc((q.info||{}).name||'')}</span><div class="muted" style="font-size:12px">${grp(q).map(g=>esc(g.name)+' ×'+cnt(g)).join(', ')}</div></div>`).join(''):'<div class="muted" style="padding:10px 0">저장된 견적서가 없습니다. 견적서 화면에서 [저장]한 견적만 나옵니다.</div>'}<div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button></div>`,'mid');
+    $('mCancel').onclick=closeModal;document.querySelectorAll('[data-wsq]').forEach(el=>el.onclick=()=>pick(Q[+el.dataset.wsq]))};
+  const pick=q=>{const G=grp(q).map(g=>({g,n:cnt(g),fr:Math.max(0,Math.min(cnt(g),Math.round(+g.free)||0)),num:!!wsFindSub(g.name,1),one:!!wsFindSub(g.name,0)}));
+    openModal(`<h3>${esc(q.title||'견적서')}</h3><p class="muted" style="font-size:12.5px;margin:4px 0 8px">단계가 있는 과목은 몇 단계부터인지 확인해 주세요. 무료는 견적서대로 뒤쪽 과목에 들어갑니다.</p>${G.map((x,i)=>`<div style="padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(x.g.name)}</b> ×${x.n}${x.fr?` <span style="color:#0a8754">무료 ${x.fr}</span>`:''}${!x.num&&!x.one?'<div style="color:#e5484d;font-size:12px">인트라넷에서 같은 이름의 과목을 못 찾음</div>':''}</div>${x.num?`<label style="font-size:13px;white-space:nowrap">시작 단계 <input class="inp" data-wsst="${i}" type="number" min="1" max="24" value="1" style="width:64px;height:34px;margin:0"></label>`:''}</div>`).join('')}<div class="row-actions"><button class="btn ghost" id="mCancel">뒤로</button><button class="btn" id="mSave">원서에 넣기</button></div>`,'mid');
+    $('mCancel').onclick=list;
+    $('mSave').onclick=()=>{const subs=[],miss=[];G.forEach((x,i)=>{const st=x.num?Math.max(1,+(document.querySelector(`[data-wsst="${i}"]`)||{}).value||1):0;
+        for(let k=0;k<x.n;k++){const f=x.num?wsFindSub(x.g.name,st+k):(k===0?wsFindSub(x.g.name,0):null);if(!f){if(x.num||k===0)miss.push(x.g.name+(x.num?(st+k):''));continue}if(!subs.some(s=>s.no===f.no))subs.push({no:f.no,name:f.name,free:k>=x.n-x.fr,nodisc:false})}});
+      if(!subs.length)return toast('넣을 수 있는 과목이 없습니다.');WS.subs=subs;if(!WS.db&&(q.info||{}).name)WS.q=q.info.name;closeModal();toast(miss.length?'못 찾은 과목: '+miss.join(', '):`과목 ${subs.length}개를 넣었습니다.`)}};
+  list()}
 RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 작성은 이기건 팀장 전용입니다.</div>';return}
   wsListen();const K=window.KGW,ok=K&&K.ready;if(ok&&!WS.L)wsLists();const u=wsUser();
   const paid=WS.subs.filter(s=>!s.free).reduce((a,s)=>a+wsFee(s),0),free=WS.subs.filter(s=>s.free).reduce((a,s)=>a+wsFee(s),0);
@@ -4836,7 +4851,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
     ${WS.lErr?`<div style="color:#e5484d;font-size:13px;margin-bottom:6px">과목 목록을 못 불러왔습니다: ${esc(WS.lErr)} <button class="btn ghost sm" id="wsRe">다시</button></div>`:''}
     ${WS.db?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(WS.db.n)}</b> <span class="muted">${esc(WS.db.ph)} · ${esc(WS.db.dt)}</span></div><button class="btn ghost sm" id="wsDbX">바꾸기</button></div>`:
     `<div style="display:flex;gap:8px"><input class="inp" id="wsQ" placeholder="수강생 이름" value="${esc(WS.q)}" style="flex:1"><button class="btn" id="wsQGo">찾기</button></div><div>${WS.dbs?WS.dbs.length?WS.dbs.map((x,i)=>`<div data-wsdb="${i}" style="padding:10px 4px;border-top:1px solid var(--line);cursor:pointer"><b>${esc(x.n)}</b> <span class="muted">${esc(x.ph)}</span><div class="muted" style="font-size:12px">${esc(x.dt)} · 담당 ${esc(x.mt)}</div></div>`).join(''):'<div class="muted" style="padding:8px 0">찾은 DB가 없습니다.</div>':''}</div>`}</div>
-  <div class="card"><h3>② 과목</h3>${WS.subs.map((s,i)=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><div style="font-weight:600">${esc(s.name)}</div><div class="muted" style="font-size:12px">${won(wsFee(s))}원</div></div><button class="btn ghost sm" data-wsrm="${i}">빼기</button></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">② 과목</h3><button class="btn ghost sm" id="wsImp">견적서 불러오기</button></div>${WS.subs.map((s,i)=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><div style="font-weight:600">${esc(s.name)}</div><div class="muted" style="font-size:12px">${won(wsFee(s))}원</div></div><button class="btn ghost sm" data-wsrm="${i}">빼기</button></div>
       <div style="display:flex;gap:14px;margin-top:4px;font-size:13.5px"><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-wsfree="${i}" ${s.free?'checked':''}> 무료</label><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-wsnd="${i}" ${s.nodisc?'checked':''}> 할인 제외</label></div></div>`).join('')}
     <input class="inp" id="wsSq" placeholder="과목 검색 (예: 게임원화(3H/격))" value="${esc(WS.sq)}" style="margin-top:8px">${pick()}</div>
   <div class="card"><h3>③ 할인</h3><div class="muted" style="font-size:12.5px;margin-bottom:6px">무료 과목은 인트라넷에 직권할인(할인금액)으로 자동으로 들어갑니다.</div>
@@ -4850,6 +4865,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
     <div class="err" id="wsErr" style="margin-top:10px"></div><button class="btn" id="wsSend" style="width:100%;margin-top:6px">회사 PC로 보내기</button></div>
   <div class="card"><h3>보낸 원서</h3><div id="wsJobs"></div></div>`;
   wsJobsDraw();wsPad('wsSig','sig');if(WS.gOn)wsPad('wsGSig','gsig');
+  $('wsImp').onclick=wsImport;
   $('wsKN').onclick=()=>{WS.kind='new';route()};$('wsKA').onclick=()=>{WS.kind='add';route()};
   $('wsMemo').oninput=e=>WS.memo=e.target.value;$('wsCut').onchange=e=>WS.cut=e.target.checked;
   if($('wsRe'))$('wsRe').onclick=()=>{WS.lErr='';wsLists()};
