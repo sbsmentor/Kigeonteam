@@ -10,7 +10,7 @@ async function wsBot(job) {
   try { if (W.__wsPw && !W.__wsPw.closed) W.__wsPw.close(); } catch (e) {}
   W.__wsPw = null; W.__wsLog = []; W.__wsSum = { st: 'fill' }; W.__wsGo = null;
   if (!W.__wsOw) W.__wsOw = W.open.bind(W);
-  W.open = function (u, n, f) { const p = W.__wsOw(u, n, f); W.__wsPw = p; return p; };
+  let openN = 0; W.open = function (u, n, f) { openN++; const p = W.__wsOw(u, n, f); W.__wsPw = p; return p; };
   const alerts = []; const oa = W.alert; W.alert = m => { alerts.push(String(m)); };
   const btn = await until(() => [...document.querySelectorAll('button')].find(b => b.innerText.trim() === '원서 작성'), 20000);
   if (!btn) { W.alert = oa; return fail('등록대기원서현황 화면에서 [원서 작성] 버튼을 찾지 못했습니다 (인트라넷 로그인 확인)'); }
@@ -24,7 +24,7 @@ async function wsBot(job) {
     p.alert = m => alerts.push(String(m)); p.confirm = m => { alerts.push('확인창: ' + m); return true; }; } catch (e) {} };
   w = await until(() => { const p = W.__wsPw; if (p && !p.closed) { hook(p); if (p.location.pathname === '/tablet/E050401' && [...p.document.querySelectorAll('button')].some(b => b.innerText.includes('등록정보 가져오기'))) return p; } return null; }, 30000, 100);
   W.alert = oa;
-  if (!w) { w = W.__wsPw; return fail(alerts.some(a => /팝업/.test(a)) ? '팝업이 막혀 있습니다 (확장 2.7이 kegone 팝업을 허용하지 못함)' : '전자원서 창이 열리지 않았습니다'); }
+  if (!w) { w = W.__wsPw; return fail(alerts.some(a => /팝업/.test(a)) ? '팝업이 막혀 있습니다 (확장 2.7이 kegone 팝업을 허용하지 못함)' : `전자원서 창이 열리지 않았습니다 (창 열기 ${openN}회 · ${W.__wsPw ? '창은 열렸지만 원서 화면까지 못 감' : '창이 안 열림'} · 화면 ${document.visibilityState})`); }
   const d = () => w.document, vis = e => e && e.getClientRects().length > 0;
   const B = t => [...d().querySelectorAll('button')].find(b => b.innerText.trim() === t && vis(b) && !b.disabled);
   const setv = (el, v) => { const P = el.tagName === 'TEXTAREA' ? w.HTMLTextAreaElement.prototype : w.HTMLInputElement.prototype; el.focus && el.focus(); Object.getOwnPropertyDescriptor(P, 'value').set.call(el, v); el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); };

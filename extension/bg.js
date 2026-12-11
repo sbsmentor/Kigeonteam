@@ -162,9 +162,10 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   const site = sender && sender.tab && sender.tab.id;
   (async () => {
     if (wsBusy) { reply({ ok: 0, err: '다른 원서를 작성하는 중입니다' }); return; }
-    wsBusy = true; let tab = null, poll = null, last = '';
+    wsBusy = true; let tab = null, win = null, poll = null, last = '';
     try {
-      tab = await chrome.tabs.create({ url: KG + '/st/a06/a060101', active: false }); wsTab = tab.id;
+      // 뒤쪽(안 보이는) 탭에서는 인트라넷이 원서 창을 열지 못함 → 작은 별도 창으로 열어서 작업 (끝나면 닫음)
+      win = await chrome.windows.create({ url: KG + '/st/a06/a060101', type: 'popup', width: 1100, height: 760, focused: false }); tab = win.tabs[0]; wsTab = tab.id;
       let ok = false;
       for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 500)); const tb = await chrome.tabs.get(tab.id); const u = tb.url || tb.pendingUrl || '';
         if (/\/login/.test(u)) break; if (tb.status === 'complete' && /\/st\/a06\/a060101/.test(u)) { ok = true; break; } }
@@ -175,7 +176,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
       const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: wsBot, args: [m.job] });
       reply((r && r.result) || { ok: 0, err: '결과 없음' });
     } catch (e) { reply({ ok: 0, err: String(e && e.message || e) }); }
-    finally { wsBusy = false; wsTab = null; if (poll) clearInterval(poll); if (tab) { setTimeout(() => chrome.tabs.remove(tab.id).catch(() => {}), 3000); } }
+    finally { wsBusy = false; wsTab = null; if (poll) clearInterval(poll); if (win) { setTimeout(() => chrome.windows.remove(win.id).catch(() => {}), 3000); } }
   })();
   return true;
 });
