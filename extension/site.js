@@ -11,6 +11,7 @@ window.addEventListener('message', async e => {
   if (d.t === 'kgwx-gw') { const r = await send({ t: 'gwchat', room: d.room, q: d.q }); window.postMessage({ t: 'kgwx-gw-res', id: d.id, status: r.status, body: r.body, err: r.err }, location.origin); return; }   // 2.6 다우메신저 개인폰통화량
   if (d.t === 'kgwx-ws') { const r = await send({ t: 'ws', job: d.job, id: d.id }); window.postMessage(Object.assign({ t: 'kgwx-ws-res', id: d.id }, r), location.origin); return; }   // 2.7 전자원서 자동 작성
   if (d.t === 'kgwx-ws-go') { const r = await send({ t: 'ws-go', go: d.go }); window.postMessage(Object.assign({ t: 'kgwx-ws-go-res', id: d.id }, r), location.origin); return; }
+  if (d.t === 'kgwx-ext-reload') { await send({ t: 'ext-reload' }); return; }
   if (d.t === 'kgwx-req') { const r = await send({ t: 'req', url: d.url, opt: d.opt }); window.postMessage({ t: 'kgwx-res', id: d.id, status: r.status, body: r.body, err: r.err }, location.origin); }
 });
 

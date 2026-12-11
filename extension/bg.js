@@ -40,7 +40,7 @@ async function call(m, st) {
   return { status: r.status, body: await r.text() };
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
-  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec' || m.t === 'gwchat' || m.t === 'ws')) return false;   // 업무도우미·녹취 요청은 따로 처리
+  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec' || m.t === 'gwchat' || m.t === 'ws' || m.t === 'ws-go' || m.t === 'ext-reload')) return false;   // 업무도우미·녹취 요청은 따로 처리
   (async () => {
     let st = await chrome.storage.local.get(['token', 'user', 'store', 'at']);
     if (!st.token) { await refreshToken(); st = await chrome.storage.local.get(['token', 'user', 'store', 'at']); }
@@ -179,3 +179,6 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   })();
   return true;
 });
+
+// 2.7: 사이트에서 확장을 다시 불러오기 (폴더 파일을 바꾼 뒤 ↻ 대신)
+chrome.runtime.onMessage.addListener((m, sender, reply) => { if (!m || m.t !== 'ext-reload') return false; reply({ ok: 1 }); setTimeout(() => chrome.runtime.reload(), 300); return false; });
