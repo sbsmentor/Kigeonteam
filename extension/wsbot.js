@@ -50,7 +50,9 @@ async function wsBot(job) {
     pick.click(); const ri = pick.querySelector('input'); if (ri && !ri.checked) ri.click(); await sl(400);
     B('선택').click();
     await until(() => B('추가원서 작성') || (path() === '/tablet/E050401' && [...d().querySelectorAll('input')].some(i => i.placeholder === '수강생 이름 입력' && i.value)), 15000);
-    const pickSel = async (id, txt) => { const inp = d().getElementById(id); if (!inp) return false; const box = inp.closest('.ant-select');
+    const birthIn = () => { let p = [...d().querySelectorAll('label')].find(l => vis(l) && l.innerText.trim() === '수강생 생년월일'); for (let k = 0; k < 6 && p && p.querySelectorAll('input[type=search]').length < 3; k++) p = p.parentElement; return p ? [...p.querySelectorAll('input[type=search]')].slice(0, 3) : []; };   // 칸 id가 화면을 다시 그릴 때마다 바뀌어서 이름표로 찾음
+    const selTxt = inp => inp ? ((inp.closest('.ant-select').querySelector('.ant-select-selection-item') || {}).innerText || '').trim() : '';
+    const pickSel = async (idOrEl, txt) => { const inp = typeof idOrEl === 'string' ? d().getElementById(idOrEl) : idOrEl; if (!inp) return false; const id = inp.id, box = inp.closest('.ant-select');
       if (!box.classList.contains('ant-select-open')) { box.querySelector('.ant-select-selector').dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true, view: w })); await sl(600); }
       const lb = d().getElementById(id + '_list'), D = lb && lb.closest('.ant-select-dropdown'); if (!D) return false;
       const h = D.querySelector('.rc-virtual-list-holder'); if (h) h.scrollTop = 0; await sl(150); let o = null;
@@ -67,7 +69,7 @@ async function wsBot(job) {
       if (B('추가원서 작성')) return fail('이미 등록된 수강생입니다. 추가원서로 보내 주세요.');
       if (!(await back('/tablet/E050401'))) return fail('신규원서 화면이 열리지 않았습니다');
       const n = job.nw || {}, byId = id => d().getElementById(id);
-      if (n.by) { if (!(await pickSel('rc_select_1', n.by + '년')) || !(await pickSel('rc_select_2', n.bm + '월')) || !(await pickSel('rc_select_3', n.bd + '일'))) return fail('생년월일이 들어가지 않았습니다'); }
+      if (n.by) { const bi = birthIn(); if (bi.length < 3) return fail('생년월일 칸을 찾지 못했습니다'); if (!(await pickSel(bi[0], n.by + '년')) || !(await pickSel(birthIn()[1], n.bm + '월')) || !(await pickSel(birthIn()[2], n.bd + '일'))) return fail('생년월일이 들어가지 않았습니다'); }
       if (n.gender) { const g = [...d().querySelectorAll('input[type=radio]')].find(r => r.value === (n.gender === '여' ? '2' : '1') && vis(r)); if (!g) return fail('성별 칸을 찾지 못했습니다'); g.click(); await sl(250); }
       if (n.email && byId('email')) { setv(byId('email'), n.email); blur(byId('email')); }
       if (n.addr) { const lb = [...d().querySelectorAll('label')].find(l => vis(l) && l.innerText.trim() === '간편입력'); if (lb) { lb.click(); await sl(600); } const a = byId('addressSimpleText'); if (!a) return fail('주소 간편입력 칸을 찾지 못했습니다'); setv(a, n.addr); blur(a); }
@@ -169,7 +171,8 @@ async function wsBot(job) {
       disc: (t.match(/총 할인금액\/할인율: ([^\n]+)/) || [])[1] || '',
       subs: job.subs.map(s => { const r = subRow(s.name), c = r ? r.querySelectorAll('input[type=checkbox]') : []; return { name: s.name, disc: !!(c[0] && c[0].checked), free: !!(c[1] && c[1].checked) }; }),
       discs: [], req: job.req && job.req.text ? job.req.cat : '', kind: job.kind,
-      stu: job.kind === 'new' ? { name: (d().getElementById('name') || {}).value || '', birth: ['rc_select_1', 'rc_select_2', 'rc_select_3'].map(id => { const i = d().getElementById(id); return i ? ((i.closest('.ant-select').querySelector('.ant-select-selection-item') || {}).innerText || '') : ''; }).join(' '), course: (() => { const i = d().getElementById('studentCourseNo'); return i ? ((i.closest('.ant-select').querySelector('.ant-select-selection-item') || {}).innerText || '') : ''; })() } : null };
+      stu: job.kind === 'new' ? { name: (d().getElementById('name') || {}).value || '', birth: birthIn().map(selTxt).join(' '), gender: ([...d().querySelectorAll('input[type=radio]')].find(r => (r.value === '1' || r.value === '2') && r.checked) || {}).value === '2' ? '여' : '남', course: selTxt(d().getElementById('studentCourseNo')) } : null };
+    if (job.kind === 'new' && job.nw && job.nw.by && sum.stu.birth !== `${job.nw.by}년 ${job.nw.bm}월 ${job.nw.bd}일`) return fail('생년월일이 원서에 맞게 들어가지 않았습니다 (' + sum.stu.birth + ')');
     { const hdr = secEl('과목 할인 내역'); let tb = hdr; for (let k = 0; k < 8 && tb && !tb.querySelector('tbody'); k++) tb = tb.parentElement;
       (tb ? [...tb.querySelectorAll('tbody tr')] : []).forEach(r => { const c = cells(r); if (!/^\d+$/.test(c[0] || '')) return; const ti = [...r.querySelectorAll('input[type=text]')]; const nm2 = (ti[0] && ti[0].value) || (c[1] || '').replace(/할인율\s*할인금액/, '').trim();
         if (!nm2) return; const amt = ti.slice(1).map(i => i.value).find(v => /\d/.test(v)); sum.discs.push({ name: nm2, rate: (c[3] || '').replace(/\s/g, ''), amt: num(amt || c[4]) }); }); }
