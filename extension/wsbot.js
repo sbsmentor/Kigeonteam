@@ -103,13 +103,28 @@ async function wsBot(job) {
     if (job.cut) { await sl(600); const cb = B('끝자리 절사'); if (!cb) return fail('[끝자리 절사] 버튼을 찾지 못했습니다'); cb.click(); await sl(1200); log.push('끝자리 절사'); }
     // ⑦ 메모
     if (job.memo) { const m = [...d().querySelectorAll('textarea,input')].find(i => /메모를 입력/.test(i.placeholder || '') && vis(i)); if (m) { setv(m, job.memo); blur(m); } }
+    // ⑦-2 원서요청내역(요청 메모): 구분 + 내용
+    if (job.req && job.req.text) {
+      const rta = () => [...d().querySelectorAll('textarea')].find(x => x.placeholder === '원서요청메모를 입력해주세요' && vis(x));
+      if (!rta()) { const rb = B('요청메모 작성'); if (!rb) return fail('[요청메모 작성] 버튼을 찾지 못했습니다'); rb.click(); }
+      const ta = await until(rta, 6000); if (!ta) return fail('요청 메모 칸이 열리지 않았습니다');
+      let box = ta; for (let k = 0; k < 8 && box && !box.querySelector('.ant-select'); k++) box = box.parentElement;
+      const sel = box && box.querySelector('.ant-select-selector'); if (!sel) return fail('요청 메모 구분 칸을 찾지 못했습니다');
+      sel.dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true, view: w }));
+      const op = await until(() => [...d().querySelectorAll('.ant-select-item-option')].find(o => vis(o) && o.innerText.trim() === job.req.cat), 5000);
+      if (!op) return fail('요청 메모 구분을 찾지 못했습니다: ' + job.req.cat);
+      op.click(); await sl(500); setv(ta, job.req.text); blur(ta); await sl(400);
+      const got = (box.querySelector('.ant-select-selection-item') || {}).innerText || '';
+      if (got.trim() !== job.req.cat || ta.value !== job.req.text) return fail('요청 메모가 들어가지 않았습니다');
+      log.push('요청메모 ' + job.req.cat);
+    }
     await sl(1000);
     // ⑧ 인트라넷이 계산한 내용을 휴대폰으로 → 확정 기다림
     const t = d().body.innerText.replace(/\n\s*\n/g, '\n');
     const sum = { st: 'check', total: num((t.match(/총 견적금액\n([^\n]+)/) || [])[1]), subTotal: num((t.match(/과목 총 수강료: ([\d,]+)/) || [])[1]),
       disc: (t.match(/총 할인금액\/할인율: ([^\n]+)/) || [])[1] || '',
       subs: job.subs.map(s => { const r = subRow(s.name), c = r ? r.querySelectorAll('input[type=checkbox]') : []; return { name: s.name, disc: !!(c[0] && c[0].checked), free: !!(c[1] && c[1].checked) }; }),
-      discs: [] };
+      discs: [], req: job.req && job.req.text ? job.req.cat : '' };
     { const hdr = secEl('과목 할인 내역'); let tb = hdr; for (let k = 0; k < 8 && tb && !tb.querySelector('tbody'); k++) tb = tb.parentElement;
       (tb ? [...tb.querySelectorAll('tbody tr')] : []).forEach(r => { const c = cells(r); if (!/^\d+$/.test(c[0] || '')) return; const ti = [...r.querySelectorAll('input[type=text]')]; const nm2 = (ti[0] && ti[0].value) || (c[1] || '').replace(/할인율\s*할인금액/, '').trim();
         if (!nm2) return; const amt = ti.slice(1).map(i => i.value).find(v => /\d/.test(v)); sum.discs.push({ name: nm2, rate: (c[3] || '').replace(/\s/g, ''), amt: num(amt || c[4]) }); }); }
