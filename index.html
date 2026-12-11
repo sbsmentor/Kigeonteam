@@ -211,6 +211,7 @@ html.dark .fc-k>div{background:#1f2633}html.dark .ibs.ok{color:#4ade80}html.dark
   .dfm{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.dfm.tot{background:#f2f6ff}html.dark .dfm.tot{background:#1c2638}
   .dfm-n{display:block;font-size:15px;margin-bottom:6px}.dfm-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
   .dfm-g>div{display:flex;flex-direction:column;min-width:0}.dfm-g span{font-size:11px;color:var(--sub2)}.dfm-g b{font-size:15px;font-variant-numeric:tabular-nums}.dfm-g small{font-size:11px;color:var(--sub2)}}
+.as-why{font-size:11.5px;font-weight:700;color:#b25c00;background:#fff4e5;border-radius:6px;padding:1px 6px}html.dark .as-why{background:#3a2a12;color:#ffb85c}
 .brtr-r .mm{grid-column:2/5;color:var(--sub2);font-size:12px;line-height:1.5}
 html.dark #loginBar{background:#3a211e;color:#f6b8ae;border-bottom-color:#5a2a24}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
@@ -2022,11 +2023,15 @@ window.asReqOn=cb=>{if(!db||!me)return;const f=sn=>cb(sn.key,sn.val());R('asReq/
 window.asReqClaim=async k=>{try{const r=await R('asReq/'+me+'/'+k+'/st').transaction(v=>v==='wait'?'run':undefined);return r.committed}catch(e){return false}};
 window.asReqSet=(k,o)=>R('asReq/'+me+'/'+k).update(o);
 function asCard(t){asHomeLoad();const v=ASH&&ASH.data;if(!v||!v.rows)return '';const lim=addD(t,14);
-  const L=v.rows.filter(r=>!r.ok&&!(ASQ[r.k]&&ASQ[r.k].st==='ok')&&(r.start||((r.mon||'9999-99')+'-01'))<=lim).sort((a,b)=>(a.start||a.mon).localeCompare(b.start||b.mon));if(!L.length)return '';
+  // 보여 줄 것 (셋 중 하나): ① 전달(지난달) 수강이력 없음 ② 이번 영업월 완납 ③ 지금 이후로 배정된 수업 없음
+  const lm=(()=>{const d=new Date(t+'T00:00');d.setDate(1);d.setMonth(d.getMonth()-1);return ymd0(d)})(),pid=periodOf(t),pp=pid&&S.periods[pid],paid=new Set();
+  if(pp)Object.values(S.cal[pid]||{}).forEach(e=>{const c=(e&&e.cs)||{};if(c.result==='완납'||(isCol(e)&&c.collect==='완납'))paid.add(String(e.name||'').trim())});
+  const why=r=>{const W=[];if(r.np||!r.pe||r.pe<lm)W.push('전달 수강 없음');if(paid.has(String(r.name||'').trim()))W.push('이번 영업월 완납');if(!r.np&&(r.le||r.pe||'')<t)W.push('지금 배정된 수업 없음');return W};
+  const L=v.rows.filter(r=>!r.ok&&!(ASQ[r.k]&&ASQ[r.k].st==='ok')&&(r.start||((r.mon||'9999-99')+'-01'))<=lim&&(v.v!==2||why(r).length)).sort((a,b)=>(a.start||a.mon).localeCompare(b.start||b.mon));if(!L.length)return '';
   const at=new Date(ASH.at),hm=`${at.getMonth()+1}/${at.getDate()} ${String(at.getHours()).padStart(2,'0')}:${String(at.getMinutes()).padStart(2,'0')}`;
   return `<div class="card"><h3>개강 임박 미배정 <span class="muted">개강 14일 안 · ${L.length}건 · 회사 PC 배정 조회 ${hm} 기준</span></h3>${L.map(r=>{const q=ASQ[r.k];
     const st=q?(q.st==='ok'?'<b style="color:#1e8e5a">✔ 배정됨</b>':q.st==='err'?`<b style="color:#d63b2f">${esc(q.msg||'실패')}</b> <button class="btn ghost sm" data-asq="${r.k}">다시</button>`:'<span class="muted">회사 PC 처리 대기</span>'):(r.pick?`<button class="btn sm" data-asq="${r.k}">배정</button>`:'');
-    return `<div class="as-r"><div><b>${esc(r.name)}</b> <span class="muted">${esc(r.subj)}${r.start?` · 개강 ${md(r.start)}`:` · ${+String(r.mon).slice(5)}월 개강`}</span><div class="muted">${r.lbl?esc(r.lbl):'같은 요일·시간 반 없음 — 회사 PC 배정 탭에서 직접 선택'}</div></div><span>${st}</span></div>`}).join('')}
+    return `<div class="as-r"><div><b>${esc(r.name)}</b> <span class="muted">${esc(r.subj)}${r.start?` · 개강 ${md(r.start)}`:` · ${+String(r.mon).slice(5)}월 개강`}</span>${v.v===2?` <span class="as-why">${why(r).join(' · ')}</span>`:''}<div class="muted">${r.lbl?esc(r.lbl):'같은 요일·시간 반 없음 — 회사 PC 배정 탭에서 직접 선택'}</div></div><span>${st}</span></div>`}).join('')}
     <div class="muted" style="font-size:12px;margin-top:8px">[배정]을 누르면 회사 PC가 인트라넷에 저장합니다 (PC가 켜져 있어야 함)</div></div>`}
 function asBind(v){v.querySelectorAll('[data-asq]').forEach(b=>b.onclick=()=>{const r=((ASH&&ASH.data&&ASH.data.rows)||[]).find(x=>x.k===b.dataset.asq);if(!r||!r.pick)return;b.disabled=true;
   R('asReq/'+me+'/'+r.k).set({at:Date.now(),pick:r.pick,st:'wait'}).then(()=>toast('회사 PC에 배정을 요청했습니다.')).catch(e=>toast('요청 실패: '+e.message))})}

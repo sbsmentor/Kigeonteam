@@ -2828,7 +2828,8 @@ async function asLoad(){ if(KWIN.apiOffline&&KWIN.apiOffline()){ AS=[]; await as
 const asKey=r=>r.s.student_no+'_'+r.e.class_enrollment_no;
 function asPersist(){ try{ if(!KWIN.snapSave||!ASC) return; Object.values(ASC).forEach(c=>c.rows.forEach(o=>{ const r=AS.find(x=>x.e.class_enrollment_no===o.e.class_enrollment_no); if(r){ o.ok=r.ok; o.okLbl=r.okLbl; o.pick=r.pick; } }));
   KWIN.snapSave('asCacheS',ASC);
-  KWIN.snapSave('asHome',{rows:AS.filter(r=>!r.np).map(r=>{ const c=r.cands.find(x=>String(x.class_time_no)===r.pick); return {k:asKey(r),name:r.name,subj:r.subj,mon:r.mon,pick:r.pick,lbl:c?asLbl(c):'',start:c?c.start_date:'',ok:!!r.ok}; })}); }catch(_){} }
+  { const LE={}; AS.forEach(r=>{ const e=(r.prev&&r.prev.end_date)||''; const k=String(r.s.student_no); if(e>(LE[k]||'')) LE[k]=e; });   // 학생별 마지막 배정 수업 종강일 (미배정 수강권이 있는 과목 기준)
+  KWIN.snapSave('asHome',{v:2,rows:AS.map(r=>{ const c=r.cands.find(x=>String(x.class_time_no)===r.pick); return {k:asKey(r),no:String(r.s.student_no),name:r.name,subj:r.subj,mon:r.mon,pick:r.pick,lbl:c?asLbl(c):'',start:c?c.start_date:'',ok:!!r.ok,np:!!r.np,pe:(r.prev&&r.prev.end_date)||'',le:LE[String(r.s.student_no)]||''}; })}); } }catch(_){} }
 // 배정 탭을 열면 마지막 조회 저장본을 바로 보여 줌
 async function asShowSaved(force){ if(!force&&(AS.length||$('asLoad').disabled)||!KWIN.snapLoad) return; try{ const c=await KWIN.snapLoad('asCacheS'); if(!c||!c.data) return; ASC=c.data; const pre=$('asF').value+'|'+$('asT').value+'|';
   const by={}; Object.entries(ASC).forEach(([no,x])=>{ if(String(x.sig).startsWith('v6|'+pre)) x.rows.forEach(r=>{ const s=r._s||{student_no:+no,student_name:r.name}; AS.push({...r,s}); }); });
