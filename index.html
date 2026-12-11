@@ -1562,7 +1562,9 @@ const TEAM_OLD_TO='2026-10-19',TEAM_OLD={'1-2팀':{cur:'2팀',M:['제갈배준',
   '2-2팀':{cur:'3팀',M:['안소현','이은채','이연재']},'2-3팀':{cur:'5팀',M:['이기건','김기은','이서경','김동혁']},'1-1팀':{cur:'1팀',M:['정승운','조영승','황유진','박연우']},'원장팀':{cur:'원장팀',M:['박무경']}};
 const TEAM_OLD_OF={};Object.entries(TEAM_OLD).forEach(([t,o])=>o.M.forEach(n=>TEAM_OLD_OF[n]=t));
 // 그날(d) 기준 팀: [표시 이름, 지금 팀]
-const teamAt=(n,d)=>{if(d&&d<=TEAM_OLD_TO){const t=TEAM_OLD_OF[n];return t?[t,TEAM_OLD[t].cur]:null}const t=BRT&&BRT.map&&BRT.map[n];return t?[t,t]:null};
+const teamAt=(n,d)=>{if(d&&d<=TEAM_OLD_TO){const t=TEAM_OLD_OF[n];return t?[t,TEAM_OLD[t].cur]:null}const t=(BRT&&BRT.map&&BRT.map[n])||TEAM_LEFT[n];return t?[t,t]:null};
+// 10/20 개편 뒤 퇴사해 인트라넷 부서에 없는 사람의 팀
+const TEAM_LEFT={'이안심':'1팀'};
 // rows: [{n, team, g, rf}] → 팀별 합계 순위 (div: 팀별 나눌 값 — 평균일 때 그 팀이 있던 달 수)
 function teamRankH(title,sub,rows,foot,div){if(!BRT||(window.KGW&&window.KGW.ready&&Date.now()-(BRT.at||0)>6*3600000))brTeamsLoad();
   if(!BRT||!BRT.map||!rows)return `<div class="card"><h3>${title}</h3><div class="muted" style="padding:10px 0">${BRT&&BRT.map?'인트라넷 매출 불러오는 중…':'회사 PC가 인트라넷에 연결되면 팀 정보를 불러옵니다'}</div></div>`;
