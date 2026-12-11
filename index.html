@@ -4827,7 +4827,9 @@ function wsPad(id,key){const c=$(id);if(!c)return;const dpr=window.devicePixelRa
 // 원서 ← 사이트 견적서(이 기기에 저장된 견적) 불러오기: 견적 과목명 + 단계 번호로 인트라넷 과목을 찾음
 const wsNorm=s=>String(s||'').replace(/\s/g,'').toUpperCase();
 const wsQuotes=()=>{try{return JSON.parse(localStorage.getItem('sbs_fee_quotes_v1')||'[]')}catch(e){return []}};
-const wsFindSub=(name,step)=>{const a=wsNorm(name),L=WS.L.subs;return step?L.find(x=>wsNorm(x.name)===a+step):L.find(x=>wsNorm(x.name)===a)};
+const WS_ALIAS={'웹소설PD(주말)A':'웹소설PD(주말)','문예창작B':'문예창작'};   // 견적서 이름 → 인트라넷 과목 이름 (수강료가 같은 것만)
+const wsFindSub=(name,step)=>{const L=WS.L.subs,nm=String(name||''),C=[nm,WS_ALIAS[nm],nm.replace(/\(주말\/[12]D\)/,'(주말)'),nm.replace(/1~2$/,'')].filter((x,i,A)=>x&&A.indexOf(x)===i);
+  for(const c of C){const a=wsNorm(c),f=step?L.find(x=>wsNorm(x.name)===a+step):L.find(x=>wsNorm(x.name)===a);if(f)return f}return null};
 function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔습니다.');const Q=wsQuotes().slice().reverse();
   const cnt=g=>Math.max(1,Math.min(24,Math.round(+g.cnt)||1)),grp=q=>(q.subs||[]).filter(g=>g.name);
   const list=()=>{openModal(`<h3>견적서 불러오기</h3><p class="muted" style="font-size:12.5px;margin:4px 0 8px">이 기기에서 저장한 견적서입니다.</p>${Q.length?Q.map((q,i)=>`<div data-wsq="${i}" style="padding:10px 4px;border-top:1px solid var(--line);cursor:pointer"><b>${esc(q.title||'(제목 없음)')}</b> <span class="muted">${esc((q.info||{}).name||'')}</span><div class="muted" style="font-size:12px">${grp(q).map(g=>esc(g.name)+' ×'+cnt(g)).join(', ')}</div></div>`).join(''):'<div class="muted" style="padding:10px 0">저장된 견적서가 없습니다. 견적서 화면에서 [저장]한 견적만 나옵니다.</div>'}<div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button></div>`,'mid');
