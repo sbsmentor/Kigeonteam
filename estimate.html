@@ -296,7 +296,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 <div id="vR"><div class="wrap">
 <div class="panel">
   <h2>환불신청서 (수강포기 증명서)</h2>
-  <p class="sub">이름·과정명은 ① 견적서 작성 탭 내용으로 <b>자동으로 채워집니다</b>. 고칠 곳만 고친 뒤 <b>인쇄</b>하세요. 비워 두면 손으로 적을 수 있게 빈칸으로 나옵니다.</p>
+  <p class="sub">처음에는 <b>전부 빈칸</b>으로 나옵니다. 그대로 <b>인쇄</b>해서 손으로 적거나, 아래에 넣으면 용지에 들어갑니다. 수강료에서 공제금을 빼서 환불금이 자동 계산됩니다.</p>
   <div class="grp"><h3>신청 내용</h3>
     <label>성명</label><input id="r_name">
     <label>과정명</label><input id="r_course">
@@ -304,7 +304,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
     <label>공제내역</label><input id="r_dnote" placeholder="예: 수강 2개월분 공제">
     <label>환불금 (원) <span style="font-weight:400;color:var(--sub)">수강료 − 공제금 자동 계산</span></label><input id="r_ref" readonly style="background:#f3f6fa;font-weight:700">
     <label>수강포기 사유</label><textarea id="r_why" style="width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;resize:vertical"></textarea>
-    <button class="addb" id="r_auto">↻ 견적서 내용으로 다시 채우기</button>
+    <button class="addb" id="r_auto">↻ 견적서 내용으로 채우기 (성명·과정명·수강료)</button>
   </div>
   <div class="grp"><h3>서명란</h3>
     <div class="row"><div><label>이름</label><input id="r_sname"></div><div><label>전화번호</label><input id="r_tel" placeholder="010-0000-0000"></div></div>
@@ -520,7 +520,7 @@ function drawAgree(){
 let R_TOUCH=false;
 const rNum=id=>Number(String($(id).value).replace(/[^\d]/g,''))||0, rFmt=id=>{const e=$(id),n=rNum(id);e.value=e.value.trim()===''?'':n.toLocaleString('ko-KR')};
 function refundCalc(){ const has=$('r_fee').value.trim()!==''; $('r_ref').value=has?Math.max(0,rNum('r_fee')-rNum('r_ded')).toLocaleString('ko-KR'):''; }
-function refundAuto(force){ if(force||!R_TOUCH){ $('r_name').value=$('name').value; $('r_course').value=$('course').value; try{const fin=calc(snapshot('')).fin; $('r_fee').value=fin?fin.toLocaleString('ko-KR'):'';}catch(e){} if(force||!$('r_sname').value) $('r_sname').value=$('name').value; } drawRefund(); }
+function refundAuto(force){ if(force){   /* 기본은 전부 빈칸 (손으로 적는 서식) — [견적서 내용으로 채우기]를 눌렀을 때만 채움 */ $('r_name').value=$('name').value; $('r_course').value=$('course').value; try{const fin=calc(snapshot('')).fin; $('r_fee').value=fin?fin.toLocaleString('ko-KR'):'';}catch(e){} $('r_sname').value=$('name').value; } drawRefund(); }
 function drawRefund(){
   refundCalc();
   if(!document.querySelector('#apaper .lg')) drawAgree();
