@@ -186,7 +186,8 @@ async function wsBot(job) {
     const draw = async strokes => {
       const c = await until(() => [...d().querySelectorAll('canvas')].find(vis)); if (!c) throw new Error('서명칸이 열리지 않았습니다');
       const R = c.getBoundingClientRect(), ev = (t, p) => c.dispatchEvent(new w.MouseEvent(t, { bubbles: true, cancelable: true, view: w, button: 0, buttons: t === 'mouseup' ? 0 : 1, clientX: R.left + p[0] * R.width, clientY: R.top + p[1] * R.height }));
-      for (const s of strokes) { if (!s.length) continue; ev('mousedown', s[0]); for (const p of s.slice(1)) ev('mousemove', p); ev('mouseup', s[s.length - 1]); } await sl(50);
+      const spin = ms => { const t = performance.now(); while (performance.now() - t < ms) {} };   // 서명칸은 16ms보다 촘촘한 움직임을 버림(점만 찍힘) → 타이머 대신 제자리에서 18ms씩 기다림 (가려진 창에서도 느려지지 않음)
+      for (const s of strokes) { if (!s.length) continue; ev('mousedown', s[0]); for (const p of s.slice(1)) { spin(18); ev('mousemove', p); } spin(18); ev('mouseup', s[s.length - 1]); spin(18); } await sl(50);
       const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++;
       if (n < 30) throw new Error('서명이 그려지지 않았습니다');
       B('저장').click(); await until(() => !vis(c), 8000); await sl(500);
@@ -232,14 +233,45 @@ async function wsBot(job) {
         const ra = [...d().querySelectorAll('input[type=checkbox]')].find(c => { let e = c; for (let i = 0; i < 4 && e; i++) { if (/읽어보았으며 동의합니다/.test(e.innerText || '')) return true; e = e.parentElement; } return false; });
         if (job.rule) { if (!ra) log.push('학칙 동의 체크칸을 찾지 못함'); else { if (!ra.checked) { ra.click(); await sl(300); } log.push(ra.checked ? '학칙 동의' : '학칙 동의 체크 안 됨'); } }
         const m2 = W.__wsLog.length; B('서명완료').click();
-        await until(() => W.__wsLog.slice(m2).some(x => x.s && !/\/search\//.test(x.u)) || path() !== '/tablet/E050404', 20000, 300); await sl(2500);
+        // 서명이 저장되면 인트라넷이 원서 창을 스스로 닫음 → 여기서는 창이 닫혀도 중단으로 보지 않음
+        const t9 = Date.now(); let wc = false;
+        while (Date.now() - t9 < 25000) { if (W.__wsGo === false) { stopped = '중단했습니다'; throw new Error(stopped); } try { wc = !w || w.closed; } catch (_) { wc = true; } if (wc) break; await sl(300); }
         const rq = W.__wsLog.slice(m2).filter(x => !/\/search\//.test(x.u));
         res.signReq = rq.map(x => x.u + ' ' + (x.s || '') + (x.r ? ' ' + x.r.slice(0, 200) : ''));
-        const sm = [...new Set([...d().querySelectorAll('.ant-message-notice,.ant-modal-body,.ant-modal-confirm-content')].filter(vis).map(e => e.innerText.trim().replace(/\s+/g, ' ')).filter(Boolean).concat(alerts))];
-        res.after = path() + ' · ' + sm.join(' / ').slice(0, 200);
-        res.sign = rq.some(x => x.s >= 200 && x.s < 300) ? 'done' : '저장 안 됨 — 원서 창을 열어 뒀습니다. 회사 PC에서 서명완료를 마무리해 주세요' + (sm.length ? ' (' + sm.join(' / ').slice(0, 120) + ')' : '');
+        let sm = alerts.slice(); if (!wc) { try { sm = [...new Set([...d().querySelectorAll('.ant-message-notice,.ant-modal-body,.ant-modal-confirm-content')].filter(vis).map(e => e.innerText.trim().replace(/\s+/g, ' ')).filter(Boolean).concat(alerts))]; } catch (_) {} }
+        res.after = (wc ? '원서 창 닫힘' : path()) + ' · ' + sm.join(' / ').slice(0, 200);
+        res.sign = wc ? 'closed' : '저장 안 됨 — 원서 창을 열어 뒀습니다. 회사 PC에서 서명완료를 마무리해 주세요' + (sm.length ? ' (' + sm.join(' / ').slice(0, 120) + ')' : '');
       } else res.sign = '서명 없음 (회사 PC 창에서 서명 필요)';
     } catch (e) { res.sign = String(e.message || e); if (stopped) { res.sign = stopped + ' — 원서는 제출됐고 서명은 저장되지 않았습니다'; try { if (W.__wsGo === false && w && !w.closed) w.close(); } catch (_) {} } }
+    // ⑪ 등록대기목록에서 확인: [팀장확인]은 서명이 저장된 원서에서만 확인창이 뜸 → 서명 저장 여부를 이것으로 판정. 신규원서는 팀장확인까지 진행
+    if (res.sign === 'closed' && res.appNo) {
+      try {
+        const waitP = async (f, ms) => { const t = Date.now(); while (Date.now() - t < ms) { try { const v = f(); if (v) return v; } catch (_) {} await sl(300); } return null; };
+        const vis0 = e => e && e.getClientRects().length > 0, nm = String(job.db.n);
+        const find = () => [...document.querySelectorAll('tbody tr')].find(r => r.innerText.includes('(' + res.appNo + ')') && r.innerText.includes(nm));
+        const qb = [...document.querySelectorAll('button')].find(x => x.innerText.replace(/\s/g, '') === '조회'); if (qb) qb.click(); await sl(2500);
+        const row = await waitP(find, 12000);
+        if (!row) res.sign = '원서 창은 닫혔지만 등록대기목록에서 원서를 찾지 못해 서명 저장을 확인하지 못했습니다';
+        else if (job.kind !== 'new') { res.sign = 'done-unchecked'; }
+        else {
+          const tb = [...row.querySelectorAll('button')].find(x => x.innerText.trim() === '[팀장확인]');
+          if (!tb) { res.sign = 'done'; res.tc = /✓\s*팀장확인/.test(row.innerText) ? 'done' : '[팀장확인] 버튼을 찾지 못했습니다'; }
+          else {
+            tb.click();
+            const got = await waitP(() => { const m = [...document.querySelectorAll('.ant-modal-wrap')].find(e => vis0(e) && /팀장 확인/.test(e.innerText) && e.innerText.includes(nm)); if (m) return { m }; const n = [...document.querySelectorAll('.ant-notification,.ant-message')].filter(vis0).map(e => e.innerText.replace(/\s+/g, ' ')).find(t => /서명이 완료되지 않은/.test(t)); return n ? { n } : null; }, 8000);
+            if (!got) { res.sign = 'done-unchecked'; res.tc = '팀장확인 창이 열리지 않았습니다'; }
+            else if (got.n) { res.sign = '서명이 저장되지 않았습니다 (인트라넷: ' + got.n.slice(0, 60) + ')'; }
+            else {
+              res.sign = 'done';
+              if (W.__wsGo === false) res.tc = '중단해서 팀장확인은 하지 않았습니다';
+              else { const ok = [...got.m.querySelectorAll('button')].find(x => x.innerText.replace(/\s/g, '') === '확인'); ok.click();
+                const fin = await waitP(() => { const r2 = find(); return (r2 && /✓\s*팀장확인/.test(r2.innerText)) || [...document.querySelectorAll('.ant-notification,.ant-message')].filter(vis0).some(e => /팀장 확인이 완료/.test(e.innerText)); }, 10000);
+                res.tc = fin ? 'done' : '팀장확인 완료를 확인하지 못했습니다 — 인트라넷에서 확인해 주세요'; log.push('팀장확인 ' + (fin ? '완료' : '미확인')); }
+            }
+          }
+        }
+      } catch (e) { res.sign = 'done-unchecked'; res.tc = '확인 중 오류: ' + String(e.message || e); }
+    }
     res.alerts = alerts;
     if (res.sign === 'done') { try { w.close(); } catch (e) {} }
     W.__wsSum = { st: 'done' };
