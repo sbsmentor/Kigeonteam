@@ -871,6 +871,7 @@ const PAGES=[
   {id:'pay',icon:'users',title:'멘토 · 급여계산기',sub:true},
   {id:'game',icon:'users',title:'멘토 · 게임',sub:true},
   {id:'edu',icon:'book',title:'신입교육'},
+  {id:'guide',icon:'book',title:'가이드북'},
   {id:'admin',icon:'gear',title:'관리',admin:true}
 ];
 const RENDER={};
@@ -989,7 +990,7 @@ const MT_TABS=[['mentor','나의 팀'],['daily','업무보고'],['pay','급여�
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 const REC_URL='https://claude.ai/artifact/Wt17vNZjtVU5Pb3XDNszyn';   // 녹취정리: claude.ai 페이지(여는 사람 Claude 로그인으로 정리)를 새 창으로
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
-let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료'],['guide','가이드북 (사이트 사용법)']];let edOpen=false;
+let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료']];let edOpen=false;
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${svgI(p.icon)} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
   let h='';
@@ -4312,12 +4313,15 @@ function eduGuideHtml(){const im=(f,cap)=>`<figure class="gd-im"><img src="${GUI
   </div>`}
 function eduGuideBind(v){v.querySelectorAll('[data-gd]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('gd-'+a.dataset.gd);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
   v.querySelectorAll('.gd-im img').forEach(i=>i.onclick=()=>window.open(i.src,'_blank'))}
+// 가이드북(사이트 사용법): 신입교육 밖, 메뉴 맨 아래 따로
+RENDER.guide=function(v){v.innerHTML=eduGuideHtml();eduGuideBind(v)};
 RENDER.edu=function(v){
   const adm=amAdmin(),tr=eduTrainees();
   if(!eduWho||!S.members[eduWho]||!eduIsTrainee(eduWho))eduWho=eduIsTrainee(me)?me:(tr[0]||[])[0]||null;
   const showList=true;
   if(!showList&&eduTab==='list')eduTab='docs';
-  const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료'],['guide','가이드북']]);
+  if(eduTab==='guide'){eduTab='list';location.hash='#guide';return}
+  const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료']]);
   let h=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${eduTab===k?'on':''}" data-etab="${k}">${n}</button>`).join('')}</div>`;
   if(eduTab==='subj'){eduSubjRender(v);return}
   if(eduTab==='doc'){eduDocPage(v);return}
