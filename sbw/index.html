@@ -5553,6 +5553,16 @@ function instShow(){try{if(matchMedia('(display-mode: standalone)').matches||nav
   if($('instGo'))$('instGo').onclick=async()=>{try{instEvt.prompt();await instEvt.userChoice}catch(e){}b.remove()};
   $('instX').onclick=()=>{try{localStorage.setItem('sbw_kg_instNo',String(Date.now()+7*864e5))}catch(e){}b.remove()}}catch(e){}}
 setTimeout(instShow,4000);
+/* 설치된 앱 아이콘 업데이트 안내 (겨울 아이콘 v2) */
+function iconUpd(){try{if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))return;const K='kg_iconV'+location.pathname;if(localStorage.getItem(K)==='2'||$('instBar'))return;
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const b=document.createElement('div');b.id='instBar';b.innerHTML=`<img src="icon-192.png?v=2" alt=""><div><b>앱 아이콘 업데이트 ⛄</b><small id="icoTx">겨울 아이콘이 나왔습니다</small></div><button id="instGo">업데이트</button><button id="instX" aria-label="닫기">✕</button>`;document.body.appendChild(b);
+  const done=()=>{try{localStorage.setItem(K,'2')}catch(e){}b.remove()};
+  $('instGo').onclick=()=>{fetch('manifest.webmanifest?u='+Date.now(),{cache:'reload'}).catch(()=>{});['icon-192.png?v=2','icon-512.png?v=2','icon-maskable.png?v=2','apple-touch-icon.png?v=2'].forEach(u=>fetch(u,{cache:'reload'}).catch(()=>{}));
+    $('icoTx').innerHTML=ios?'아이폰은 자동으로 안 바뀝니다.<br>① 홈 화면 아이콘 길게 눌러 삭제<br>② 사파리로 이 사이트 열기 → 공유 → 홈 화면에 추가<br>(다시 로그인 필요)':'① 이 앱을 완전히 닫고(최근 앱에서 밀기) 다시 열기<br>② 크롬이 "앱 아이콘 업데이트" 확인 창을 띄우면 확인<br>(하루 안에 안 뜨면 아이콘 삭제 후 크롬에서 다시 설치)';
+    $('instGo').textContent='확인';$('instGo').onclick=done};
+  $('instX').onclick=done}catch(e){}}
+setTimeout(iconUpd,3000);
 function setNavHide(v){document.body.classList.toggle('navoff',v);try{localStorage.setItem('sbw_kg_navHide',v?'1':'0')}catch(e){}}
 try{if(localStorage.getItem('sbw_kg_navHide')==='1')document.body.classList.add('navoff')}catch(e){}
 $('menu').addEventListener('click',e=>{if(e.target.closest('a'))$('nav').classList.remove('open')});
