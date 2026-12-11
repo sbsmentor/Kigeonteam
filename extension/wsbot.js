@@ -2,7 +2,12 @@
 // 1) 채우기 → 인트라넷이 계산한 금액·할인을 window.__wsSum 에 둠 → 2) 휴대폰에서 [확정]하면(window.__wsGo=true) 제출 → 서명
 // job: { kind:'add'|'new' (new: nw:{by,bm,bd,gender,email,addr,course,guard,guardPh}, consent:[5], csig), db:{n,ph4,dt}, subs:[{no,name,free,nodisc}], discs:[{no,name}], damt(직권할인 금액, 0이면 무료 과목 값 그대로), cut(천원 끝자리 절사), memo, sig:[[[x,y]..]..], gsig }
 async function wsBot(job) {
-  const W = window, sl = ms => new Promise(r => setTimeout(r, ms)), log = [];
+  // 대기 타이머는 원서 창(앞에 떠 있는 창) 것을 씀: 뒤에 가려진 이 창의 타이머는 크롬이 늦추고,
+  // 특히 이 창에서 계산을 많이 하면 '백그라운드 계산 한도'가 바닥나 다음 타이머가 1~2분씩 밀림 (2026-12-11 이규빈 서명 2분 정지)
+  const W = window, log = [];
+  const tw = () => { try { if (w && !w.closed && w.document.visibilityState === 'visible') return w; } catch (e) {} return W; };
+  // 원서 창이 대기 중에 닫히면 그 창 타이머는 사라지므로, 이 창 타이머도 같이 걸어 두고 먼저 오는 쪽으로 끝냄
+  const sl = ms => new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; const t = tw(); if (t !== W) { try { t.setTimeout(f, ms); } catch (e) {} } setTimeout(f, t !== W ? ms + 1000 : ms); });
   let went = false, stopped = '';   // 확정 뒤 휴대폰에서 [중단]을 누르거나 원서 창이 닫히면 기다리던 단계를 바로 끝냄
   const until = async (f, ms = 15000, step = 250) => { const t = Date.now(); while (Date.now() - t < ms) { if (went) { if (W.__wsGo === false) { stopped = '중단했습니다'; throw new Error(stopped); } if (w && w.closed) { stopped = '원서 창이 닫혔습니다'; throw new Error(stopped); } } try { const v = f(); if (v) return v; } catch (e) {} await sl(step); } return null; };
   const num = s => Number(String(s || '').replace(/[^\d]/g, '')) || 0;
@@ -225,8 +230,11 @@ async function wsBot(job) {
     const draw = async strokes => {
       const c = await until(() => [...d().querySelectorAll('canvas')].find(vis)); if (!c) throw new Error('서명칸이 열리지 않았습니다');
       const R = c.getBoundingClientRect(), ev = (t, p) => c.dispatchEvent(new w.MouseEvent(t, { bubbles: true, cancelable: true, view: w, button: 0, buttons: t === 'mouseup' ? 0 : 1, clientX: R.left + p[0] * R.width, clientY: R.top + p[1] * R.height }));
-      const spin = ms => { const t = performance.now(); while (performance.now() - t < ms) {} };   // 서명칸은 16ms보다 촘촘한 움직임을 버림(점만 찍힘) → 타이머 대신 제자리에서 18ms씩 기다림 (가려진 창에서도 느려지지 않음)
-      for (const s of strokes) { if (!s.length) continue; ev('mousedown', s[0]); for (const p of s.slice(1)) { spin(18); ev('mousemove', p); } spin(18); ev('mouseup', s[s.length - 1]); spin(18); } await sl(50);
+      // 서명칸은 16ms보다 촘촘한 움직임을 버림(점만 찍힘) → 점 사이 18ms씩 띄움
+      // 원서 창이 보이면 그 창 타이머로 기다림(계산 안 함). 가려져 있을 때만 제자리 대기(spin) — spin은 이 창 계산 한도를 써서 뒤 단계가 밀림
+      const spin = ms => { const t = performance.now(); while (performance.now() - t < ms) {} };
+      const gap = ms => { let v = false; try { v = w.document.visibilityState === 'visible'; } catch (e) {} return v ? new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; try { w.setTimeout(f, ms); } catch (e) {} setTimeout(f, ms + 1000); }) : (spin(ms), null); };
+      for (const s of strokes) { if (!s.length) continue; ev('mousedown', s[0]); for (const p of s.slice(1)) { await gap(18); ev('mousemove', p); } await gap(18); ev('mouseup', s[s.length - 1]); await gap(18); } await sl(50);
       const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++;
       if (n < 30) throw new Error('서명이 그려지지 않았습니다');
       B('저장').click(); await until(() => !vis(c), 8000); await sl(500);
