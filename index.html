@@ -4595,6 +4595,7 @@ function bgPrefetch(){try{const K=window.KGW;if(KGR()||!K||!K.ready||!me||docume
 setInterval(()=>{try{const last=+(localStorage.getItem('kg_bgPre')||0);if(Date.now()-last>60*60000)bgPrefetch()}catch(e){}},5*60000);
 setTimeout(()=>{try{const last=+(localStorage.getItem('kg_bgPre')||0);if(Date.now()-last>60*60000)bgPrefetch()}catch(e){}},90000);
 async function apiGet(k){if(!k||!db||!me)return null;if(API_MEM[k])return API_MEM[k];try{const v=(await db.ref(ROOT+'/snap/'+me+'/api/'+k).get()).val();if(v&&v.b){API_MEM[k]=v;return v}}catch(e){}return null}
+function kgwWho(){let n='';try{n=String(JSON.parse(window.KGW._user||'{}').name||'').trim()}catch(e){}return {n,mine:String((S.members[me]||{}).name||'').trim()}}
 function kgwSame(){try{const K=window.KGW;if(!K||!K._user||K._user==='{}')return true;const n=String(JSON.parse(K._user).name||'').trim(),mine=String((S.members[me]||{}).name||'').trim();return !n||!mine||n===mine}catch(e){return true}}   // 회사 PC 인트라넷 로그인 사람과 이 사이트 로그인 사람이 다르면 저장 안 함 (남의 자료가 섞이지 않게)
 function apiPut(k1,k2,u,t){try{if(!db||!me||!t||t.length>3e6||!kgwSame())return;const now=Date.now(),o=API_MEM[k1];if(o&&o.b===t&&now-o.at<10*60000)return;   // 같은 내용은 10분에 한 번만
   const v={at:now,u:String(u).slice(0,120),b:t};API_MEM[k1]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k1).set(v).catch(()=>{});if(k2&&k2!==k1){API_MEM[k2]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k2).set(v).catch(()=>{})}}catch(e){}}
@@ -4623,6 +4624,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
   // ── 인트라넷 응답 저장(휴대폰·집에서 보기): 회사에서 불러온 조회 결과를 사이트에 저장, 연결이 없으면 저장본으로 답함 ──
   async fetch(url,opt){opt=opt||{};const meth=(opt.method||'GET').toUpperCase(),bd=typeof opt.body==='string'?opt.body:(opt.body==null?'':null);
     const ok=bd!==null&&apiReadable(url,meth),k1=ok?apiKey(url,bd):null,k2=ok?apiKey(url,apiNorm(bd)):null;
+    if(this.ready&&!kgwSame()){const w=kgwWho();throw new Error(`회사 PC 인트라넷이 ${w.n} 계정으로 로그인돼 있습니다. 인트라넷에 ${w.mine} 계정으로 로그인해야 ${w.mine} 자료가 나옵니다.`)}   // 남의 인트라넷 자료는 보여 주지 않음
     if(!this.ready&&apiOffline()){
       if(!ok)throw new Error('휴대폰·집에서는 저장·수정할 수 없습니다 (회사 PC에서 해 주세요)');
       const sv=(await apiGet(k1))||(await apiGet(k2));
@@ -4784,6 +4786,8 @@ window.snapAgo=function(at){ if(!at) return ''; const m=Math.round((Date.now()-a
 window.kgwOn=()=>!!(window.KGW&&window.KGW.ready);
 // 인트라넷 로그인 사용자 정보(이름·사번)도 저장 → 휴대폰·집에서도 '내 DB' 등 내 이름 기준 조회가 저장본과 맞게
 setInterval(()=>{try{const K=window.KGW;if(!K||!me)return;
+  {const bad=K.ready&&!kgwSame();let b=document.getElementById('kgwWrong');if(bad&&!b){b=document.createElement('div');b.id='kgwWrong';b.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9998;background:#d63b2f;color:#fff;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:92vw;text-align:center';document.body.appendChild(b)}
+   if(b){if(bad){const w=kgwWho();b.textContent=`회사 PC 인트라넷이 ${w.n} 계정입니다 — ${w.mine} 계정으로 인트라넷에 로그인해야 ${w.mine} 자료가 나옵니다`;b.hidden=false}else b.hidden=true}}
   if(K.ready&&K._user&&K._user!=='{}'&&K._user!==window.__kgUserSaved){window.__kgUserSaved=K._user;window.snapSave&&window.snapSave('kgwUser',K._user)}
   if(!K.ready&&apiOffline()&&(!K._user||K._user==='{}')&&!window.__kgUserLoading){window.__kgUserLoading=1;window.snapLoad('kgwUser').then(v=>{if(v&&v.data&&!K.ready)K._user=v.data}).finally(()=>{window.__kgUserLoading=0})}}catch(e){}},2000);
 window.apiOffline=apiOffline;
