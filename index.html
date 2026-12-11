@@ -4880,8 +4880,8 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   <div class="card"><h3>④ 메모 · 서명</h3><textarea class="inp ta" id="wsMemo" rows="2" placeholder="전자원서 메모 (선택)">${esc(WS.memo)}</textarea>
     <label style="margin-top:8px">원서요청내역 (선택)</label><select class="inp" id="wsRcat"><option value="">구분 선택</option>${WS_RCAT.map(c=>`<option ${WS.rcat===c?'selected':''}>${c}</option>`).join('')}</select><textarea class="inp ta" id="wsRtx" rows="2" placeholder="원서요청메모 (예: 입금 예정일, 수강 시작 달)" style="margin-top:6px">${esc(WS.rtx)}</textarea>
     <div style="font-size:14px;line-height:1.8;margin:8px 0 12px">유료 과목 ${won(paid)}원${free?` · 무료 ${won(free)}원`:''}${WS.damt>free?` · 직권할인 ${won(WS.damt)}원`:''}${WS.discs.length?` · 할인 ${WS.discs.map(d=>esc(d.name)).join(', ')}`:''}<br><span class="muted" style="font-size:12.5px">최종 금액은 회사 PC가 인트라넷에 채운 뒤 아래 '보낸 원서'에 뜹니다. 확인하고 [확정]해야 제출됩니다.</span></div>
-    ${WS.kind==='new'?`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px"><div style="font-weight:700;margin-bottom:2px">개인정보 수집·이용 동의</div><div class="muted" style="font-size:12.5px;margin-bottom:6px">수강생이 직접 읽고 체크합니다. 체크 안 한 항목은 '동의하지 않음'으로 들어갑니다. 아래 수강생 서명이 동의서에도 들어갑니다.</div>
-      ${WS_CONSENT.map(([t,req],i)=>`<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px"><input type="checkbox" data-wscs="${i}" ${WS.consent[i]?'checked':''}> <span>${i+1}. ${t} <b style="color:${req?'#e5484d':'var(--sub2)'};font-size:12px">${req?'필수':'선택'}</b></span></label>`).join('')}</div>`:''}
+    ${WS.kind==='new'?`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px"><div style="font-weight:700;margin-bottom:2px">개인정보 수집·이용 동의</div><div class="muted" style="font-size:12.5px;margin-bottom:6px">항목마다 동의 / 동의하지 않음을 고릅니다. 아래 수강생 서명이 동의서에도 들어갑니다.</div>
+      ${WS_CONSENT.map(([t,req],i)=>`<div style="padding:7px 0;border-top:1px solid var(--line)"><div style="font-size:14px;margin-bottom:5px">${i+1}. ${t} <b style="color:${req?'#e5484d':'var(--sub2)'};font-size:12px">${req?'필수':'선택'}</b></div><div style="display:flex;gap:8px"><button class="btn ${WS.consent[i]?'':'ghost'} sm" data-wscs="${i}:1" style="flex:1">동의</button><button class="btn ${WS.consent[i]?'ghost':''} sm" data-wscs="${i}:0" style="flex:1">동의하지 않음</button></div></div>`).join('')}</div>`:''}
     <div style="font-weight:600;margin-bottom:4px">수강생 서명</div><canvas id="wsSig" style="width:100%;border:1.5px dashed #b0b8c1;border-radius:10px;touch-action:none;background:#fff;display:block"></canvas><button class="btn ghost sm" id="wsSigX" style="margin-top:6px">지우기</button>
     <label style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:14px"><input type="checkbox" id="wsGOn" ${WS.gOn?'checked':''}> 법정대리인 서명도 넣기 (미성년자)</label>
     ${WS.gOn?`<canvas id="wsGSig" style="width:100%;border:1.5px dashed #b0b8c1;border-radius:10px;touch-action:none;background:#fff;display:block;margin-top:6px"></canvas><button class="btn ghost sm" id="wsGSigX" style="margin-top:6px">지우기</button>`:''}
@@ -4891,7 +4891,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   $('wsImp').onclick=wsImport;
   v.querySelectorAll('[data-wsn]').forEach(el=>el.oninput=el.onchange=()=>{WS.nw[el.dataset.wsn]=el.value.trim()});
   v.querySelectorAll('[data-wsg]').forEach(el=>el.onclick=()=>{WS.nw.gender=el.dataset.wsg;route()});
-  v.querySelectorAll('[data-wscs]').forEach(el=>el.onchange=()=>{WS.consent[+el.dataset.wscs]=el.checked});
+  v.querySelectorAll('[data-wscs]').forEach(el=>el.onclick=()=>{const [i,on]=el.dataset.wscs.split(':');WS.consent[+i]=on==='1';const y=window.scrollY;route();window.scrollTo(0,y)});
   $('wsKN').onclick=()=>{WS.kind='new';route()};$('wsKA').onclick=()=>{WS.kind='add';route()};
   $('wsMemo').oninput=e=>WS.memo=e.target.value;$('wsRcat').onchange=e=>WS.rcat=e.target.value;$('wsRtx').oninput=e=>WS.rtx=e.target.value;$('wsDamt').onchange=e=>{WS.damt=toNum(e.target.value);route()};$('wsCut').onchange=e=>WS.cut=e.target.checked;
   if($('wsRe'))$('wsRe').onclick=()=>{WS.lErr='';wsLists()};
@@ -4911,7 +4911,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   $('wsSend').onclick=async()=>{const er=t=>$('wsErr').textContent=t;
     if(!WS.db)return er('문의DB를 골라 주세요.');
     if(WS.kind==='new'){const n=WS.nw,y=+n.by,m=+n.bm,dd=+n.bd;if(!(y>=1940&&y<=new Date().getFullYear()&&m>=1&&m<=12&&dd>=1&&dd<=31))return er('생년월일을 정확히 넣어 주세요.');if(!n.gender)return er('성별을 골라 주세요.');
-      if(!WS.consent[0]||!WS.consent[1])return er('개인정보 동의 필수 항목(1·2번)에 수강생이 체크해야 합니다.');
+      if(!WS.consent[0]||!WS.consent[1])return er('개인정보 동의 필수 항목(1·2번)은 [동의]여야 합니다.');
       const age=new Date().getFullYear()-y-((new Date().getMonth()+1<m||(new Date().getMonth()+1===m&&new Date().getDate()<dd))?1:0);if(age<19)return er('만 19세 미만 신규원서는 동의서 화면이 달라서 아직 자동으로 못 넣습니다. 회사 PC에서 작성해 주세요.')}if(!WS.subs.length)return er('과목을 넣어 주세요.');
     if(WS.damt&&!free)return er('직권할인 금액은 무료 과목이 있어야 넣을 수 있습니다.');if(WS.damt&&WS.damt<free)return er(`직권할인 금액이 무료 과목 값(${won(free)}원)보다 적습니다.`);if(WS.damt>paid+free)return er('직권할인 금액이 과목 합계보다 큽니다.');
     if(WS.rtx.trim()&&!WS.rcat)return er('원서요청내역 구분을 골라 주세요.');if(WS.rcat&&!WS.rtx.trim())return er('원서요청내역 내용을 적어 주세요.');
