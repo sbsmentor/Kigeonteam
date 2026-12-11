@@ -1840,7 +1840,7 @@ async function expSync(force){if(EXP_ING||ROOT!=='team5'||!amAdmin()||KGR()||!(w
 setInterval(()=>expSync(),10*60000);setTimeout(()=>expSync(),40000);
 // ══ 오늘 전화 순서 (팀원이 거는 목록) ══ ① 3분+ 통화했는데 상담 안 잡힘 ② 방문·미등록 ③ 노쇼·취소 ④ 안 받은 번호(3번 미만)
 // 재학생(재학·신규·휴학) 번호·이름: 각자 수강생관리 저장본(snap/{팀원}/stu_me) → 전화 순서에서 뺌
-let STU=null;const FWD_PH=new Set([]);   // 착신전환(포워딩)으로 잡히는 번호
+let STU=null;const FWD_PH=new Set(['01089742835']);   /* 손병운 휴대폰(인트라넷 담당멘토 연락처 010-8974-2835) — 0357 착신전환 */   // 착신전환(포워딩)으로 잡히는 번호
 function stuLoad(){if(STU)return;STU={ph:new Set(),nm:new Set(),ing:1};const nz=v=>String(v||'').replace(/\D/g,'');
   Promise.all(Object.keys(S.members||{}).map(id=>R(`snap/${id}/stu_me`).get().then(sn=>{const v=sn.val();if(!v)return;let L=[];try{L=JSON.parse(v.data).list||[]}catch(_){}
     L.forEach(x=>{if(!['재학','신규','휴학'].includes(x.status))return;const p=nz(x.phone);if(p)STU.ph.add(p);if(x.name)STU.nm.add(String(x.name).replace(/\s+/g,''))})}).catch(()=>{}))).then(()=>{STU.ing=0;if(curPage==='home')route()})}
