@@ -6,7 +6,8 @@
   "permissions": [
     "storage",
     "declarativeNetRequest",
-    "scripting"
+    "scripting",
+    "contentSettings"
   ],
   "host_permissions": [
     "https://kegone.koreagroupware.com/*",

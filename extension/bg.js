@@ -147,6 +147,9 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
 
 // ══ 2.7 전자원서 자동 작성: 휴대폰에서 보낸 원서를 인트라넷 전자원서 창으로 채우고 제출·서명 ══
 importScripts('wsbot.js');
+// 원서 작성 창은 인트라넷이 팝업으로 엶 → 이 확장이 kegone 팝업만 허용으로 바꿔 둠 (다른 사이트는 그대로)
+const wsPopup = () => { try { chrome.contentSettings.popups.set({ primaryPattern: 'https://kegone.koreagroupware.com/*', setting: 'allow' }); } catch (e) {} };
+chrome.runtime.onInstalled.addListener(wsPopup); chrome.runtime.onStartup.addListener(wsPopup); wsPopup();
 let wsBusy = false;
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || m.t !== 'ws') return false;
