@@ -162,8 +162,9 @@ table.t tr.sum td{background:var(--sky);font-weight:800;font-size:13.5px;color:v
 /* 동의서 */
 body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 #vR{display:none}body.tab-r #vR{display:block}body.tab-r #vQ,body.tab-r #vC,body.tab-r #vA{display:none}
-.apaper .rinfo td.tall{height:52mm;vertical-align:top;font-weight:600;line-height:1.7;white-space:pre-wrap}
-.apaper .rsay{text-align:center;font-size:17px;font-weight:800;line-height:2.1;margin:12mm 0 8mm;color:var(--navy)}
+.apaper .rinfo td.num{text-align:right;font-variant-numeric:tabular-nums}.apaper .rinfo td.ref{text-align:right;font-size:17px;color:#c0392b;font-variant-numeric:tabular-nums}
+.apaper .rinfo td.tall{height:30mm;vertical-align:top;font-weight:600;line-height:1.7;white-space:pre-wrap}
+.apaper .rsay{text-align:center;font-size:17px;font-weight:800;line-height:2.1;margin:9mm 0 6mm;color:var(--navy)}
 .apaper .rsign{margin:10mm 0 0 auto;width:62%}
 .apaper .rsign td{border:1px solid #9fb3cc;padding:8px 12px;font-size:15px;height:12mm}
 .apaper .rsign td.k{width:32%;background:#eef3fa;color:var(--navy);font-weight:800;text-align:center;letter-spacing:2px}
@@ -299,6 +300,9 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
   <div class="grp"><h3>신청 내용</h3>
     <label>성명</label><input id="r_name">
     <label>과정명</label><input id="r_course">
+    <div class="row"><div><label>수강료 (원)</label><input id="r_fee" inputmode="numeric" placeholder="견적서 등록금"></div><div><label>공제금 (원)</label><input id="r_ded" inputmode="numeric" placeholder="0"></div></div>
+    <label>공제내역</label><input id="r_dnote" placeholder="예: 수강 2개월분 공제">
+    <label>환불금 (원) <span style="font-weight:400;color:var(--sub)">수강료 − 공제금 자동 계산</span></label><input id="r_ref" readonly style="background:#f3f6fa;font-weight:700">
     <label>수강포기 사유</label><textarea id="r_why" style="width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;resize:vertical"></textarea>
     <button class="addb" id="r_auto">↻ 견적서 내용으로 다시 채우기</button>
   </div>
@@ -514,8 +518,11 @@ function drawAgree(){
 }
 /* ================= ⑤ 환불신청서 (수강포기 증명서) — 원본 서식 문구 그대로, 디자인은 동의서와 같게 ================= */
 let R_TOUCH=false;
-function refundAuto(force){ if(force||!R_TOUCH){ $('r_name').value=$('name').value; $('r_course').value=$('course').value; if(force||!$('r_sname').value) $('r_sname').value=$('name').value; } drawRefund(); }
+const rNum=id=>Number(String($(id).value).replace(/[^\d]/g,''))||0, rFmt=id=>{const e=$(id),n=rNum(id);e.value=e.value.trim()===''?'':n.toLocaleString('ko-KR')};
+function refundCalc(){ const has=$('r_fee').value.trim()!==''; $('r_ref').value=has?Math.max(0,rNum('r_fee')-rNum('r_ded')).toLocaleString('ko-KR'):''; }
+function refundAuto(force){ if(force||!R_TOUCH){ $('r_name').value=$('name').value; $('r_course').value=$('course').value; try{const fin=calc(snapshot('')).fin; $('r_fee').value=fin?fin.toLocaleString('ko-KR'):'';}catch(e){} if(force||!$('r_sname').value) $('r_sname').value=$('name').value; } drawRefund(); }
 function drawRefund(){
+  refundCalc();
   if(!document.querySelector('#apaper .lg')) drawAgree();
   const lg=(document.querySelector('#apaper .lg')||{}).src||'';
   const v=id=>esc($(id).value), d=$('r_date').value.split('-'), blank=$('r_dateBlank').checked||!$('r_date').value;
@@ -525,6 +532,10 @@ function drawRefund(){
   <table class="info rinfo">
     <tr><td>성 명</td><td>${v('r_name')}</td></tr>
     <tr><td>과 정 명</td><td>${v('r_course')}</td></tr>
+    <tr><td>수 강 료</td><td class="num">${v('r_fee')?v('r_fee')+' 원':''}</td></tr>
+    <tr><td>공 제 금</td><td class="num">${v('r_fee')||v('r_ded')?(v('r_ded')||'0')+' 원':''}</td></tr>
+    <tr><td>공제내역</td><td>${v('r_dnote')}</td></tr>
+    <tr><td>환 불 금</td><td class="ref">${v('r_ref')?v('r_ref')+' 원':''}</td></tr>
     <tr><td style="letter-spacing:0">수강포기 사유</td><td class="tall">${v('r_why')}</td></tr>
   </table>
   <div class="rsay">위 사람은 본 SBS아카데미학원에서<br>상기의 과정을 수강포기함을 확인합니다.</div>
@@ -535,7 +546,7 @@ function drawRefund(){
   </table>
   <div class="rissue">발행인 : SBS아카데미학원 강남지점<span>(인)</span></div>`;
 }
-['r_name','r_course','r_why','r_sname','r_tel','r_date','r_dateBlank'].forEach(id=>$(id).addEventListener('input',()=>{R_TOUCH=true;drawRefund()}));
+['r_name','r_course','r_why','r_sname','r_tel','r_date','r_dateBlank','r_fee','r_ded','r_dnote'].forEach(id=>$(id).addEventListener('input',()=>{R_TOUCH=true;if(id==='r_fee'||id==='r_ded')rFmt(id);drawRefund()}));
 $('r_dateBlank').addEventListener('change',drawRefund);$('r_auto').onclick=()=>{R_TOUCH=false;refundAuto(true)};
 ['a_course','a_paid','a_free','a_promo','a_name','a_tel','a_birth','a_mentor','a_date','a_dateBlank'].forEach(id=>$(id).addEventListener('input',drawAgree));
 $('a_dateBlank').addEventListener('change',drawAgree);
