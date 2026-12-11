@@ -2784,7 +2784,7 @@ async function asStu(s,fI,tI,qs){ const AS=[];
             // 수강권 이름과 반 이름이 다른 경우가 많음 (예: 수강권 '게그(배경)5' ↔ 반 '게그(배/애)', '웹소설(2H)2' ↔ '웹소설2H') → 앞쪽 한글 이름(게그·웹소설·언리얼 …)이 같으면 후보
             try{ const stem=n=>(dec(n||'').replace(/\s+/g,'').match(/^[가-힣]+/)||[''])[0], st0=stem(row.subj), pw=prev.weekend_yn||'N';
               if(st0){ let R=[]; for(const mo of MON.slice(fI,tI+1)) for(const w of [pw,pw==='Y'?'N':'Y']) R.push(...(await asSched(mo,w)).filter(c=>stem(c.subject_short_name)===st0).map(c=>({...c,_wk:w})));
-                const par=x=>(x.match(/\(([^)]*)\)/)||['',''])[1], near=c=>{ const n=dec(c.subject_short_name||'').replace(/\s+/g,''), q=dec(row.subj).replace(/\s+/g,''), pq=par(q).charAt(0); return n===q||n===asBase(q)?0:(pq&&!/[0-9A-Za-z]/.test(pq)&&par(n).includes(pq))?1:(q.startsWith(n)||n.startsWith(asBase(q)))?2:3; };   // 괄호 안 첫 글자가 같으면 우선 (배경→배/애, 이펙·캐릭→캐/이)
+                const par=x=>(x.match(/\(([^)]*)\)/)||['',''])[1], near=c=>{ const n=dec(c.subject_short_name||'').replace(/\s+/g,''), q=dec(row.subj).replace(/\s+/g,''), pq=par(q).charAt(0); const q2=q.replace(/[()]/g,''); return n===q||n===asBase(q)||n===q2||n===asBase(q2)?0:(pq&&!/[0-9A-Za-z]/.test(pq)&&par(n).includes(pq))?1:(q.startsWith(n)||n.startsWith(asBase(q)))?2:3; };   // 괄호 안 첫 글자가 같으면 우선 (배경→배/애, 이펙·캐릭→캐/이)
                 R=R.filter((c,i,A)=>c.start_date>pe&&A.findIndex(y=>y.class_time_no===c.class_time_no)===i)
                    .sort((x,y)=>(x._wk===pw?0:1)-(y._wk===pw?0:1)||near(x)-near(y)||x.start_date.localeCompare(y.start_date)||String(x.start_time||'').localeCompare(String(y.start_time||'')));
                 row.cands=R; } }catch(er){ if(STOP) throw er; }
