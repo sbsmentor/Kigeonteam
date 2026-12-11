@@ -270,6 +270,12 @@ async function wsBot(job) {
             }
           }
         }
+        // 작성된 전자원서 그림을 줄여서 함께 보냄 (휴대폰 [원서 보기]용)
+        try { const r3 = find(); const pb = r3 && [...r3.querySelectorAll('button')].find(x => x.innerText.trim() === '[전자원서미리보기]');
+          if (pb) { pb.click();
+            const im = await waitP(() => { const i = [...document.querySelectorAll('.ant-modal-wrap img')].find(x => vis0(x) && x.naturalWidth > 500); return i || null; }, 12000);
+            if (im) { const cw = 1000, c = document.createElement('canvas'); c.width = cw; c.height = Math.round(im.naturalHeight * cw / im.naturalWidth); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); res.img = c.toDataURL('image/jpeg', 0.6); log.push('원서 그림 ' + Math.round(res.img.length / 1024) + 'KB'); }
+            const mw = [...document.querySelectorAll('.ant-modal-wrap')].find(e => vis0(e) && e.querySelector('img')); const xb = mw && mw.querySelector('.ant-modal-close'); if (xb) xb.click(); await sl(400); } } catch (_) {}
       } catch (e) { res.sign = 'done-unchecked'; res.tc = '확인 중 오류: ' + String(e.message || e); }
     }
     res.alerts = alerts;
