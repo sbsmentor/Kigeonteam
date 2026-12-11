@@ -65,6 +65,7 @@ async function wsBot(job) {
     d().querySelectorAll('button').forEach(b => { if (b.innerText.includes('등록정보 가져오기') && vis(b)) b.click(); });
     const nm = await until(() => [...d().querySelectorAll('input')].find(i => i.placeholder === '성명 입력' && vis(i)));
     if (!nm) return fail('문의DB 검색창이 열리지 않았습니다');
+    if (job.mt && job.mt.n) { const mi = d().getElementById('mentor'); if (mi && mi.value !== job.mt.n) { setv(mi, job.mt.n); await sl(200); } }   // 팀원 담당 DB: 상담자(멘토) 칸을 그 팀원으로
     setv(nm, job.db.n); await sl(300); B('조회').click();
     const pick = await until(() => rows().find(r => { const cs = cells(r), c = cs.join(' '); return cs.includes(job.db.n) && c.includes(job.db.ph4) && c.includes(job.db.dt); }), 15000);
     if (!pick) return fail(`문의DB를 찾지 못했습니다 (${job.db.n} · ${job.db.ph4} · ${job.db.dt})`);
@@ -100,6 +101,23 @@ async function wsBot(job) {
       log.push('수강생 정보');
     }
     const form = path();
+    // 담당멘토: 팀원 원서면 [선택] → 사원 검색에서 그 팀원을 골라 담당멘토 칸을 바꿈
+    if (job.mt && job.mt.n) {
+      const mi = d().getElementById('mentor'); if (!mi) return fail('담당멘토 칸을 찾지 못했습니다');
+      if (mi.value !== job.mt.n) {
+        let p = mi; for (let i = 0; i < 4 && p; i++) p = p.parentElement;
+        const sb = p && [...p.querySelectorAll('button')].find(b => b.innerText.trim() === '선택'); if (!sb) return fail('담당멘토 [선택] 버튼을 찾지 못했습니다');
+        sb.click(); if (!(await back('/tablet/E050405'))) return fail('멘토 선택 화면이 열리지 않았습니다');
+        const ss = await until(() => d().getElementById('searchString')); if (!ss) return fail('멘토 검색창을 찾지 못했습니다');
+        setv(ss, job.mt.n); await sl(300); B('조회').click();
+        const mr = await until(() => { const L = [...d().querySelectorAll('tbody tr')].filter(r => vis(r) && r.querySelectorAll('td').length > 2 && [...r.querySelectorAll('td')].some(c => c.innerText.trim() === job.mt.n)); const hit = job.mt.no ? L.filter(r => [...r.querySelectorAll('td')].some(c => c.innerText.trim() === String(job.mt.no))) : L; return hit.length === 1 ? hit[0] : null; }, 12000);
+        if (!mr) return fail('멘토 ' + job.mt.n + '을(를) 사원 목록에서 하나로 찾지 못했습니다');
+        mr.click(); const ri = mr.querySelector('input'); if (ri && !ri.checked) ri.click(); await sl(400); B('선택').click();
+        if (!(await back(form))) return fail('멘토 선택 뒤 원서 화면으로 돌아오지 못했습니다');
+        const m2 = d().getElementById('mentor'); if (!m2 || m2.value !== job.mt.n) return fail('담당멘토가 ' + job.mt.n + '(으)로 바뀌지 않았습니다 (' + (m2 ? m2.value : '') + ')');
+        log.push('담당멘토 ' + job.mt.n);
+      }
+    }
     // ② 과목수강료에 과목 담기
     const eb = sec('과목수강료'); if (!eb) return fail('과목수강료 [추가] 버튼을 찾지 못했습니다');
     eb.click(); await until(() => path() !== form);
@@ -191,8 +209,9 @@ async function wsBot(job) {
     const sum = { st: 'check', total: num((t.match(/총 견적금액\n([^\n]+)/) || [])[1]), subTotal: num((t.match(/과목 총 수강료: ([\d,]+)/) || [])[1]),
       disc: (t.match(/총 할인금액\/할인율: ([^\n]+)/) || [])[1] || '',
       subs: job.subs.map(s => { const r = subRow(s.name), c = r ? r.querySelectorAll('input[type=checkbox]') : []; return { name: s.name, disc: !!(c[0] && c[0].checked), free: !!(c[1] && c[1].checked) }; }),
-      discs: [], req: job.req && job.req.text ? job.req.cat : '', kind: job.kind,
+      discs: [], req: job.req && job.req.text ? job.req.cat : '', kind: job.kind, mentor: (d().getElementById('mentor') || {}).value || '',
       stu: job.kind === 'new' ? { name: (d().getElementById('name') || {}).value || '', birth: birthIn().map(selTxt).join(' '), gender: ([...d().querySelectorAll('input[type=radio]')].find(r => (r.value === '1' || r.value === '2') && r.checked) || {}).value === '2' ? '여' : '남', course: selTxt(d().getElementById('studentCourseNo')) } : null };
+    if (job.mt && job.mt.n && sum.mentor !== job.mt.n) return fail('담당멘토가 ' + job.mt.n + '이(가) 아닙니다 (' + sum.mentor + ')');
     if (job.kind === 'new' && job.nw && job.nw.by && sum.stu.birth !== `${job.nw.by}년 ${job.nw.bm}월 ${job.nw.bd}일`) return fail('생년월일이 원서에 맞게 들어가지 않았습니다 (' + sum.stu.birth + ')');
     { const hdr = secEl('과목 할인 내역'); let tb = hdr; for (let k = 0; k < 8 && tb && !tb.querySelector('tbody'); k++) tb = tb.parentElement;
       (tb ? [...tb.querySelectorAll('tbody tr')] : []).forEach(r => { const c = cells(r); if (!/^\d+$/.test(c[0] || '')) return; const ti = [...r.querySelectorAll('input[type=text]')]; const nm2 = (ti[0] && ti[0].value) || (c[1] || '').replace(/할인율\s*할인금액/, '').trim();
