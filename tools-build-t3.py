@@ -34,9 +34,20 @@ s = s.replace("ROOT==='team5'?cqCard", "(ROOT==='team5'||ROOT==='t3')?cqCard")
 s = s.replace("ROOT!=='team5'", "(ROOT!=='team5'&&ROOT!=='t3')")
 s = s.replace("${!am&&ROOT==='team5'?recCard", "${!am&&(ROOT==='team5'||ROOT==='t3')?recCard")
 s = s.replace("if(ROOT==='team5'&&$('repSend')", "if((ROOT==='team5'||ROOT==='t3')&&$('repSend')")
-# 메뉴: 원서 작성(이기건 전용)·신입교육(5팀 이야기) 빼기
-s = sub(s, "  {id:'wonseo',icon:'won',title:'매출 · 원서 작성',sub:true},\n", '')
-s = sub(s, "  {id:'edu',icon:'book',title:'신입교육'},\n", '')
+# 원서 작성·신입교육: 안소현 팀장 기준
+s = sub(s, "const wsMine=()=>(S.members[me]||{}).name==='이기건';", "const wsMine=()=>(S.members[me]||{}).name==='안소현';")
+s = sub(s, "원서 작성은 이기건 팀장 전용입니다.", "원서 작성은 안소현 팀장 전용입니다.")
+s = sub(s, "const EXT_LATEST=(S.members[me]||{}).name==='이기건'?", "const EXT_LATEST=(S.members[me]||{}).name==='안소현'?")
+s = sub(s, "const eduNoteOn=()=>(S.members[me]||{}).name==='이기건';", "const eduNoteOn=()=>(S.members[me]||{}).name==='안소현';")
+s = sub(s, "느낀점은 이기건 팀장님만 볼 수 있습니다.", "느낀점은 안소현 팀장님만 볼 수 있습니다.")
+s = sub(s, "team5notes", "t3notes", count=0)
+# 신입교육 '마음가짐'에서 5팀(이기건 팀장) 이야기 부분은 빼기
+s, n = re.subn(r"\n## 🏃 5팀은 함께 달려 나가는 팀입니다.*?그게 5팀입니다\.`\},", "`},", s, count=1, flags=re.S)
+if n != 1: raise SystemExit('팀 이야기 못 뺌')
+# 저장소 공용 파일(교육자료·가이드 그림)은 한 단계 위
+s = s.replace("](edufiles/", "](../edufiles/")
+s = sub(s, "async function eduDec(path,kid){", "async function eduDec(path,kid){path=String(path).replace(/^edufiles\\//,'../edufiles/');")
+s = sub(s, "const GUIDE_IMG='guide/';", "const GUIDE_IMG='../guide/';")
 # 사람·번호
 s = sub(s, "const REC_USER={'이기건':'0358','김기은':'6646','김동혁':'7888'};", "const REC_USER={'안소현':'7875','이연재':'7869'};")
 s, n = re.subn(r"const FWD_PH=new Set\(\[[^\]]*\]\);", "const FWD_PH=new Set(['01022179309','01064198498']);   /* 착신전환: 안소현 010-2217-9309 · 이연재 010-6419-8498 (인트라넷 담당멘토 연락처) */", s, count=1)
