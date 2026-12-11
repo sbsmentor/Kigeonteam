@@ -3667,7 +3667,7 @@ const EDU_DEF={
 - **교육자료를 직접 만듭니다** — 이 신입교육 자료와 과목별 교육자료 모두 5팀이 만들었습니다
 - **매일 같은 루틴으로 쌓습니다** — 9시 30분 출근, 9시 40분까지 아침 업무, 출근보고 · 바이럴보고 · 블로그
 - **새로운 것을 먼저 해 봅니다** — AI로 만든 영상을 인스타에 올려 조회수 **9.4만 이상**, 개인DB를 만들었습니다
-- **도구도 직접 만듭니다** — 5팀 영업관리 사이트에서 출근보고 · 캘린더 · 교육까지 한곳에서 합니다
+- **도구도 직접 만듭니다** — 손병운 영업관리 사이트에서 출근보고 · 캘린더 · 교육까지 한곳에서 합니다
 > 어제보다 한 걸음 더, 혼자가 아니라 함께 — 그게 5팀입니다.`},
  biz:{body:`## 출근·근무
 - 출근은 9시 30분까지 (월요일 포함)
@@ -4264,7 +4264,7 @@ const GUIDE_IMG='../guide/';
 function eduGuideHtml(){const im=(f,cap)=>`<figure class="gd-im"><img src="${GUIDE_IMG}${f}.jpg" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`;
   const sec=(id,t,body,imgs)=>`<section class="card gd-s" id="gd-${id}"><h2>${t}</h2><div class="gd-b"><div class="gd-t">${body}</div>${imgs?`<div class="gd-ims">${imgs}</div>`:''}</div></section>`;
   const toc=[['start','시작하기'],['home','홈'],['cal','영업 캘린더'],['sales','매출 리스트'],['rep','업무보고'],['mt','멘토 메뉴'],['db','DB·관리'],['mob','휴대폰에서 인트라넷'],['noti','알림'],['faq','자주 막히는 곳']];
-  return `<div class="gd"><div class="card gd-top"><h1>5팀 영업관리 사이트 사용법</h1><p class="muted">화면 사진은 예시용 가짜 데이터입니다. 궁금한 건 팀장에게 물어보세요.</p><div class="gd-toc">${toc.map(([k,t],i)=>`<a href="#" data-gd="${k}">${i+1}. ${t}</a>`).join('')}</div></div>
+  return `<div class="gd"><div class="card gd-top"><h1>손병운 영업관리 사이트 사용법</h1><p class="muted">화면 사진은 예시용 가짜 데이터입니다. 궁금한 건 팀장에게 물어보세요.</p><div class="gd-toc">${toc.map(([k,t],i)=>`<a href="#" data-gd="${k}">${i+1}. ${t}</a>`).join('')}</div></div>
   ${sec('start','1. 시작하기',`<ol><li>주소 <b>sbsmentor.github.io/Kigeonteam</b> 에서 <b>이름</b>과 <b>비밀번호</b>로 로그인합니다. 처음 비밀번호는 1234이고, 오른쪽 위 설정에서 바꿉니다.</li>
     <li>휴대폰은 홈 화면에 추가해 앱처럼 씁니다.<ul><li>안드로이드(크롬): ⋮ → <b>홈 화면에 추가</b></li><li>아이폰(사파리): 공유 버튼 → <b>홈 화면에 추가</b> (아이폰은 이렇게 추가해야 알림이 옵니다)</li></ul></li>
     <li>캘린더 위 <b>[알림 켜기]</b>를 눌러 허용합니다.</li>
