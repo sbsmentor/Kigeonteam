@@ -1686,7 +1686,7 @@ function mvpOf(t){const W=weekStats(t),rows=W.mem.map(([id,m])=>({id,nm:m.name,.
   return {W,m:top('m'),c:top('c')}}
 function mvpReady(W){for(const pid in S.periods){const p=S.periods[pid];if(p&&p.start<=W.sun&&W.mon<=p.end&&S.cal[pid]==null)return false}let d=W.mon;for(let i=0;i<7;i++,d=addD(d,1))if(!(S.daily||{})[d])return false;return true}
 // ══ 오늘 통화: 녹취 사이트(통화이력, 내선) → 팀장 회사 PC(확장 2.5)에서 10분마다 읽어 저장 · 개인휴대폰은 각자 직접 입력 ══
-const REC_USER={'이기건':'0358','김기은':'6646','김동혁':'7888'};   // 녹취 사이트 내선번호로 조회
+const REC_USER={'손병운':'0357'};   // 녹취 사이트 내선번호로 조회 (손병운 사이트는 손병운 것만)
 let RECP={},RECSEQ=0,REC_LAST=0,REC_ERR='',REC_ING=false;
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};if(d.t!=='kgwx-rec-res')return;const p=RECP[d.id];if(p){delete RECP[d.id];p(d)}});
 const recExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.5')};
@@ -1840,7 +1840,7 @@ async function expSync(force){if(EXP_ING||ROOT!=='team5'||!amAdmin()||KGR()||!(w
 setInterval(()=>expSync(),10*60000);setTimeout(()=>expSync(),40000);
 // ══ 오늘 전화 순서 (팀원이 거는 목록) ══ ① 3분+ 통화했는데 상담 안 잡힘 ② 방문·미등록 ③ 노쇼·취소 ④ 안 받은 번호(3번 미만)
 // 재학생(재학·신규·휴학) 번호·이름: 각자 수강생관리 저장본(snap/{팀원}/stu_me) → 전화 순서에서 뺌
-let STU=null;const FWD_PH=new Set(['01039697445']);   // 착신전환(포워딩)으로 잡히는 번호
+let STU=null;const FWD_PH=new Set([]);   // 착신전환(포워딩)으로 잡히는 번호
 function stuLoad(){if(STU)return;STU={ph:new Set(),nm:new Set(),ing:1};const nz=v=>String(v||'').replace(/\D/g,'');
   Promise.all(Object.keys(S.members||{}).map(id=>R(`snap/${id}/stu_me`).get().then(sn=>{const v=sn.val();if(!v)return;let L=[];try{L=JSON.parse(v.data).list||[]}catch(_){}
     L.forEach(x=>{if(!['재학','신규','휴학'].includes(x.status))return;const p=nz(x.phone);if(p)STU.ph.add(p);if(x.name)STU.nm.add(String(x.name).replace(/\s+/g,''))})}).catch(()=>{}))).then(()=>{STU.ing=0;if(curPage==='home')route()})}
