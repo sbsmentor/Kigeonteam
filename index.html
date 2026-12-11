@@ -204,6 +204,8 @@ html.dark .ibs.ok{background:#12301f}html.dark .ibs.no{background:#3a1717}.ibst 
   .tbl-wrap:has(table.stk){overflow:visible}.fc-t:has(table.stk){overflow:visible}
   .avt td,.avt th{padding:7px 4px!important;font-size:12px!important}.avsub{font-size:10.5px}
 }
+html.dark .dkf{background:var(--dkbg)!important;border-color:rgba(255,255,255,.08)!important}html.dark .dkt{color:var(--dkc)!important}
+html.dark .fc-k>div{background:#1f2633}html.dark .ibs.ok{color:#4ade80}html.dark .ibs.no{color:#f87171}html.dark .ibst b.g{color:#4ade80}html.dark .ibst b.r{color:#f87171}
 .brtr-r .mm{grid-column:2/5;color:var(--sub2);font-size:12px;line-height:1.5}
 html.dark #loginBar{background:#3a211e;color:#f6b8ae;border-bottom-color:#5a2a24}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
@@ -976,7 +978,17 @@ function mobStack(){if(window.innerWidth>820)return;const V=document.getElementB
     const H=[];head.querySelectorAll('th').forEach(th=>{const n=+th.colSpan||1,tx=String((th.childNodes[0]&&th.childNodes[0].textContent)||th.textContent||'').trim();for(let i=0;i<n;i++)H.push(tx)});
     t.querySelectorAll('tr').forEach(tr=>{if(tr===hide||tr.parentElement.tagName==='THEAD')return;let i=0;tr.querySelectorAll('td,th').forEach(td=>{td.dataset.sl=H[i]||'';i+=+td.colSpan||1})});
     t.dataset.stk='1';t.classList.add('stk');if(hide)hide.classList.add('stk-h')})}
-{let mq=0;const mo=new MutationObserver(()=>{if(mq)return;mq=requestAnimationFrame(()=>{mq=0;try{mobStack()}catch(e){}})});const go=()=>{const V=document.getElementById('view');if(V)mo.observe(V,{childList:true,subtree:true});else setTimeout(go,500)};go();addEventListener('resize',()=>{try{mobStack()}catch(e){}})}
+// 다크모드: 밝은 배경(파스텔 태그·흰 상자)이 남은 곳은 어둡게, 배경과 구분 안 되는 글자는 밝게 (라이트모드에는 영향 없음)
+function darkFix(){if(!document.documentElement.classList.contains('dark'))return;const V=document.getElementById('view');if(!V)return;
+  const rgb=c=>{const m=String(c).match(/[\d.]+/g);if(!m)return null;const a=m.length>3?+m[3]:1;return {l:(0.299*m[0]+0.587*m[1]+0.114*m[2])/255,a}};
+  const bgOf=e=>{for(let x=e;x;x=x.parentElement){const k=rgb(getComputedStyle(x).backgroundColor);if(k&&k.a>=0.5)return k.l}return 0.1};
+  V.querySelectorAll('*:not([data-dk])').forEach(e=>{e.dataset.dk='1';if(!e.offsetWidth)return;const cs=getComputedStyle(e);if(cs.backgroundImage!=='none')return;
+    const b=rgb(cs.backgroundColor);if(b&&b.a>=0.5&&b.l>0.8&&!/^(INPUT|TEXTAREA|SELECT|IMG|CANVAS|VIDEO|IFRAME)$/.test(e.tagName)){e.style.setProperty('--dkbg',`color-mix(in srgb, ${cs.backgroundColor} 14%, #1f2633)`);e.classList.add('dkf');
+      const t=rgb(cs.color);if(t&&t.l<0.55)e.style.setProperty('--dkc',`color-mix(in srgb, ${cs.color} 60%, #fff)`),e.classList.add('dkt');return}
+    if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;const t=rgb(cs.color);if(!t)return;const bl=bgOf(e);
+    if(Math.abs(t.l-bl)<0.3&&bl<0.5){e.style.setProperty('--dkc',`color-mix(in srgb, ${cs.color} 55%, #fff)`);e.classList.add('dkt')}})}
+{let mq=0;const mo=new MutationObserver(()=>{if(mq)return;mq=requestAnimationFrame(()=>{mq=0;try{mobStack()}catch(e){}try{darkFix()}catch(e){}})});
+  new MutationObserver(()=>{try{document.querySelectorAll('#view [data-dk]').forEach(e=>delete e.dataset.dk);darkFix()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});const go=()=>{const V=document.getElementById('view');if(V)mo.observe(V,{childList:true,subtree:true});else setTimeout(go,500)};go();addEventListener('resize',()=>{try{mobStack()}catch(e){}})}
 function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
 // ── 로그인 ──
