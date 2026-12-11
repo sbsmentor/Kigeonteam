@@ -28,7 +28,7 @@ js = lambda v: json.dumps(v, ensure_ascii=False).replace('"', "'")
 # ── index.html ──
 s = open(f'{R}/index.html', encoding='utf-8').read()
 s = sub(s, 'content="https://sbsmentor.github.io/Kigeonteam/">', f'content="https://sbsmentor.github.io/Kigeonteam/{SL}/">')
-s = sub(s, 'content="https://sbsmentor.github.io/Kigeonteam/og.jpg?v=1"', f'content="https://sbsmentor.github.io/Kigeonteam/{SL}/og.jpg?v=1"')
+s = sub(s, 'content="https://sbsmentor.github.io/Kigeonteam/og.jpg?v=3"', f'content="https://sbsmentor.github.io/Kigeonteam/{SL}/og.jpg?v=3"')
 s = sub(s, 'placeholder="이름 (예: 이기건)"', f'placeholder="이름 (예: {LEAD})"')
 s = sub(s, "const ROOT='team5';", f"const ROOT='{SL}';")
 # 같은 주소(sbsmentor.github.io)에서 5팀 로그인과 섞이지 않게 파이어베이스 앱을 따로

@@ -14,13 +14,13 @@ html.dark th{background:#22262d!important;color:#aeb6bf!important}html.dark .hm-
 <meta property="og:url" content="https://sbsmentor.github.io/Kigeonteam/">
 <meta property="og:title" content="5팀 영업관리 | SBS아카데미게임학원 강남점">
 <meta property="og:description" content=" ">
-<meta property="og:image" content="https://sbsmentor.github.io/Kigeonteam/og.jpg?v=1">
+<meta property="og:image" content="https://sbsmentor.github.io/Kigeonteam/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191f28">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="5팀 영업관리">
@@ -5716,7 +5716,7 @@ window.addEventListener('load',()=>setTimeout(clearNotis,1500));document.addEven
 let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instShow()});
 function instShow(){try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;if(!KG_MOB())return;if(+(localStorage.getItem('kg_instNo')||0)>Date.now())return;if($('instBar'))return;
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);if(!instEvt&&!ios)return;
-  const b=document.createElement('div');b.id='instBar';b.innerHTML=`<img src="icon-192.png" alt=""><div><b>5팀 영업관리 앱 설치</b><small>${ios?'사파리 아래 공유 버튼 → 홈 화면에 추가':'홈 화면에 앱으로 추가합니다'}</small></div>${ios?'':'<button id="instGo">설치</button>'}<button id="instX" aria-label="닫기">✕</button>`;document.body.appendChild(b);
+  const b=document.createElement('div');b.id='instBar';b.innerHTML=`<img src="icon-192.png?v=2" alt=""><div><b>5팀 영업관리 앱 설치</b><small>${ios?'사파리 아래 공유 버튼 → 홈 화면에 추가':'홈 화면에 앱으로 추가합니다'}</small></div>${ios?'':'<button id="instGo">설치</button>'}<button id="instX" aria-label="닫기">✕</button>`;document.body.appendChild(b);
   if($('instGo'))$('instGo').onclick=async()=>{try{instEvt.prompt();await instEvt.userChoice}catch(e){}b.remove()};
   $('instX').onclick=()=>{try{localStorage.setItem('kg_instNo',String(Date.now()+7*864e5))}catch(e){}b.remove()}}catch(e){}}
 setTimeout(instShow,4000);
