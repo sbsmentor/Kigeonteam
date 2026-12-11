@@ -826,6 +826,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
     <div class="acts">
       <button class="b" id="btnImg" disabled>이미지로 복사</button>
       <button class="b sec" id="btnTxt" disabled>문자용 텍스트 복사</button>
+      <button class="b" id="btnKt" disabled style="background:#FEE500;color:#3a1d1d">카톡으로 보내기</button>
       <button class="b ok" id="btnDone" disabled>완료 (개강일지 저장)</button>
       <span class="msg" id="msg"></span>
     </div>
@@ -2020,7 +2021,7 @@ function buildText(){
 }
 const msg=(c,t)=>{$('msg').className='msg '+c;$('msg').textContent=t;};
 function setBtns(on){
-  $('btnImg').disabled=$('btnTxt').disabled=!on;
+  $('btnImg').disabled=$('btnTxt').disabled=$('btnKt').disabled=!on;
   const d=$('btnDone');
   if(on&&CUR&&CUR.note==='done'){d.disabled=true;d.textContent='개강안내 완료';d.className='b okd';}
   else{d.disabled=!on;d.textContent='완료 (개강일지 저장)';d.className='b ok';}
@@ -2066,6 +2067,18 @@ $('btnImg').onclick=async()=>{
   catch(e){try{const bl=await bp; showModal('자동 복사가 막혀 있습니다. 이미지에서 마우스 오른쪽 버튼 → <b>이미지 복사</b>',URL.createObjectURL(bl),null);}catch(e2){msg('warn','이미지 생성에 실패했습니다.');}}
   finally{b.disabled=false; b.textContent='이미지로 복사';}
 };
+
+// 카톡으로 보내기: 휴대폰 공유창(카톡 선택 → 학생 방 선택)으로 개강안내 이미지 + 문구. 문구는 클립보드에도 넣어 둠 (카톡이 이미지만 받을 때 붙여넣기)
+let KT_PRE=null;   // 이미지 만드는 사이 휴대폰이 공유를 막으면, 만든 이미지를 들고 있다가 한 번 더 누르면 바로 공유
+$('btnKt').onclick=async()=>{ const b=$('btnKt'); const pre=KT_PRE&&KT_PRE.who===CUR.name?KT_PRE:null; KT_PRE=null; b.disabled=true; b.textContent='준비하는 중…';
+  let t='',f=null;
+  try{ t=pre?pre.t:`${CUR.name} 학생 개강안내\n`+buildText(); if(!pre) try{ await navigator.clipboard.writeText(t); }catch(_){}
+    f=pre?pre.f:new File([await makeBlob()],`${CUR.name} 개강안내.png`,{type:'image/png'});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],text:t,title:`${CUR.name} 개강안내`}); msg('ok',`${CUR.name} 학생 개강안내를 공유했습니다. 문구가 안 붙었으면 카톡방에 붙여넣으세요 (복사돼 있음).`); mark(); }
+    else if(navigator.share){ await navigator.share({text:t,title:`${CUR.name} 개강안내`}); msg('ok','문구를 공유했습니다. 이미지는 [이미지로 복사]로 붙여넣으세요.'); mark(); }
+    else msg('warn','이 기기는 공유창을 지원하지 않습니다. 휴대폰에서 눌러 주세요. (문구는 복사해 두었습니다)'); }
+  catch(e){ if(e&&e.name==='NotAllowedError'&&f){ KT_PRE={who:CUR.name,t,f}; b.disabled=false; b.textContent='한 번 더 눌러 카톡 보내기'; msg('ok','이미지를 만들었습니다. [한 번 더 눌러 카톡 보내기]를 눌러 주세요.'); return; } if(e&&e.name!=='AbortError') msg('warn','공유하지 못했습니다: '+e.message); }
+  b.disabled=false; b.textContent='카톡으로 보내기'; };
 
 /* ---------- 시간표 ---------- */
 const TTCAT=[[/웹소설|문예/,'웹소설','#8b5cf6'],[/원화|아트웍|드로잉|2D애니|시네마틱/,'원화·아트웍','#f97362'],[/웹툰|이모티콘/,'웹툰','#e5488a'],[/게그|그래픽|버추얼|UI/,'그래픽','#ff9f1c'],[/유니티|언리얼|게프|프로그래밍|AI1인|스튜디오/,'프로그래밍','#3b82f6'],[/기획|PO|PD/,'기획','#16a974'],[/QA/,'QA','#0ea5b7']];
