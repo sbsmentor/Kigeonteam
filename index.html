@@ -1920,13 +1920,13 @@ let MVP_T=0;function mvpPush(t){if(dowOf(t)!==1||new Date().getHours()<9||MVP_T)
 // 영업월 마감 카운트다운: 목표(순매출)까지 남은 금액 · 하루에 필요한 금액 · 남은 추가·회수·상담 일정을 반영한 마감 예상
 function cdCard(t,pid,p){if(!pid||!p||!p.start||!p.end||t>p.end)return '';const D=x=>new Date(x+'T00:00:00'),all=Math.round((D(p.end)-D(p.start))/864e5)+1,el=Math.round((D(t)-D(p.start))/864e5)+1,left=all-el+1;
   const rows=periodRows(pid),mine=rows.find(r=>r.id===me),adm=amAdmin(),F=fcSum(pid,p);
-  const one=(lab,net,tg,fe)=>{const rem=Math.max(0,tg-net),per=left?Math.ceil(rem/left/10000)*10000:0,proj=fe?Math.round(net+fe.ev):null,sh=tg&&proj!=null?tg-proj:0;
+  const one=(lab,net,tg,fe)=>{const rem=Math.max(0,tg-net),per=left?Math.ceil(rem/left/10000)*10000:0,proj=fe?Math.round(net+fe.ev-(fe.rf||0)):null,sh=tg&&proj!=null?tg-proj:0;
     return `<div class="cd-r"><div class="cd-l">${lab}</div>${tg?`<div class="cd-m">${rem?`목표까지 <b>${won(rem)}원</b> · 하루 <b class="hot">${won(per)}원</b>씩`:'<b class="ok">목표 달성 🎉</b>'}</div>`:'<div class="cd-m muted">목표 미설정</div>'}
-      ${proj!=null?`<div class="cd-s">남은 추가·회수·상담 ${fe.n}건 반영 마감 예상 <b>${won(proj)}원</b>${tg?` · 목표의 ${Math.round(proj/tg*100)}%${sh>0?` · ${won(sh)}원 모자람`:''}`:''}</div>`:F?'':'<div class="cd-s">마감 예상 불러오는 중…</div>'}</div>`};
+      ${proj!=null?`<div class="cd-s">남은 추가·회수·상담 ${fe.n}건 ${fe.rf?` · 환불 ${won(fe.rf)}원 차감`:''} 반영 마감 예상 <b>${won(proj)}원</b>${tg?` · 목표의 ${Math.round(proj/tg*100)}%${sh>0?` · ${won(sh)}원 모자람`:''}`:''}</div>`:F?'':'<div class="cd-s">마감 예상 불러오는 중…</div>'}</div>`};
   const T=rows.reduce((a,r)=>{a.net+=r.c.net;a.tg+=r.target;return a},{net:0,tg:0});
   return `<div class="card hcd"><div class="cd-h"><div class="cd-d">D-${left-1===0?'DAY':left-1}</div><div><b>${esc(p.name||'')} 마감 ${md(p.end)}</b><span class="muted">오늘 포함 ${left}일 남음 · ${el}/${all}일째</span></div></div>
     <div class="cd-bar"><em style="width:${Math.min(100,el/all*100)}%"></em></div>
-    ${mine?one('내 순매출',mine.c.net,mine.target,F&&(F.by[me]||{ev:0,n:0})):''}${adm?one('팀 전체 순매출',T.net,T.tg,F&&rows.reduce((a,r)=>{const b=F.by[r.id];if(b){a.ev+=b.ev;a.n+=b.n}return a},{ev:0,n:0})):''}</div>`}
+    ${mine?one('내 순매출',mine.c.net,mine.target,F&&(F.by[me]||{ev:0,n:0,rf:0})):''}${adm?one('팀 전체 순매출',T.net,T.tg,F&&rows.reduce((a,r)=>{const b=F.by[r.id];if(b){a.ev+=b.ev;a.n+=b.n;a.rf+=b.rf||0}return a},{ev:0,n:0,rf:0})):''}</div>`}
 function eduHomeCard(){const tr=eduTrainees(),mine=eduIsTrainee(me),list=mine?tr.filter(([id])=>id===me):amAdmin()?tr:[];if(!list.length)return '';
   const row=([id])=>{const pr=eduProg(id),cd=eduCurDay(id),it=eduDays()[cd-1]||[],dn=it.filter((_,i)=>eduChk(id,cd,i)).length;
     return `<div class="edh-r"><b>${esc((S.members[id]||{}).name||'')}</b><span class="muted">${cd}일차 진행 중 · ${dn}/${it.length}개 완료</span><span class="edh-p">${pr.p}%</span><i class="edh-bar"><em style="width:${pr.p}%"></em></i></div>`};
@@ -2035,12 +2035,16 @@ function fcEvent(e,H){const c0=e.contact||{},ct=c0.text!=null?c0.text:(typeof ct
 /* 마감 예상 공용: 오늘~마감 남은 추가·회수·상담 일정의 (단가 × 확률) 합 — 사람별 by[id]={ev,n}. 일정 불러오는 중이면 null */
 function fcSum(pid,p){p=p||S.periods[pid];const t=todayStr();if(!p||!p.end||t>p.end)return {by:{},ev:0,n:0};const H=fcHist(pid);if(H.ps.some(k=>S.cal[k]==null))return null;
   const o={by:{},ev:0,n:0};Object.values(S.cal[pid]||{}).forEach(e=>{if(!e||e.date<t||e.date>p.end)return;if(!['상담','재상담','추가','회수'].includes(e.type))return;const c=e.cs||{};if(e.done||c.result||c.collect||c.visit==='취소')return;
-    const f=fcEvent(e,H);if(!f.price)return;const b=o.by[e.owner]=o.by[e.owner]||{ev:0,n:0};b.ev+=f.ev;b.n++;o.ev+=f.ev;o.n++});return o}
+    const f=fcEvent(e,H);if(!f.price)return;const b=o.by[e.owner]=o.by[e.owner]||{ev:0,n:0,rf:0};b.ev+=f.ev;b.n++;o.ev+=f.ev;o.n++});
+  const P=fcRfPend(pid,p);o.rf=0;for(const id in P){const b=o.by[id]=o.by[id]||{ev:0,n:0,rf:0};b.rf=P[id];o.rf+=P[id]}return o}
+/* 매출 리스트에는 적었는데 인트라넷 매출에는 아직 안 잡힌 환불 (사람별) = 리스트 환불 합 − 인트라넷 환불. 인트라넷 매출을 쓰는 영업월만 */
+function fcRfPend(pid,p){const IX=intraOf(pid),o={};if(!IX||!IX.by)return o;const L={};Object.values(S.cal[pid]||{}).forEach(e=>{if(!e||e.type!=='환불'||(e.plan&&!e.done))return;L[e.owner]=(L[e.owner]||0)+(+(e.cs||{}).refund||0)});
+  for(const id in L){const m=S.members[id];if(!m)continue;const I=IX.by[String(m.name||'').replace(/\d+$/,'').trim()],d=L[id]-(I?+I.rf||0:0);if(d>0)o[id]=d}return o}
 /* 급여계산기(work.html)용: 이름 + 영업월 시작·끝 → 내 남은 일정 기대 매출 / 팀 전체 */
-window.fcFor=(nm,f,t)=>{try{const pe=Object.entries(S.periods||{}).find(([,p])=>p&&p.start===f&&p.end===t);if(!pe)return null;const F=fcSum(pe[0],pe[1]);if(!F)return null;const ids=membersIn(pe[0]),nz=x=>String(x||'').replace(/\d+$/,'').trim(),m=ids.find(([,x])=>nz(x.name)===nz(nm));const mine=(m&&F.by[m[0]])||{ev:0,n:0};let tev=0,tn=0;ids.forEach(([id])=>{const b=F.by[id];if(b){tev+=b.ev;tn+=b.n}});return {ev:mine.ev,n:mine.n,tev,tn}}catch(e){return null}};
+window.fcFor=(nm,f,t)=>{try{const pe=Object.entries(S.periods||{}).find(([,p])=>p&&p.start===f&&p.end===t);if(!pe)return null;const F=fcSum(pe[0],pe[1]);if(!F)return null;const ids=membersIn(pe[0]),nz=x=>String(x||'').replace(/\d+$/,'').trim(),m=ids.find(([,x])=>nz(x.name)===nz(nm));const mine=(m&&F.by[m[0]])||{ev:0,n:0,rf:0};let tev=0,tn=0,trf=0;ids.forEach(([id])=>{const b=F.by[id];if(b){tev+=b.ev;tn+=b.n;trf+=b.rf||0}});return {ev:mine.ev,n:mine.n,rf:mine.rf||0,tev,tn,trf}}catch(e){return null}};
 let FC_OPEN=false;
 function dashFcst(pid,p,rows,target){const t=todayStr();if(!p||!p.end||t>p.end)return '';const H=fcHist(pid);if(H.ps.some(k=>S.cal[k]==null))return `<div class="card fc"><h3>예상 매출</h3><div class="muted">불러오는 중…</div></div>`;
-  const st={},det=[];rows.forEach(r=>st[r.id]={nm:r.m.name,tot:r.c.total,net:r.c.net,tg:r.target,ev:0,n:0});
+  const st={},det=[];const RP=fcRfPend(pid,p);rows.forEach(r=>st[r.id]={nm:r.m.name,tot:r.c.total,net:r.c.net-(RP[r.id]||0),rp:RP[r.id]||0,tg:r.target,ev:0,n:0});
   Object.values(S.cal[pid]||{}).forEach(e=>{if(!e||!st[e.owner]||e.date<t||e.date>p.end)return;if(!['상담','재상담','추가','회수'].includes(e.type))return;const c=e.cs||{};if(e.done||c.result||c.collect||c.visit==='취소')return;
     const f=fcEvent(e,H);if(!f.price)return;st[e.owner].ev+=f.ev;st[e.owner].n++;det.push([e,f])});
   det.sort((a,b)=>(a[0].date+(a[0].time||'99'))<(b[0].date+(b[0].time||'99'))?-1:1);
@@ -2048,19 +2052,21 @@ function dashFcst(pid,p,rows,target){const t=todayStr();if(!p||!p.end||t>p.end)r
   const man=v=>fmtMan(Math.round(v/10000))+'만',pc=v=>Math.round(v*1000)/10+'%',pr=(v,g)=>g?Math.round(v/g*1000)/10+'%':'—',expT=S0.tot+S0.ev;
   return `<div class="card fc"><h3>예상 매출 <span class="muted">${md(t)}~${md(p.end)} 남은 일정 ${S0.n}건 · 단가 × 확률</span></h3>
     <div class="fc-k"><div><small>지금까지 총매출</small><b>${man(S0.tot)}</b></div><div class="pl">+</div><div><small>남은 일정 기대 매출</small><b>${man(S0.ev)}</b><em>${S0.n}건 · 일정별 단가 × 확률 합</em></div><div class="pl">=</div><div class="hi"><small>예상 총매출</small><b>${man(expT)}</b><em>${target?`목표 ${man(target)}의 ${pr(S0.net+S0.ev,target)} (순매출 기준)`:'목표 미설정'}</em></div></div>
-    <div class="fc-t"><table><tr><th>이름</th><th>지금 총매출</th><th>남은 기대 매출</th><th>예상 총매출</th><th>목표</th><th>예상 달성</th></tr>${L.map(o=>`<tr><td>${esc(o.nm||'')}</td><td>${man(o.tot)}</td><td>${man(o.ev)}<small>${o.n}건</small></td><td><b>${man(o.tot+o.ev)}</b></td><td>${o.tg?man(o.tg):'—'}</td><td class="${o.tg&&o.net+o.ev>=o.tg?'ok':''}">${pr(o.net+o.ev,o.tg)}</td></tr>`).join('')}</table></div>
+    <div class="fc-t"><table><tr><th>이름</th><th>지금 총매출</th><th>남은 기대 매출</th><th>예상 총매출</th><th>목표</th><th>예상 달성</th></tr>${L.map(o=>`<tr><td>${esc(o.nm||'')}</td><td>${man(o.tot)}</td><td>${man(o.ev)}<small>${o.n}건${o.rp?` · 환불 −${man(o.rp)}`:''}</small></td><td><b>${man(o.tot+o.ev)}</b></td><td>${o.tg?man(o.tg):'—'}</td><td class="${o.tg&&o.net+o.ev>=o.tg?'ok':''}">${pr(o.net+o.ev,o.tg)}</td></tr>`).join('')}</table></div>
     ${det.length?`<details class="fc-d"${FC_OPEN?' open':''} ontoggle="FC_OPEN=this.open"><summary>일정별 계산 보기 (${det.length}건)</summary><table><tr><th>날짜</th><th>이름</th><th>담당</th><th>단가</th><th>확률</th><th>기대</th></tr>${det.map(([e,f])=>`<tr><td>${md(e.date)} ${esc(e.time||'')}</td><td>${esc(e.name||'')} <small>${esc(e.type)}</small></td><td>${esc((S.members[e.owner]||{}).name||'')}</td><td>${man(f.price)}<small>${esc(f.ps)}</small></td><td>${pc(f.prob)}<small>${esc(f.pb)}</small></td><td><b>${man(f.ev)}</b></td></tr>`).join('')}</table></details>`:''}
-    <div class="muted" style="font-size:12px;margin-top:8px">단가: 일정 예상금액 → 컨택내용에 적힌 금액 → 같은 과목 팀 평균 → 팀 평균 (회수는 남은 잔액) · 확률: 일정에 넣은 확률(상담 제외) → 팀 실적 · 목표가 순매출이라 예상 달성은 순매출 + 남은 기대 매출로 계산</div></div>`}
+    <div class="muted" style="font-size:12px;margin-top:8px">단가: 일정 예상금액 → 컨택내용에 적힌 금액 → 같은 과목 팀 평균 → 팀 평균 (회수는 남은 잔액) · 확률: 일정에 넣은 확률(상담 제외) → 팀 실적 · 목표가 순매출이라 예상 달성은 순매출 + 남은 기대 매출로 계산 · 매출 리스트에 적었지만 인트라넷에 아직 안 잡힌 환불은 미리 뺌</div></div>`}
 function dashTrend(pid,p,target){const t=todayStr(),end=p.end<t?p.end:t;if(!p.start||end<p.start)return '';
   const mem=membersIn(pid).map(x=>x[0]),days=[];for(let d=p.start;d<=end;d=addD(d,1))days.push(d);
-  let ct=0,cn=0;const pts=days.map(d=>{let tt=0,rf=0;mem.forEach(id=>{const x=dayMoney(d,id);tt+=(x.nw||0)+(x.ad||0)+(x.col||0);rf+=(x.rf||0)});ct+=tt;cn+=tt-rf;return {d,ct,cn}});
+  /* 인트라넷 매출을 쓰는 영업월: 인트라넷에 아직 안 잡힌 환불(직접 적은 것)은 누적에서 빼고 마감 예상에서 차감 */
+  const IXT=intraOf(pid),mrf={};if(IXT&&IXT.by)Object.values(S.cal[pid]||{}).forEach(e=>{if(e&&e.type==='환불'&&!e.intra&&!(e.plan&&!e.done)&&mem.includes(e.owner))mrf[e.date]=(mrf[e.date]||0)+(+(e.cs||{}).refund||0)});
+  let ct=0,cn=0;const pts=days.map(d=>{let tt=0,rf=0;mem.forEach(id=>{const x=dayMoney(d,id);tt+=(x.nw||0)+(x.ad||0)+(x.col||0);rf+=(x.rf||0)});rf-=mrf[d]||0;ct+=tt;cn+=tt-rf;return {d,ct,cn}});
   const all=[];for(let d=p.start;d<=p.end;d=addD(d,1))all.push(d);const N=all.length;
-  const sm=window.innerWidth<600,W=sm?360:640,H=sm?200:220,L=sm?40:48,R0=12,T=14,B=28,FS=t<=p.end?fcSum(pid,p):null,fev=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).ev||0),0):0,fn=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).n||0),0):0,rnet=periodRows(pid).filter(r=>mem.includes(r.id)).reduce((s,r)=>s+r.c.net,0),proj=FS?rnet+fev:null,mx=Math.max(target||0,ct,proj||0,1)*1.05,x=i=>L+(N>1?i*(W-L-R0)/(N-1):0),y=v=>T+(H-T-B)*(1-v/mx);
+  const sm=window.innerWidth<600,W=sm?360:640,H=sm?200:220,L=sm?40:48,R0=12,T=14,B=28,FS=t<=p.end?fcSum(pid,p):null,fev=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).ev||0),0):0,fn=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).n||0),0):0,RW=periodRows(pid).filter(r=>mem.includes(r.id)),rnet=RW.reduce((s,r)=>s+r.c.net,0),rtot=RW.reduce((s,r)=>s+r.c.total,0),frf=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).rf||0),0):0,proj=FS?rnet+fev-frf:null,mx=Math.max(target||0,ct,proj||0,1)*1.05,x=i=>L+(N>1?i*(W-L-R0)/(N-1):0),y=v=>T+(H-T-B)*(1-v/mx);
   const path=k=>pts.map((q,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(q[k]).toFixed(1)}`).join('');
   const ticks=[0,.25,.5,.75,1].map(f=>mx/1.05*f),last=pts[pts.length-1],li=pts.length-1;
   const gap=proj!=null&&target?proj-target:null;
-  return `<div class="card dtr"><h3>영업월 누적 매출 <span class="muted">매출 리스트 기준 · ${days.length}/${N}일차</span></h3>
-    <div class="dtr-k"><div><span>누적 총매출</span><b>${fmtMan(man(last.ct))}만</b></div><div><span>누적 순매출</span><b>${fmtMan(man(last.cn))}만</b></div>${proj!=null?`<div><span>마감 예상 순매출 <small>남은 일정 ${fn}건 반영</small></span><b>${fmtMan(man(proj))}만</b></div>${gap!=null?`<div><span>목표 대비 (마감 예상)</span><b class="${gap>=0?'g':'r'}">${gap>=0?'+':''}${fmtMan(man(gap))}만</b></div>`:''}`:''}</div>
+  return `<div class="card dtr"><h3>영업월 누적 매출 <span class="muted">${IXT?'인트라넷 매출 기준':'매출 리스트 기준'} · ${days.length}/${N}일차</span></h3>
+    <div class="dtr-k"><div><span>누적 총매출</span><b>${fmtMan(man(IXT?rtot:last.ct))}만</b></div><div><span>누적 순매출</span><b>${fmtMan(man(IXT?rnet:last.cn))}만</b></div>${proj!=null?`<div><span>마감 예상 순매출 <small>남은 일정 ${fn}건${frf?` · 환불 −${fmtMan(man(frf))}만`:''} 반영</small></span><b>${fmtMan(man(proj))}만</b></div>${gap!=null?`<div><span>목표 대비 (마감 예상)</span><b class="${gap>=0?'g':'r'}">${gap>=0?'+':''}${fmtMan(man(gap))}만</b></div>`:''}`:''}</div>
     <svg viewBox="0 0 ${W} ${H}" class="dtr-svg" role="img" aria-label="영업월 누적 매출 그래프">
       ${ticks.map(v=>`<line x1="${L}" x2="${W-R0}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" class="ax">${fmtMan(man(v))}</text>`).join('')}
       ${[0,Math.floor((N-1)/2),N-1].map(i=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax">${+all[i].slice(5,7)}/${+all[i].slice(8)}</text>`).join('')}
