@@ -181,6 +181,12 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 header{position:sticky;top:0;z-index:30;height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
 #loginBar{position:sticky;top:var(--hd);z-index:29;background:#fdecea;color:#8a1c12;border-bottom:1px solid #f3b8b0;padding:9px 16px;font-size:13px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:8px}
 #loginBar b{font-weight:800}
+.brtr-r{display:grid;grid-template-columns:28px 64px 1fr auto;align-items:center;gap:8px;padding:8px 6px;border-radius:10px}
+.brtr-r.me{background:#eef4ff}html.dark .brtr-r.me{background:#1f2a3d}
+.brtr-r .rk{font-size:16px;text-align:center}.brtr-r .tn{font-weight:700}
+.brtr-r .g{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.brtr-r .g i{display:block;height:100%;background:#3182f6;border-radius:6px}
+.brtr-r .am{font-variant-numeric:tabular-nums;white-space:nowrap}
+.brtr-r .mm{grid-column:2/5;color:var(--sub2);font-size:12px;line-height:1.5}
 html.dark #loginBar{background:#3a211e;color:#f6b8ae;border-bottom-color:#5a2a24}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{display:none;background:none;border:0;font-size:22px;margin-right:6px}#menuBtn .ico{display:block;margin:auto}
@@ -1491,6 +1497,23 @@ function brGoalH(ym,net,cur,day,days){const g=+((S.brGoal||{})[ym]||0),adm=isAdm
       ${cur?cell('남은 기간 하루 필요',left?won(need)+'원':'0원','',`남은 ${rem}일 (오늘 포함)`):cell('하루 평균',won(avg)+'원','',`${days}일 기준`)}</div></div>`}
 function brGoalSet(ym){const cur=+((S.brGoal||{})[ym]||0);const v=prompt(`${+ym.slice(5)}월 결산 목표 (만원 단위, 예: 50000 = 5억)\n비우면 목표 삭제`,cur?String(Math.round(cur/10000)):'');if(v===null)return;
   const n=Math.round(Number(String(v).replace(/[^\d.]/g,''))*10000);R('brGoal/'+ym).set(n>0?n:null).catch(e=>alert('저장 실패: '+e.message))}
+// ── 지점 팀 순위 (영업월 · 총매출 = 신규+추가 수납): 팀은 인트라넷 직원 부서(1팀·2팀…) 기준 ──
+let BRT=null,BRT_ING=false;
+async function brTeamsLoad(){if(BRT_ING)return;BRT_ING=true;
+  try{if(!BRT){const s=await R('brTeams').once('value').catch(()=>null);BRT=(s&&s.val())||{}}
+    const K=window.KGW;if(K&&K.ready&&!KGR()&&Date.now()-(BRT.at||0)>6*3600000){
+      const d=await intraPost('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:'',page:1,length:300,searchType:'mentor'});
+      const map={};((d&&d.list)||[]).forEach(x=>{const n=decH(x.employee_name||'').replace(/\d+$/,'').trim(),t=decH(x.dept_name||'').trim();if(n&&/^(\d+팀|원장팀)$/.test(t))map[n]=t});
+      if(Object.keys(map).length){BRT={at:Date.now(),map};R('brTeams').set(BRT).catch(()=>{})}}}
+  catch(e){console.warn('brTeams',e)}finally{BRT_ING=false}if(curPage==='dashboard'&&dashTab==='br')rerender()}
+function brTeamRankH(rpid){const rp=rpid&&S.periods[rpid],RI=rpid&&intraOf(rpid);if(!rp)return '';if(!BRT||(window.KGW&&window.KGW.ready&&Date.now()-(BRT.at||0)>6*3600000))brTeamsLoad();if(!BRT)return ''
+  if(!BRT.map||!RI||!RI.by)return `<div class="card"><h3>영업월 팀 순위</h3><div class="muted" style="padding:10px 0">${BRT.map?'인트라넷 매출 불러오는 중…':'회사 PC가 인트라넷에 연결되면 팀 정보를 불러옵니다'}</div></div>`;
+  const T={};Object.entries(RI.by).forEach(([n,x])=>{const tm=BRT.map[n];if(!tm)return;const o=T[tm]=T[tm]||{t:tm,sum:0,rf:0,M:[]},g=(x.nw||0)+(x.ad||0);o.sum+=g;o.rf+=x.rf||0;if(g||x.rf)o.M.push({n,g})});
+  const L=Object.values(T).sort((a,b)=>b.sum-a.sum),top=L.length?Math.max(1,L[0].sum):1,mine=BRT.map[String((S.members[me]||{}).name||'').trim()];
+  const t0=todayStr(),to=rp.start<=t0&&t0<=rp.end?t0:rp.end;
+  return `<div class="card brtr"><h3>영업월 팀 순위 <span class="muted">${esc(rp.name||'')} · ${fmtDate(rp.start)} ~ ${fmtDate(to)} · 총매출(신규+추가)</span></h3>
+    ${L.map((x,i)=>`<div class="brtr-r${x.t===mine?' me':''}"><b class="rk">${i+1}</b><span class="tn">${esc(x.t)}</span><div class="g"><i style="width:${Math.max(2,x.sum/top*100)}%"></i></div><b class="am">${won(x.sum)}</b><small class="mm">${x.M.sort((a,b)=>b.g-a.g).map(m=>esc(m.n)+' '+fmtMan(Math.round(m.g/10000))+'만').join(' · ')}${x.rf?` · 환불 ${fmtMan(Math.round(x.rf/10000))}만`:''}</small></div>`).join('')}
+    <p class="muted" style="font-size:12px;margin:6px 2px 0">인트라넷 매출관리(개인매출기준) · 팀은 인트라넷 직원 부서 기준 · 퇴사자 매출은 빠짐${RI.at?' · '+new Date(RI.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기준':''}</p></div>`}
 function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym=brMonth;brmLoad(ym);
   const X=brmOf(ym),[yy,mm]=ym.split('-'),cur=ym===ymOf(t),Q=todayQuote();
   // 참조: 이 결산월에 걸친 영업월(이번 달이면 오늘이 든 영업월, 지난 달이면 말일이 든 영업월)
@@ -1504,6 +1527,7 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
         <div class="brh-s">${cur?`${+mm}월 1일 ~ ${day}일 · 말일까지 ${days-day}일`:`${+mm}월 1일 ~ ${days}일 마감`}${X.at?` · ${(()=>{const d=new Date(X.at);return (ymd0(d)===t?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')})()} 기준${window.KGW&&window.KGW.ready?'':' (회사 PC 저장본)'}`:''}</div></div>
       <div class="brh-r"><div><span>매출</span><b>${won(X.pay)}</b></div><div><span>환불</span><b class="neg">${won(X.ret)}</b></div><div><span>환불율</span><b>${pct(X.ret,X.pay)}</b></div></div></div>
     ${brGoalH(ym,net,cur,day,days)}
+    ${brTeamRankH(rpid)}
     <div class="brrow"><div class="card brshare"><h3>우리 팀 기여도 <span class="muted">결산 순매출 기준</span></h3>
         <div class="brsh-top"><div class="brring" style="--p:${Math.max(0,Math.min(100,share))}"><b>${net>0?share.toFixed(1):'—'}<small>${net>0?'%':''}</small></b></div>
           <div class="brsh-n"><div><span>우리 팀</span><b>${won(tNet)}</b></div><div><span>지점 전체</span><b>${won(net)}</b></div><div><span>나머지 팀</span><b>${won(net-tNet)}</b></div></div></div>
