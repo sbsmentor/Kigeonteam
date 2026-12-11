@@ -4794,7 +4794,7 @@ window.apiOffline=apiOffline;
 function estGo(){}
 // ══ 원서 작성 (2.7, 이기건 팀장 전용): 휴대폰에서 추가원서를 쓰면 회사 PC가 인트라넷 전자원서를 그대로 채움 ══
 // 회사 PC가 채운 뒤 인트라넷이 계산한 금액·할인을 휴대폰으로 보내고, [확정]을 눌러야 제출 → 서명까지 넣음
-const WS={kind:'add',db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',rcat:'',rtx:'',nw:{by:'',bm:'',bd:'',gender:'',email:'',addr:'',course:'',guard:'',guardPh:''},consent:[false,false,false,false,false],sig:[],gsig:[],gOn:false,L:null,lErr:'',sq:'',jobs:{},on:null};
+const WS={kind:'new',db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',rcat:'',rtx:'',nw:{by:'',bm:'',bd:'',gender:'',email:'',addr:'',course:'',guard:'',guardPh:''},consent:[false,false,false,false,false],sig:[],gsig:[],gOn:false,L:null,lErr:'',sq:'',jobs:{},on:null};
 const WS_CONSENT=[['개인정보 수집·이용',1],['개인정보 제3자 제공',1],['선택적 개인정보 수집·이용',0],['마케팅 목적 활용',0],['개인정보 제3자 제공(선택)',0]];   // 인트라넷 개인정보 동의서 5항목 (1=필수)
 const WS_COURSE=['게임원화','게임그래픽','게임프로그래밍','게임기획','게임아트웍','웹툰','웹소설','기타'];
 const WS_RCAT=['온라인강의','교재/교보재/재료비','입금정보','수강정보','기타','인문학강좌'];   // 인트라넷 원서요청내역 구분 (ST065)
