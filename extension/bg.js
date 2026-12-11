@@ -165,7 +165,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     wsBusy = true; let tab = null, win = null, poll = null, last = '';
     try {
       // 뒤쪽(안 보이는) 탭에서는 인트라넷이 원서 창을 열지 못함 → 작은 별도 창으로 열어서 작업 (끝나면 닫음)
-      win = await chrome.windows.create({ url: KG + '/st/a06/a060101', type: 'popup', width: 1100, height: 760, focused: false }); tab = win.tabs[0]; wsTab = tab.id;
+      win = await chrome.windows.create({ url: KG + '/st/a06/a060101', type: 'popup', width: 1100, height: 760, focused: true }); tab = win.tabs[0]; wsTab = tab.id;
       let ok = false;
       for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 500)); const tb = await chrome.tabs.get(tab.id); const u = tb.url || tb.pendingUrl || '';
         if (/\/login/.test(u)) break; if (tb.status === 'complete' && /\/st\/a06\/a060101/.test(u)) { ok = true; break; } }

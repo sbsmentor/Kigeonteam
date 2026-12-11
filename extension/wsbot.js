@@ -14,7 +14,10 @@ async function wsBot(job) {
   const alerts = []; const oa = W.alert; W.alert = m => { alerts.push(String(m)); };
   const btn = await until(() => [...document.querySelectorAll('button')].find(b => b.innerText.trim() === '원서 작성'), 20000);
   if (!btn) { W.alert = oa; return fail('등록대기원서현황 화면에서 [원서 작성] 버튼을 찾지 못했습니다 (인트라넷 로그인 확인)'); }
-  btn.click();
+  // 인트라넷 화면이 다 뜬 뒤에 누르고, 창이 안 열리면 다시 누름 (최대 4번)
+  try { W.requestAnimationFrame = cb => W.setTimeout(() => cb(W.performance.now()), 16); } catch (e) {}
+  await until(() => /총\s*[\d,]+\s*건/.test(document.body.innerText), 10000); await sl(1500);
+  for (let k = 0; k < 4 && !W.__wsPw; k++) { const b2 = [...document.querySelectorAll('button')].find(b => b.innerText.trim() === '원서 작성') || btn; b2.click(); await until(() => W.__wsPw || alerts.length, 5000, 200); if (alerts.length) break; }
   // 회사 PC 화면이 잠겨 있어도 멈추지 않게 화면 그리기를 타이머로 바꾸고, 인트라넷 요청을 기록
   const hook = p => { try { if (!p.__wsRaf) { p.requestAnimationFrame = cb => p.setTimeout(() => cb(p.performance.now()), 16); p.cancelAnimationFrame = id => p.clearTimeout(id); p.__wsRaf = 1; }
     if (!p.__wsX && p.XMLHttpRequest) { const X = p.XMLHttpRequest.prototype, oo = X.open, os = X.send;

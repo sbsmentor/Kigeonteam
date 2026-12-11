@@ -1,6 +1,6 @@
 // 5팀 영업관리 사이트 ↔ 확장 프로그램 중계: 사이트가 보낸 인트라넷 요청을 확장 프로그램(bg.js)으로 넘기고 답을 돌려줌
 document.documentElement.dataset.kgwExt = '2';
-document.documentElement.dataset.kgwExtB = 'b6';   // 빌드 표시 (원격으로 다시 불러왔는지 확인용)
+document.documentElement.dataset.kgwExtB = 'b7';   // 빌드 표시 (원격으로 다시 불러왔는지 확인용)
 try { document.documentElement.dataset.kgwExtVer = chrome.runtime.getManifest().version; } catch (e) {}   // 사이트가 버전을 보고 새 버전 안내
 const send = (m) => new Promise(r => { try { chrome.runtime.sendMessage(m, x => r(x || { status: 0, err: chrome.runtime.lastError ? chrome.runtime.lastError.message : '응답 없음' })); } catch (e) { r({ status: 0, err: String(e) }); } });
 window.addEventListener('message', async e => {
