@@ -1009,7 +1009,7 @@ function ifrFit(){const on=document.documentElement.classList.contains('ifr')&&w
   f.style.setProperty('height',Math.max(300,Math.floor(vh-f.getBoundingClientRect().top-bh))+'px','important')})}
 addEventListener('resize',ifrFit);if(window.visualViewport)visualViewport.addEventListener('resize',ifrFit);setInterval(()=>{if(document.documentElement.classList.contains('ifr'))ifrFit()},2000);
 // 인트라넷 로그인 만료(TOKEN_EXPIRED): 이 창을 '연결 끊김'으로 바꾸고 내 휴대폰으로 알림 (30분에 한 번)
-let INTRA_EXP=0;
+let INTRA_EXP=0,INTRA_OK=0;   // 만료를 본 시각 / 마지막으로 정상 응답을 받은 시각 — 만료 뒤 정상 응답이 올 때까지 휴대폰에 '연결됨'을 안 보냄
 async function intraExpired(relay){const K=window.KGW;if(!K||Date.now()-INTRA_EXP<60000)return;INTRA_EXP=Date.now();
   if(K.ready){K.ready=false;if(relay)K.mode=null;try{K.emit()}catch(_){}}try{updateLoginBar()}catch(_){}if(relay){try{toast('회사 PC 인트라넷 로그인이 만료됐습니다. 회사 PC에서 다시 로그인해야 조회·저장이 됩니다.')}catch(_){}return}try{toast('인트라넷 로그인이 만료됐습니다. 인트라넷에 다시 로그인해 주세요.')}catch(_){}
   if(!me||!db)return;try{const k='kg_intraExp_'+me,v=+localStorage.getItem(k)||0;if(Date.now()-v<30*60000)return;localStorage.setItem(k,String(Date.now()))}catch(_){}
@@ -1782,7 +1782,7 @@ function rlModeTick(){const K=window.KGW;if(!me||!K)return;
 setInterval(rlModeTick,15000);setTimeout(rlModeTick,1500);setTimeout(rlModeTick,5000);
 
 function relayMeOk(){try{const u=JSON.parse(window.KGW.user()||'{}');return {ok:!!u.name&&hmNm(u.name)===hmNm((S.members[me]||{}).name),no:String(u.employeeNo||''),nm:u.name||''}}catch(e){return {ok:false}}}
-async function relayRun(){const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
+async function relayRun(){const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready||INTRA_EXP>INTRA_OK)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
   try{RL_SELF=Date.now();R('relayAlive/'+me).set(Date.now()).catch(()=>{});R('relayDev/'+me).set(RL_DEV).catch(()=>{});if(K._user&&K._user!==RL_USER_PUT){RL_USER_PUT=K._user;R('relayUser/'+me).set(K._user).catch(()=>{})}kqListen();
     const all=(await RQ('relay').get()).val()||{};
     for(const [k,j] of Object.entries(all)){if(!j)continue;
@@ -4870,6 +4870,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
       (window.__apiMiss=window.__apiMiss||[]).push(meth+' '+url+' '+String(bd).slice(0,300));
       throw new Error('저장된 자료가 없습니다. 회사 PC에서 이 화면을 한 번 열면 저장됩니다.');}
     const r=await apiQueue(()=>this._fetch(url,opt));
+    if(r&&r.status===200)INTRA_OK=Date.now();
     if(r&&r.status===401){try{const tx=r.clone?await r.clone().text():await r.text();if(/TOKEN_EXPIRED|Expired Token/i.test(tx))intraExpired(this.mode==='r')}catch(_){}}
     if(ok&&r&&r.status===200){const t=await r.text();apiPut(k1,k2,url,t);return {status:r.status,ok:true,text:async()=>t,json:async()=>JSON.parse(t)}}
     return r},
