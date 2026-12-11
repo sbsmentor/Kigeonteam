@@ -1559,7 +1559,7 @@ async function brTeamsLoad(){if(BRT_ING)return;BRT_ING=true;
 // by: {이름:{g:총매출, rf:환불}} → 팀별 합계 순위 카드
 // 10/19까지(6~9월 영업월·결산)는 그때 팀으로: 팀장이 이어지는 지금 팀(cur)으로 6개월 평균을 냄
 const TEAM_OLD_TO='2026-10-19',TEAM_OLD={'1-2팀':{cur:'2팀',M:['제갈배준','이종혁','김진희']},'2-1팀':{cur:'원장팀',M:['손병운','이민희','이안심','유최선','강민석']},'1-3팀':{cur:'4팀',M:['최인규','윤초롱','박지용','김나영']},
-  '2-2팀':{cur:'3팀',M:['안소현','이은채','이연재']},'2-3팀':{cur:'5팀',M:['이기건','김기은','이서경','김동혁']},'정승운팀':{cur:'1팀',M:['정승운','조영승','황유진','박연우']},'원장팀':{cur:'원장팀',M:['박무경']}};
+  '2-2팀':{cur:'3팀',M:['안소현','이은채','이연재']},'2-3팀':{cur:'5팀',M:['이기건','김기은','이서경','김동혁']},'1-1팀':{cur:'1팀',M:['정승운','조영승','황유진','박연우']},'원장팀':{cur:'원장팀',M:['박무경']}};
 const TEAM_OLD_OF={};Object.entries(TEAM_OLD).forEach(([t,o])=>o.M.forEach(n=>TEAM_OLD_OF[n]=t));
 // 그날(d) 기준 팀: [표시 이름, 지금 팀]
 const teamAt=(n,d)=>{if(d&&d<=TEAM_OLD_TO){const t=TEAM_OLD_OF[n];return t?[t,TEAM_OLD[t].cur]:null}const t=BRT&&BRT.map&&BRT.map[n];return t?[t,t]:null};
@@ -1571,7 +1571,7 @@ function teamRankH(title,sub,rows,foot,div){if(!BRT||(window.KGW&&window.KGW.rea
   const L=Object.values(T).sort((a,b)=>b.sum-a.sum),top=L.length?Math.max(1,L[0].sum):1,mn=String((S.members[me]||{}).name||'').trim(),mine=L.find(x=>x.P[mn]);
   return `<div class="card brtr"><h3>${title} <span class="muted">${sub}</span></h3>
     ${L.map((x,i)=>`<div class="brtr-r${x===mine?' me':''}"><b class="rk">${i+1}</b><span class="tn">${esc(x.t)}</span><div class="g"><i style="width:${Math.max(2,x.sum/top*100)}%"></i></div><b class="am">${won(Math.round(x.sum))}</b><small class="mm">${x.M.sort((a,b)=>b.g-a.g).map(m=>esc(m.n)+' '+fmtMan(Math.round(m.g/10000))+'만').join(' · ')}${x.rf?` · 환불 ${fmtMan(Math.round(x.rf/10000))}만`:''}</small></div>`).join('')}
-    <p class="muted" style="font-size:12px;margin:6px 2px 0">인트라넷 매출관리(개인매출기준) · 10/19까지는 그때 팀(1-2·2-1·1-3·2-2·2-3·정승운팀·원장팀), 10/20부터 인트라넷 직원 부서 기준${foot?' · '+foot:''}</p></div>`}
+    <p class="muted" style="font-size:12px;margin:6px 2px 0">인트라넷 매출관리(개인매출기준) · 10/19까지는 그때 팀(1-1·1-2·1-3·2-1·2-2·2-3·원장팀), 10/20부터 인트라넷 직원 부서 기준${foot?' · '+foot:''}</p></div>`}
 const rowsOf=(X,d)=>X&&X.by?Object.entries(X.by).map(([n,x])=>{const tm=teamAt(n,d);return {n,team:tm?tm[0]:null,cur:tm?tm[1]:null,g:'pay' in x?(x.pay||0):(x.nw||0)+(x.ad||0),rf:('ret' in x?x.ret:x.rf)||0}}):null;
 const atTxt=at=>at?new Date(at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기준':'';
 function brTeamRankH(pid){const p=pid&&S.periods[pid],RI=pid&&intraOf(pid);if(!p)return '';const t0=todayStr(),to=p.start<=t0&&t0<=p.end?t0:p.end;
@@ -1586,7 +1586,7 @@ const dayAfter=d=>new Date(d+'T00:00:00').getTime()+864e5;
 // Xs: [[자료, 기준일]] → 달마다 그때 팀으로 묶고, 팀장이 이어지는 지금 팀으로 합쳐 그 팀이 있던 달 수로 나눔
 function avgByH(title,sub,Xs){const D=Xs.filter(([x])=>x&&x.by);if(!D.length)return teamRankH(title,sub,null,'');const rows=[],mon={};
   D.forEach(([X,d])=>{const seen={};rowsOf(X,d).forEach(r=>{if(!r.cur)return;rows.push({n:r.n,team:r.cur,g:r.g,rf:r.rf});seen[r.cur]=1});Object.keys(seen).forEach(t=>mon[t]=(mon[t]||0)+1)});
-  return teamRankH(title,sub+` · 마감 ${D.length}개월`,rows,'평균 = 팀이 있던 달의 월평균 (10/19까지는 그때 팀을 팀장이 같은 지금 팀으로: 2-3→5팀, 1-2→2팀, 2-2→3팀, 1-3→4팀, 정승운팀→1팀, 2-1·원장팀→원장팀)',mon)}
+  return teamRankH(title,sub+` · 마감 ${D.length}개월`,rows,'평균 = 팀이 있던 달의 월평균 (10/19까지는 그때 팀을 팀장이 같은 지금 팀으로: 2-3→5팀, 1-2→2팀, 2-2→3팀, 1-3→4팀, 1-1→1팀, 2-1·원장팀→원장팀)',mon)}
 function brTeamAvgRankH(){const t=todayStr(),L=sortedPeriods().filter(([,p])=>p.start>=INTRA_FROM&&p.end<t).slice(-6);if(!L.length)return '';
   return avgByH('영업월 팀 순위 · 6개월 평균매출',`${L[0][1].name} ~ ${L[L.length-1][1].name} · 월평균 총매출(신규+추가)`,L.map(([id,p])=>[intraOf(id),p.start]))}
 function brTeamAvgRankYmH(){const Y=avgYms();return avgByH('결산 팀 순위 · 6개월 평균매출',`${+Y[0].slice(5)}월 ~ ${+Y[5].slice(5)}월 결산 · 월평균 총매출(수납액)`,Y.map(ym=>[brmOf(ym),ymBase(ym)]))}
@@ -1597,7 +1597,7 @@ async function avgFill(){const K=window.KGW;if(AVG_ING||KGR()||!K||!K.ready||Dat
     for(const [id,p] of sortedPeriods().filter(([,p])=>p.start>=INTRA_FROM&&p.end<t).slice(-6)){const x=intraOf(id);if(x&&(x.at||0)>=dayAfter(p.end))continue;await intraLoad(id,true);await gap()}
     for(const ym of avgYms()){const x=brmOf(ym);if(x&&('pay' in x)&&(x.at||0)>=dayAfter(ymEnd(ym)))continue;await brmLoad(ym,true);await gap()}}
   catch(e){console.warn('avgFill',e)}finally{AVG_ING=false;AVG_AT=Date.now();if(curPage==='dashboard')rerender()}}
-function avgTblH(title,sub,R,foot){const D=R.filter(x=>!x.live&&x.ok),av=k=>D.length?D.reduce((a,x)=>a+x[k],0)/D.length:0,W=v=>`<span class="fw">${won(v)}</span><span class="fm">${fmtMan(Math.round(v/10000))}만</span>`;
+function avgTblH(title,sub,R,foot,eok){const D=R.filter(x=>!x.live&&x.ok),av=k=>D.length?D.reduce((a,x)=>a+x[k],0)/D.length:0,W=v=>eok?`${(v/1e8).toFixed(2)}억`:`<span class="fw">${won(v)}</span><span class="fm">${fmtMan(Math.round(v/10000))}만</span>`;
   return `<div class="card avgc"><h3>${title} <span class="muted">${sub}</span></h3><div class="tbl-wrap avw"><table class="t avt">
     <thead><tr><th>${R.length&&R[0].kind||'월'}</th><th>총매출</th><th>환불</th><th>순매출</th><th>환불율</th></tr></thead><tbody>
     ${R.map(x=>`<tr${x.live?' class="live"':''}><td>${esc(x.nm)}${x.sub?`<small class="muted avsub">${x.sub}</small>`:''}${x.live?' <small class="muted">진행 중 · 평균 제외</small>':''}${x.ok?'':' <small class="muted">불러오는 중</small>'}</td><td class="num">${x.ok?W(x.t):'—'}</td><td class="num neg">${x.ok?W(x.rf):'—'}</td><td class="num"><b>${x.ok?W(x.n):'—'}</b></td><td class="num">${x.ok?pct(x.rf,x.t):'—'}</td></tr>`).join('')}
@@ -1608,7 +1608,7 @@ function teamAvgH(){avgFill();const t=todayStr();
   return avgTblH('우리 팀 최근 6개월','영업월 기준 · 총매출·환불·순매출',R,'우리 팀 개인별 매출 합계 (위 표와 같은 계산) · 평균은 마감된 영업월만')}
 function brAvgH(){avgFill();
   const R=avgYms().map(ym=>{const X=brmOf(ym),ok=!!(X&&('pay' in X));return {kind:'결산월',nm:`${+ym.slice(0,4)}년 ${+ym.slice(5)}월`,live:false,ok,t:ok?X.pay:0,rf:ok?X.ret:0,n:ok?X.pay-X.ret:0}});
-  return avgTblH('지점 결산 최근 6개월','결산월(1일~말일) 기준 · 강남 전체',R,'인트라넷 매출관리(개인매출기준) 강남 전체 · 총매출 = 수납액 합, 순매출 = 총매출 − 환불 · 이번 달은 위 카드에 있어 제외')}
+  return avgTblH('지점 결산 최근 6개월','결산월(1일~말일) 기준 · 강남 전체',R,'인트라넷 매출관리(개인매출기준) 강남 전체 · 억 단위(소수 둘째 자리) · 총매출 = 수납액 합, 순매출 = 총매출 − 환불 · 이번 달은 위 카드에 있어 제외',1)}
 function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym=brMonth;brmLoad(ym);
   const X=brmOf(ym),[yy,mm]=ym.split('-'),cur=ym===ymOf(t),Q=todayQuote();
   // 참조: 이 결산월에 걸친 영업월(이번 달이면 오늘이 든 영업월, 지난 달이면 말일이 든 영업월)
