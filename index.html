@@ -2023,10 +2023,10 @@ window.asReqOn=cb=>{if(!db||!me)return;const f=sn=>cb(sn.key,sn.val());R('asReq/
 window.asReqClaim=async k=>{try{const r=await R('asReq/'+me+'/'+k+'/st').transaction(v=>v==='wait'?'run':undefined);return r.committed}catch(e){return false}};
 window.asReqSet=(k,o)=>R('asReq/'+me+'/'+k).update(o);
 function asCard(t){asHomeLoad();const v=ASH&&ASH.data;if(!v||!v.rows)return '';const lim=addD(t,14);
-  // 보여 줄 것 (셋 중 하나): ① 전달(지난달) 수강이력 없음 ② 이번 영업월 완납 ③ 지금 이후로 배정된 수업 없음
+  // 보여 줄 것 (셋 중 하나): ① 전달(지난달)에 수업이 있었는데 다음 반 미배정 ② 이번 영업월 완납 ③ 지금 이후로 배정된 수업 없음
   const lm=(()=>{const d=new Date(t+'T00:00');d.setDate(1);d.setMonth(d.getMonth()-1);return ymd0(d)})(),pid=periodOf(t),pp=pid&&S.periods[pid],paid=new Set();
   if(pp)Object.values(S.cal[pid]||{}).forEach(e=>{const c=(e&&e.cs)||{};if(c.result==='완납'||(isCol(e)&&c.collect==='완납'))paid.add(String(e.name||'').trim())});
-  const why=r=>{const W=[];if(r.np||!r.pe||r.pe<lm)W.push('전달 수강 없음');if(paid.has(String(r.name||'').trim()))W.push('이번 영업월 완납');if(!r.np&&(r.le||r.pe||'')<t)W.push('지금 배정된 수업 없음');return W};
+  const why=r=>{const W=[];if(!r.np&&r.pe&&r.pe>=lm)W.push('전달 수강 있음');if(paid.has(String(r.name||'').trim()))W.push('이번 영업월 완납');if(!r.np&&(r.le||r.pe||'')<t)W.push('지금 배정된 수업 없음');return W};
   const L=v.rows.filter(r=>!r.ok&&!(ASQ[r.k]&&ASQ[r.k].st==='ok')&&(r.start||((r.mon||'9999-99')+'-01'))<=lim&&(v.v!==2||why(r).length)).sort((a,b)=>(a.start||a.mon).localeCompare(b.start||b.mon));if(!L.length)return '';
   const at=new Date(ASH.at),hm=`${at.getMonth()+1}/${at.getDate()} ${String(at.getHours()).padStart(2,'0')}:${String(at.getMinutes()).padStart(2,'0')}`;
   return `<div class="card"><h3>개강 임박 미배정 <span class="muted">개강 14일 안 · ${L.length}건 · 회사 PC 배정 조회 ${hm} 기준</span></h3>${L.map(r=>{const q=ASQ[r.k];
