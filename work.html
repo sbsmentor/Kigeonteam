@@ -3444,9 +3444,9 @@ async function stuPre(){ if(STP_RUN||!KGW.ready||(KWIN.apiOffline&&KWIN.apiOffli
   catch(_){} finally{ STP_RUN=false; } }
 setInterval(stuPre,60000);
 // ── 재등록 대상: 수업 배정 기준 ──
-// 예상 종강일 = 배정된 수업 중 마지막 종강일 + (아직 반이 배정 안 된 과목 수 × 4주). 오늘부터 90일 안이면 재등록(추가) 상담 대상
+// 예상 종강일 = 배정된 수업 중 마지막 종강일 + (아직 반이 배정 안 된 과목 수 × 4주). 오늘부터 60일 안이면 재등록(추가) 상담 대상
 // 남은 과목(rem) = 아직 시작 안 한 과목(배정된 다음 반 포함) → 미배정 = rem − 앞으로 시작할 배정 반 수
-const EKEY='kn_clsend_v1', RR_DAYS=90;
+const EKEY='kn_clsend_v1', RR_DAYS=60;
 let CEND=(()=>{try{return JSON.parse(P.localStorage.getItem(EKEY)||'{}')}catch(e){return {}}})(), CEND_RUN=false;
 const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
 function endExp(s){ const e=CEND[String(s.no)], today=ymd(new Date()); if(!e||e.d!==today) return null;
@@ -3471,7 +3471,7 @@ function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
   // 재학(재학·신규 등) · 휴학 · 중퇴 · 종강(종강으로 옮긴 학생 + 수료)
-  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (3개월 안에 종강)',s=>vis(s)&&rrActive(s)&&rrHit(s)],end:['종강',s=>!vis(s)||s.status==='수료']};
+  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (60일 안에 종강)',s=>vis(s)&&rrActive(s)&&rrHit(s)],end:['종강',s=>!vis(s)||s.status==='수료']};
   if(!F[CF]) CF=CMODE==='search'?'all':'st';
   $('cChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${CF===k?' on':''}" data-f="${esc(k)}">${esc(l)} ${CS.filter(f).length}</button>`).join('');
   if(CF==='mi'){ const M=CS.filter(F.mi[1]); $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">잔액 합계 <b>${M.reduce((a,x)=>a+(x.balance||0),0).toLocaleString()}원</b> · ${M.length}명</span>`); }
