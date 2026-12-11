@@ -3251,10 +3251,24 @@ function renderViral(v,tabH,d){
 }
 // 블로그 글 키워드·글자수 자동 불러오기 (config/blogApi 주소가 있을 때만)
 let blogApi=null;const virAuto={};
-// 메인 키워드: '지역 + ○○학원' (예: 신림에서 다니는 게임학원 → 신림게임학원), 띄어쓰기 없는 앞부분이면 그대로
-function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';const seg=t.split(/\s*[|｜:]\s*/)[0].trim();if(seg&&seg!==t&&!/\s/.test(seg)&&seg.length<=25)return seg;
-  const W=t.split(/[\s,·|\[\]()\/!?:~"'“”‘’<>.\-]+/).filter(Boolean),hw=W.find(w=>/학원$/.test(w));if(!hw)return kw||'';
-  const reg=W[0].replace(/(에서는|에서|으로|에|의|은|는)$/,'');return (reg&&reg!==hw&&!/학원/.test(reg)&&reg.length<=4?reg:'')+hw}
+// 메인 키워드: '지역 + ○○학원'. 지역은 제목 어디에 있어도 찾음 (예: '…될까요? 당산 근처 원화학원 찾는 분께' → 당산원화학원, '신도림에서 게임그래픽 배우기' → 신도림게임그래픽학원)
+function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';const seg=t.split(/\s*[|｜:]\s*/)[0].trim();if(seg&&seg!==t&&!/\s/.test(seg)&&seg.length<=25&&/학원$/.test(seg))return seg;
+  const W=t.split(/[\s,·|｜\[\]()\/!?:~"'“”‘’<>.\-—–&]+/).filter(Boolean);
+  const SUBJ=/^(게임프로그래밍|게임그래픽|게임기획|게임원화|게임아트웍|게임개발|게임QA|게임|웹소설|웹툰|3D그래픽|3D캐릭터|3D배경|3D|유니티|언리얼|그림|원화|일러스트|이모티콘|만화|디지털드로잉)$/,FILL=/^(근처|주변|다니는|찾는|오는|가는|성인|직장인|청소년|국비지원|AI|입시)$/,VERB=/(러|면|까|요|다|고|서|는|은|을|를|로|게|지|며|도록)$/;
+  const AREA=new Set('강남 강남역 신논현 논현 역삼 선릉 삼성 삼성역 서초 교대 양재 방배 사당 반포 신반포 구반포 고속터미널 잠원 압구정 청담 신사 대치 도곡 개포 수서 잠실 잠실나루 잠실새내 송파 송파나루 석촌 석촌고분 삼전 가락 문정 올림픽공원 방이 천호 강동 건대 건대입구 성수 뚝섬 왕십리 한양대 강변 구의 광진 신당 동대문 동대문역사문화공원 을지로 을지로입구 시청 종로 광화문 명동 충무로 서울역 용산 이태원 한남 여의도 국회의사당 샛강 당산 영등포 문래 신도림 구로 구로디지털단지 가산 대림 신림 봉천 낙성대 서울대입구 관악 노량진 흑석 동작 노들 상도 이수 마포 공덕 아현 합정 홍대 홍대입구 신촌 이대 망원 상수 목동 신목동 염창 등촌 증미 가양 마곡 마곡나루 발산 김포공항 강서 선유도 언주 선정릉 봉은사 사평 노원 수유 성북 혜화 대학로 청량리 회기 은평 불광 연신내 분당 판교 수원 인천 부평 일산 안양 안산'.split(' '));
+  const reg=i=>{const w=W[i]||'';if(SUBJ.test(w)||FILL.test(w)||/학원/.test(w)||/[^가-힣]/.test(w))return'';const m=w.match(/^([가-힣]{2,10}?)(에서는|에서|역에서|역)$/);if(m)return{r:m[1],sure:/에서/.test(w)||AREA.has(m[1])};return{r:w,sure:AREA.has(w)||/^(근처|주변)$/.test(W[i+1]||'')}};
+  const hwAt=W.map((w,i)=>/학원(에서|에|은|이|의|을|과)?$/.test(w)?i:-1).filter(i=>i>=0),hwOf=i=>W[i].replace(/(에서|에|은|이|의|을|과)$/,'');
+  let weak=null;
+  for(const i of hwAt){let j=i-1;while(j>=0&&(FILL.test(W[j])||SUBJ.test(W[j])))j--;const g=j>=0?reg(j):'';if(!g||!g.r||g.r.length>10)continue;
+    if(g.sure)return g.r+hwOf(i);if(!VERB.test(g.r)&&!weak)weak=g.r+hwOf(i)}
+  if(weak)return weak;
+  // '○○학원'이 지역 없이 있거나 아예 없을 때: '○○에서' 지역 + 그 뒤 과목
+  const k=W.findIndex(w=>/^[가-힣]{2,10}(에서|에서는)$/.test(w)&&!/학원/.test(w));
+  if(k>=0){const r=W[k].replace(/(에서는|에서)$/,'');if(hwAt.length&&hwAt.some(i=>i>k))return r+hwOf(hwAt.find(i=>i>k));
+    const sj=w=>SUBJ.test(w.replace(/(도|와|과|을|를|은|는|로)$/,'')),s=W.slice(k+1).find(sj)||W.find(sj);return r+(s?s.replace(/(도|와|과|을|를|은|는|로)$/,''):'게임')+'학원'}
+  const a=W.map(w=>w.replace(/(역|에서|에서는)$/,'')).find(w=>AREA.has(w));
+  if(a){if(hwAt.length)return a+hwOf(hwAt[0]);const ai=W.findIndex(w=>w.replace(/(역|에서|에서는)$/,'')===a),s2=W.slice(ai+1).find(w=>SUBJ.test(w))||W.find(w=>SUBJ.test(w));return a+(s2||'게임')+'학원'}
+  if(hwAt.length)return hwOf(hwAt[0]);return kw||''}
 async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})})}return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
 async function igDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?ig='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
 // 블로그 도구 호출: 오류면 한 번 더, 그래도 안 되면 virErrs에 남겨 화면에 알림 (예전엔 조용히 0건 처리)

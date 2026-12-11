@@ -871,6 +871,7 @@ const PAGES=[
   {id:'pay',icon:'users',title:'멘토 · 급여계산기',sub:true},
   {id:'game',icon:'users',title:'멘토 · 게임',sub:true},
   {id:'edu',icon:'book',title:'신입교육'},
+  {id:'guide',icon:'book',title:'가이드북'},
   {id:'admin',icon:'gear',title:'관리',admin:true}
 ];
 const RENDER={};
@@ -989,7 +990,7 @@ const MT_TABS=[['mentor','나의 팀'],['daily','업무보고'],['pay','급여�
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 const REC_URL='https://claude.ai/artifact/Wt17vNZjtVU5Pb3XDNszyn';   // 녹취정리: claude.ai 페이지(여는 사람 Claude 로그인으로 정리)를 새 창으로
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
-let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료'],['guide','가이드북 (사이트 사용법)']];let edOpen=false;
+let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료']];let edOpen=false;
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${svgI(p.icon)} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
   let h='';
@@ -3155,6 +3156,10 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
     if(mids.length){L.push('■ 컨택·생성 → 상담확보');let ct=0,gt=0,mt=0;mids.forEach(m=>{const x=autoDone(dy[m]),g=(dy[m]||{}).goal||{},c=x.contact;ct+=c;gt+=x.gen;mt+=x.made;
       L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${c} · 생성 ${x.gen||0} → 상담확보 ${x.made||0}${g.made?` (목표 ${g.made})`:''}`)});
       if(team&&mids.length>1)L.push(`팀 합계 컨택 ${ct} · 생성 ${gt} → 상담확보 ${mt}`);L.push('')}
+    // 발신·연결·생성 건수 한 줄 (발신·연결 = 내선 + 개인폰 — 위 '컨택' 숫자와 같은 기준, 생성 = 오늘 만든 생성DB)
+    {const ids=(team?membersOn(d).map(x=>x[0]):[who]).filter(id=>REC_USER[(S.members[id]||{}).name]||mids.includes(id));let to=0,tk=0,tg=0,any=0;const rows=ids.map(id=>{const X=dy[id]||{},r=X.rec||null,pp=X.recP||null,g=autoDone(X).gen||0,hasR=!!(r||pp),o=(r?(+r.out||0):0)+(pp?(+pp.n||0):0),k=(r?(+r.ok||0):0)+(pp?(+pp.n||0):0);if(hasR){to+=o;tk+=k;any=1}tg+=g;
+        return `${team?(S.members[id]||{}).name+' ':''}발신 ${hasR?o+'건':'기록 없음'} · 연결 ${hasR?k+'건':'기록 없음'} · 생성 ${g}건`});
+      if(rows.length){L.push('■ 발신·연결·생성');rows.forEach(x=>L.push(x));if(team&&rows.length>1)L.push(`팀 합계 발신 ${any?to+'건':'기록 없음'} · 연결 ${any?tk+'건':'기록 없음'} · 생성 ${tg}건`);L.push('')}}
     {const rl=(team?membersOn(d).map(x=>x[0]):[who]).map(id=>[id,recRepLine(id,d)]).filter(x=>x[1]);if(rl.length){L.push('■ 통화량 (내선 + 개인폰)');rl.forEach(([id,x])=>L.push(`${team?(S.members[id]||{}).name+' ':''}${x}`));L.push('')}}
     const nx=addD(d,1),nev=repEvents(nx,who),[nt,nf]=expSum(nev);
     L.push(`■ 내일 예정 (${md(nx)})`);nev.length?nev.forEach(([,e])=>L.push(expLine(e))):L.push('없음');L.push(`총 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
@@ -3220,8 +3225,8 @@ function kdLine(){const t=todayStr();ensureDaily(t);const hm=x=>{const d=new Dat
 let virLoading=null;
 async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K});virErrs=[];
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
-  try{for(const [k,[id,m]] of list.entries()){show(`${m.name} 불러오는 중… (${k+1}/${list.length})`);const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
-      await virSave(d,id,virMerge(virOf(d,id),got))}
+  try{let fin=0;show(`불러오는 중… (0/${list.length})`);   // 팀원도 동시에 조회
+    await Promise.all(list.map(async([id,m])=>{const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;await virSave(d,id,virMerge(virOf(d,id),got));fin++;show(`불러오는 중… (${fin}/${list.length})`)}));
     toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`+(virErrs.length?` · 못 불러온 곳: ${[...new Set(virErrs)].join(' / ')}`:''))}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
 function renderViral(v,tabH,d){
   const ms=membersOn(d),can=id=>(id===me||amAdmin())&&(S.members[id]||{}).active!==false;
@@ -3276,28 +3281,42 @@ function renderViral(v,tabH,d){
 }
 // 블로그 글 키워드·글자수 자동 불러오기 (config/blogApi 주소가 있을 때만)
 let blogApi=null;const virAuto={};
-// 메인 키워드: '지역 + ○○학원' (예: 신림에서 다니는 게임학원 → 신림게임학원), 띄어쓰기 없는 앞부분이면 그대로
-function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';const seg=t.split(/\s*[|｜:]\s*/)[0].trim();if(seg&&seg!==t&&!/\s/.test(seg)&&seg.length<=25)return seg;
-  const W=t.split(/[\s,·|\[\]()\/!?:~"'“”‘’<>.\-]+/).filter(Boolean),hw=W.find(w=>/학원$/.test(w));if(!hw)return kw||'';
-  const reg=W[0].replace(/(에서는|에서|으로|에|의|은|는)$/,'');return (reg&&reg!==hw&&!/학원/.test(reg)&&reg.length<=4?reg:'')+hw}
-async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})})}return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
-async function igDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?ig='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
+// 메인 키워드: '지역 + ○○학원'. 지역은 제목 어디에 있어도 찾음 (예: '…될까요? 당산 근처 원화학원 찾는 분께' → 당산원화학원, '신도림에서 게임그래픽 배우기' → 신도림게임그래픽학원)
+function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';const seg=t.split(/\s*[|｜:]\s*/)[0].trim();if(seg&&seg!==t&&!/\s/.test(seg)&&seg.length<=25&&/학원$/.test(seg))return seg;
+  const W=t.split(/[\s,·|｜\[\]()\/!?:~"'“”‘’<>.\-—–&]+/).filter(Boolean);
+  const SUBJ=/^(게임프로그래밍|게임그래픽|게임기획|게임원화|게임아트웍|게임개발|게임QA|게임|웹소설|웹툰|3D그래픽|3D캐릭터|3D배경|3D|유니티|언리얼|그림|원화|일러스트|이모티콘|만화|디지털드로잉)$/,FILL=/^(근처|주변|다니는|찾는|오는|가는|성인|직장인|청소년|국비지원|AI|입시)$/,VERB=/(러|면|까|요|다|고|서|는|은|을|를|로|게|지|며|도록)$/;
+  const AREA=new Set('강남 강남역 신논현 논현 역삼 선릉 삼성 삼성역 서초 교대 양재 방배 사당 반포 신반포 구반포 고속터미널 잠원 압구정 청담 신사 대치 도곡 개포 수서 잠실 잠실나루 잠실새내 송파 송파나루 석촌 석촌고분 삼전 가락 문정 올림픽공원 방이 천호 강동 건대 건대입구 성수 뚝섬 왕십리 한양대 강변 구의 광진 신당 동대문 동대문역사문화공원 을지로 을지로입구 시청 종로 광화문 명동 충무로 서울역 용산 이태원 한남 여의도 국회의사당 샛강 당산 영등포 문래 신도림 구로 구로디지털단지 가산 대림 신림 봉천 낙성대 서울대입구 관악 노량진 흑석 동작 노들 상도 이수 마포 공덕 아현 합정 홍대 홍대입구 신촌 이대 망원 상수 목동 신목동 염창 등촌 증미 가양 마곡 마곡나루 발산 김포공항 강서 선유도 언주 선정릉 봉은사 사평 노원 수유 성북 혜화 대학로 청량리 회기 은평 불광 연신내 분당 판교 수원 인천 부평 일산 안양 안산'.split(' '));
+  const reg=i=>{const w=W[i]||'';if(SUBJ.test(w)||FILL.test(w)||/학원/.test(w)||/[^가-힣]/.test(w))return'';const m=w.match(/^([가-힣]{2,10}?)(에서는|에서|역에서|역)$/);if(m)return{r:m[1],sure:/에서/.test(w)||AREA.has(m[1])};return{r:w,sure:AREA.has(w)||/^(근처|주변)$/.test(W[i+1]||'')}};
+  const hwAt=W.map((w,i)=>/학원(에서|에|은|이|의|을|과)?$/.test(w)?i:-1).filter(i=>i>=0),hwOf=i=>W[i].replace(/(에서|에|은|이|의|을|과)$/,'');
+  let weak=null;
+  for(const i of hwAt){let j=i-1;while(j>=0&&(FILL.test(W[j])||SUBJ.test(W[j])))j--;const g=j>=0?reg(j):'';if(!g||!g.r||g.r.length>10)continue;
+    if(g.sure)return g.r+hwOf(i);if(!VERB.test(g.r)&&!weak)weak=g.r+hwOf(i)}
+  if(weak)return weak;
+  // '○○학원'이 지역 없이 있거나 아예 없을 때: '○○에서' 지역 + 그 뒤 과목
+  const k=W.findIndex(w=>/^[가-힣]{2,10}(에서|에서는)$/.test(w)&&!/학원/.test(w));
+  if(k>=0){const r=W[k].replace(/(에서는|에서)$/,'');if(hwAt.length&&hwAt.some(i=>i>k))return r+hwOf(hwAt.find(i=>i>k));
+    const sj=w=>SUBJ.test(w.replace(/(도|와|과|을|를|은|는|로)$/,'')),s=W.slice(k+1).find(sj)||W.find(sj);return r+(s?s.replace(/(도|와|과|을|를|은|는|로)$/,''):'게임')+'학원'}
+  const a=W.map(w=>w.replace(/(역|에서|에서는)$/,'')).find(w=>AREA.has(w));
+  if(a){if(hwAt.length)return a+hwOf(hwAt[0]);const ai=W.findIndex(w=>w.replace(/(역|에서|에서는)$/,'')===a),s2=W.slice(ai+1).find(w=>SUBJ.test(w))||W.find(w=>SUBJ.test(w));return a+(s2||'게임')+'학원'}
+  if(hwAt.length)return hwOf(hwAt[0]);return kw||''}
+// have: 이미 키워드·글자수까지 받아 둔 글 주소 → 블로그 도구가 그 글은 다시 읽지 않음 (skip=글번호들). 예전 버전 도구는 skip을 무시하고 전부 읽어 줌
+async function blogDay(blogs,d,have){const sk=[...new Set((have||[]).map(u=>(String(u).match(/(\d+)\/?$/)||[])[1]).filter(Boolean))].join(',');const out=[];(await Promise.all(blogs.map(b=>fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d+(sk?'&skip='+sk:'')).then(x=>x.json())))).forEach(r=>(r.posts||[]).forEach(p=>{if(p.url&&!p.error&&!p.skip)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})}));return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
+async function igDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?ig='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
 // 블로그 도구 호출: 오류면 한 번 더, 그래도 안 되면 virErrs에 남겨 화면에 알림 (예전엔 조용히 0건 처리)
 let virErrs=[];
 async function vApi(q,label){for(let k=0;k<2;k++){try{const r=await fetch(blogApi+'?'+q).then(x=>x.json());if(!r.error)return r.posts||[];if(k)virErrs.push(label+': '+r.error)}catch(e){if(k)virErrs.push(label+': '+e.message)}}return []}
-async function clipDay(us,d){const out=[];for(const u of us){(await vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')).forEach(p=>p.url&&out.push(p.url))}return out}
-async function ttDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
-async function ytDay(chs,d){const out=[];for(const c of chs){(await vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)).forEach(p=>p.url&&out.push(p.url))}return out}
+async function clipDay(us,d){const out=[];(await Promise.all(us.map(u=>vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
+async function ttDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
+async function ytDay(chs,d){const out=[];(await Promise.all(chs.map(c=>vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
 // 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈 (목록 날짜는 질문 날짜라서)
 const virSrc=m=>({C:String(m.clip||'').split(/[,\s]+/).filter(Boolean),L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),T:String(m.tt||'').split(/[,\s]+/).filter(Boolean),I:String(m.ig||miOf(m).insta||'').split(/[,\s]+/).filter(x=>/^@?[\w.]+$|instagram\.com\//.test(x)),K:m.kin||''});
 async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc(m),out={blog:[],sns:[],kin:[]};
-  if(L.length)out.blog=await blogDay(L,d);
-  if(Y.length)out.sns=await ytDay(Y,d);
-  if(T.length)out.sns=out.sns.concat(await ttDay(T,d));
-  if(I.length)out.sns=out.sns.concat(await igDay(I,d));
-  if(C.length)out.sns=out.sns.concat(await clipDay(C,d));
-  if(K){const list=await kinList(K),seen=Object.assign({},m.kinSeen||{}),upd={};
+  // 채널을 한꺼번에 조회 (예전엔 하나 끝나야 다음 것) · 이미 키워드·글자수까지 있는 블로그 글은 다시 읽지 않음
+  const have=((virOf(d,who)||{}).blog||[]).filter(o=>o&&o.url&&o.kw&&o.chars).map(o=>o.url);
+  const [bl,yt,tt,ig,cl,kl]=await Promise.all([L.length?blogDay(L,d,have):[],Y.length?ytDay(Y,d):[],T.length?ttDay(T,d):[],I.length?igDay(I,d):[],C.length?clipDay(C,d):[],K?kinList(K):null]);
+  out.blog=bl;out.sns=[].concat(yt,tt,ig,cl);
+  if(K){const list=kl||[],seen=Object.assign({},m.kinSeen||{}),upd={};
     list.forEach(k=>{if(!seen[k.docId]&&d===todayStr()){seen[k.docId]=d;upd[`members/${who}/kinSeen/${k.docId}`]=d}if(seen[k.docId]===d)out.kin.push(k.url)});
     if(Object.keys(upd).length){await R('').update(upd);m.kinSeen=seen}}
   return out}
@@ -3386,8 +3405,8 @@ function renderInbox(v,tabH,d){
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
   if($('virAll'))$('virAll').onclick=async()=>{const b=$('virAll');b.disabled=true;b.textContent='불러오는 중…';let n=0;
-    virErrs=[];try{for(const [id,m] of membersOn(d)){const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K))continue;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
-        const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}
+    virErrs=[];try{await Promise.all(membersOn(d).map(async([id,m])=>{const sr=virSrc(m);if(!(sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K))return;const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
+        const merged=virMerge(virOf(d,id),got);await R(`daily/${d}/${id}/vir`).set(merged);S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{vir:merged});Object.keys(virDrafts).forEach(k2=>{if(k2===d+'|'+id)delete virDrafts[k2]})}));
       toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`+(virErrs.length?` · 못 불러온 곳: ${[...new Set(virErrs)].join(' / ')}`:''))}catch(e){toast('불러오지 못했습니다: '+e.message)}route()};
   if($('tamCopy'))$('tamCopy').onclick=()=>{const t=k==='viral'?teamViralText(d):teamAmText(d);
     openModal(`<h1 style="font-size:17px">${k==='viral'?'바이럴방 보고':'팀장방 보고'}</h1><p class="sub">${md(d)} (${DOWK[dowOf(d)]}) · ${k==='viral'?'각자 저장한 바이럴 보고를 모아 자동 작성':'팀원 캘린더의 상담·회수·추가 일정으로 자동 작성'}</p><pre class="tamt">${esc(t)}</pre><div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="mSave">${svgI('copy',15)} 복사</button></div>`);
@@ -4284,12 +4303,15 @@ function eduGuideHtml(){const im=(f,cap)=>`<figure class="gd-im"><img src="${GUI
   </div>`}
 function eduGuideBind(v){v.querySelectorAll('[data-gd]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('gd-'+a.dataset.gd);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
   v.querySelectorAll('.gd-im img').forEach(i=>i.onclick=()=>window.open(i.src,'_blank'))}
+// 가이드북(사이트 사용법): 신입교육 밖, 메뉴 맨 아래 따로
+RENDER.guide=function(v){v.innerHTML=eduGuideHtml();eduGuideBind(v)};
 RENDER.edu=function(v){
   const adm=amAdmin(),tr=eduTrainees();
   if(!eduWho||!S.members[eduWho]||!eduIsTrainee(eduWho))eduWho=eduIsTrainee(me)?me:(tr[0]||[])[0]||null;
   const showList=true;
   if(!showList&&eduTab==='list')eduTab='docs';
-  const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료'],['guide','가이드북']]);
+  if(eduTab==='guide'){eduTab='list';location.hash='#guide';return}
+  const tabs=(showList?[['list','체크리스트']]:[]).concat([['docs','교육자료']]);
   let h=`<div class="seg" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button class="${eduTab===k?'on':''}" data-etab="${k}">${n}</button>`).join('')}</div>`;
   if(eduTab==='subj'){eduSubjRender(v);return}
   if(eduTab==='doc'){eduDocPage(v);return}

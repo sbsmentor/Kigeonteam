@@ -3443,18 +3443,43 @@ async function stuPre(){ if(STP_RUN||!KGW.ready||(KWIN.apiOffline&&KWIN.apiOffli
       try{ for(const k of STU_TABS.map(x=>x[0])){ if(!stpIdle()) throw 0; await load[k](); } D[s.no]=Date.now(); P.localStorage.setItem(K,JSON.stringify(D)); }catch(e){ if(e===0) break; } } }
   catch(_){} finally{ STP_RUN=false; } }
 setInterval(stuPre,60000);
+// ── 재등록 대상: 수업 배정 기준 ──
+// 예상 종강일 = 배정된 수업 중 마지막 종강일 + (아직 반이 배정 안 된 과목 수 × 4주). 오늘부터 60일 안이면 재등록(추가) 상담 대상
+// 남은 과목(rem) = 아직 시작 안 한 과목(배정된 다음 반 포함) → 미배정 = rem − 앞으로 시작할 배정 반 수
+const EKEY='kn_clsend_v1', RR_DAYS=60;
+let CEND=(()=>{try{return JSON.parse(P.localStorage.getItem(EKEY)||'{}')}catch(e){return {}}})(), CEND_RUN=false;
+const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
+function endExp(s){ const e=CEND[String(s.no)], today=ymd(new Date()); if(!e||e.d!==today) return null;
+  const un=Math.max(0,(s.rem||0)-(e.nxt||0)), base=e.last&&e.last>today?e.last:today;
+  return {exp:addDays(base,un*28),un,last:e.last||'',cur:e.cur||0,nxt:e.nxt||0}; }
+const rrActive=s=>!['휴학','중퇴','수료'].includes(s.status);
+function rrHit(s){ const x=endExp(s); return x?x.exp<=addDays(ymd(new Date()),RR_DAYS):s.rem<=3; }   // 배정 조회 전에는 예전 기준(남은 과목 3개 이하)으로 임시 표시
+async function endLoad(){ if(CEND_RUN) return; const today=ymd(new Date()), H=hLoad();
+  const need=CS.filter(s=>rrActive(s)&&!H.has(String(s.no))&&!(CEND[String(s.no)]&&CEND[String(s.no)].d===today)); if(!need.length) return;
+  CEND_RUN=true; let n=0;
+  try{ for(const s of need){ if(STOP) break;
+      try{ const d=await post('sv/c01/c010235/attend-by-class/classes',{site_code:'02',place_no:6,student_no:s.no,include_past_classes:true});
+        const C=((d&&d.list)||[]).filter(c=>c.class_start_date);
+        CEND[String(s.no)]={d:today,last:C.map(c=>c.class_end_date||'').sort().pop()||'',cur:C.filter(c=>c.class_start_date<=today&&(c.class_end_date||'9')>=today).length,nxt:C.filter(c=>c.class_start_date>today).length};
+      }catch(e){}
+      n++; cSt(`수업 배정 확인 중… ${n}/${need.length}`); if(n%8===0&&CF==='rr') drawCall(); }
+    Object.keys(CEND).forEach(k=>{ if(CEND[k].d!==today) delete CEND[k]; });
+    try{P.localStorage.setItem(EKEY,JSON.stringify(CEND));}catch(e){}
+    cSt(`수업 배정 확인 완료 (${n}명)`);
+  } finally{ CEND_RUN=false; if(CF==='rr') drawCall(); } }
 function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
   // 재학(재학·신규 등) · 휴학 · 중퇴 · 종강(종강으로 옮긴 학생 + 수료)
-  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (남은 과목 3개 이하)',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)&&s.rem<=3],end:['종강',s=>!vis(s)||s.status==='수료']};
+  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (60일 안에 종강)',s=>vis(s)&&rrActive(s)&&rrHit(s)],end:['종강',s=>!vis(s)||s.status==='수료']};
   if(!F[CF]) CF=CMODE==='search'?'all':'st';
   $('cChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${CF===k?' on':''}" data-f="${esc(k)}">${esc(l)} ${CS.filter(f).length}</button>`).join('');
   if(CF==='mi'){ const M=CS.filter(F.mi[1]); $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">잔액 합계 <b>${M.reduce((a,x)=>a+(x.balance||0),0).toLocaleString()}원</b> · ${M.length}명</span>`); }
-  if(CF==='rr') $('cChips').insertAdjacentHTML('beforeend','<span class="chsum">남은 과목 수 기준 · 추가(재등록) 상담 대상</span>');
+  if(CF==='rr'){ const A=CS.filter(s=>vis(s)&&rrActive(s)), done=A.filter(s=>endExp(s)).length; $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">배정된 수업 종강일 + 미배정 과목(과목당 4주) 기준 · 예상 종강이 ${RR_DAYS}일 안${done<A.length?` · 수업 배정 확인 ${done}/${A.length}명 (확인 전 학생은 남은 과목 3개 이하로 임시 표시)`:''}</span>`); endLoad(); }
   const q='';   // 검색은 인트라넷에서 (검색 버튼)
   const qn=q.replace(/\s+/g,''), qd=qn.replace(/\D/g,''), hit=s=>s.name.replace(/\s+/g,'').includes(qn)||String(s.app||'').includes(qn)||(qd.length>=3&&String(s.phone||'').replace(/\D/g,'').includes(qd));
   const L=(q?CS.filter(hit):CS.filter(F[CF][1])).sort((a,b)=>appNo(b)-appNo(a));   // 원서번호 역순(최근 원서가 위)
+  if(CF==='rr'&&!q) L.sort((a,b)=>{const x=endExp(a),y=endExp(b);return (x?x.exp:'9').localeCompare(y?y.exp:'9')});   // 재등록 대상은 예상 종강이 빠른 순
   CPICK=new Set([...CPICK].filter(k=>L.some(s=>String(s.no)===k)));
   $('cBar').innerHTML=L.length?barHtml(CPICK.size,L.length,{id:'c',restore:CF==='end',lab:CF==='end'?'종강에서 빼기':'종강으로 옮기기'}):'';
   if(L.length){ $('cAll').onchange=e=>{CPICK=e.target.checked?new Set(L.map(s=>String(s.no))):new Set(); drawCall();};
@@ -3508,7 +3533,7 @@ async function openCall(s){
       <label class="mg${mg?' on':''}" id="scMg"><input type="checkbox"${mg?' checked':''}> 관리완료</label>
       <div class="lk"><a href="${LK('tab1')}" target="_blank" data-pt="t1">수강생정보 ↗</a><a href="${LK('tab2')}" target="_blank" data-pt="t2">수강정보 ↗</a><a href="${LK('tab3')}" target="_blank" data-pt="t3">입금정보 ↗</a><a href="${LK('tab6')}" target="_blank" data-pt="t6">출석관리 ↗</a><a href="#" id="scTt">시간표 (지금 반)</a><a href="#" id="scDc">디코링크</a><a href="#" id="scCrt" style="background:#191f28;color:#fff">재원증명서</a></div>
       <div id="scDcBox"></div>
-      <div class="meta" style="margin:10px 0 0">남은 과목 ${s.rem}개${s.remNames?' ('+esc(s.remNames)+')':''}${s.balance?` · 잔액 ${s.balance.toLocaleString()}원`:''}</div>
+      <div class="meta" style="margin:10px 0 0">남은 과목 ${s.rem}개${s.remNames?' ('+esc(s.remNames)+')':''}${s.balance?` · 잔액 ${s.balance.toLocaleString()}원`:''}</div>${(()=>{const x=endExp(s);return x?`<div class="meta" style="margin:4px 0 0">배정된 수업 ${x.last?'마지막 종강 '+x.last.slice(5).replace('-','/'):'없음'}${x.nxt?` (다음 반 ${x.nxt}개 배정됨)`:''} · 미배정 ${x.un}과목 → 예상 종강 <b>${x.exp.slice(2).replace(/-/g,'/')}</b></div>`:''})()}
     </div><div>
       <div class="ph">${esc(s.phone||'-')}</div>
       <div class="jc${JSEL==='1'?' on':''}" data-j="1"><span class="k a">학사일지</span><div class="v">${s.last?fmtD(s.last).slice(2):'없음'}${s.last?`<small><span class="ago">${ago(s.last)}</span>${s.cnt}건</small>`:''}</div><span class="n">›</span></div>
