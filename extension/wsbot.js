@@ -201,10 +201,13 @@ async function wsBot(job) {
       for (let i = 1; i <= 5; i++) { const v = (job.consent || [])[i - 1] ? 'Y' : 'N'; const r = d().querySelector(`input[type=radio][name=dynamicConsentField${i}][value=${v}]`); if (!r) return fail('동의 항목 ' + i + '번을 찾지 못했습니다'); if (!r.checked) { r.click(); await sl(200); } if (!r.checked) return fail('동의 항목 ' + i + '번이 선택되지 않았습니다'); }
       B('서명').click(); await draw(job.csig && job.csig.length ? job.csig : job.sig);
       const sv = B('동의서 저장'); if (!sv) return fail('[동의서 저장] 버튼을 찾지 못했습니다'); sv.click();
-      await until(() => W.__wsLog.slice(m0).some(x => x.s && /insert|update|save/i.test(x.u)), 20000);
-      consentRes = W.__wsLog.slice(m0).filter(x => /insert|update|save/i.test(x.u)).map(x => x.u + ' ' + (x.s || '') + ' ' + (x.r || '').slice(0, 160));
-      if (!consentRes.length) return fail('동의서 저장 응답이 없습니다' + (alerts.length ? ' · ' + alerts.join(' / ') : ''));
-      if (!(await back(form))) return fail('동의서 저장 뒤 원서 화면으로 돌아오지 못했습니다 (' + path() + ')');
+      // 동의서 저장은 인트라넷 서버로 따로 보내지 않고 창 안에 담아 두었다가 원서와 함께 제출됨 → 화면이 원서로 돌아왔는지로 확인
+      const msgs = () => [...new Set([...d().querySelectorAll('.ant-message-notice,.ant-modal-body,.ant-modal-confirm-content,.ant-form-item-explain-error')].filter(vis).map(e => e.innerText.trim().replace(/\s+/g, ' ')).filter(Boolean).concat(alerts))];
+      let seen = [];
+      const okc = await until(() => { const m = msgs(); if (m.length) seen = [...new Set(seen.concat(m))]; const ok = [...d().querySelectorAll('.ant-modal button')].filter(vis).find(x => /^(확인|닫기)$/.test(x.innerText.replace(/\s/g, ''))); if (ok && seen.some(t => /저장되었습니다/.test(t))) ok.click(); return path() === form; }, 20000, 200);
+      consentRes = seen.slice(0, 5);
+      if (!okc) return fail('동의서가 저장되지 않았습니다' + (seen.length ? ' · ' + seen.join(' / ').slice(0, 200) : '') + ' (' + path() + ')');
+      await sl(600);
       log.push('개인정보 동의 저장'); await sl(800);
       const t2 = d().body.innerText.replace(/\n\s*\n/g, '\n'), tot2 = num((t2.match(/총 견적금액\n([^\n]+)/) || [])[1]);
       if (tot2 !== sum.total) return fail(`동의서 저장 뒤 원서 금액이 달라졌습니다 (${tot2.toLocaleString()}원)`);
