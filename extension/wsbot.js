@@ -1,6 +1,6 @@
 // 2.7 전자원서 자동 작성: 인트라넷 '등록대기원서현황'에서 [원서 작성]을 눌러 인트라넷 전자원서 창을 그대로 채움
 // 1) 채우기 → 인트라넷이 계산한 금액·할인을 window.__wsSum 에 둠 → 2) 휴대폰에서 [확정]하면(window.__wsGo=true) 제출 → 서명
-// job: { kind:'add', db:{n,ph4,dt}, subs:[{no,name,free,nodisc}], discs:[{no,name}], cut, memo, sig:[[[x,y]..]..], gsig }
+// job: { kind:'add', db:{n,ph4,dt}, subs:[{no,name,free,nodisc}], discs:[{no,name}], cut(천원 끝자리 절사), memo, sig:[[[x,y]..]..], gsig }
 async function wsBot(job) {
   const W = window, sl = ms => new Promise(r => setTimeout(r, ms)), log = [];
   const until = async (f, ms = 15000, step = 250) => { const t = Date.now(); while (Date.now() - t < ms) { try { const v = f(); if (v) return v; } catch (e) {} await sl(step); } return null; };
@@ -95,9 +95,8 @@ async function wsBot(job) {
     for (const r of [...d().querySelectorAll('tr')].filter(r => [...r.querySelectorAll('input')].some(i => i.value === '직권할인'))) {
       const a = [...r.querySelectorAll('input[type=radio]')].find(i => i.value === 'AMOUNT'); if (a && !a.checked) { a.click(); await sl(400); }
     }
-    // ⑥ 천원 끝자리 절사
-    { const lab = [...d().querySelectorAll('label,span')].find(e => vis(e) && e.innerText.trim() === '끝자리 절사'); const box = lab && (lab.closest('label') || lab.parentElement); const cb = box && box.querySelector('input[type=checkbox]');
-      if (job.cut) { if (!cb) return fail('천원 끝자리 절사 칸을 찾지 못했습니다'); if (!cb.checked) { cb.click(); await sl(500); } } else if (cb && cb.checked) { cb.click(); await sl(500); } }
+    // ⑥ 천원 끝자리 절사 (단위 '천원' 그대로 두고 [끝자리 절사] 버튼을 누르면 총액 끝자리가 잘림)
+    if (job.cut) { await sl(600); const cb = B('끝자리 절사'); if (!cb) return fail('[끝자리 절사] 버튼을 찾지 못했습니다'); cb.click(); await sl(1200); log.push('끝자리 절사'); }
     // ⑦ 메모
     if (job.memo) { const m = [...d().querySelectorAll('textarea,input')].find(i => /메모를 입력/.test(i.placeholder || '') && vis(i)); if (m) { setv(m, job.memo); blur(m); } }
     await sl(1000);
@@ -109,7 +108,7 @@ async function wsBot(job) {
       discs: [] };
     { const hdr = secEl('과목 할인 내역'); let tb = hdr; for (let k = 0; k < 8 && tb && !tb.querySelector('tbody'); k++) tb = tb.parentElement;
       (tb ? [...tb.querySelectorAll('tbody tr')] : []).forEach(r => { const c = cells(r); if (!/^\d+$/.test(c[0] || '')) return; const ti = [...r.querySelectorAll('input[type=text]')]; const nm2 = (ti[0] && ti[0].value) || (c[1] || '').replace(/할인율\s*할인금액/, '').trim();
-        if (!nm2) return; const amt = ti.slice(1).map(i => i.value).find(v => /\d/.test(v)); sum.discs.push({ name: nm2, rate: c[3] || '', amt: num(amt || c[4]) }); }); }
+        if (!nm2) return; const amt = ti.slice(1).map(i => i.value).find(v => /\d/.test(v)); sum.discs.push({ name: nm2, rate: (c[3] || '').replace(/\s/g, ''), amt: num(amt || c[4]) }); }); }
     if (job.subs.some((s, i) => !!s.free !== sum.subs[i].free || (!!s.nodisc) === sum.subs[i].disc)) return fail('무료·할인 체크가 원서에 맞게 들어가지 않았습니다');
     W.__wsSum = sum; log.push('확정 대기');
     const go = await until(() => W.__wsGo !== null ? { v: W.__wsGo } : null, 12 * 60000, 1000);
