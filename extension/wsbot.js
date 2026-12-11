@@ -227,10 +227,16 @@ async function wsBot(job) {
       if (job.sig && job.sig.length) { B('서명').click(); await draw(job.sig); log.push('수강생 서명'); }
       if (job.gsig && job.gsig.length) { B('법정대리인 서명').click(); await draw(job.gsig); log.push('법정대리인 서명'); }
       if (job.sig && job.sig.length) {
-        const m2 = W.__wsLog.length; B('서명완료').click(); await sl(6000);
-        res.signReq = W.__wsLog.slice(m2).map(x => x.u + ' ' + (x.s || '') + (x.r ? ' ' + x.r.slice(0, 200) : ''));
-        res.after = path() + ' · ' + d().body.innerText.replace(/\s+/g, ' ').slice(0, 200);
-        res.sign = 'done';
+        // 학칙·환불규정 동의 (수강생이 휴대폰에서 체크한 경우에만) → 없으면 [서명완료]가 저장되지 않음
+        const ra = [...d().querySelectorAll('input[type=checkbox]')].find(c => { let e = c; for (let i = 0; i < 4 && e; i++) { if (/읽어보았으며 동의합니다/.test(e.innerText || '')) return true; e = e.parentElement; } return false; });
+        if (job.rule) { if (!ra) log.push('학칙 동의 체크칸을 찾지 못함'); else { if (!ra.checked) { ra.click(); await sl(300); } log.push(ra.checked ? '학칙 동의' : '학칙 동의 체크 안 됨'); } }
+        const m2 = W.__wsLog.length; B('서명완료').click();
+        await until(() => W.__wsLog.slice(m2).some(x => x.s && !/\/search\//.test(x.u)) || path() !== '/tablet/E050404', 20000, 300); await sl(2500);
+        const rq = W.__wsLog.slice(m2).filter(x => !/\/search\//.test(x.u));
+        res.signReq = rq.map(x => x.u + ' ' + (x.s || '') + (x.r ? ' ' + x.r.slice(0, 200) : ''));
+        const sm = [...new Set([...d().querySelectorAll('.ant-message-notice,.ant-modal-body,.ant-modal-confirm-content')].filter(vis).map(e => e.innerText.trim().replace(/\s+/g, ' ')).filter(Boolean).concat(alerts))];
+        res.after = path() + ' · ' + sm.join(' / ').slice(0, 200);
+        res.sign = rq.some(x => x.s >= 200 && x.s < 300) ? 'done' : '저장 안 됨 — 원서 창을 열어 뒀습니다. 회사 PC에서 서명완료를 마무리해 주세요' + (sm.length ? ' (' + sm.join(' / ').slice(0, 120) + ')' : '');
       } else res.sign = '서명 없음 (회사 PC 창에서 서명 필요)';
     } catch (e) { res.sign = String(e.message || e); }
     res.alerts = alerts;
