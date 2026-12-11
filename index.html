@@ -994,6 +994,13 @@ function darkFix(){if(!document.documentElement.classList.contains('dark'))retur
     if(Math.abs(t.l-bl)<0.3&&bl<0.5){e.style.setProperty('--dkc',`color-mix(in srgb, ${cs.color} 55%, #fff)`);e.classList.add('dkt')}})}
 {let mq=0;const mo=new MutationObserver(()=>{if(mq)return;mq=requestAnimationFrame(()=>{mq=0;try{mobStack()}catch(e){}try{darkFix()}catch(e){}})});
   new MutationObserver(()=>{try{document.querySelectorAll('#view [data-dk]').forEach(e=>delete e.dataset.dk);darkFix()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});const go=()=>{const V=document.getElementById('view');if(V)mo.observe(V,{childList:true,subtree:true});else setTimeout(go,500)};go();addEventListener('resize',()=>{try{mobStack()}catch(e){}})}
+// 대시보드: 좌우로 밀면 달 바꾸기 (우리 팀 = 영업월, 지점 = 결산월) · 가로로 스크롤되는 곳에서 시작하면 무시
+{let sx=null,sy=0,st=0;const V=()=>document.getElementById('view');
+  document.addEventListener('touchstart',e=>{sx=null;if(curPage!=='dashboard'||e.touches.length!==1)return;const v=V();if(!v||!v.contains(e.target))return;
+    for(let x=e.target;x&&x!==v;x=x.parentElement){if(x.scrollWidth>x.clientWidth+2&&/auto|scroll/.test(getComputedStyle(x).overflowX))return;if(/^(INPUT|SELECT|TEXTAREA|CANVAS)$/.test(x.tagName))return}
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
+  document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;
+    const b=document.getElementById(dashTab==='br'?(dx>0?'bmPrev':'bmNext'):(dx>0?'dpPrev':'dpNext'));if(b&&!b.disabled){b.click();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:true})}
 function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
 // ── 로그인 ──
@@ -1550,28 +1557,39 @@ async function brTeamsLoad(){if(BRT_ING)return;BRT_ING=true;
       if(Object.keys(map).length){BRT={at:Date.now(),map};R('brTeams').set(BRT).catch(()=>{})}}}
   catch(e){console.warn('brTeams',e)}finally{BRT_ING=false}if(curPage==='dashboard'&&dashTab==='br')rerender()}
 // by: {이름:{g:총매출, rf:환불}} → 팀별 합계 순위 카드
-function teamRankH(title,sub,by,foot){if(!BRT||(window.KGW&&window.KGW.ready&&Date.now()-(BRT.at||0)>6*3600000))brTeamsLoad();
-  if(!BRT||!BRT.map||!by)return `<div class="card"><h3>${title}</h3><div class="muted" style="padding:10px 0">${BRT&&BRT.map?'인트라넷 매출 불러오는 중…':'회사 PC가 인트라넷에 연결되면 팀 정보를 불러옵니다'}</div></div>`;
-  const T={};Object.entries(by).forEach(([n,x])=>{const tm=BRT.map[n];if(!tm)return;const o=T[tm]=T[tm]||{t:tm,sum:0,rf:0,M:[]};o.sum+=x.g;o.rf+=x.rf;if(x.g||x.rf)o.M.push({n,g:x.g})});
-  const L=Object.values(T).sort((a,b)=>b.sum-a.sum),top=L.length?Math.max(1,L[0].sum):1,mine=BRT.map[String((S.members[me]||{}).name||'').trim()];
+// 10/19까지(6~9월 영업월·결산)는 그때 팀으로: 팀장이 이어지는 지금 팀(cur)으로 6개월 평균을 냄
+const TEAM_OLD_TO='2026-10-19',TEAM_OLD={'1-2팀':{cur:'2팀',M:['제갈배준','이종혁','김진희']},'2-1팀':{cur:'원장팀',M:['손병운','이민희','이안심','유최선','강민석']},'1-3팀':{cur:'4팀',M:['최인규','윤초롱','박지용','김나영']},
+  '2-2팀':{cur:'3팀',M:['안소현','이은채','이연재']},'2-3팀':{cur:'5팀',M:['이기건','김기은','이서경','김동혁']},'정승운팀':{cur:'1팀',M:['정승운','조영승','황유진','박연우']},'원장팀':{cur:'원장팀',M:['박무경']}};
+const TEAM_OLD_OF={};Object.entries(TEAM_OLD).forEach(([t,o])=>o.M.forEach(n=>TEAM_OLD_OF[n]=t));
+// 그날(d) 기준 팀: [표시 이름, 지금 팀]
+const teamAt=(n,d)=>{if(d&&d<=TEAM_OLD_TO){const t=TEAM_OLD_OF[n];return t?[t,TEAM_OLD[t].cur]:null}const t=BRT&&BRT.map&&BRT.map[n];return t?[t,t]:null};
+// rows: [{n, team, g, rf}] → 팀별 합계 순위 (div: 팀별 나눌 값 — 평균일 때 그 팀이 있던 달 수)
+function teamRankH(title,sub,rows,foot,div){if(!BRT||(window.KGW&&window.KGW.ready&&Date.now()-(BRT.at||0)>6*3600000))brTeamsLoad();
+  if(!BRT||!BRT.map||!rows)return `<div class="card"><h3>${title}</h3><div class="muted" style="padding:10px 0">${BRT&&BRT.map?'인트라넷 매출 불러오는 중…':'회사 PC가 인트라넷에 연결되면 팀 정보를 불러옵니다'}</div></div>`;
+  const T={};rows.forEach(x=>{if(!x.team)return;const o=T[x.team]=T[x.team]||{t:x.team,sum:0,rf:0,P:{}};o.sum+=x.g;o.rf+=x.rf;o.P[x.n]=(o.P[x.n]||0)+x.g});
+  Object.values(T).forEach(o=>{const k=div?div[o.t]||1:1;o.sum/=k;o.rf/=k;o.M=Object.entries(o.P).filter(([,g])=>g).map(([n,g])=>({n,g:g/k}))});
+  const L=Object.values(T).sort((a,b)=>b.sum-a.sum),top=L.length?Math.max(1,L[0].sum):1,mn=String((S.members[me]||{}).name||'').trim(),mine=L.find(x=>x.P[mn]);
   return `<div class="card brtr"><h3>${title} <span class="muted">${sub}</span></h3>
-    ${L.map((x,i)=>`<div class="brtr-r${x.t===mine?' me':''}"><b class="rk">${i+1}</b><span class="tn">${esc(x.t)}</span><div class="g"><i style="width:${Math.max(2,x.sum/top*100)}%"></i></div><b class="am">${won(x.sum)}</b><small class="mm">${x.M.sort((a,b)=>b.g-a.g).map(m=>esc(m.n)+' '+fmtMan(Math.round(m.g/10000))+'만').join(' · ')}${x.rf?` · 환불 ${fmtMan(Math.round(x.rf/10000))}만`:''}</small></div>`).join('')}
-    <p class="muted" style="font-size:12px;margin:6px 2px 0">인트라넷 매출관리(개인매출기준) · 팀은 인트라넷 직원 부서 기준 · 퇴사자 매출은 빠짐${foot?' · '+foot:''}</p></div>`}
+    ${L.map((x,i)=>`<div class="brtr-r${x===mine?' me':''}"><b class="rk">${i+1}</b><span class="tn">${esc(x.t)}</span><div class="g"><i style="width:${Math.max(2,x.sum/top*100)}%"></i></div><b class="am">${won(Math.round(x.sum))}</b><small class="mm">${x.M.sort((a,b)=>b.g-a.g).map(m=>esc(m.n)+' '+fmtMan(Math.round(m.g/10000))+'만').join(' · ')}${x.rf?` · 환불 ${fmtMan(Math.round(x.rf/10000))}만`:''}</small></div>`).join('')}
+    <p class="muted" style="font-size:12px;margin:6px 2px 0">인트라넷 매출관리(개인매출기준) · 10/19까지는 그때 팀(1-2·2-1·1-3·2-2·2-3·정승운팀·원장팀), 10/20부터 인트라넷 직원 부서 기준${foot?' · '+foot:''}</p></div>`}
+const rowsOf=(X,d)=>X&&X.by?Object.entries(X.by).map(([n,x])=>{const tm=teamAt(n,d);return {n,team:tm?tm[0]:null,cur:tm?tm[1]:null,g:'pay' in x?(x.pay||0):(x.nw||0)+(x.ad||0),rf:('ret' in x?x.ret:x.rf)||0}}):null;
 const atTxt=at=>at?new Date(at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기준':'';
 function brTeamRankH(pid){const p=pid&&S.periods[pid],RI=pid&&intraOf(pid);if(!p)return '';const t0=todayStr(),to=p.start<=t0&&t0<=p.end?t0:p.end;
-  const by=RI&&RI.by?Object.fromEntries(Object.entries(RI.by).map(([n,x])=>[n,{g:(x.nw||0)+(x.ad||0),rf:x.rf||0}])):null;
-  return teamRankH('영업월 팀 순위',`${esc(p.name||'')} · ${fmtDate(p.start)} ~ ${fmtDate(to)} · 총매출(신규+추가)`,by,RI&&atTxt(RI.at))}
-function brTeamRankYmH(ym){const X=brmOf(ym);const by=X&&X.by?Object.fromEntries(Object.entries(X.by).map(([n,x])=>[n,{g:x.pay||0,rf:x.ret||0}])):null;
-  return teamRankH('결산 팀 순위',`${+ym.slice(0,4)}년 ${+ym.slice(5)}월 결산 · ${X&&X.f?fmtDate(X.f)+' ~ '+fmtDate(X.t):''} · 총매출(수납액)`,by,X&&atTxt(X.at))}
+  return teamRankH('영업월 팀 순위',`${esc(p.name||'')} · ${fmtDate(p.start)} ~ ${fmtDate(to)} · 총매출(신규+추가)`,rowsOf(RI,p.start),RI&&atTxt(RI.at))}
+function brTeamRankYmH(ym){const X=brmOf(ym);
+  return teamRankH('결산 팀 순위',`${+ym.slice(0,4)}년 ${+ym.slice(5)}월 결산 · ${X&&X.f?fmtDate(X.f)+' ~ '+fmtDate(X.t):''} · 총매출(수납액)`,rowsOf(X,ymBase(ym)),X&&atTxt(X.at))}
+// 결산월 팀 기준일: 10월까지는 그 달 1일(10월 결산은 1~19일이 예전 팀이라 예전 팀), 그 뒤는 말일
+const ymBase=ym=>ym<='2026-10'?ym+'-01':ymEnd(ym);
 // ── 최근 6개월 평균 (마감된 달만 평균): 우리 팀 = 영업월, 지점 = 결산월 ──
 const dayAfter=d=>new Date(d+'T00:00:00').getTime()+864e5;
 // 6개월 평균매출 팀 순위: 마감된 달만, 사람별 월평균을 지금 팀(인트라넷 부서)으로 묶음
-function avgByH(title,sub,Xs){const D=Xs.filter(x=>x&&x.by);if(!D.length)return teamRankH(title,sub,null,'');const by={};
-  D.forEach(X=>Object.entries(X.by).forEach(([n,x])=>{const o=by[n]=by[n]||{g:0,rf:0};o.g+=('pay' in x?(x.pay||0):(x.nw||0)+(x.ad||0))/D.length;o.rf+=(('ret' in x?x.ret:x.rf)||0)/D.length}));
-  return teamRankH(title,sub+` · 마감 ${D.length}개월 평균`,by,'과거 달도 지금 팀 구성으로 묶음')}
+// Xs: [[자료, 기준일]] → 달마다 그때 팀으로 묶고, 팀장이 이어지는 지금 팀으로 합쳐 그 팀이 있던 달 수로 나눔
+function avgByH(title,sub,Xs){const D=Xs.filter(([x])=>x&&x.by);if(!D.length)return teamRankH(title,sub,null,'');const rows=[],mon={};
+  D.forEach(([X,d])=>{const seen={};rowsOf(X,d).forEach(r=>{if(!r.cur)return;rows.push({n:r.n,team:r.cur,g:r.g,rf:r.rf});seen[r.cur]=1});Object.keys(seen).forEach(t=>mon[t]=(mon[t]||0)+1)});
+  return teamRankH(title,sub+` · 마감 ${D.length}개월`,rows,'평균 = 팀이 있던 달의 월평균 (10/19까지는 그때 팀을 팀장이 같은 지금 팀으로: 2-3→5팀, 1-2→2팀, 2-2→3팀, 1-3→4팀, 정승운팀→1팀, 2-1·원장팀→원장팀)',mon)}
 function brTeamAvgRankH(){const t=todayStr(),L=sortedPeriods().filter(([,p])=>p.start>=INTRA_FROM&&p.end<t).slice(-6);if(!L.length)return '';
-  return avgByH('영업월 팀 순위 · 6개월 평균매출',`${L[0][1].name} ~ ${L[L.length-1][1].name} · 월평균 총매출(신규+추가)`,L.map(([id])=>intraOf(id)))}
-function brTeamAvgRankYmH(){const Y=avgYms();return avgByH('결산 팀 순위 · 6개월 평균매출',`${+Y[0].slice(5)}월 ~ ${+Y[5].slice(5)}월 결산 · 월평균 총매출(수납액)`,Y.map(brmOf))}
+  return avgByH('영업월 팀 순위 · 6개월 평균매출',`${L[0][1].name} ~ ${L[L.length-1][1].name} · 월평균 총매출(신규+추가)`,L.map(([id,p])=>[intraOf(id),p.start]))}
+function brTeamAvgRankYmH(){const Y=avgYms();return avgByH('결산 팀 순위 · 6개월 평균매출',`${+Y[0].slice(5)}월 ~ ${+Y[5].slice(5)}월 결산 · 월평균 총매출(수납액)`,Y.map(ym=>[brmOf(ym),ymBase(ym)]))}
 const avgYms=()=>{const c=ymOf(todayStr());return [-6,-5,-4,-3,-2,-1].map(n=>ymAdd(c,n))};
 let AVG_ING=false,AVG_AT=0;
 async function avgFill(){const K=window.KGW;if(AVG_ING||KGR()||!K||!K.ready||Date.now()-AVG_AT<3600000)return;AVG_ING=true;const gap=()=>new Promise(r=>setTimeout(r,1600));
