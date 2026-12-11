@@ -2055,7 +2055,7 @@ function dashTrend(pid,p,target){const t=todayStr(),end=p.end<t?p.end:t;if(!p.st
   const mem=membersIn(pid).map(x=>x[0]),days=[];for(let d=p.start;d<=end;d=addD(d,1))days.push(d);
   let ct=0,cn=0;const pts=days.map(d=>{let tt=0,rf=0;mem.forEach(id=>{const x=dayMoney(d,id);tt+=(x.nw||0)+(x.ad||0)+(x.col||0);rf+=(x.rf||0)});ct+=tt;cn+=tt-rf;return {d,ct,cn}});
   const all=[];for(let d=p.start;d<=p.end;d=addD(d,1))all.push(d);const N=all.length;
-  const sm=window.innerWidth<600,W=sm?360:640,H=sm?200:220,L=sm?40:48,R0=12,T=14,B=28,FS=t<=p.end?fcSum(pid,p):null,fev=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).ev||0),0):0,fn=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).n||0),0):0,proj=FS?cn+fev:null,mx=Math.max(target||0,ct,proj||0,1)*1.05,x=i=>L+(N>1?i*(W-L-R0)/(N-1):0),y=v=>T+(H-T-B)*(1-v/mx);
+  const sm=window.innerWidth<600,W=sm?360:640,H=sm?200:220,L=sm?40:48,R0=12,T=14,B=28,FS=t<=p.end?fcSum(pid,p):null,fev=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).ev||0),0):0,fn=FS?mem.reduce((a,id)=>a+((FS.by[id]||{}).n||0),0):0,rnet=periodRows(pid).filter(r=>mem.includes(r.id)).reduce((s,r)=>s+r.c.net,0),proj=FS?rnet+fev:null,mx=Math.max(target||0,ct,proj||0,1)*1.05,x=i=>L+(N>1?i*(W-L-R0)/(N-1):0),y=v=>T+(H-T-B)*(1-v/mx);
   const path=k=>pts.map((q,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(q[k]).toFixed(1)}`).join('');
   const ticks=[0,.25,.5,.75,1].map(f=>mx/1.05*f),last=pts[pts.length-1],li=pts.length-1;
   const gap=proj!=null&&target?proj-target:null;
