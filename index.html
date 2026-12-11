@@ -4856,6 +4856,23 @@ const wsFee=s=>((WS.L&&WS.L.subs.find(x=>x.no===s.no))||{}).fee||0;
 function wsListen(){if(!me||WS.on===me)return;WS.on=me;RQ('wsJob').limitToLast(15).on('value',sn=>{WS.jobs=sn.val()||{};if(curPage==='wonseo')wsJobsDraw()},()=>{})}
 const WS_ST={wait:['회사 PC 대기',''],run:['회사 PC가 채우는 중','#3182f6'],check:['확정 기다림','#f59f00'],go:['제출·서명 중','#3182f6'],done:['완료','#0a8754'],err:['실패','#e5484d']};
 function wsMts(u){const me0=u&&u.name||'';return [me0].concat(Object.values(S.members||{}).filter(m=>m&&m.name&&m.name!==me0&&m.active!==false&&!m.left).sort((a,b)=>(a.order||0)-(b.order||0)).map(m=>m.name)).filter(Boolean)}
+// 교육인터뷰 신청서: 고른 문의DB와 같은 문의번호(없으면 이름+연락처 끝 4자리)로 찾고, [불러오기]로 생년월일·이메일·주소·법정대리인을 채움
+async function wsIvFind(){const db=WS.db;if(!db||WS.kind!=='new')return;WS.iv={busy:1};
+  try{const r=await intraPost('st/e05/search/getEducationInterviewList',{studentName:db.n,page:1,length:20,siteCode:'02',placeNo:6});
+    const d4=x=>String(x||'').replace(/\D/g,'').slice(-4),L=((r&&r.list)||[]).filter(x=>(db.ino&&String(x.inquiry_no)===String(db.ino))||(wsDec(x.student_name||'')===db.n&&d4(x.student_contact)&&d4(x.student_contact)===d4(db.ph))).sort((a,b)=>(+b.no||0)-(+a.no||0));
+    if(WS.db!==db)return;WS.iv=L.length?{no:L[0].no,cnt:L.length}:{}}
+  catch(e){if(WS.db!==db)return;WS.iv={err:e.message}}
+  if(curPage==='wonseo')route()}
+async function wsIvLoad(){const iv=WS.iv;if(!iv||!iv.no)return;const b=$('wsIvGo');if(b){b.disabled=true;b.textContent='불러오는 중…'}
+  try{const x=await intraPost('st/e05/search/getEducationInterviewDetail',{educationInterviewNo:iv.no});if(!x||!x.educationinterviewno)throw new Error('내용이 비어 있습니다');
+    const got=[],N=WS.nw,bd=String(x.birthdate||'').replace(/\D/g,'');
+    if(bd.length===8){N.by=bd.slice(0,4);N.bm=String(+bd.slice(4,6));N.bd=String(+bd.slice(6,8));got.push('생년월일')}
+    if(x.email){N.email=String(x.email).trim();got.push('이메일')}
+    const ad=[x.residence_area2].filter(v=>v&&String(v).trim()).join(' ');if(ad){N.addr=wsDec(ad).trim();got.push('주소')}
+    const sx=String(x.inquiry_sex||'').trim();if(/^(1|M|남)/i.test(sx)){N.gender='남';got.push('성별')}else if(/^(2|F|여)/i.test(sx)){N.gender='여';got.push('성별')}
+    if(x.guardian_name){N.guard=wsDec(x.guardian_name).trim();got.push('법정대리인')}if(x.guardian_contact)N.guardPh=String(x.guardian_contact).trim();
+    iv.done=got.length?got.join('·')+' 불러옴':'신청서에 채울 내용이 없습니다';toast(iv.done)}
+  catch(e){toast('불러오기 실패: '+e.message)}route()}
 function wsJobsDraw(){const el=$('wsJobs');if(!el)return;const L=Object.entries(WS.jobs).sort((a,b)=>b[1].at-a[1].at);
   el.innerHTML=L.length?L.map(([k,j])=>{const st=WS_ST[j.st]||[j.st,''],r=j.res||{},sm=j.sum;return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(j.job.db.n)}</b><span style="color:${st[1]};font-weight:700">${esc(st[0])}</span></div>
     <div class="muted" style="font-size:12.5px">${new Date(j.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · 과목 ${(j.job.subs||[]).length}개${j.job.mt&&j.job.mt.n?' · 담당 '+esc(j.job.mt.n):''}${j.st==='wait'&&Date.now()-j.at>30*60000?' · 30분 넘게 처리 안 됨 (회사 PC 꺼짐?)':''}</div>
@@ -4920,7 +4937,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
     ${WS.lErr?`<div style="color:#e5484d;font-size:13px;margin-bottom:6px">과목 목록을 못 불러왔습니다: ${esc(WS.lErr)} <button class="btn ghost sm" id="wsRe">다시</button></div>`:''}
     ${WS.db?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(WS.db.n)}</b> <span class="muted">${esc(WS.db.ph)} · ${esc(WS.db.dt)}</span></div><button class="btn ghost sm" id="wsDbX">바꾸기</button></div>`:
     `<div style="display:flex;gap:8px"><input class="inp" id="wsQ" placeholder="수강생 이름" value="${esc(WS.q)}" style="flex:1"><button class="btn" id="wsQGo">찾기</button></div><div>${WS.dbs?WS.dbs.length?WS.dbs.map((x,i)=>`<div data-wsdb="${i}" style="padding:10px 4px;border-top:1px solid var(--line);cursor:pointer"><b>${esc(x.n)}</b> <span class="muted">${esc(x.ph)}</span><div class="muted" style="font-size:12px">${esc(x.dt)} · 담당 ${esc(x.mt)}</div></div>`).join(''):'<div class="muted" style="padding:8px 0">찾은 DB가 없습니다.</div>':''}</div>`}</div>
-  ${WS.kind==='new'?`<div class="card"><h3>수강생 정보 (신규)</h3><div class="muted" style="font-size:12.5px;margin-bottom:6px">이름·연락처는 문의DB에서 자동으로 들어갑니다. 이메일·주소는 비워도 됩니다.</div>
+  ${WS.kind==='new'?`<div class="card"><h3>수강생 정보 (신규)</h3><div class="muted" style="font-size:12.5px;margin-bottom:6px">이름·연락처는 문의DB에서 자동으로 들어갑니다. 이메일·주소는 비워도 됩니다.</div>${WS.db?`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px">${!WS.iv||WS.iv.busy?'<span class="muted">교육인터뷰 신청서 찾는 중…</span>':WS.iv.err?`<span class="muted">교육인터뷰 신청서 조회 실패 — ${esc(WS.iv.err)}</span>`:WS.iv.no?`<span>📝 교육인터뷰 신청서 있음${WS.iv.cnt>1?` (${WS.iv.cnt}건 중 최근 것)`:''}</span><button class="btn sm" id="wsIvGo">${WS.iv.done?'다시 불러오기':'불러오기'}</button>${WS.iv.done?`<span class="muted" style="font-size:12px">${esc(WS.iv.done)}</span>`:''}`:'<span class="muted">교육인터뷰 신청서 없음</span>'}</div>`:''}
     <label>생년월일</label><div style="display:flex;gap:6px"><input class="inp" data-wsn="by" inputmode="numeric" maxlength="4" placeholder="2005" value="${esc(WS.nw.by)}" style="flex:2"><input class="inp" data-wsn="bm" inputmode="numeric" maxlength="2" placeholder="월" value="${esc(WS.nw.bm)}" style="flex:1"><input class="inp" data-wsn="bd" inputmode="numeric" maxlength="2" placeholder="일" value="${esc(WS.nw.bd)}" style="flex:1"></div>
     <label style="margin-top:8px">성별</label><div style="display:flex;gap:8px">${['남','여'].map(g=>`<button class="btn ${WS.nw.gender===g?'':'ghost'}" data-wsg="${g}" style="flex:1;border-radius:10px">${g}</button>`).join('')}</div>
     <label style="margin-top:8px">과정</label><select class="inp" data-wsn="course"><option value="">과정 선택</option>${WS_COURSE.map(c=>`<option ${WS.nw.course===c?'selected':''}>${c}</option>`).join('')}</select>
@@ -4950,6 +4967,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   wsJobsDraw();wsPad('wsSig','sig');if(WS.gOn)wsPad('wsGSig','gsig');
   $('wsImp').onclick=wsImport;
   v.querySelectorAll('[data-wsn]').forEach(el=>el.oninput=el.onchange=()=>{WS.nw[el.dataset.wsn]=el.value.trim()});
+  if($('wsIvGo'))$('wsIvGo').onclick=wsIvLoad;
   v.querySelectorAll('[data-wsg]').forEach(el=>el.onclick=()=>{WS.nw.gender=el.dataset.wsg;route()});
   v.querySelectorAll('[data-wscs]').forEach(el=>el.onclick=()=>{const [i,on]=el.dataset.wscs.split(':');WS.consent[+i]=on==='1';const y=window.scrollY;route();window.scrollTo(0,y)});
   $('wsKN').onclick=()=>{WS.kind='new';route()};$('wsKA').onclick=()=>{WS.kind='add';route()};
@@ -4957,9 +4975,9 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   if($('wsRe'))$('wsRe').onclick=()=>{WS.lErr='';wsLists()};
   const q=$('wsQ');if(q){q.oninput=()=>WS.q=q.value;q.onkeydown=e=>{if(e.key==='Enter')$('wsQGo').click()}}
   if($('wsQGo'))$('wsQGo').onclick=async()=>{const n=WS.q.trim();if(!n)return;$('wsQGo').disabled=true;try{const r=await intraPost('st/e05/search/getInquiryDbList',{name:n,mentor:WS.mt||u.name||'',mentorNo:WS.mt&&WS.mt!==u.name?'':String(u.employeeNo||''),siteCode:'02',placeNo:6,page:1,length:20});
-      WS.dbs=(r.list||r||[]).map(x=>({n:wsDec(x.name),ph:x.cellphone||'',dt:String(x.reg_date||'').slice(0,16),mt:wsDec(x.mentor_name2||x.mentor_name1||''),mtNo:(()=>{const w=WS.mt||u.name;return wsDec(x.mentor_name1||'')===w?String(x.mentor_no1||''):wsDec(x.mentor_name2||'')===w?String(x.mentor_no2||''):''})()}))}catch(e){toast('DB 찾기 실패: '+e.message)}route()};
+      WS.dbs=(r.list||r||[]).map(x=>({ino:x.inquiry_no,n:wsDec(x.name),ph:x.cellphone||'',dt:String(x.reg_date||'').slice(0,16),mt:wsDec(x.mentor_name2||x.mentor_name1||''),mtNo:(()=>{const w=WS.mt||u.name;return wsDec(x.mentor_name1||'')===w?String(x.mentor_no1||''):wsDec(x.mentor_name2||'')===w?String(x.mentor_no2||''):''})()}))}catch(e){toast('DB 찾기 실패: '+e.message)}route()};
   v.querySelectorAll('[data-wsmt]').forEach(el=>el.onclick=()=>{const n=el.dataset.wsmt===u.name?'':el.dataset.wsmt;if(n===WS.mt)return;WS.mt=n;WS.db=null;WS.dbs=null;route()});
-  v.querySelectorAll('[data-wsdb]').forEach(el=>el.onclick=()=>{WS.db=WS.dbs[+el.dataset.wsdb];route()});
+  v.querySelectorAll('[data-wsdb]').forEach(el=>el.onclick=()=>{WS.db=WS.dbs[+el.dataset.wsdb];WS.iv=null;route();wsIvFind()});
   if($('wsDbX'))$('wsDbX').onclick=()=>{WS.db=null;route()};
   const e=$('wsSq');e.oninput=()=>{WS.sq=e.value;clearTimeout(e._t);e._t=setTimeout(()=>{const p=e.selectionStart;route();const f=$('wsSq');if(f){f.focus();try{f.setSelectionRange(p,p)}catch(_){}}},350)};
   const wsCnt=()=>{const bx=[...v.querySelectorAll('[data-wsadd] input')],n=bx.filter(x=>x.checked).length,b=$('wsAddB');if(b){b.textContent='선택한 '+n+'개 추가';b.disabled=!n}const a=$('wsAll');if(a)a.textContent=bx.length&&n===bx.length?'전체 해제':'전체 선택'};
