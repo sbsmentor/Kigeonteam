@@ -210,7 +210,7 @@ async function wsBot(job) {
       disc: (t.match(/총 할인금액\/할인율: ([^\n]+)/) || [])[1] || '',
       subs: job.subs.map(s => { const r = subRow(s.name), c = r ? r.querySelectorAll('input[type=checkbox]') : []; return { name: s.name, disc: !!(c[0] && c[0].checked), free: !!(c[1] && c[1].checked) }; }),
       discs: [], req: job.req && job.req.text ? job.req.cat : '', kind: job.kind, mentor: (d().getElementById('mentor') || {}).value || '',
-      stu: job.kind === 'new' ? { name: (d().getElementById('name') || {}).value || '', birth: birthIn().map(selTxt).join(' '), gender: ([...d().querySelectorAll('input[type=radio]')].find(r => (r.value === '1' || r.value === '2') && r.checked) || {}).value === '2' ? '여' : '남', course: selTxt(d().getElementById('studentCourseNo')) } : null };
+      stu: job.kind === 'new' ? { name: (d().getElementById('name') || {}).value || '', birth: birthIn().map(selTxt).join(' '), gender: ([...d().querySelectorAll('input[type=radio]')].find(r => (r.value === '1' || r.value === '2') && r.checked) || {}).value === '2' ? '여' : '남', course: selTxt(d().getElementById('studentCourseNo')), guard: ((d().getElementById('legalGuardian') || {}).value || '') + ((d().getElementById('legalGuardianPhone') || {}).value ? ' ' + d().getElementById('legalGuardianPhone').value : '') } : null };
     if (job.mt && job.mt.n && sum.mentor !== job.mt.n) return fail('담당멘토가 ' + job.mt.n + '이(가) 아닙니다 (' + sum.mentor + ')');
     if (job.kind === 'new' && job.nw && job.nw.by && sum.stu.birth !== `${job.nw.by}년 ${job.nw.bm}월 ${job.nw.bd}일`) return fail('생년월일이 원서에 맞게 들어가지 않았습니다 (' + sum.stu.birth + ')');
     { const hdr = secEl('과목 할인 내역'); let tb = hdr; for (let k = 0; k < 8 && tb && !tb.querySelector('tbody'); k++) tb = tb.parentElement;
@@ -238,9 +238,21 @@ async function wsBot(job) {
       const m0 = W.__wsLog.length; cb.click();
       if (!(await back('/tablet/E050901'))) return fail('개인정보 동의 화면이 열리지 않았습니다');
       await until(() => d().querySelector('input[type=radio][name=dynamicConsentField1]'), 8000);
-      const txt = d().body.innerText; if (!/만 19세 이상/.test(txt) ) log.push('동의서: 성인 본인 서명 화면이 아님');
+      const txt = d().body.innerText, minor = !/만 19세 이상\(성인\) 본인 서명/.test(txt), u14 = /만 14세 미만 아동/.test(txt);
+      if (minor) log.push(u14 ? '동의서: 만 14세 미만' : '동의서: 만 19세 미만');
       for (let i = 1; i <= 5; i++) { const v = (job.consent || [])[i - 1] ? 'Y' : 'N'; const r = d().querySelector(`input[type=radio][name=dynamicConsentField${i}][value=${v}]`); if (!r) return fail('동의 항목 ' + i + '번을 찾지 못했습니다'); if (!r.checked) { r.click(); await sl(200); } if (!r.checked) return fail('동의 항목 ' + i + '번이 선택되지 않았습니다'); }
-      B('서명').click(); await draw(job.csig && job.csig.length ? job.csig : job.sig);
+      if (!minor) { B('서명').click(); await draw(job.csig && job.csig.length ? job.csig : job.sig); }
+      else {
+        // 미성년자 동의서: 학생 서명(필수) + 법정대리인 서명(만 14세 미만 필수) · 연락처·관계·학교명은 넣은 것만
+        const n2 = job.nw || {}, by2 = id => d().getElementById(id);
+        if (n2.guardPh && by2('guardianPhone')) { setv(by2('guardianPhone'), n2.guardPh); blur(by2('guardianPhone')); }
+        if (n2.rel && by2('guardianRelationship')) { setv(by2('guardianRelationship'), n2.rel); blur(by2('guardianRelationship')); }
+        if (n2.school && by2('studentSchool')) { setv(by2('studentSchool'), n2.school); blur(by2('studentSchool')); }
+        const sb = B('학생 서명'); if (!sb) return fail('동의서 [학생 서명] 버튼을 찾지 못했습니다');
+        sb.click(); await draw(job.csig && job.csig.length ? job.csig : job.sig); log.push('동의서 학생 서명');
+        if (job.gsig && job.gsig.length) { const gb = B('법정대리인 서명'); if (!gb) return fail('동의서 [법정대리인 서명] 버튼을 찾지 못했습니다'); gb.click(); await draw(job.gsig); log.push('동의서 법정대리인 서명'); }
+        else if (u14) return fail('만 14세 미만은 동의서에 법정대리인 서명이 필요합니다');
+      }
       const sv = B('동의서 저장'); if (!sv) return fail('[동의서 저장] 버튼을 찾지 못했습니다'); sv.click();
       // 동의서 저장은 인트라넷 서버로 따로 보내지 않고 창 안에 담아 두었다가 원서와 함께 제출됨 → 화면이 원서로 돌아왔는지로 확인
       const msgs = () => [...new Set([...d().querySelectorAll('.ant-message-notice,.ant-modal-body,.ant-modal-confirm-content,.ant-form-item-explain-error')].filter(vis).map(e => e.innerText.trim().replace(/\s+/g, ' ')).filter(Boolean).concat(alerts))];
