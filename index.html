@@ -187,6 +187,9 @@ header{position:sticky;top:0;z-index:30;height:var(--hd);box-sizing:border-box;b
 .brtr-r .g{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.brtr-r .g i{display:block;height:100%;background:#3182f6;border-radius:6px}
 .brtr-r .am{font-variant-numeric:tabular-nums;white-space:nowrap}
 .avgc tr.live td{color:var(--sub2)}.avgc tr.avg td{border-top:2px solid var(--line);background:var(--bg2,#f7f8fa)}html.dark .avgc tr.avg td{background:#1b2230}.avgc .neg{color:var(--red)}
+.ibsum{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.ibsum .kpi .s{white-space:normal}
+.ibst td,.ibst th{white-space:nowrap}.ibst tr.off td{color:var(--sub2)}.ibs{font-size:12px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--line)}.ibs.ok{background:#e8f7ee;color:#0a8a4a}.ibs.no{background:#fdecec;color:#d92d20}
+html.dark .ibs.ok{background:#12301f}html.dark .ibs.no{background:#3a1717}.ibst b.g{color:#0a8a4a}.ibst b.r{color:#d92d20}.ibst .neg{color:var(--red)}.rc-offr{opacity:.6}
 .brtr-r .mm{grid-column:2/5;color:var(--sub2);font-size:12px;line-height:1.5}
 html.dark #loginBar{background:#3a211e;color:#f6b8ae;border-bottom-color:#5a2a24}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
@@ -1787,7 +1790,7 @@ async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),
     if(r.status!==200)throw new Error(r.err||('응답 '+r.status));let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
   const by={};all.forEach(m=>{if(String(m.createdAt||'').slice(0,10)!==d)return;const t=String(m.message||'').split('\n').map(x=>x.trim()).filter(Boolean),i=t.findIndex(x=>/^\S+\s*>\s*\S+$/.test(x));if(i<0)return;
     const b=t[i].split('>')[1].trim(),x=by[b]=by[b]||{n:0,L:[]};x.n++;x.L.push(((t[0]!==t[i]?t[0]+' ':'')+(t[i+1]||'')).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3').slice(0,60))});return by}
-async function recSyncDay(d){const ms=membersOn(d).filter(([,m])=>REC_USER[m.name]),put=(id,k,x)=>{S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
+async function recSyncDay(d){const ms=membersOn(d).filter(([id,m])=>REC_USER[m.name]&&!recNoWork(d,id)),put=(id,k,x)=>{S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
   try{for(const [id,m] of ms){const x=await recDay(REC_USER[m.name],d),N=x.N;delete x.N;await put(id,'rec',x);await put(id,'recN',Object.keys(N).length?N:null)}REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
   // 상담 인정 건수: 인트라넷 내사방문관리 기준 (방문체크가 퇴근시간 전까지 돼 있는 상담 · 실상담자, 메모에 '/ 이름'이 있으면 그 사람)
   if(window.KGW&&window.KGW.ready)try{const vc=await visDay(d),now=Date.now();for(const [id,m] of ms){const v=vc[String(m.name||'').trim()]||{n:0,L:[]};await put(id,'vis',{n:v.n,L:v.L,at:now})}}catch(e){console.warn('visDay',e)}
@@ -1816,6 +1819,9 @@ let KA_LAST=0;setInterval(async()=>{if(!amAdmin()||KGR()||ROOT!=='team5')return;
 const recBig=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return (h?`${h}<small>시간</small> `:'')+`${m}<small>분</small>`+(c&&!h?` ${c}<small>초</small>`:'')};
 const recDur=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${s%60}초`:`${s}초`};
 // 게임강남 업무량 규정: 통화량(분) 기준 · 차감(면접·교육·상담 건당 10분, 통화연결 15건당 10분) · 업무량 제외(상담·면접 건수)
+// 통화량 기록·기준은 출근한 날만: 휴무·병가·디비X 아님, 주말은 당직표에 이름이 있는 날만
+function recNoWork(d,id){const m=S.members[id]||{},o=offOf(d,id);if(o)return o;const w=dowOf(d);if(w!==0&&w!==6)return '';
+  return String((S.duty||{})[d]||'').split(/\s+/).some(t=>dsplit(t)[1].replace(/[()]/g,'')===m.name)?'':'주말 당직 아님'}
 function recRule(id,m,t,okN,min){const we=[0,6].includes(dowOf(t)),lead=/팀장|원장|부장/.test(m.role||'');
   const c2=m.career?(()=>{const d=new Date(m.career+'T00:00:00');d.setMonth(d.getMonth()+2);return d.toISOString().slice(0,10)})():'',early=!lead&&m.career&&t<c2;
   const base=lead?[20,20]:we?[30,20]:early?[30,30]:[40,30],lv=lead?'팀장':early?'초경력':'경력';
@@ -1825,12 +1831,12 @@ function recRule(id,m,t,okN,min){const we=[0,6].includes(dowOf(t)),lead=/팀장|
   if(vis)cons=+vis.n||0;
   const exempt=we?(cons>=2||(lead&&itv>=2)):lead?(cons>=2||itv>=2):cons>=3;
   const cn=Math.floor(okN/15),dd=[[cons,'상담'],[itv,'면접'],[we?0:edu,'교육'],[cn,'통화연결 '+cn*15+'건']].filter(x=>x[0]),ded=10*(cons+itv+(we?0:edu)+cn);
-  const off=['휴무','병가','디비X'].includes(offOf(t,id))?offOf(t,id):'';   // 휴무·병가·디비X 날은 업무량(통화량) 없음
+  const off=recNoWork(t,id);   // 휴무·병가·디비X 날은 업무량(통화량) 없음
   const need=Math.max(base[1],base[0]-ded),used=base[0]-need,st=off?'off':exempt?'ex':min>=need?'ok':'no';   // 차감은 최소 통화량 밑으로는 안 내려감 (팀장 20/20 · 초경력 30/30은 차감 없음)
   return {we,lv,base,ded,used,dd,need,st,exempt,cons,itv,off,visSrc:!!vis}}
 function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.length)return '';const D=(S.daily||{})[t]||{};let last=0;
   const rows=L.map(([id,m])=>{const r=(D[id]||{}).rec||null,pp=(D[id]||{}).recP||null;if(r&&r.at>last)last=r.at;const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0);
-    const q=recRule(id,m,t,ok,sec/60),mm=sec/60,lab=q.st==='off'?`${q.off} · 업무량 없음`:q.st==='ex'?`업무량 제외 (${q.cons>=2?'상담 '+q.cons+'건':'면접 '+q.itv+'건'})`:q.st==='ok'?'통화량 달성':`미달 · ${Math.ceil(q.need-mm)}분 더`;
+    const q=recRule(id,m,t,ok,sec/60),mm=sec/60;if(q.off)return `<div class="rc-r rc-offr"><b>${esc(m.name)}</b><span data-l="발신">—</span><span data-l="연결">—</span><span data-l="통화시간">—</span><span data-l="오늘 기준" class="rc-s"><b class="rc-st off">${esc(q.off)}</b></span><span class="rc-q">출근일이 아니라 통화량을 기록하지 않습니다 (주말은 당직표에 이름이 있는 날만)</span></div>`;const lab=q.st==='off'?`${q.off} · 업무량 없음`:q.st==='ex'?`업무량 제외 (${q.cons>=2?'상담 '+q.cons+'건':'면접 '+q.itv+'건'})`:q.st==='ok'?'통화량 달성':`미달 · ${Math.ceil(q.need-mm)}분 더`;
     return `<div class="rc-r"><b>${esc(m.name)}</b><span data-l="발신">${r?r.out:'—'}</span><span data-l="연결">${r||pp?`<b class="rc-big">${ok}<small>건</small></b><span class="rc-sub"><i>내선 ${r?r.ok:0}건</i> · <i>개인 ${pp?pp.n:0}건</i></span>`:'—'}</span>
       <span data-l="통화시간">${r||pp?`<b class="rc-big">${recBig(sec)}</b><span class="rc-sub"><i>내선 ${recDur(r?r.sec:0)}</i> · <i>개인 ${pp?pp.min:0}분</i></span>`:'—'}</span><span data-l="오늘 기준" class="rc-s"><b class="rc-st ${q.st}">${lab}</b>${q.off?'':` <small>${q.need}분</small>`}${!q.off&&q.st!=='ex'?`<span class="rc-sub" style="display:block">${q.ded?`차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} −${q.ded}분${q.used<q.ded?` (최소 ${q.base[1]}분이라 ${q.used}분만)`:''}`:'차감 없음'}</span>`:''}</span>
       <span class="rc-q">${q.off?`${q.off}라 오늘 통화량 기준 없음`:`${q.lv} ${q.we?'주말':'평일'} 일일 ${q.base[0]}분 · 최소 ${q.base[1]}분${q.ded?` · 차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} ${q.ded}분${q.used<q.ded?` 중 ${q.used}분만 인정`:''}`:''} → 오늘 기준 ${q.need}분${q.visSrc&&q.cons?` · 상담은 내사방문 방문체크 기준(${esc(((((S.daily||{})[t]||{})[id]||{}).vis||{}).L?.join(', ')||'')})`:''}`}</span></div>`}).join('');
@@ -1978,7 +1984,7 @@ async function cqPush(){if(!amAdmin()||KGR()||!db)return;const t=todayStr(),n=ne
   membersOn(t).forEach(([id,m])=>{if(!REC_USER[m.name]||id===me)return;const L=cqList(t,id);if(!L||!L.length)return;const c=L.filter(x=>x.g===1).length,c0=L.filter(x=>x.g===0).length;pushTeam('오늘 전화 순서 '+L.length+'명',(c0?`DB 권한 끝나기 직전 ${c0}건부터 (안 하면 다른 팀이 생성)`:c?`길게 통화했는데 상담 안 잡힌 ${c}명부터`:'위에서부터')+' · 홈에서 확인',{to:[id],hash:'home'})})}
 setInterval(cqPush,5*60000);setTimeout(cqPush,20000);
 // 퇴근보고용 한 줄: "발신 12 · 연결 5 · 통화 34분 → 기준 30분 달성"
-function recRepLine(id,d){const m=S.members[id]||{},X=(((S.daily||{})[d]||{})[id]||{}),r=X.rec||null,pp=X.recP||null;if(!REC_USER[m.name])return null;if(!r&&!pp)return '녹취 기록 없음';
+function recRepLine(id,d){const m=S.members[id]||{},X=(((S.daily||{})[d]||{})[id]||{}),r=X.rec||null,pp=X.recP||null;if(!REC_USER[m.name])return null;{const nw=recNoWork(d,id);if(nw)return nw+' (통화량 기록 안 함)'}if(!r&&!pp)return '녹취 기록 없음';
   const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(id,m,d,ok,sec/60),mm=sec/60;return `통화 ${recDur(sec)} (내선 ${recDur(r?r.sec:0)}, 개인 ${pp?pp.min:0}분) · 연결 ${ok}건 (내선 ${r?r.ok:0}건, 개인 ${pp?pp.n:0}건) → ${q.off?q.off+' (업무량 없음)':`기준 ${q.need}분 `+(q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-mm)}분 부족)`)}${d===todayStr()&&r?` · ${new Date(r.at).toTimeString().slice(0,5)} 기준`:''}`}
 function recBind(v){v.querySelectorAll('.rcl [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp);toast('번호를 복사했습니다.')}catch(e){}});const rq=v.querySelector('#recReq');if(rq)rq.onclick=()=>{rq.disabled=true;rq.textContent='요청함';R('recReq').set({at:Date.now(),by:me}).then(()=>toast('회사 PC에 갱신을 요청했습니다. PC가 켜져 있으면 1분 안에 반영됩니다.')).catch(e=>{rq.disabled=false;rq.textContent='PC에 갱신 요청';toast('요청 실패: '+e.message)})};
   const b=v.querySelector('#recNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='갱신 중…';await recSync(true);if(REC_ERR)toast(REC_ERR==='login'?'녹취 사이트에 로그인해 주세요.':'녹취 확인 실패: '+REC_ERR)}}
@@ -2413,6 +2419,7 @@ RENDER.dashboard=function(v){
   ${dashTabsH()}
   <div class="bar">
     <div class="left">
+      <div class="pnav brnav"><button id="dpPrev">‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)}~${fmtDate(p.end)}</small></div><button id="dpNext">›</button></div>
       <select class="period-sel" id="pSel">${ps.slice().reverse().filter(([id,x])=>x.start<=todayStr()||id===pid).map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select>
       ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}
     </div>
@@ -2458,6 +2465,8 @@ RENDER.dashboard=function(v){
   ${dashFcst(pid,p,rows,teamTarget)}
   ${dashTrend(pid,p,teamTarget)}`;
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
+  {const L=ps.filter(([id,x])=>x.start<=todayStr()||id===pid).map(([id])=>id),i=L.indexOf(pid),pv=$('dpPrev'),nx=$('dpNext');
+    if(pv){pv.disabled=i<=0;pv.onclick=()=>{if(i>0){dashPid=L[i-1];route()}}}if(nx){nx.disabled=i<0||i>=L.length-1;nx.onclick=()=>{if(i>=0&&i<L.length-1){dashPid=L[i+1];route()}}}}
 };
 
 function openSales(pid,mid){
@@ -3212,7 +3221,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
       if(c.result==='환불')return '환불';return c.visit==='방문'?'방문 (결과 미입력)':'결과 미입력'};
     L.push('✅ 결과');ev.length?ev.forEach(([,e])=>L.push(`· ${e.name||''} ${e.type} → ${res(e)}`)):L.push('· 없음');
     {const X=(dy[who]||{}),r=X.rec||null,pp=X.recP||null,m=S.members[who]||{};
-      if(REC_USER[m.name]){if(!r&&!pp)L.push('📞 통화 녹취 기록 없음');else{const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(who,m,d,ok,sec/60);
+      if(REC_USER[m.name]&&recNoWork(d,who))L.push(`📞 ${recNoWork(d,who)} (통화량 기록 안 함)`);else if(REC_USER[m.name]){if(!r&&!pp)L.push('📞 통화 녹취 기록 없음');else{const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(who,m,d,ok,sec/60);
         L.push(`📞 통화 ${Math.floor(sec/60)}분 (내선 ${Math.floor((r?r.sec:0)/60)} · 개인 ${pp?pp.min:0}) · 연결 ${ok}건 → ${q.off?q.off+' 업무량 없음':q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-sec/60)}분 부족)`}`)}}}
     const nx=addD(d,1),nev=repEvents(nx,who),[nt,nf]=expSum(nev);
     L.push(`➡ 내일 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
@@ -3242,7 +3251,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
       L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${c} · 생성 ${x.gen||0} → 상담확보 ${x.made||0}${g.made?` (목표 ${g.made})`:''}`)});
       if(team&&mids.length>1)L.push(`팀 합계 컨택 ${ct} · 생성 ${gt} → 상담확보 ${mt}`);L.push('')}
     // 발신·연결·생성 건수 한 줄 (발신·연결 = 내선 + 개인폰 — 위 '컨택' 숫자와 같은 기준, 생성 = 오늘 만든 생성DB)
-    {const ids=(team?membersOn(d).map(x=>x[0]):[who]).filter(id=>REC_USER[(S.members[id]||{}).name]||mids.includes(id));let to=0,tk=0,tg=0,any=0;const rows=ids.map(id=>{const X=dy[id]||{},r=X.rec||null,pp=X.recP||null,g=autoDone(X).gen||0,hasR=!!(r||pp),o=(r?(+r.out||0):0)+(pp?(+pp.n||0):0),k=(r?(+r.ok||0):0)+(pp?(+pp.n||0):0);if(hasR){to+=o;tk+=k;any=1}tg+=g;
+    {const ids=(team?membersOn(d).map(x=>x[0]):[who]).filter(id=>(REC_USER[(S.members[id]||{}).name]||mids.includes(id))&&!recNoWork(d,id));let to=0,tk=0,tg=0,any=0;const rows=ids.map(id=>{const X=dy[id]||{},r=X.rec||null,pp=X.recP||null,g=autoDone(X).gen||0,hasR=!!(r||pp),o=(r?(+r.out||0):0)+(pp?(+pp.n||0):0),k=(r?(+r.ok||0):0)+(pp?(+pp.n||0):0);if(hasR){to+=o;tk+=k;any=1}tg+=g;
         return `${team?(S.members[id]||{}).name+' ':''}발신 ${hasR?o+'건':'기록 없음'} · 연결 ${hasR?k+'건':'기록 없음'} · 생성 ${g}건`});
       if(rows.length){L.push('■ 발신·연결·생성');rows.forEach(x=>L.push(x));if(team&&rows.length>1)L.push(`팀 합계 발신 ${any?to+'건':'기록 없음'} · 연결 ${any?tk+'건':'기록 없음'} · 생성 ${tg}건`);L.push('')}}
     {const rl=(team?membersOn(d).map(x=>x[0]):[who]).map(id=>[id,recRepLine(id,d)]).filter(x=>x[1]);if(rl.length){L.push('■ 통화량 (내선 + 개인폰)');rl.forEach(([id,x])=>L.push(`${team?(S.members[id]||{}).name+' ':''}${x}`));L.push('')}}
@@ -3479,14 +3488,39 @@ async function bzPaint(d){const el=$('bzSt');if(!el)return;const K=window.KGW;
 // 팀장방에 올릴 5팀 출근 보고 (상담·회수·추가 일정만)
 function teamAmText(d){const ev=repEvents(d,'all').sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1),[tot,fix]=expSum(ev);
   return ['[5팀 출근 보고 ]','','■금일 예정',...(ev.length?ev.map(([,e])=>expLine(e)):['없음']),'',`총 가망 : ${fmtMan(tot)} / 확정 : ${fmtMan(fix)}`].join('\n')}
+// 받은 보고 '한눈에': 팀 합계 숫자 + 팀원별 한 줄 (출근·퇴근·바이럴 작성, 가망, 매출, 발신·연결·생성, 상담, 통화량)
+function inboxSumH(d){const dy=(S.daily||{})[d]||{},ms=membersOn(d),tm=t=>t?new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+  const R=ms.map(([id,m])=>{const X=dy[id]||{},rp=X.rep||{},off=offOf(d,id),ev=repEvents(d,id),[tot,fix]=expSum(ev),mo=dayMoney(d,id),g=mo.nw+mo.ad+mo.col,
+      r=X.rec||null,pp=X.recP||null,hasR=!!(r||pp),nw=recNoWork(d,id),out=(r?(+r.out||0):0)+(pp?(+pp.n||0):0),ok=(r?(+r.ok||0):0)+(pp?(+pp.n||0):0),sec=(r?(+r.sec||0):0)+(pp?(+pp.min||0)*60:0),gen=autoDone(X).gen||0,
+      q=REC_USER[m.name]?recRule(id,m,d,ok,sec/60):null,reg=ev.filter(([,e])=>['완납','COD'].includes((e.cs||{}).result)).length;
+    return {id,m,off,am:rp.am,pm:rp.pm,vir:virDone(d,id),tot,fix,g,rf:mo.rf,hasR:hasR&&!nw,nw,out,ok,sec,gen,q,cons:q?q.cons:0,reg,ck:ckNeeded(d,id)?ckState(d,id):null}});
+  const W=R.filter(x=>!x.off),S2=k=>R.reduce((a,x)=>a+(x[k]||0),0),cnt=k=>W.filter(x=>x[k]).length,kp=(l,v,s,c)=>`<div class="kpi${c?' '+c:''}"><div class="k">${l}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`;
+  const nx=addD(d,1),[nt,nf]=expSum(repEvents(nx,'all')),cell=(b,t)=>b?`<span class="ibs ok">✓ ${t||''}</span>`:'<span class="ibs no">미작성</span>';
+  return `<div class="kpis ibsum">
+      ${kp('출근보고',`${cnt('am')}/${W.length}`,W.length-cnt('am')?`미작성 ${W.filter(x=>!x.am).map(x=>esc(x.m.name)).join(', ')}`:'모두 작성',cnt('am')>=W.length?'best':'')}
+      ${kp('퇴근보고',`${cnt('pm')}/${W.length}`,W.length-cnt('pm')?`미작성 ${W.filter(x=>!x.pm).map(x=>esc(x.m.name)).join(', ')}`:'모두 작성',cnt('pm')>=W.length?'best':'')}
+      ${kp('바이럴',`${cnt('vir')}/${W.length}`,W.length-cnt('vir')?`미완료 ${W.filter(x=>!x.vir).map(x=>esc(x.m.name)).join(', ')}`:'모두 완료',cnt('vir')>=W.length?'best':'')}
+      ${kp('금일 가망 · 확정',`${fmtMan(S2('tot'))}만`,`확정 ${fmtMan(S2('fix'))}만 · 내일 가망 ${fmtMan(nt)}만`)}
+      ${kp('금일 총매출',`${fmtMan(man(S2('g')))}만`,`등록 ${S2('reg')}건 · 환불 ${fmtMan(man(S2('rf')))}만`)}
+      ${kp('발신 · 연결 · 생성',`${S2('out')} · ${S2('ok')} · ${S2('gen')}`,`상담 ${S2('cons')}건 (내사방문 기준)`)}
+    </div>
+    <div class="card"><h3>팀원별 <span class="muted">${md(d)} · 휴무·주말 당직 아닌 사람은 통화량 기록 안 함</span></h3><div class="tbl-wrap"><table class="t ibst">
+      <thead><tr><th>이름</th><th>출근보고</th><th>퇴근보고</th><th>바이럴</th><th>체크</th><th>가망 / 확정</th><th>총매출</th><th>발신</th><th>연결</th><th>생성</th><th>상담</th><th>통화량</th></tr></thead><tbody>
+      ${R.map(x=>{const q=x.q,ql=!q?'—':x.nw?esc(x.nw):!x.hasR?'기록 없음':q.st==='ex'?'업무량 제외':q.st==='ok'?`<b class="g">달성</b> ${Math.floor(x.sec/60)}/${q.need}분`:`<b class="r">미달</b> ${Math.floor(x.sec/60)}/${q.need}분`,
+          ck=x.ck?(()=>{const n=x.ck.filter(y=>y.done).length,lt=x.ck.filter(y=>y.late).length;return `<span class="ibs ${n===x.ck.length?'ok':lt?'no':''}">${n}/${x.ck.length}${lt?' · 늦음 '+lt:''}</span>`})():'—';
+        if(x.off)return `<tr class="off"><td><b>${esc(x.m.name)}</b></td><td colspan="11" class="muted">${esc(x.off)}</td></tr>`;
+        return `<tr><td><b>${esc(x.m.name)}</b> <small class="muted">${esc(x.m.role||'')}</small></td><td>${cell(x.am,tm(x.am&&x.am.at))}</td><td>${cell(x.pm,tm(x.pm&&x.pm.at))}</td><td>${x.vir?'<span class="ibs ok">✓</span>':'<span class="ibs no">미완료</span>'}</td><td>${ck}</td>
+          <td class="num">${fmtMan(x.tot)} / ${fmtMan(x.fix)}만</td><td class="num"><b>${fmtMan(man(x.g))}만</b>${x.rf?` <small class="neg">환불 ${fmtMan(man(x.rf))}</small>`:''}</td>
+          <td class="num">${x.hasR?x.out:'—'}</td><td class="num">${x.hasR?x.ok:'—'}</td><td class="num">${x.gen}</td><td class="num">${x.cons}</td><td>${ql}</td></tr>`}).join('')}
+      </tbody></table></div><p class="muted" style="font-size:12px;margin:6px 2px 0">각 보고 내용은 위 [출근보고]·[퇴근보고]·[바이럴]에서 · 발신·연결 = 내선 + 개인폰 · 생성 = 오늘 만든 생성DB · 상담 = 인트라넷 내사방문 방문체크 기준</p></div>`}
 function renderInbox(v,tabH,d){
-  if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
+  if(!inboxKind)inboxKind='sum';   // 처음엔 한눈에 (출근·퇴근·바이럴 요약)
   const dy=(S.daily||{})[d]||{},k=inboxKind,ms=membersOn(d),tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
   const has=id=>k==='viral'?virDone(d,id):((dy[id]||{}).rep||{})[k],done=ms.filter(([id])=>has(id)).length,offN=ms.filter(([id])=>offOf(d,id)&&!((dy[id]||{}).rep||{})[k]).length,need=ms.length-offN;
   v.innerHTML=tabH+`<div class="calbar"><div class="l"><div class="pnav"><button id="rPrev">‹</button><div class="ptitle">${md(d)} (${DOWK[dowOf(d)]})${d===todayStr()?'<small>오늘</small>':`<small><a href="#" id="rToday">오늘로</a></small>`}</div><button id="rNext">›</button></div>
-      <div class="seg"><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
-      <span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>${k==='viral'&&blogApi?`<button class="btn ghost sm" id="virAll">${svgI('down',15)} ${md(d)} 불러오기</button>`:''}${k==='am'?`<button class="btn sm" id="tamCopy">${svgI('copy',15)} 팀장방 보고</button>`:''}</div></div>
-    <div class="inbox">${ms.map(([id,m])=>{let x=((dy[id]||{}).rep||{})[k];if(!x&&k==='viral'&&virOf(d,id))x={text:virText(m,virOf(d,id)),at:0,auto:1};return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${x.auto?'불러옴':tm(x.at)}</span>`:offOf(d,id)?`<span class="rstat" style="margin-left:auto">${esc(offOf(d,id))}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?(k==='viral'?`<pre class="tamt vtx">${linkify(x.text)}</pre>`:repView(x.text,k,m.name)):offOf(d,id)?`<div class="rnone">오늘 ${esc(offOf(d,id))}입니다.</div>`:`<div class="rnone">아직 ${k==='am'?'출근보고':k==='pm'?'퇴근보고':'바이럴 보고'}를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
+      <div class="seg"><button class="${k==='sum'?'on':''}" data-ik="sum">한눈에</button><button class="${k==='am'?'on':''}" data-ik="am">출근보고</button><button class="${k==='pm'?'on':''}" data-ik="pm">퇴근보고</button><button class="${k==='viral'?'on':''}" data-ik="viral">바이럴</button></div>
+      ${k==='sum'?'':`<span class="pill${done>=need?' g':''}">${done}/${need} 작성${offN?` · 휴무 ${offN}`:''}</span>`}${k==='viral'&&blogApi?`<button class="btn ghost sm" id="virAll">${svgI('down',15)} ${md(d)} 불러오기</button>`:''}${k==='am'?`<button class="btn sm" id="tamCopy">${svgI('copy',15)} 팀장방 보고</button>`:''}</div></div>
+    ${k==='sum'?inboxSumH(d):''}<div class="inbox"${k==='sum'?' style="display:none"':''}>${(k==='sum'?[]:ms).map(([id,m])=>{let x=((dy[id]||{}).rep||{})[k];if(!x&&k==='viral'&&virOf(d,id))x={text:virText(m,virOf(d,id)),at:0,auto:1};return `<div class="card ibx${x?'':' none'}"><div class="ibh"><b>${esc(m.name)}</b><span class="muted">${esc(m.role||'')}</span>${ckNeeded(d,id)?(()=>{const L=ckState(d,id),n=L.filter(x=>x.done).length;const lt=L.filter(x=>x.late).length;return `<span class="ckp${n===L.length?' ok':lt?' late':''}" title="${esc(L.map(x=>(x.done?'✓ ':x.late?'⚠ ':'✗ ')+x.n+(x.late?' (마감 '+hm(x.dl)+' 지남)':'')).join('\n'))}">체크 ${n}/${L.length}${lt?` · 늦음 ${lt}`:''}</span>`})():''}${x?`<span class="rstat ok" style="margin-left:auto">${x.auto?'불러옴':tm(x.at)}</span>`:offOf(d,id)?`<span class="rstat" style="margin-left:auto">${esc(offOf(d,id))}</span>`:'<span class="rstat no" style="margin-left:auto">미작성</span>'}</div>${x?(k==='viral'?`<pre class="tamt vtx">${linkify(x.text)}</pre>`:repView(x.text,k,m.name)):offOf(d,id)?`<div class="rnone">오늘 ${esc(offOf(d,id))}입니다.</div>`:`<div class="rnone">아직 ${k==='am'?'출근보고':k==='pm'?'퇴근보고':'바이럴 보고'}를 저장하지 않았습니다.</div>`}</div>`}).join('')}</div>`;
   v.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{repTab=b.dataset.rtab;route()});
   v.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{inboxKind=b.dataset.ik;route()});
   if($('virAll'))$('virAll').onclick=async()=>{const b=$('virAll');b.disabled=true;b.textContent='불러오는 중…';let n=0;
