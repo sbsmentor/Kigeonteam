@@ -3946,7 +3946,8 @@ async function gRetired(){ try{ STOP=false; const depts=await req('POST','op/sl/
 function gJudge(x,me){
   const res=x.result_name||'', mgr=x.manager||'', m1=(x.mentor_name1||'').trim();
   if(!m1) return null;
-  if(/행사|분당/.test(mgr)||/^\[게임강남/.test(mgr)) return null;   // 행사·분당·[게임강남](AI아카데미) 제외
+  const agf=[mgr,x.domain,x.traffice_source_name,x.traffice_source,x.request_path_name,x.source_text,x.memo2].some(v=>/agf\s*[_-]?\s*2026/i.test(dec(v||'')));   // 행사 중 AGF2026은 생성 대상
+  if((/행사/.test(mgr)&&!agf)||/분당/.test(mgr)||/^\[게임강남/.test(mgr)) return null;   // 행사(AGF2026 빼고)·분당·[게임강남](AI아카데미) 제외
   if(G_EXCL.includes(res)||!res) return null;
   // 내 권한 DB(내가 메인 또는 서브): 생성 대상이 아니라 '내 권한'으로 따로 보여줌
   const s2=(x.mentor_name2||'').trim().replace(/\d+$/,'');
