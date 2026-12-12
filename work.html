@@ -3953,10 +3953,11 @@ function gJudge(x,me){
   if(s2===me) return {why:'내 권한 · 서브',grp:'내권한',mine:true};
   if(m1.replace(/\d+$/,'')===me&&!s2) return {why:'내 권한 · 메인',grp:'내권한',mine:true};
   if(m1.replace(/\d+$/,'')===me) return null;   // 내가 메인인데 다른 사람이 서브 → 그 사람 권한
-  if(!x.reg_date||ago(x.reg_date)<7) return null;   // 생성은 DB 등록일(당일포함) 7일 이후부터
-  const nx=dd0(x.counsel_datetime);
-  if(nx==null) return {why:'다음컨택일 미지정',grp:'날짜'};
-  if(nx<TODAY0) return {why:`다음컨택일 지남 (${md(nx)})`,grp:'날짜'};
+  const nx=dd0(x.counsel_datetime), young=!x.reg_date||ago(x.reg_date)<7;   // 등록일(당일포함) 7일 안 됨
+  // 다음컨택일 미지정·지남은 권한 포기로 봐서 등록 7일 전이어도 바로 생성 가능
+  if(nx==null) return {why:'다음컨택일 미지정'+(young?' · 등록 7일 전':''),grp:'날짜'};
+  if(nx<TODAY0) return {why:`다음컨택일 지남 (${md(nx)})`+(young?' · 등록 7일 전':''),grp:'날짜'};
+  if(young) return null;   // 그 밖의 생성은 DB 등록일(당일포함) 7일 이후부터
   if(/개인|추천/.test(mgr)&&!G_RETIRED.has(m1.replace(/\d+$/,'').trim())) return null;   // 재직자 개인·추천 DB는 날짜 건만
   if(res==='관심없음') return {why:'관심없음 · 즉시 생성 가능 (최초 유선연결된 경우만 생성 인정)',grp:'관심없음'};
   // 첫 권한: 서브 없이 처음 배정된 담당은 배정일(당일포함) 7일
