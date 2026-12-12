@@ -1795,7 +1795,7 @@ function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)r
     let out;try{if(!/^\/api\//.test(String(q.url)))throw new Error('허용되지 않은 주소');
       const o={method:q.o.m||'GET',headers:q.o.h||{}};
       if(q.o.fd){const fd=new FormData();q.o.fd.forEach(x=>x.blob?fd.append(x.k,new Blob([x.text||''],{type:x.type||''}),x.name||'file'):fd.append(x.k,x.v==null?'':x.v));o.body=fd}else if(q.o.b!=null)o.body=q.o.b;
-      const r=await K._fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음';if(out.status===401&&/TOKEN_EXPIRED|Expired Token/i.test(t))setTimeout(()=>intraExpired(false),0)}
+      const r=await K._fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음';if(out.status===401&&/TOKEN_(EXPIRED|MISMATCH)|Expired Token|Token string mismatch/i.test(t))setTimeout(()=>intraExpired(false),0)}
     catch(e){out={status:0,err:String(e.message||e).slice(0,200),at:Date.now()}}
     try{await RQ(`kgr/${k}`).set(out)}catch(_){}RQ(`kgq/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
@@ -4898,7 +4898,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
       throw new Error('저장된 자료가 없습니다. 회사 PC에서 이 화면을 한 번 열면 저장됩니다.');}
     const r=await apiQueue(()=>this._fetch(url,opt));
     if(r&&r.status===200)INTRA_OK=Date.now();
-    if(r&&r.status===401){try{const tx=r.clone?await r.clone().text():await r.text();if(/TOKEN_EXPIRED|Expired Token/i.test(tx))intraExpired(this.mode==='r')}catch(_){}}
+    if(r&&r.status===401){try{const tx=r.clone?await r.clone().text():await r.text();if(/TOKEN_(EXPIRED|MISMATCH)|Expired Token|Token string mismatch/i.test(tx))intraExpired(this.mode==='r')}catch(_){}}
     if(ok&&r&&r.status===200){const t=await r.text();apiPut(k1,k2,url,t);return {status:r.status,ok:true,text:async()=>t,json:async()=>JSON.parse(t)}}
     return r},
   async _fetch(url,opt){opt=opt||{};if(this.mode==='r')return relayFetch(url,opt);await this.wait();
