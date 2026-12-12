@@ -215,6 +215,10 @@ html.dark .fc-k>div{background:#1f2633}html.dark .ibs.ok{color:#4ade80}html.dark
 @media (max-width:820px){html.ifr,html.ifr body{overflow:hidden;overscroll-behavior:none}html.ifr #estF,html.ifr #workF{display:block}}
 .cl-x{display:flex;flex-direction:column;gap:3px;margin-top:4px;font-size:12.5px;min-width:0}.cl-ph{font-variant-numeric:tabular-nums;color:var(--sub2);font-weight:600}.cl-jw{color:var(--sub2)}
 .cl-jd summary{cursor:pointer;color:var(--sub);line-height:1.45;white-space:normal;word-break:break-all}.cl-jd summary b{color:var(--sub2);font-weight:600}.cl-jd[open] summary{margin-bottom:6px}
+.rv-r{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}.rv-r:first-of-type{border-top:0}
+.rv-p{display:flex;flex-direction:column;min-width:0}.rv-p.r{text-align:right}.rv-p b{font-size:15px}.rv-p small{font-size:11.5px;color:var(--sub2)}.rv-p em{font-style:normal;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.rv-vs{display:flex;flex-direction:column;align-items:center;min-width:70px}.rv-vs span{font-size:11px;font-weight:800;color:var(--sub2)}.rv-vs b{font-size:14px}.rv-vs small{font-size:11px}.rv-vs.w b,.rv-vs.w small{color:#0a8a4a}.rv-vs.l b,.rv-vs.l small{color:#d92d20}
+html.dark .rv-vs.w b,html.dark .rv-vs.w small{color:#4ade80}html.dark .rv-vs.l b,html.dark .rv-vs.l small{color:#f87171}
 .brtr-r .mm{grid-column:2/5;color:var(--sub2);font-size:12px;line-height:1.5}
 html.dark #loginBar{background:#3a211e;color:#f6b8ae;border-bottom-color:#5a2a24}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
@@ -1606,6 +1610,18 @@ const dayAfter=d=>new Date(d+'T00:00:00').getTime()+864e5;
 function avgByH(title,sub,Xs){const D=Xs.filter(([x])=>x&&x.by);if(!D.length)return teamRankH(title,sub,null,'');const rows=[],mon={};
   D.forEach(([X,d])=>{const seen={};rowsOf(X,d).forEach(r=>{if(!r.cur)return;rows.push({n:r.n,team:r.cur,g:r.g,rf:r.rf});seen[r.cur]=1});Object.keys(seen).forEach(t=>mon[t]=(mon[t]||0)+1)});
   return teamRankH(title,sub+` · 마감 ${D.length}개월`,rows,'평균 = 팀이 있던 달의 월평균 (10/19까지는 그때 팀을 팀장이 같은 지금 팀으로: 2-3→5팀, 1-2→2팀, 2-2→3팀, 1-3→4팀, 1-1→1팀, 2-1·원장팀→원장팀)',mon)}
+// 멘토 라이벌: 마감된 최근 6개 영업월 평균 총매출(신규+추가)이 나와 가장 가까운 지점 멘토 (재직자만, 매출 있던 달 평균)
+function rivalH(pid){const t=todayStr(),L=sortedPeriods().filter(([,p])=>p.start>=INTRA_FROM&&p.end<t).slice(-6);if(!L.length||!BRT||!BRT.map)return '';
+  const A={};L.forEach(([id])=>{const X=intraOf(id);if(!X||!X.by)return;Object.entries(X.by).forEach(([n,x])=>{if(!BRT.map[n])return;const g=(x.nw||0)+(x.ad||0);if(g<=0)return;const o=A[n]=A[n]||{s:0,k:0};o.s+=g;o.k++})});
+  const P=Object.entries(A).map(([n,o])=>({n,avg:o.s/o.k,k:o.k,tm:BRT.map[n]})).sort((a,b)=>b.avg-a.avg);if(P.length<2)return '';
+  const NOW=(intraOf(pid)||{}).by||{},cur=n=>{const x=NOW[n];return x?(x.nw||0)+(x.ad||0):0},mn=x=>fmtMan(Math.round(x/10000))+'만';
+  const rows=membersIn(pid).map(([,m])=>{const i=P.findIndex(x=>x.n===m.name);if(i<0)return '';const me0=P[i],up=P[i-1],dn=P[i+1];
+    const rv=up&&dn?(up.avg-me0.avg<=me0.avg-dn.avg?up:dn):(up||dn),a=cur(me0.n),b=cur(rv.n),d=a-b;
+    return `<div class="rv-r"><div class="rv-p"><b>${esc(me0.n)}</b><small>평균 ${mn(me0.avg)} · 지점 ${i+1}위</small><em>${mn(a)}</em></div>
+      <div class="rv-vs ${d>=0?'w':'l'}"><span>VS</span><b>${d>=0?'+':'−'}${mn(Math.abs(d))}</b><small>${d>=0?'앞섬':'뒤짐'}</small></div>
+      <div class="rv-p r"><b>${esc(rv.n)}</b><small>${esc(rv.tm)} · 평균 ${mn(rv.avg)} · ${P.indexOf(rv)+1}위</small><em>${mn(b)}</em></div></div>`}).join('');
+  if(!rows)return '';const p=S.periods[pid]||{};
+  return `<div class="card rvc"><h3>멘토 라이벌 <span class="muted">6개월 평균 총매출이 가장 가까운 지점 멘토 · 큰 숫자는 ${esc(p.name||'')} 영업월 총매출</span></h3>${rows}</div>`}
 function brTeamAvgRankH(){const t=todayStr(),L=sortedPeriods().filter(([,p])=>p.start>=INTRA_FROM&&p.end<t).slice(-6);if(!L.length)return '';
   return avgByH('영업월 팀 순위 · 6개월 평균매출',`${L[0][1].name} ~ ${L[L.length-1][1].name} · 월평균 총매출(신규+추가)`,L.map(([id])=>[intraOf(id),null]))}
 function brTeamAvgRankYmH(){const Y=avgYms();return avgByH('결산 팀 순위 · 6개월 평균매출',`${+Y[0].slice(5)}월 ~ ${+Y[5].slice(5)}월 결산 · 월평균 총매출(수납액)`,Y.map(ym=>[brmOf(ym),null]))}
@@ -2547,6 +2563,7 @@ RENDER.dashboard=function(v){
   </div>
   ${brTeamRankH(pid)}
   ${brTeamAvgRankH()}
+  ${rivalH(pid)}
   ${teamAvgH()}
   ${dashFlow(pid,p)}
   <div class="card">
