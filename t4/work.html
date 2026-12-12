@@ -233,7 +233,7 @@ html.dark .rms h3{background:#22262d!important;color:#e9ecef!important}html.dark
 .ctm{font-style:normal;font-weight:800;color:var(--c);margin-right:5px}.cev.done .ctm{text-decoration:none}
 .cev.short{white-space:nowrap;text-overflow:ellipsis;padding-top:3px}.cev.short small{display:none}.cev.short small:last-child{display:inline;margin-left:6px;color:#33475b;font-weight:600}.cev.short small:first-of-type:last-child{display:none}
 .cev:hover{overflow:visible;height:auto!important;min-width:230px;z-index:5;white-space:normal}.cev:hover small,.cev.short:hover small{display:block!important;margin-left:0;white-space:normal}
-.cev.done{opacity:.5}.cev.done b{text-decoration:line-through}.cev:hover{box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.cev.done{opacity:.5}.cev.cancel{opacity:.5}.cev.cancel b{text-decoration:line-through}.cev.done b{text-decoration:line-through}.cev:hover{box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .cbox{text-align:left;max-width:520px}.cbox h3{margin:0 0 12px;color:var(--brown)}
 .cseg{display:flex;gap:6px;margin-bottom:12px}.cseg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:8px 0;font:inherit;font-weight:800;font-size:13.5px;color:#4e5968;cursor:pointer}
 .cseg button.on{color:#fff;border-color:var(--c);background:var(--c)}
@@ -2340,8 +2340,13 @@ async function cSyncDb(){ if(CSYNC) return; CSYNC=true; const me=ME(); $('cSync'
       else if(!hid.includes(no)){ all.push({id:'db'+no,dbNo:no,type:'상담',date,start,dur:60,name:dec(x.name||''),phone:x.cellphone||'',memo:tag+[dept,subj].filter(Boolean).join(' · '),done:false,amt:100,pct:50,...(tag?{sub2:s2}:{})}); add++; } }
     // 더 이상 상담예정이 아닌 DB: 오늘 이후·미완료 일정은 지움 (지난 일정은 기록으로 남김)
     const keep=all.filter(e=>{ if(!e.dbNo||seen.has(e.dbNo)) return true; if(e.date>=today&&!e.done){ del++; return false; } return true; });
+    // 지난 상담 중 상담예정이 풀린 건: 내사방문관리에 방문체크가 없으면 '취소'로 표시하고 상담 건수에서 뺌 (취소는 9시로 옮기는 규칙이라 시간으로는 구분할 수 없음)
+    let canc=0; try{ const lim=ymd(new Date(t.getTime()-60*86400000)), lim2=ymd(new Date(t.getTime()-2*86400000)), nz=v=>String(v||'').replace(/\s/g,'');
+      const chk=keep.filter(e=>e.dbNo&&!seen.has(e.dbNo)&&e.type==='상담'&&!e.done&&!e.vchk&&e.date>=lim&&e.date<=lim2), byD={}; chk.forEach(e=>(byD[e.date]=byD[e.date]||[]).push(e));
+      for(const d0 of Object.keys(byD).sort().reverse().slice(0,20)){ const r=await post('st/a04/search/getInterVisitList',{siteCode:'02',placeNo:'6',startDate02:d0+' 00:00:00',endDate02:d0+' 23:59:59',visitDateType:'01',result:'',visitPurposeType:'',srchType:'01',srch:'',attendclassDivideType:'',visitDivide:'',visitCheckYn:'',payStatus:'',deptNo:'',withSummary:'N',firstVisitYn:'',visitPathType:'',page:1,length:500});
+        const V=(r&&r.list)||[]; byD[d0].forEach(e=>{ const rows=V.filter(x=>nz(dec(x.name||''))===nz(e.name)); if(!rows.length) return; e.vchk=1; if(rows.some(x=>x.visit_day)) delete e.cancel; else { e.cancel=true; canc++; } }); } }catch(e){}
     cSaveAll(keep); cDraw(); const tt=new Date();
-    $('cSt').textContent=`상담예정 ${mine.length}건 반영${add?` · 새로 ${add}건`:''}${upd?` · 시간 변경 ${upd}건`:''}${del?` · 상담예정 해제 ${del}건 삭제`:''} (${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')})`;
+    $('cSt').textContent=`상담예정 ${mine.length}건 반영${add?` · 새로 ${add}건`:''}${upd?` · 시간 변경 ${upd}건`:''}${del?` · 상담예정 해제 ${del}건 삭제`:''}${canc?` · 미방문 취소 표시 ${canc}건`:''} (${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')})`;
   }catch(e){ $('cSt').textContent='문의DB 불러오기 실패: '+e.message; $('cSt').className='status err'; }
   finally{ CSYNC=false; $('cSync').disabled=false; } }
 $('cSync').onclick=cSyncDb;
@@ -2349,7 +2354,7 @@ function cDraw(){ const ws=CWK, days=[...Array(7)].map((_,i)=>{const d=new Date(
   const we=days[6]; $('cWk').textContent=`${ws.getMonth()+1}/${ws.getDate()} ~ ${we.getMonth()+1}/${we.getDate()}`;
   $('cWk2').textContent=[...new Set(days.map(cWeekNo).filter(Boolean))].join(' · ')||'영업월 밖';
   const TEAM=CVIEW==='team', mine=cAll(), all=TEAM?tmMerge(mine):mine.filter(e=>!e.sub2), inP=e=>CPER&&e.date>=CPER.s&&e.date<=CPER.e, inW=e=>e.date>=ymd(ws)&&e.date<=ymd(we);
-  const st=(f)=>Object.keys(CTYPE).map(k=>[k,mine.filter(e=>!e.sub2&&f(e)&&e.type===k).length]);   // 팀원 서브 건(sub2)은 내 실적에서 뺌
+  const st=(f)=>Object.keys(CTYPE).map(k=>[k,mine.filter(e=>!e.sub2&&!e.cancel&&f(e)&&e.type===k).length]);   // 팀원 서브 건(sub2)은 내 실적에서 뺌
   $('cStat').innerHTML=`<span>이번 주 ${st(inW).map(([k,n])=>`${k} <b>${n}</b>`).join(' · ')}</span><span>영업월 ${st(inP).map(([k,n])=>`${k} <b>${n}</b>`).join(' · ')}</span>`;
   const NS=(CH1-CH0)*60/CSL, TH=NS*CPX;
   let h=`<div class="cg"><div class="hd"></div>`+days.map(d=>{ const ds=ymd(d), n=all.filter(e=>e.date===ds).length, off=CPER&&(ds<CPER.s||ds>CPER.e);
@@ -2363,7 +2368,7 @@ function cDraw(){ const ws=CWK, days=[...Array(7)].map((_,i)=>{const d=new Date(
     if(TEAM){ h+=evs.map(e=>{ const [c,bg]=CTYPE[e.type]||CTYPE['기타'], top=(tmin(e.start)-CH0*60)/CSL*CPX, ht=Math.max(CPX,(+e.dur||30)/CSL*CPX)-2;
       return `<div class="cev tm${ht<40?' short':''}"${e.db?` data-db="${String(e.id).replace('tmdb','db')}"`:''} style="--c:${e.wc};--bg:${bg};top:${top+1}px;height:${ht}px;left:calc(${e._l/nL*100}% + 3px);right:auto;width:calc(${100/nL}% - 6px)" title="${e.start} ${esc(e.text)}${e.who?' · '+esc(e.who):''}"><b>${ht<40?`<i class="ctm">${e.start}</i>`:''}${e.who?`<em class="who">${esc(e.who)}</em>`:''}${e.db?'<em class="cdb">DB</em>':''}${esc(e.text)}</b><small>${e.start}~${tstr(tmin(e.start)+(+e.dur||30))}</small></div>`; }).join('')+`</div>`; continue; }
     h+=evs.map(e=>{ const [c,bg]=CTYPE[e.type]||CTYPE['기타'], top=(tmin(e.start)-CH0*60)/CSL*CPX, ht=Math.max(CPX,(+e.dur||30)/CSL*CPX)-2;
-      return `<div class="cev${e.done?' done':''}${ht<40?' short':''}" draggable="true" data-id="${e.id}" style="--c:${c};--bg:${bg};top:${top+1}px;height:${ht}px;left:calc(${e._l/nL*100}% + 3px);right:auto;width:calc(${100/nL}% - 6px)" title="${esc(e.type)} ${e.start} ${esc(e.name||'')}${e.memo?'\n'+esc(e.memo):''}"><b>${ht<40?`<i class="ctm">${e.start}</i>`:''}${e.done?'✓ ':''}${e.dbNo?'<em class="cdb">DB</em>':''}${esc(e.type==='면담'&&e.sub?e.sub+'면담':(e.remote?'비대면 ':'')+e.type)} · ${esc(e.name||'')}${!e.sub2&&e.amt!=null&&(e.type==='상담'||e.sub==='추가'||e.sub==='회수')?`<em class="amt">${e.amt} · ${e.pct??''}%</em>`:''}</b><small>${e.start}~${tstr(tmin(e.start)+(+e.dur||30))}${e.phone?' · '+esc(e.phone):''}</small>${e.memo?`<small>${esc(e.memo)}</small>`:''}</div>`; }).join('')+`</div>`; }
+      return `<div class="cev${e.done?' done':''}${e.cancel?' cancel':''}${ht<40?' short':''}" draggable="true" data-id="${e.id}" style="--c:${c};--bg:${bg};top:${top+1}px;height:${ht}px;left:calc(${e._l/nL*100}% + 3px);right:auto;width:calc(${100/nL}% - 6px)" title="${esc(e.type)} ${e.start} ${esc(e.name||'')}${e.memo?'\n'+esc(e.memo):''}"><b>${ht<40?`<i class="ctm">${e.start}</i>`:''}${e.done?'✓ ':''}${e.cancel?'취소 · ':''}${e.dbNo?'<em class="cdb">DB</em>':''}${esc(e.type==='면담'&&e.sub?e.sub+'면담':(e.remote?'비대면 ':'')+e.type)} · ${esc(e.name||'')}${!e.sub2&&e.amt!=null&&(e.type==='상담'||e.sub==='추가'||e.sub==='회수')?`<em class="amt">${e.amt} · ${e.pct??''}%</em>`:''}</b><small>${e.start}~${tstr(tmin(e.start)+(+e.dur||30))}${e.phone?' · '+esc(e.phone):''}</small>${e.memo?`<small>${esc(e.memo)}</small>`:''}</div>`; }).join('')+`</div>`; }
   $('cBody').innerHTML=h+'</div>'; }
 function cOpen(o){ CEDIT=o.id?o:null; CSTU=o.stuNo||null; $('cmTitle').textContent=o.id?'일정 수정':'일정 추가'; cSetType(o.type||CTY);
   $('cmStart').innerHTML=[...Array((CH1-CH0)*60/CSL)].map((_,i)=>{const t=tstr(CH0*60+i*CSL); return `<option>${t}</option>`;}).join('');
