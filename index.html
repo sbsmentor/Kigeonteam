@@ -1714,18 +1714,21 @@ function callItems(t,ev,saved,due){const L=[];
 let RL_ON=null;function relayListen(){if(!me||RL_ON===me)return;RL_ON=me;S.relay={};S.relayAlive={};
   RQ('relay').on('value',x=>{S.relay[me]=x.val()||{};if(curPage==='home')rerender()},()=>{});R('relayAlive/'+me).on('value',x=>{S.relayAlive[me]=x.val()||0;try{updateLoginBar()}catch(_){}},()=>{})}
 // 오늘 전화할 사람: 전화번호 + 최근 일지 (DB = 상담일지, 수강생 = 학사일지). 회사 PC가 1.6초 간격으로 불러와 저장 → 휴대폰은 저장본
-const CINFO={};let CINFO_ING=false;
+const CINFO={};let CINFO_ING=false,CJ=null;   // CJ: 저장해 둔 수강생 일지·번호 (members/나/callJ) — 한 번 불러오면 다시 안 부름
 async function callInfoFill(t,L){if(CINFO_ING)return;const K=window.KGW;if(!K)return;CINFO_ING=true;const gap=()=>new Promise(r=>setTimeout(r,1600));let n=0;
-  try{const pc=K.ready&&K.mode==='x'&&!KGR()&&INTRA_EXP<=INTRA_OK,H=((((S.daily||{})[t]||{})[me]||{}).hm||{}).dueJ||{};
+  try{const pc=K.ready&&K.mode==='x'&&!KGR()&&INTRA_EXP<=INTRA_OK;
+    if(!CJ){const v=await R('members/'+me+'/callJ').once('value').catch(()=>null);CJ=(v&&v.val())||{}}
     for(const x of L){if(CINFO[x.k]||(!x.inq&&!x.sno))continue;
-      if(x.inq){if(pc){try{const J=await inqJournals({inq:x.inq,inqA:x.inqA});CINFO[x.k]={j:(J||[]).slice(0,3)}}catch(e){CINFO[x.k]={err:1}}await gap()}
-        else{const v=await R('inqJl/'+x.inq).once('value').catch(()=>null),o=v&&v.val();CINFO[x.k]=o&&o.list?{j:o.list.slice(0,3)}:{none:1}}}
-      else{const h=H[x.sno];if(h&&h.d===t){CINFO[x.k]={j:h.j||[],p:h.p||''};continue}
+      if(x.inq){const v=await R('inqJl/'+x.inq).once('value').catch(()=>null),o=v&&v.val();   // 저장본이 있으면 그대로
+        if(o&&o.list){CINFO[x.k]={j:o.list.slice(0,3)};continue}
+        if(!pc){CINFO[x.k]={none:1};continue}
+        try{const J=await inqJournals({inq:x.inq,inqA:x.inqA});CINFO[x.k]={j:(J||[]).slice(0,3)}}catch(e){CINFO[x.k]={err:1}}await gap()}
+      else{const h=CJ[x.sno];if(h){CINFO[x.k]={j:h.j||[],p:h.p||''};continue}
         if(!pc){CINFO[x.k]={none:1};continue}
         try{const d=await intraPost('cm09/search/getStudentNoteList01',{siteCode:'02',studentNo:x.sno,extInfo1:'1'});await gap();
           const J=((d&&d.list)||[]).slice().sort((a,b)=>(+b.reg_date||0)-(+a.reg_date||0)).slice(0,3).map(j=>({reg_date:j.reg_date||'',mentor_name:j.employee_name||'',counsel_content:String(j.content||'').slice(0,600)}));
           let p='';try{const q=await intraPost('sv/c01/c0102/searchStudent/list',{studentNo:String(x.sno),site:'02',placeNo:'6',isRegister:false,enrollment_no:1});const r=(Array.isArray(q)?q:((q&&q.list)||[]))[0]||{};p=r.smart_phone||''}catch(_){}await gap();
-          CINFO[x.k]={j:J,p};R(`daily/${t}/${me}/hm/dueJ/${x.sno}`).set({d:t,j:J,p}).catch(()=>{})}catch(e){CINFO[x.k]={err:1}}}
+          CINFO[x.k]={j:J,p};CJ[x.sno]={at:Date.now(),j:J,p};R('members/'+me+'/callJ/'+x.sno).set(CJ[x.sno]).catch(()=>{})}catch(e){CINFO[x.k]={err:1}}}
       if(++n%3===0&&curPage==='home')rerender()}}
   finally{CINFO_ING=false;if(n&&curPage==='home')rerender()}}
 const fmtPh=p=>String(p||'').replace(/[^0-9*]/g,'').replace(/^(\d{3})([\d*]{3,4})([\d*]{4})$/,'$1-$2-$3');
