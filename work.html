@@ -3476,7 +3476,7 @@ setInterval(stuPre,60000);
 // ── 재등록 대상: 수업 배정 기준 ──
 // 예상 종강일 = 배정된 수업 중 마지막 종강일 + (아직 반이 배정 안 된 과목 수 × 4주). 오늘부터 60일 안이면 재등록(추가) 상담 대상
 // 남은 과목(rem) = 아직 시작 안 한 과목(배정된 다음 반 포함) → 미배정 = rem − 앞으로 시작할 배정 반 수
-const EKEY='kn_clsend_v2', RR_DAYS=60;   // v2: 첫 수업 개강일(first) 추가
+const EKEY='kn_clsend_v3', RR_DAYS=60;   // v2: 첫 수업 개강일(first) 추가
 let NWD='', NWD_U=false;   // 신규 투입: 고른 교육(개강)일
 let CEND=(()=>{try{return JSON.parse(P.localStorage.getItem(EKEY)||'{}')}catch(e){return {}}})(), CEND_RUN=false;
 const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
@@ -3491,7 +3491,7 @@ async function endLoad(){ if(CEND_RUN) return; const today=ymd(new Date()), H=hL
   try{ for(const s of need){ if(STOP) break;
       try{ const d=await post('sv/c01/c010235/attend-by-class/classes',{site_code:'02',place_no:6,student_no:s.no,include_past_classes:true});
         const C=((d&&d.list)||[]).filter(c=>c.class_start_date);
-        CEND[String(s.no)]={d:today,first:C.map(c=>c.class_start_date).sort()[0]||'',last:C.map(c=>c.class_end_date||'').sort().pop()||'',cur:C.filter(c=>c.class_start_date<=today&&(c.class_end_date||'9')>=today).length,nxt:C.filter(c=>c.class_start_date>today).length};
+        CEND[String(s.no)]={d:today,cl:C.map(c=>[String(c.class_start_date).slice(0,10),dec(c.instructor_name||''),dec(c.subject_name||'')]).sort((a,b)=>a[0].localeCompare(b[0])).slice(-16),first:C.map(c=>c.class_start_date).sort()[0]||'',last:C.map(c=>c.class_end_date||'').sort().pop()||'',cur:C.filter(c=>c.class_start_date<=today&&(c.class_end_date||'9')>=today).length,nxt:C.filter(c=>c.class_start_date>today).length};
       }catch(e){}
       n++; cSt(`수업 배정 확인 중… ${n}/${need.length}`); if(n%8===0&&(CF==='rr'||CF==='nw')) drawCall(); }
     Object.keys(CEND).forEach(k=>{ if(CEND[k].d!==today) delete CEND[k]; });
@@ -3499,20 +3499,27 @@ async function endLoad(){ if(CEND_RUN) return; const today=ymd(new Date()), H=hL
     cSt(`수업 배정 확인 완료 (${n}명)`);
   } finally{ CEND_RUN=false; if(CF==='rr'||CF==='nw') drawCall(); } }
 let NW_DATES=[];
-const nwDay=s=>{ const e=CEND[String(s.no)]; return e&&e.d===ymd(new Date())?(e.first||''):''; };   // 지금까지 배정된 수업 중 가장 이른 개강일 = 첫 투입일
-const nwFirst=s=>{ const d=nwDay(s); if(!d) return ''; let i=TERMS.findIndex(t=>t[1]<=d&&d<=t[2]); if(i<0) i=TERMS.findIndex(t=>t[2]>=d); return i<0?'':TERMS[i][0]; };   // 첫 투입일이 든 학사월(강의) — 학사일정 기준
+// 신규 투입 · 강사 변경: 학사월(강의)에 시작하는 수업마다, 그 전 수업들에 없던 강사면 특이사항 대상
+const termOf=d=>{ let i=TERMS.findIndex(t=>t[1]<=d&&d<=t[2]); if(i<0) i=TERMS.findIndex(t=>t[2]>=d); return i<0?'':TERMS[i][0]; };
+function nwInfo(s){ const e=CEND[String(s.no)]; if(!e||e.d!==ymd(new Date())||!e.cl) return null; const out={};   // 학사월 → [사유]
+  e.cl.forEach(c=>{ const k=termOf(c[0]); if(!k) return; const prev=e.cl.filter(x=>x[0]<c[0]);
+    let why=''; if(!prev.length) why='신규 투입';
+    else if(!prev.some(x=>x[1]===c[1])){ const last=prev[prev.length-1]; why=`강사 변경 ${last[1]||'?'}→${c[1]||'?'}`; }
+    if(why) (out[k]=out[k]||[]).push(`${why} · ${c[2]} ${+c[0].slice(5,7)}/${+c[0].slice(8)}`); });
+  return out; }
+const nwFirst=s=>{ const o=nwInfo(s); return o?Object.keys(o):[]; };   // 이 학생이 특이사항 대상인 학사월들
 function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
   // 재학(재학·신규 등) · 휴학 · 중퇴 · 종강(종강으로 옮긴 학생 + 수료)
-  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (60일 안에 종강)',s=>vis(s)&&rrActive(s)&&rrHit(s)],nw:['신규 투입',s=>vis(s)&&rrActive(s)&&nwFirst(s)&&nwFirst(s)===NWD],end:['종강',s=>!vis(s)||s.status==='수료']};
+  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (60일 안에 종강)',s=>vis(s)&&rrActive(s)&&rrHit(s)],nw:['신규 투입·강사 변경',s=>vis(s)&&rrActive(s)&&nwFirst(s).includes(NWD)],end:['종강',s=>!vis(s)||s.status==='수료']};
   if(!F[CF]) CF=CMODE==='search'?'all':'st';
-  { const t0=ymd(new Date()), ci=TERMS.findIndex(t=>t[2]>=t0), cur=ci<0?'':TERMS[ci][0], D=[...new Set(CS.filter(s=>vis(s)&&rrActive(s)).map(nwFirst).filter(x=>x&&x>=cur))].sort(); if(!NWD_U||!NWD||NWD<cur) NWD=D[0]||cur; NW_DATES=D; }
+  { const t0=ymd(new Date()), ci=TERMS.findIndex(t=>t[2]>=t0), cur=ci<0?'':TERMS[ci][0], D=[...new Set(CS.filter(s=>vis(s)&&rrActive(s)).flatMap(nwFirst).filter(x=>x&&x>=cur))].sort(); if(!NWD_U||!NWD||NWD<cur) NWD=D[0]||cur; NW_DATES=D; }
   $('cChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${CF===k?' on':''}" data-f="${esc(k)}">${esc(l)} ${CS.filter(f).length}</button>`).join('');
   if(CF==='mi'){ const M=CS.filter(F.mi[1]); $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">잔액 합계 <b>${M.reduce((a,x)=>a+(x.balance||0),0).toLocaleString()}원</b> · ${M.length}명</span>`); }
-  if(CF==='nw'){ const A=CS.filter(s=>vis(s)&&rrActive(s)), done=A.filter(s=>CEND[String(s.no)]&&CEND[String(s.no)].d===ymd(new Date())).length, D=NW_DATES.includes(NWD)?NW_DATES:[NWD,...NW_DATES].sort();
+  if(CF==='nw'){ const A=CS.filter(s=>vis(s)&&rrActive(s)), done=A.filter(s=>CEND[String(s.no)]&&CEND[String(s.no)].d===ymd(new Date())&&CEND[String(s.no)].cl).length, D=NW_DATES.includes(NWD)?NW_DATES:[NWD,...NW_DATES].sort();
     const TL=k=>{ const t=TERMS.find(x=>x[0]===k); return t?`${+k.slice(5)}월 강의 (${t[1].slice(5).replace('-','/')}~${t[2].slice(5).replace('-','/')})`:k; };
-    $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">학사일정 <select id="nwD">${D.filter(Boolean).map(d=>`<option value="${d}"${d===NWD?' selected':''}>${TL(d)} · ${CS.filter(s=>vis(s)&&rrActive(s)&&nwFirst(s)===d).length}명</option>`).join('')}</select> 이 강의에 처음 들어오는 학생 (첫 수업 개강일 기준)${done<A.length?` · 수업 배정 확인 ${done}/${A.length}명`:''}</span>`);
+    $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">학사일정 <select id="nwD">${D.filter(Boolean).map(d=>`<option value="${d}"${d===NWD?' selected':''}>${TL(d)} · ${CS.filter(s=>vis(s)&&rrActive(s)&&nwFirst(s).includes(d)).length}명</option>`).join('')}</select> 이 강의에 처음 들어오거나, 전에 없던 강사 수업을 듣는 학생 → 특이사항 작성${done<A.length?` · 수업 배정 확인 ${done}/${A.length}명`:''}</span>`);
     $('nwD').onchange=e=>{NWD=e.target.value; NWD_U=true; drawCall();}; endLoad(); }
   if(CF==='rr'){ const A=CS.filter(s=>vis(s)&&rrActive(s)), done=A.filter(s=>endExp(s)).length; $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">배정된 수업 종강일 + 미배정 과목(과목당 4주) 기준 · 예상 종강이 ${RR_DAYS}일 안${done<A.length?` · 수업 배정 확인 ${done}/${A.length}명 (확인 전 학생은 남은 과목 3개 이하로 임시 표시)`:''}</span>`); endLoad(); }
   const q='';   // 검색은 인트라넷에서 (검색 버튼)
@@ -3572,7 +3579,7 @@ async function openCall(s){
       <label class="mg${mg?' on':''}" id="scMg"><input type="checkbox"${mg?' checked':''}> 관리완료</label>
       <div class="lk"><a href="${LK('tab1')}" target="_blank" data-pt="t1">수강생정보 ↗</a><a href="${LK('tab2')}" target="_blank" data-pt="t2">수강정보 ↗</a><a href="${LK('tab3')}" target="_blank" data-pt="t3">입금정보 ↗</a><a href="${LK('tab6')}" target="_blank" data-pt="t6">출석관리 ↗</a><a href="#" id="scTt">시간표 (지금 반)</a><a href="#" id="scDc">디코링크</a><a href="#" id="scCrt" style="background:#191f28;color:#fff">재원증명서</a></div>
       <div id="scDcBox"></div>
-      <div class="meta" style="margin:10px 0 0">남은 과목 ${s.rem}개${s.remNames?' ('+esc(s.remNames)+')':''}${s.balance?` · 잔액 ${s.balance.toLocaleString()}원`:''}</div>${(()=>{const x=endExp(s);return x?`<div class="meta" style="margin:4px 0 0">배정된 수업 ${x.last?'마지막 종강 '+x.last.slice(5).replace('-','/'):'없음'}${x.nxt?` (다음 반 ${x.nxt}개 배정됨)`:''} · 미배정 ${x.un}과목 → 예상 종강 <b>${x.exp.slice(2).replace(/-/g,'/')}</b></div>`:''})()}
+      ${CF==='nw'?(()=>{const o=nwInfo(s);return o&&o[NWD]?`<div class="meta" style="margin:8px 0 0;color:#b25c00;font-weight:700">${o[NWD].map(esc).join('<br>')}</div>`:''})():''}<div class="meta" style="margin:10px 0 0">남은 과목 ${s.rem}개${s.remNames?' ('+esc(s.remNames)+')':''}${s.balance?` · 잔액 ${s.balance.toLocaleString()}원`:''}</div>${(()=>{const x=endExp(s);return x?`<div class="meta" style="margin:4px 0 0">배정된 수업 ${x.last?'마지막 종강 '+x.last.slice(5).replace('-','/'):'없음'}${x.nxt?` (다음 반 ${x.nxt}개 배정됨)`:''} · 미배정 ${x.un}과목 → 예상 종강 <b>${x.exp.slice(2).replace(/-/g,'/')}</b></div>`:''})()}
     </div><div>
       <div class="ph">${esc(s.phone||'-')}</div>
       <div class="jc${JSEL==='1'?' on':''}" data-j="1"><span class="k a">학사일지</span><div class="v">${s.last?fmtD(s.last).slice(2):'없음'}${s.last?`<small><span class="ago">${ago(s.last)}</span>${s.cnt}건</small>`:''}</div><span class="n">›</span></div>
