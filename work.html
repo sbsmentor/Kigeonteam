@@ -3477,7 +3477,7 @@ setInterval(stuPre,60000);
 // ── 재등록 대상: 수업 배정 기준 ──
 // 예상 종강일 = 배정된 수업 중 마지막 종강일 + (아직 반이 배정 안 된 과목 수 × 4주). 오늘부터 60일 안이면 재등록(추가) 상담 대상
 // 남은 과목(rem) = 아직 시작 안 한 과목(배정된 다음 반 포함) → 미배정 = rem − 앞으로 시작할 배정 반 수
-const EKEY='kn_clsend_v3', RR_DAYS=60;   // v2: 첫 수업 개강일(first) 추가
+const EKEY='kn_clsend_v4', RR_DAYS=60;   // v2: 첫 수업 개강일(first) 추가
 let NWD='', NWD_U=false;   // 신규 투입: 고른 교육(개강)일
 let CEND=(()=>{try{return JSON.parse(P.localStorage.getItem(EKEY)||'{}')}catch(e){return {}}})(), CEND_RUN=false;
 const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
@@ -3492,7 +3492,7 @@ async function endLoad(){ if(CEND_RUN) return; const today=ymd(new Date()), H=hL
   try{ for(const s of need){ if(STOP) break;
       try{ const d=await post('sv/c01/c010235/attend-by-class/classes',{site_code:'02',place_no:6,student_no:s.no,include_past_classes:true});
         const C=((d&&d.list)||[]).filter(c=>c.class_start_date);
-        CEND[String(s.no)]={d:today,cl:C.map(c=>[String(c.class_start_date).slice(0,10),dec(c.instructor_name||''),dec(c.subject_name||'')]).sort((a,b)=>a[0].localeCompare(b[0])).slice(-16),first:C.map(c=>c.class_start_date).sort()[0]||'',last:C.map(c=>c.class_end_date||'').sort().pop()||'',cur:C.filter(c=>c.class_start_date<=today&&(c.class_end_date||'9')>=today).length,nxt:C.filter(c=>c.class_start_date>today).length};
+        CEND[String(s.no)]={d:today,cl:C.map(c=>[String(c.class_start_date).slice(0,10),dec(c.instructor_name||'').replace(/\d+$/,'').trim(),dec(c.subject_name||'')]).sort((a,b)=>a[0].localeCompare(b[0])).slice(-16),first:C.map(c=>c.class_start_date).sort()[0]||'',last:C.map(c=>c.class_end_date||'').sort().pop()||'',cur:C.filter(c=>c.class_start_date<=today&&(c.class_end_date||'9')>=today).length,nxt:C.filter(c=>c.class_start_date>today).length};
       }catch(e){}
       n++; cSt(`수업 배정 확인 중… ${n}/${need.length}`); if(n%8===0&&(CF==='rr'||CF==='nw')) drawCall(); }
     Object.keys(CEND).forEach(k=>{ if(CEND[k].d!==today) delete CEND[k]; });
