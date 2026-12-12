@@ -3499,7 +3499,9 @@ async function endLoad(){ if(CEND_RUN) return; const today=ymd(new Date()), H=hL
     try{P.localStorage.setItem(EKEY,JSON.stringify(CEND));}catch(e){}
     cSt(`수업 배정 확인 완료 (${n}명)`);
   } finally{ CEND_RUN=false; if(CF==='rr'||CF==='nw') drawCall(); } }
-let NW_DATES=[];
+let NW_DATES=[], HO=null, HO_ING=false;   // HO: 인계받은 학생 (인트라넷 멘토변경 이력, 회사 PC가 조회해 저장한 것) 학생번호 → {k:A/B, pm:이전 멘토, d:변경일, by:바꾼 사람}
+async function hoLoad(){ if(HO||HO_ING||!KWIN.snapLoad) return; HO_ING=true; try{ const x=await KWIN.snapLoad('handover'); HO=(x&&x.data)||{}; HO_AT=x?x.at:0; }catch(_){ HO={}; } HO_ING=false; drawCall(); }
+let HO_AT=0;
 // 신규 투입 · 강사 변경: 학사월(강의)에 시작하는 수업마다, 그 전 수업들에 없던 강사면 특이사항 대상
 // 학사월: 평일 수업은 학사일정(TERMS) 기간으로, 주말 수업은 주말마다 개강해서 개강일이 든 달로
 const termOf=d=>{ d=String(d||'').slice(0,10); if(!d) return ''; const w=new Date(d+'T00:00').getDay(); if(w===0||w===6) return d.slice(0,7);
@@ -3515,11 +3517,14 @@ function drawCall(){
   const sts=[...new Set(CS.map(s=>s.status))].sort((a,b)=>(ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0))-(ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
   const H=hLoad(), vis=s=>!H.has(String(s.no));
   // 재학(재학·신규 등) · 휴학 · 중퇴 · 종강(종강으로 옮긴 학생 + 수료)
-  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (60일 안에 종강)',s=>vis(s)&&rrActive(s)&&rrHit(s)],nw:['신규 투입·강사 변경',s=>vis(s)&&rrActive(s)&&nwFirst(s).includes(NWD)],end:['종강',s=>!vis(s)||s.status==='수료']};
+  const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (60일 안에 종강)',s=>vis(s)&&rrActive(s)&&rrHit(s)],ho:['인계받은 학생',s=>vis(s)&&HO&&HO[String(s.no)]&&HO[String(s.no)].k!=='C'],nw:['신규 투입·강사 변경',s=>vis(s)&&rrActive(s)&&nwFirst(s).includes(NWD)],end:['종강',s=>!vis(s)||s.status==='수료']};
   if(!F[CF]) CF=CMODE==='search'?'all':'st';
   { const t0=ymd(new Date()), cur=(TERMS.find(t=>t[1]<=t0&&t0<=t[2])||[t0.slice(0,7)])[0], D=[...new Set(CS.filter(s=>vis(s)&&rrActive(s)).flatMap(nwFirst).filter(x=>x&&x>=cur))].sort(); if(!NWD_U||!NWD||NWD<cur) NWD=D[0]||cur; NW_DATES=D; }
   $('cChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${CF===k?' on':''}" data-f="${esc(k)}">${esc(l)} ${CS.filter(f).length}</button>`).join('');
   if(CF==='mi'){ const M=CS.filter(F.mi[1]); $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">잔액 합계 <b>${M.reduce((a,x)=>a+(x.balance||0),0).toLocaleString()}원</b> · ${M.length}명</span>`); }
+  if(!HO) hoLoad();
+  if(CF==='ho'){ const M=CS.filter(F.ho[1]), pm={}; M.forEach(s=>{const h=HO[String(s.no)]; const k=h.pm||'(기록 없음)'; pm[k]=(pm[k]||0)+1;});
+    $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">인트라넷 멘토변경 이력에서 마지막으로 ${esc(ME().name||'나')}에게 넘어온 학생 · 이전 멘토: ${Object.entries(pm).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+' '+n).join(', ')}${HO_AT?` · ${new Date(HO_AT).toLocaleDateString('ko-KR')} 조회`:''}</span>`); }
   if(CF==='nw'){ const A=CS.filter(s=>vis(s)&&rrActive(s)), done=A.filter(s=>CEND[String(s.no)]&&CEND[String(s.no)].d===ymd(new Date())&&CEND[String(s.no)].cl).length, D=NW_DATES.includes(NWD)?NW_DATES:[NWD,...NW_DATES].sort();
     const TL=k=>{ const t=TERMS.find(x=>x[0]===k); return `${+k.slice(5)}월 강의 (평일 ${t?t[1].slice(5).replace('-','/')+'~'+t[2].slice(5).replace('-','/'):'-'} · 주말 ${+k.slice(5)}월 개강)`; };
     $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">학사일정 <select id="nwD">${D.filter(Boolean).map(d=>`<option value="${d}"${d===NWD?' selected':''}>${TL(d)} · ${CS.filter(s=>vis(s)&&rrActive(s)&&nwFirst(s).includes(d)).length}명</option>`).join('')}</select> 이 강의에 처음 들어오거나, 전에 없던 강사 수업을 듣는 학생 → 특이사항 작성${done<A.length?` · 수업 배정 확인 ${done}/${A.length}명`:''}</span>`);
@@ -3541,7 +3546,7 @@ function drawCall(){
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
       <td class="ap c-ap"><a class="ilk" href="#" data-app="${s.no}" title="전자원서 보기">${esc(s.app||'-')}</a></td>
-      <td class="c-nm">${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 (휴대폰은 학사일지)">${esc(s.name)}</a>${CF==='nw'?(()=>{const o=nwInfo(s);return o&&o[NWD]?`<div class="nwr">${o[NWD].map(esc).join('<br>')}</div>`:''})():''}</td>
+      <td class="c-nm">${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 (휴대폰은 학사일지)">${esc(s.name)}</a>${CF==='nw'?(()=>{const o=nwInfo(s);return o&&o[NWD]?`<div class="nwr">${o[NWD].map(esc).join('<br>')}</div>`:''})():''}${CF==='ho'?(()=>{const h=HO&&HO[String(s.no)];return h?`<div class="nwr">${h.pm?esc(h.pm)+' → '+esc(ME().name||''):'이전 멘토 기록 없음'} · ${esc(h.d.slice(2).replace(/-/g,'.'))}${h.by&&h.k==='B'?' ('+esc(h.by)+' 변경)':''}</div>`:''})():''}</td>
       ${CMODE==='search'||CWHO!=='me'?`<td class="c-mt">${esc(s.mentor||'-')}</td>`:''}<td class="c-cs">${esc(s.course||'-')}</td><td class="c-n" data-l="학사">${nc(s.cnt,'1')}</td><td class="c-n" data-l="개강">${nc(s.ocnt,'4')}</td><td class="c-n" data-l="환불">${nc(s.rcnt,'2')}</td><td class="c-n" data-l="교육">${nc(s.ecnt,'3')}</td>
       <td class="c-st">${esc(s.status||'-')}</td><td class="c-age">${esc(ageOf(s))}</td><td class="c-ph">${s.phone&&!/\*/.test(s.phone)?`<a class="tel" href="tel:${esc(String(s.phone).replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a><span class="phb"><a class="phx" href="sms:${esc(String(s.phone).replace(/[^0-9+]/g,''))}">문자</a><a class="phx" href="#" data-cpn="${esc(s.phone)}">번호 복사</a></span>`:s.phone?esc(s.phone):'-'}</td><td class="c-reg">${esc(reg(s.reg))}</td>
       <td class="rt c-mn" data-l="총">${(s.total||0).toLocaleString()}</td><td class="rt c-mn" data-l="수납">${(s.paid||0).toLocaleString()}</td><td class="rt c-mn" data-l="잔액">${s.balance?s.balance.toLocaleString():'0'}</td><td class="c-last">${lastTd}</td><td class="c-tag">${tag}</td></tr>`;}).join('')}</tbody></table>`
