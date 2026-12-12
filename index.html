@@ -1012,7 +1012,7 @@ addEventListener('resize',ifrFit);if(window.visualViewport)visualViewport.addEve
 let INTRA_EXP=0,INTRA_OK=0;   // 만료를 본 시각 / 마지막으로 정상 응답을 받은 시각 — 만료 뒤 정상 응답이 올 때까지 휴대폰에 '연결됨'을 안 보냄
 async function intraExpired(relay){const K=window.KGW;if(!K||Date.now()-INTRA_EXP<60000)return;INTRA_EXP=Date.now();
   if(K.ready){K.ready=false;if(relay)K.mode=null;try{K.emit()}catch(_){}}try{updateLoginBar()}catch(_){}if(relay){try{toast('회사 PC 인트라넷 로그인이 만료됐습니다. 회사 PC에서 다시 로그인해야 조회·저장이 됩니다.')}catch(_){}return}try{toast('인트라넷 로그인이 만료됐습니다. 인트라넷에 다시 로그인해 주세요.')}catch(_){}
-  if(!me||!db)return;{const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=22*60||m<9*60+30)return}   // 사무실에 없는 밤 10시~아침 9시 30분엔 알림 안 보냄 (9시 30분 이후 감지되면 그때 보냄)
+  if(!me||!db)return;{const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=22*60||m<9*60+30)return;try{if(recNoWork(todayStr(),me))return}catch(_){}}   // 밤 10시~아침 9시 30분, 휴무·병가·디비X인 날, 주말에 당직표에 이름 없는 날엔 알림 안 보냄
   try{const k='kg_intraExp_'+me,v=+localStorage.getItem(k)||0;if(Date.now()-v<30*60000)return;localStorage.setItem(k,String(Date.now()))}catch(_){}
   pushTeam('인트라넷 로그인 만료','회사 PC 인트라넷에 다시 로그인해 주세요. 로그인 전까지 조회·저장이 안 됩니다.',{to:[me],hash:'home'})}
 function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
