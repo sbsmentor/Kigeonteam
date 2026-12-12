@@ -12,6 +12,7 @@ html.dark [style*="background:#fff"]{background:#1b1e24!important}html.dark [sty
   #asList .asb{grid-column:2/4;font-size:13.5px;color:#333d4b}#asList .apv{grid-column:1/4;color:#6b7684}#asList .apv:before{content:'바로 전 · ';color:#8b95a1}
   #asList .apk{grid-column:1/4}#asList .apk select{width:100%;max-width:none!important;font-size:14px;padding:9px 8px}#asList .ars{grid-column:1/4}#asList .ars:empty{display:none}
   html.dark #asList table.slt tr{background:#1f2633;border-color:#2c3544}}
+.nwr{font-size:11.5px;font-weight:700;color:#b25c00;line-height:1.4;margin-top:3px;white-space:normal}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -3540,7 +3541,7 @@ function drawCall(){
     const tag=s.err?'<span class="bd w">확인 실패</span>':s.limit!=null&&!s.checked?'<span class="bd g">확인 중</span>':isDue(s)?'<span class="bd r">오늘 연락</span>':'';
     return `<tr data-no="${s.no}" class="${CSEL===s?'cur':''}"><td><input type="checkbox" class="ck" data-pk="${s.no}"${CPICK.has(String(s.no))?' checked':''}></td>
       <td class="ap c-ap"><a class="ilk" href="#" data-app="${s.no}" title="전자원서 보기">${esc(s.app||'-')}</a></td>
-      <td class="c-nm">${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 (휴대폰은 학사일지)">${esc(s.name)}</a></td>
+      <td class="c-nm">${s.status==='신규'?'<span class="sin">신</span>':''}<a class="nm ilk" href="#" data-stu="${s.no}" title="수강생 정보 (휴대폰은 학사일지)">${esc(s.name)}</a>${CF==='nw'?(()=>{const o=nwInfo(s);return o&&o[NWD]?`<div class="nwr">${o[NWD].map(esc).join('<br>')}</div>`:''})():''}</td>
       ${CMODE==='search'||CWHO!=='me'?`<td class="c-mt">${esc(s.mentor||'-')}</td>`:''}<td class="c-cs">${esc(s.course||'-')}</td><td class="c-n" data-l="학사">${nc(s.cnt,'1')}</td><td class="c-n" data-l="개강">${nc(s.ocnt,'4')}</td><td class="c-n" data-l="환불">${nc(s.rcnt,'2')}</td><td class="c-n" data-l="교육">${nc(s.ecnt,'3')}</td>
       <td class="c-st">${esc(s.status||'-')}</td><td class="c-age">${esc(ageOf(s))}</td><td class="c-ph">${s.phone&&!/\*/.test(s.phone)?`<a class="tel" href="tel:${esc(String(s.phone).replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a><span class="phb"><a class="phx" href="sms:${esc(String(s.phone).replace(/[^0-9+]/g,''))}">문자</a><a class="phx" href="#" data-cpn="${esc(s.phone)}">번호 복사</a></span>`:s.phone?esc(s.phone):'-'}</td><td class="c-reg">${esc(reg(s.reg))}</td>
       <td class="rt c-mn" data-l="총">${(s.total||0).toLocaleString()}</td><td class="rt c-mn" data-l="수납">${(s.paid||0).toLocaleString()}</td><td class="rt c-mn" data-l="잔액">${s.balance?s.balance.toLocaleString():'0'}</td><td class="c-last">${lastTd}</td><td class="c-tag">${tag}</td></tr>`;}).join('')}</tbody></table>`
