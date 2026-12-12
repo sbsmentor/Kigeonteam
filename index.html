@@ -213,6 +213,8 @@ html.dark .fc-k>div{background:#1f2633}html.dark .ibs.ok{color:#4ade80}html.dark
   .dfm-g>div{display:flex;flex-direction:column;min-width:0}.dfm-g span{font-size:11px;color:var(--sub2)}.dfm-g b{font-size:15px;font-variant-numeric:tabular-nums}.dfm-g small{font-size:11px;color:var(--sub2)}}
 .as-why{font-size:11.5px;font-weight:700;color:#b25c00;background:#fff4e5;border-radius:6px;padding:1px 6px}html.dark .as-why{background:#3a2a12;color:#ffb85c}
 @media (max-width:820px){html.ifr,html.ifr body{overflow:hidden;overscroll-behavior:none}html.ifr #estF,html.ifr #workF{display:block}}
+.cl-x{display:flex;flex-direction:column;gap:3px;margin-top:4px;font-size:12.5px;min-width:0}.cl-ph{font-variant-numeric:tabular-nums;color:var(--sub2);font-weight:600}.cl-jw{color:var(--sub2)}
+.cl-jd summary{cursor:pointer;color:var(--sub);line-height:1.45;white-space:normal;word-break:break-all}.cl-jd summary b{color:var(--sub2);font-weight:600}.cl-jd[open] summary{margin-bottom:6px}
 .brtr-r .mm{grid-column:2/5;color:var(--sub2);font-size:12px;line-height:1.5}
 html.dark #loginBar{background:#3a211e;color:#f6b8ae;border-bottom-color:#5a2a24}
 header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
@@ -1704,18 +1706,39 @@ let CALL_PEND=null;try{CALL_PEND=sessionStorage.getItem('kg_callp')}catch(_){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CALL_PEND&&curPage==='home')route()});
 const telHref=p=>{const d=String(p||'').replace(/[^0-9]/g,'');return d.length>=9&&!/\*/.test(p)?'tel:'+d:''};
 function callItems(t,ev,saved,due){const L=[];
-  ev.forEach(([eid,e])=>{if(e.done||!['상담','재상담','회수','추가'].includes(e.type))return;L.push({k:'e_'+eid,tm:e.time||'',n:e.name||'',s:evSubj(e),tag:e.type,p:e.phone||''})});
-  const nl=(HM.nct&&HM.nct.d===t&&HM.nct.L)||saved.nctL||[];nl.forEach(x=>L.push({k:'d_'+x.no,tm:x.tm||'',n:x.n,s:x.s,tag:'다음컨택'+(x.r?' · '+x.r:''),p:x.p,db:x}));
-  const dl=(due&&due.L)||saved.dueL||[];dl.forEach(x=>L.push({k:'s_'+x.no,tm:'',n:x.n,s:x.c||'',tag:'수강생 연락',p:x.p}));
+  ev.forEach(([eid,e])=>{if(e.done||!['상담','재상담','회수','추가'].includes(e.type))return;L.push({k:'e_'+eid,tm:e.time||'',n:e.name||'',s:evSubj(e),tag:e.type,p:e.phone||'',inq:e.inq?String(e.inq):'',inqA:e.inqA?String(e.inqA):''})});
+  const nl=(HM.nct&&HM.nct.d===t&&HM.nct.L)||saved.nctL||[];nl.forEach(x=>L.push({k:'d_'+x.no,tm:x.tm||'',n:x.n,s:x.s,tag:'다음컨택'+(x.r?' · '+x.r:''),p:x.p,db:x,inq:String(x.no),inqA:String(x.a||1)}));
+  const dl=(due&&due.L)||saved.dueL||[];dl.forEach(x=>L.push({k:'s_'+x.no,tm:'',n:x.n,s:x.c||'',tag:'수강생 연락',p:x.p,sno:String(x.no)}));
   const seen=new Set();return L.filter(x=>{const id=x.n+'|'+String(x.p).replace(/\D/g,'');if(x.n&&seen.has(id))return false;seen.add(id);return true})
     .sort((a,b)=>(a.tm||'99:99').localeCompare(b.tm||'99:99'))}
 let RL_ON=null;function relayListen(){if(!me||RL_ON===me)return;RL_ON=me;S.relay={};S.relayAlive={};
   RQ('relay').on('value',x=>{S.relay[me]=x.val()||{};if(curPage==='home')rerender()},()=>{});R('relayAlive/'+me).on('value',x=>{S.relayAlive[me]=x.val()||0;try{updateLoginBar()}catch(_){}},()=>{})}
-function callCard(t,ev,saved,due){relayListen();const L=callItems(t,ev,saved,due);if(!L.length)return '';
+// 오늘 전화할 사람: 전화번호 + 최근 일지 (DB = 상담일지, 수강생 = 학사일지). 회사 PC가 1.6초 간격으로 불러와 저장 → 휴대폰은 저장본
+const CINFO={};let CINFO_ING=false;
+async function callInfoFill(t,L){if(CINFO_ING)return;const K=window.KGW;if(!K)return;CINFO_ING=true;const gap=()=>new Promise(r=>setTimeout(r,1600));let n=0;
+  try{const pc=K.ready&&K.mode==='x'&&!KGR()&&INTRA_EXP<=INTRA_OK,H=((((S.daily||{})[t]||{})[me]||{}).hm||{}).dueJ||{};
+    for(const x of L){if(CINFO[x.k]||(!x.inq&&!x.sno))continue;
+      if(x.inq){if(pc){try{const J=await inqJournals({inq:x.inq,inqA:x.inqA});CINFO[x.k]={j:(J||[]).slice(0,3)}}catch(e){CINFO[x.k]={err:1}}await gap()}
+        else{const v=await R('inqJl/'+x.inq).once('value').catch(()=>null),o=v&&v.val();CINFO[x.k]=o&&o.list?{j:o.list.slice(0,3)}:{none:1}}}
+      else{const h=H[x.sno];if(h&&h.d===t){CINFO[x.k]={j:h.j||[],p:h.p||''};continue}
+        if(!pc){CINFO[x.k]={none:1};continue}
+        try{const d=await intraPost('cm09/search/getStudentNoteList01',{siteCode:'02',studentNo:x.sno,extInfo1:'1'});await gap();
+          const J=((d&&d.list)||[]).slice().sort((a,b)=>(+b.reg_date||0)-(+a.reg_date||0)).slice(0,3).map(j=>({reg_date:j.reg_date||'',mentor_name:j.employee_name||'',counsel_content:String(j.content||'').slice(0,600)}));
+          let p='';try{const q=await intraPost('sv/c01/c0102/searchStudent/list',{studentNo:String(x.sno),site:'02',placeNo:'6',isRegister:false,enrollment_no:1});const r=(Array.isArray(q)?q:((q&&q.list)||[]))[0]||{};p=r.smart_phone||''}catch(_){}await gap();
+          CINFO[x.k]={j:J,p};R(`daily/${t}/${me}/hm/dueJ/${x.sno}`).set({d:t,j:J,p}).catch(()=>{})}catch(e){CINFO[x.k]={err:1}}}
+      if(++n%3===0&&curPage==='home')rerender()}}
+  finally{CINFO_ING=false;if(n&&curPage==='home')rerender()}}
+const fmtPh=p=>String(p||'').replace(/[^0-9*]/g,'').replace(/^(\d{3})([\d*]{3,4})([\d*]{4})$/,'$1-$2-$3');
+function ciHtml(x){const c=CINFO[x.k],ph=(c&&c.p)||x.p||'';const P=ph?`<span class="cl-ph">${esc(fmtPh(ph))}</span>`:'';
+  if(!c)return P+(x.inq||x.sno?'<span class="cl-jw">일지 불러오는 중…</span>':'');if(c.err)return P+'<span class="cl-jw">일지를 불러오지 못했습니다</span>';
+  const J=c.j||[];if(!J.length)return P+`<span class="cl-jw">${c.none?'저장된 일지 없음 (회사 PC가 불러오면 보임)':'적힌 일지 없음'}</span>`;
+  const j=J[0],txt=[j.counsel_memo,j.counsel_content,j.result_memo].map(jlBr).filter(Boolean).join(' / ');
+  return P+`<details class="cl-jd"><summary><b>${jlDt(j.reg_date)}</b> ${esc(inqDec(j.mentor_name||''))}${j.result_name?' · '+esc(inqDec(j.result_name)):''} — ${esc(txt.slice(0,70))}${txt.length>70?'…':''}</summary>${jlHtml(J)}</details>`}
+function callCard(t,ev,saved,due){relayListen();const L=callItems(t,ev,saved,due);if(!L.length)return '';callInfoFill(t,L);
   const R0=((((S.daily||{})[t]||{})[me]||{}).call)||{},left=L.filter(x=>!R0[x.k]),done=L.filter(x=>R0[x.k]);
   const RL=((S.relay||{})[me])||{},jobOf=x=>{if(!x.db)return null;let j=null;for(const v of Object.values(RL))if(v&&v.inq===x.db.no&&v.d===t&&(!j||v.at>j.at))j=v;return j};
-  const row=x=>{const r=R0[x.k],h=telHref(x.p),ask=!r&&CALL_PEND===x.k,jb=jobOf(x);
-    return `<div class="cl-r${r?' done':''}${ask?' ask':''}"><b class="cl-t">${esc(x.tm||'—')}</b><div class="cl-m"><span><i>${esc(x.n||'(이름 없음)')}</i>${x.s?` · ${esc(x.s)}`:''}</span><em>${esc(x.tag)}${r?` · ${r.r==='통화'?'✓ 통화함':'부재'}`:''}${jb?` · <b class="rl-${jb.st}">${jb.st==='ok'?'인트라넷 기록됨':jb.st==='err'?'인트라넷 실패: '+esc(jb.err||''):'회사 PC로 보내는 중'}</b>`:''}</em></div>${x.db?`<button class="cl-w" data-clw="${esc(x.db.no)}" title="인트라넷에 기록">✎</button>`:''}
+  const row=x=>{const r=R0[x.k],h=telHref((CINFO[x.k]&&CINFO[x.k].p)||x.p),ask=!r&&CALL_PEND===x.k,jb=jobOf(x);
+    return `<div class="cl-r${r?' done':''}${ask?' ask':''}"><b class="cl-t">${esc(x.tm||'—')}</b><div class="cl-m"><span><i>${esc(x.n||'(이름 없음)')}</i>${x.s?` · ${esc(x.s)}`:''}</span><em>${esc(x.tag)}${r?` · ${r.r==='통화'?'✓ 통화함':'부재'}`:''}${jb?` · <b class="rl-${jb.st}">${jb.st==='ok'?'인트라넷 기록됨':jb.st==='err'?'인트라넷 실패: '+esc(jb.err||''):'회사 PC로 보내는 중'}</b>`:''}</em><div class="cl-x">${ciHtml(x)}</div></div>${x.db?`<button class="cl-w" data-clw="${esc(x.db.no)}" title="인트라넷에 기록">✎</button>`:''}
       ${ask?`<div class="cl-a"><button class="btn sm" data-clr="통화" data-k="${esc(x.k)}">통화함</button><button class="btn ghost sm" data-clr="부재" data-k="${esc(x.k)}">부재</button></div>`:r?`<button class="cl-u" data-clu="${esc(x.k)}" title="되돌리기">↺</button>`:h?`<a class="cl-s" href="${h.replace('tel:','sms:')}">문자</a><a class="cl-c" href="${h}" data-clk="${esc(x.k)}" aria-label="전화">📞</a>`:'<span class="cl-c off" title="번호 없음">—</span>'}</div>`};
   CALL_DB={};L.forEach(x=>{if(x.db)CALL_DB[x.db.no]=x});
   return `<div class="card cl"><h3>오늘 전화할 사람 <em>${left.length}</em><span class="muted">${done.length?`완료 ${done.length}`:'📞 누르면 바로 전화'}</span></h3><div class="cl-l">${left.map(row).join('')}${done.map(row).join('')}</div></div>`}
