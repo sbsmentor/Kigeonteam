@@ -3516,7 +3516,7 @@ function drawCall(){
   // 재학(재학·신규 등) · 휴학 · 중퇴 · 종강(종강으로 옮긴 학생 + 수료)
   const F={...(CMODE==='search'?{all:['검색 결과',()=>true]}:{}),st:['재학',s=>vis(s)&&!['휴학','중퇴','수료'].includes(s.status)],hu:['휴학',s=>vis(s)&&s.status==='휴학'],jt:['중퇴',s=>vis(s)&&s.status==='중퇴'],mi:['미수금',s=>vis(s)&&(s.balance>0||s.unpaid)],rr:['재등록 대상 (60일 안에 종강)',s=>vis(s)&&rrActive(s)&&rrHit(s)],nw:['신규 투입·강사 변경',s=>vis(s)&&rrActive(s)&&nwFirst(s).includes(NWD)],end:['종강',s=>!vis(s)||s.status==='수료']};
   if(!F[CF]) CF=CMODE==='search'?'all':'st';
-  { const t0=ymd(new Date()), cur=t0.slice(0,7), D=[...new Set(CS.filter(s=>vis(s)&&rrActive(s)).flatMap(nwFirst).filter(x=>x&&x>=cur))].sort(); if(!NWD_U||!NWD||NWD<cur) NWD=D[0]||cur; NW_DATES=D; }
+  { const t0=ymd(new Date()), cur=(TERMS.find(t=>t[1]<=t0&&t0<=t[2])||[t0.slice(0,7)])[0], D=[...new Set(CS.filter(s=>vis(s)&&rrActive(s)).flatMap(nwFirst).filter(x=>x&&x>=cur))].sort(); if(!NWD_U||!NWD||NWD<cur) NWD=D[0]||cur; NW_DATES=D; }
   $('cChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${CF===k?' on':''}" data-f="${esc(k)}">${esc(l)} ${CS.filter(f).length}</button>`).join('');
   if(CF==='mi'){ const M=CS.filter(F.mi[1]); $('cChips').insertAdjacentHTML('beforeend',`<span class="chsum">잔액 합계 <b>${M.reduce((a,x)=>a+(x.balance||0),0).toLocaleString()}원</b> · ${M.length}명</span>`); }
   if(CF==='nw'){ const A=CS.filter(s=>vis(s)&&rrActive(s)), done=A.filter(s=>CEND[String(s.no)]&&CEND[String(s.no)].d===ymd(new Date())&&CEND[String(s.no)].cl).length, D=NW_DATES.includes(NWD)?NW_DATES:[NWD,...NW_DATES].sort();
