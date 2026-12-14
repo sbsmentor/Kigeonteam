@@ -2959,7 +2959,8 @@ const MAN=10000;
 const OFF_R=[[1500,9],[2000,10],[2500,12],[3000,12.5],[3500,13],[4000,13.5],[Infinity,14]];   // 만원 미만 → %
 const DZ_R=[[2000,25],[3000,35],[4000,40],[Infinity,45]];
 const TEAM_R=[[6000,1],[8000,2],[12000,3],[Infinity,4]];
-const AD_RATE=5;
+const AD_RATE=5; // 광고비 지원(최저 수수료 보장): 순매출 2,000만 원 미만이면 오프라인 수수료+지원 = max(192만, 182만+순매출×1%) · SUP_FROM 영업월부터
+const SUP_FROM='2026-11', supOf=(off,cO,ym)=>(ym>=SUP_FROM&&off<20000000)?Math.max(0,Math.max(1920000,wonCut(1820000+off/100))-cO):0;
 // 영업월별 개인 이력 (영업월 = 시작일이 든 달): 팀장 수수료 시작 영업월, 요율 추가(선임 등)
 const PAY_HIST={'이기건':{lead:'2026-06',bon:[['2026-01','2026-05',0.5,'선임'],['2026-10','2026-10',1,'10월 추가']],team:[['2026-07','2026-09',['김기은','김동혁','이서경']]]}};
 // 그 영업월 팀원 이름 (지정 안 된 달은 지금 팀원)
@@ -2986,10 +2987,10 @@ const isLeader=()=>{ try{ const u=JSON.parse(P.localStorage.getItem('user')||'{}
 function payCalc(){ const H=myHist(), YM=perYm(), LEAD=H?(PD&&YM>=H.lead):isLeader(), BON=histBon(H,YM), bonR=BON.reduce((a,x)=>a+x[2],0), bonT=BON.map(x=>`${x[3]} +${x[2]}%`).join(' · '), VAC=VAC_M.includes(YM), OLD=!!PD&&YM<=OLD_END; const off=PD?PD.off:0, dz=PD?PD.dz:0, ad=num($('pAd').value);
   const tm=LEAD&&PD?PD.team.reduce((a,m)=>a+m.v,0):0; $('pTeamBox').style.display=LEAD?'':'none';
   const rO=rateOf(OFF_R,off)-(VAC?1:0)-(OLD?3:0)+bonR, rD=rateOf(DZ_R,off), teamTot=off+tm, rT=rateOf(TEAM_R,teamTot);
-  const cO=wonCut(off*rO/100), cD=wonCut(dz*rD/100), cA=wonCut(ad*AD_RATE/100), cT=wonCut(tm*rT/100), cK=OLD?wonCut(PD.keep*3/100):0, tot=cO+cD+cA+cT+cK;   // 항목별 원 미만 버림 → 합계는 표시된 항목의 합
+  const cO=wonCut(off*rO/100), cS=PD?supOf(off,cO,YM):0, cD=wonCut(dz*rD/100), cA=wonCut(ad*AD_RATE/100), cT=wonCut(tm*rT/100), cK=OLD?wonCut(PD.keep*3/100):0, tot=cO+cS+cD+cA+cT+cK;   // 항목별 원 미만 버림 → 합계는 표시된 항목의 합
   $('pOff').textContent=PD?comma(off)+'원':'-'; $('pDz').textContent=PD?comma(dz)+'원':'-';
   $('pRtO').textContent=PD?rO+'%':''; $('pRtD').textContent=PD?rD+'%':''; $('pRtT').textContent=PD&&LEAD?rT+'%':''; if($('pTeamSum')) $('pTeamSum').textContent=PD&&LEAD?comma(tm)+'원':'-';
-  const IT=[...(OLD?[['유지수수료','#8fd3ff',cK,`유지매출액 ${comma(PD.keep)}원 × 3% (9월 영업월까지)`]]:[]),['오프라인 수수료','#ffd84d',cO,`${comma(off)}원 × ${rO}%${OLD?' (9월 영업월까지 −3%)':''}${VAC?' (방학기간 −1%)':''}${bonR?` (${bonT} 포함)`:''}`],['따즈아 수수료','#7ee2b8',cD,`${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)`],['개인광고자 수수료','#ffb4c8',cA,`${comma(ad)}원 × ${AD_RATE}%`]].concat(LEAD?[['팀장 수수료','#c9b6ff',cT,`팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급`]]:[]);
+  const IT=[...(OLD?[['유지수수료','#8fd3ff',cK,`유지매출액 ${comma(PD.keep)}원 × 3% (9월 영업월까지)`]]:[]),['오프라인 수수료','#ffd84d',cO,`${comma(off)}원 × ${rO}%${OLD?' (9월 영업월까지 −3%)':''}${VAC?' (방학기간 −1%)':''}${bonR?` (${bonT} 포함)`:''}`],...(cS?[['광고비 지원','#ffa94d',cS,`순매출 2,000만 원 미만 최저 보장: 오프라인 수수료 + 지원 = 192만 원과 182만 원+순매출×1% 중 큰 값`]]:[]),['따즈아 수수료','#7ee2b8',cD,`${comma(dz)}원 × ${rD}% (오프라인 순매출 구간 기준)`],['개인광고자 수수료','#ffb4c8',cA,`${comma(ad)}원 × ${AD_RATE}%`]].concat(LEAD?[['팀장 수수료','#c9b6ff',cT,`팀 순매출 ${comma(teamTot)}원(따즈아 제외) → ${rT}% · 팀원 매출 ${comma(tm)}원에 지급`]]:[]);
   $('pHeroV').textContent=PD?comma(tot)+'원':'-';
   if(PD){ const [f,t]=perKey().split('|'); const e=new Date(f); $('pHeroLb').textContent=`${e.getFullYear()}년 ${e.getMonth()+1}월 영업월 예상 급여 (세전 · 기본급 없음)`; $('pHeroS').textContent=`${f} ~ ${t} 매출 기준${VAC?' · 방학기간':''}`; }
   $('pBar').innerHTML=tot>0?IT.filter(x=>x[2]>0).map(x=>`<i style="width:${x[2]/tot*100}%;background:${x[1]}" title="${x[0]} ${comma(x[2])}원"></i>`).join(''):'';
@@ -3042,8 +3043,8 @@ async function payLoadRemote(){ const me=ME(); if(!me.no) return pSt('로그인 
 function payOf(ym,nm,d,lead){ const h=PAY_HIST[String(nm||'').replace(/\d+$/,'').trim()]||null;
   const L=h?ym>=h.lead:lead, B=histBon(h,ym), bonR=B.reduce((a,x)=>a+x[2],0), V=VAC_M.includes(ym), O=ym<=OLD_END;
   const rO=rateOf(OFF_R,d.off)-(V?1:0)-(O?3:0)+bonR, rD=rateOf(DZ_R,d.off), tm=L?d.tm:0, rT=rateOf(TEAM_R,d.off+tm);
-  const k=O?wonCut(d.keep*3/100):0, o=wonCut(d.off*rO/100), z=wonCut(d.dz*rD/100), a=wonCut(d.ad*AD_RATE/100), t=L?wonCut(tm*rT/100):0;
-  return {k,o,z,a,t,tot:k+o+z+a+t,rO,rT:L?rT:0,note:[O?'−3%·유지':'',V?'방학 −1%':'',...B.map(x=>`${x[3]} +${x[2]}%`)].filter(Boolean).join(' · ')}; }
+  const k=O?wonCut(d.keep*3/100):0, o=wonCut(d.off*rO/100), sp=supOf(d.off,o,ym), z=wonCut(d.dz*rD/100), a=wonCut(d.ad*AD_RATE/100), t=L?wonCut(tm*rT/100):0;
+  return {k,o,sp,z,a,t,tot:k+o+sp+z+a+t,rO,rT:L?rT:0,note:[O?'−3%·유지':'',V?'방학 −1%':'',sp?`광고비지원 ${comma(sp)}원`:'',...B.map(x=>`${x[3]} +${x[2]}%`)].filter(Boolean).join(' · ')}; }
 let PHBUSY=false;
 async function payHist(){ if(PHBUSY) return; const me=ME(); if(!me.no) return; PHBUSY=true; $('pHistGo').disabled=true;
   try{ await payPeriods(); const lead=isLeader(), tmI=lead||PAY_HIST[String(me.name||'').replace(/\d+$/,'').trim()]?await myTeam(me):null;
