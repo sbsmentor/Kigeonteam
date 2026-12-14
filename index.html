@@ -886,6 +886,7 @@ const R=p=>db.ref(ROOT+'/'+p);
 const RQ=p=>db.ref('rq/'+ROOT+'/'+me+'/'+p);   // 본인만 읽고 쓰는 칸 (회사 PC 중계 요청·응답) — 규칙: rq/{사이트}/{팀원}
 // ── 개인정보 최소화 (2026-12-14): 학생·문의자 정보는 외부 서버(Firebase)에 남기지 않고, 휴대폰 중계도 끔 ──
 const PRIV=true;window.PRIV=PRIV;
+const PRIV_F=false;   // 2026-12-14 인트라넷 연동 승인: 기능(휴대폰 중계·원격 갱신·원서 작성)은 다시 켬, 개인정보 저장은 계속 PC에만(PRIV)
 // 이 창 메모리에만 두는 저장소 (새로고침하면 사라짐) — Firebase ref와 같은 모양으로 씀 (원서 작업·원서 이미지)
 const MEMDB={v:{},S:[]};
 function memRef(path){const P=String(path).split('/').filter(Boolean);
@@ -902,7 +903,7 @@ function memRef(path){const P=String(path).split('/').filter(Boolean);
     off:(ev,cb)=>{MEMDB.S=MEMDB.S.filter(s=>s.cb!==cb||s.P.join('/')!==P.join('/'))},
     limitToLast:n=>{const r=memRef(path);r._lim=n;return r}};
   return R0}
-const WQ=p=>PRIV?memRef('ws/'+p):RQ(p);   // 원서 작업은 회사 PC 창 메모리에서만
+const WQ=p=>PRIV_F?memRef('ws/'+p):RQ(p);   // 원서 작업은 회사 PC 창 메모리에서만
 
 // ── 기본값 (해당 경로가 비어 있을 때 한 번만 저장) ──
 const DEFAULT_PERIODS={
@@ -1809,12 +1810,12 @@ function relayForm(x){if(!x||!x.db)return;const t=todayStr(),al=relayAliveTxt();
     if(!date)return $('rlErr').textContent='다음컨택일을 넣어 주세요.';if(tm===null)return $('rlErr').textContent='시간은 14:00처럼 넣어 주세요.';
     if(code==='11'&&!tm)return $('rlErr').textContent='상담예정은 시간이 필요합니다.';if(!tx)return $('rlErr').textContent='컨택내용을 적어 주세요.';
     const job={at:Date.now(),d:t,st:'wait',inq:x.db.no,a:x.db.a||'1',sc:x.db.sc||'02',pl:x.db.pl||'6',name:x.n,code,res:(RL_RES.find(r=>r[1]===code)||[''])[0],date,tm:tm||'',tx};
-    if(PRIV){$('rlErr').textContent='휴대폰에서 회사 PC로 보내기는 꺼져 있습니다. 회사 PC에서 인트라넷에 직접 저장해 주세요.';return}
+    if(PRIV_F){$('rlErr').textContent='휴대폰에서 회사 PC로 보내기는 꺼져 있습니다. 회사 PC에서 인트라넷에 직접 저장해 주세요.';return}
     try{await RQ('relay').push(job);closeModal();toast(al.ok?'회사 PC로 보냈습니다. 1분 안에 인트라넷에 저장됩니다.':'보냈습니다. 회사 PC가 켜지면 인트라넷에 저장됩니다.')}catch(e){$('rlErr').textContent='보내지 못했습니다: '+e.message}}}
 // 회사 PC 쪽: 연결돼 있으면 1분마다 '살아 있음' 표시 + 쌓인 요청 처리
 let RL_BUSY=0,RL_SELF=0,RL_USER_PUT='',RL_DEV='';try{RL_DEV=localStorage.getItem('kg_dev')||'';if(!RL_DEV){RL_DEV=Math.random().toString(36).slice(2,10);localStorage.setItem('kg_dev',RL_DEV)}}catch(_){RL_DEV='x'+Math.random()}
 // ── 실시간 중계: 휴대폰·집의 인트라넷 요청을 kgq/{나} 에 넣으면, 인트라넷에 연결된 '내' 회사 PC 창이 대신 요청하고 kgr/{나} 에 답을 넣음 ──
-async function relayFetch(url,opt){if(PRIV)throw new Error('휴대폰 중계가 꺼져 있습니다 — 인트라넷 조회는 회사 PC에서만 됩니다.');opt=opt||{};const tag=x=>Object.prototype.toString.call(x),o={m:String(opt.method||'GET'),h:{}};
+async function relayFetch(url,opt){if(PRIV_F)throw new Error('휴대폰 중계가 꺼져 있습니다 — 인트라넷 조회는 회사 PC에서만 됩니다.');opt=opt||{};const tag=x=>Object.prototype.toString.call(x),o={m:String(opt.method||'GET'),h:{}};
   Object.entries(opt.headers||{}).forEach(([k,v])=>{if(v!=null)o.h[String(k).replace(/[.#$\/\[\]]/g,'_')]=String(v)});
   if(tag(opt.body)==='[object FormData]'){o.fd=[];for(const [k,v] of opt.body.entries()){if(v&&typeof v==='object'&&typeof v.text==='function')o.fd.push({k,blob:1,text:await v.text(),type:v.type||'',name:v.name||'file'});else o.fd.push({k,v:String(v)})}}
   else if(opt.body!=null)o.b=String(opt.body);
@@ -1826,7 +1827,7 @@ async function relayFetch(url,opt){if(PRIV)throw new Error('휴대폰 중계가 
       res({status:v.status,ok:v.status>=200&&v.status<300,text:async()=>v.body||'',json:async()=>JSON.parse(v.body||'null')})});
     ref.set({at:Date.now(),url:String(url),o}).catch(e=>{if(done)return;fin();rej(new Error('회사 PC로 보내지 못했습니다: '+e.message))})})}
 let KQ_ON=null;
-function kqListen(){if(PRIV)return;const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)return;if(!relayMeOk().ok)return;KQ_ON=me;
+function kqListen(){if(PRIV_F)return;const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)return;if(!relayMeOk().ok)return;KQ_ON=me;
   RQ('kgq').on('child_added',async sn=>{const k=sn.key,q=sn.val(),K=window.KGW;if(!q||!q.o||!K.ready||KGR()||!relayMeOk().ok)return;
     if(Date.now()-(q.at||0)>95000){RQ(`kgq/${k}`).remove().catch(()=>{});return}
     const tr=await RQ(`kgq/${k}/st`).transaction(v=>v?undefined:'run');if(!tr.committed)return;
@@ -1838,7 +1839,7 @@ function kqListen(){if(PRIV)return;const K=window.KGW;if(!me||!K||!K.ready||KGR(
     try{await RQ(`kgr/${k}`).set(out)}catch(_){}RQ(`kgq/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
 let RLM_ON=null,RLM_A=0,RLM_U='',RLM_D='',RLM_DL=0;
-function rlModeTick(){const K=window.KGW;if(!me||!K)return;if(PRIV){if(K.mode==='r'){K.ready=false;K.mode=null;K.emit()}return}
+function rlModeTick(){const K=window.KGW;if(!me||!K)return;if(PRIV_F){if(K.mode==='r'){K.ready=false;K.mode=null;K.emit()}return}
   if(RLM_ON!==me){RLM_ON=me;R('relayAlive/'+me).on('value',x=>{RLM_A=x.val()||0;rlModeTick()},()=>{});R('relayUser/'+me).on('value',x=>{RLM_U=x.val()||'';rlModeTick()},()=>{});R('relayDev/'+me).on('value',x=>{RLM_D=x.val()||'';RLM_DL=1;rlModeTick()},()=>{})}
   if(K.ext()||K.mode==='x'||(K.ready&&K.mode!=='r')||Date.now()-RL_SELF<5*60000||!RLM_DL||RLM_D===RL_DEV)return;   // 확장 있는 PC·직접 연결된 창·바로 그 회사 PC는 제외   // 이 창이 직접 연결돼 있거나 이 창이 바로 그 회사 PC
   const alive=RLM_A&&Date.now()-RLM_A<150000&&RLM_U&&RLM_A>INTRA_EXP;
@@ -1847,7 +1848,7 @@ function rlModeTick(){const K=window.KGW;if(!me||!K)return;if(PRIV){if(K.mode===
 setInterval(rlModeTick,15000);setTimeout(rlModeTick,1500);setTimeout(rlModeTick,5000);
 
 function relayMeOk(){try{const u=JSON.parse(window.KGW.user()||'{}');return {ok:!!u.name&&hmNm(u.name)===hmNm((S.members[me]||{}).name),no:String(u.employeeNo||''),nm:u.name||''}}catch(e){return {ok:false}}}
-async function relayRun(){if(PRIV)return;const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready||INTRA_EXP>INTRA_OK)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
+async function relayRun(){if(PRIV_F)return;const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready||INTRA_EXP>INTRA_OK)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
   try{RL_SELF=Date.now();R('relayAlive/'+me).set(Date.now()).catch(()=>{});R('relayDev/'+me).set(RL_DEV).catch(()=>{});if(K._user&&K._user!==RL_USER_PUT){RL_USER_PUT=K._user;R('relayUser/'+me).set(K._user).catch(()=>{})}kqListen();
     const all=(await RQ('relay').get()).val()||{};
     for(const [k,j] of Object.entries(all)){if(!j)continue;
@@ -5202,7 +5203,7 @@ function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔
       if(!WS.db&&(q.info||{}).name)WS.q=q.info.name;closeModal();toast(miss.length?'못 찾은 과목: '+miss.join(', '):`과목 ${subs.length}개를 넣었습니다.`)}};
   list()}
 RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 작성은 이기건 팀장 전용입니다.</div>';return}
-  if(PRIV&&!(window.KGW&&window.KGW.ready&&window.KGW.mode==='x'&&wsExtOk())){v.innerHTML='<div class="card"><h3>원서 작성은 회사 PC에서만</h3><p class="muted">학생 정보·서명이 외부 서버를 거치지 않도록, 원서 작성은 확장 프로그램이 있는 회사 PC 화면에서만 할 수 있습니다.</p></div>';return}
+  if(PRIV_F&&!(window.KGW&&window.KGW.ready&&window.KGW.mode==='x'&&wsExtOk())){v.innerHTML='<div class="card"><h3>원서 작성은 회사 PC에서만</h3><p class="muted">학생 정보·서명이 외부 서버를 거치지 않도록, 원서 작성은 확장 프로그램이 있는 회사 PC 화면에서만 할 수 있습니다.</p></div>';return}
   wsListen();const K=window.KGW,ok=K&&K.ready;if(ok&&!WS.L)wsLists();const u=wsUser();
   const paid=WS.subs.filter(s=>!s.free).reduce((a,s)=>a+wsFee(s),0),free=WS.subs.filter(s=>s.free).reduce((a,s)=>a+wsFee(s),0);
   const segB=(on,t,attr)=>`<button class="btn ${on?'':'ghost'}" ${attr} style="flex:1;border-radius:10px">${t}</button>`;
