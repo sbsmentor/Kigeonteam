@@ -5098,7 +5098,7 @@ const LDB=(()=>{let P=null;const op=()=>P||(P=new Promise((res,rej)=>{const r=in
   return {get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),set:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{}),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>{})}})();
 // PRIV 옮기기: 예전에 외부 서버에 저장된 내 저장본을 이 PC로 한 번 복사 (지우는 건 따로, 팀장 확인 후)
 async function privMigrate(){if(!PRIV||!db||!me)return;const fk='kg_privmig_'+me;try{if(localStorage.getItem(fk))return}catch(_){}
-  try{const sv=(await db.ref(ROOT+'/snap/'+me).get()).val()||{};for(const [k,v] of Object.entries(sv)){if(k==='api'){for(const [ak,av] of Object.entries(v||{}))if(av&&av.b)await LDB.set('api/'+me+'/'+ak,av);continue}if(k==='fuSkip')continue;if(v&&v.data&&!(await LDB.get('snap/'+me+'/'+k)))await LDB.set('snap/'+me+'/'+k,v)}
+  try{for(const k of ['stu_me','hiddenStu','handover','ct','lastnote','jlIdx','asHome','asCacheS','genSeen','opSent','codBal','kgwUser']){if(await LDB.get('snap/'+me+'/'+k))continue;const v=(await db.ref(ROOT+'/snap/'+me+'/'+k).get()).val();if(v&&v.data)await LDB.set('snap/'+me+'/'+k,v)}   // 인트라넷 응답 캐시(api)는 크고 다시 채워지므로 안 옮김
     const cj=(await R('members/'+me+'/callJ').get()).val();if(cj&&!(await LDB.get('callJ/'+me)))await LDB.set('callJ/'+me,cj);
     if(amAdmin()){const jl=(await R('inqJl').get()).val()||{};for(const [no,v] of Object.entries(jl))if(v&&v.list&&!(await LDB.get('inqJl/'+no)))await LDB.set('inqJl/'+no,v);
       for(const k of ['phName','dbExp','stuAssign']){const v=(await R(k).get()).val();if(v&&!(await LDB.get(k)))await LDB.set(k,v)}
