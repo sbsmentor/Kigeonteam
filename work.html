@@ -1914,7 +1914,7 @@ async function opNotify(){ try{ if(!KGW.ready||KGW.mode==='r'||!KWIN.pushMe||!KW
   const t=ymd(new Date()), lim=ymd(new Date(Date.now()+14*864e5)), L=STUDENTS.filter(s=>s.note==='todo'&&s.first&&s.first>=t&&s.first<=lim).sort((a,b)=>a.first.localeCompare(b.first));
   if(!L.length) return; const sv=await KWIN.snapLoad('opSent'); if(sv&&sv.data===t) return; KWIN.snapSave('opSent',t);
   const dd=x=>Math.round((new Date(x)-new Date(t))/864e5);
-  KWIN.pushMe(`개강안내 미발송 ${L.length}명`,L.slice(0,4).map(s=>`${s.name} ${+s.first.slice(5,7)}/${+s.first.slice(8)}(D-${dd(s.first)})`).join(', ')+(L.length>4?` 외 ${L.length-4}명`:''),'#manage:pgOpen');
+  KWIN.pushMe(`개강안내 미발송 ${L.length}명`,L.slice(0,4).map(s=>`${KWIN.PRIV?'':s.name+' '}${+s.first.slice(5,7)}/${+s.first.slice(8)}(D-${dd(s.first)})`).join(', ')+(L.length>4?` 외 ${L.length-4}명`:''),'#manage:pgOpen');
 }catch(_){} }
 // 개강일지 중 면담결과 '개강안내'가 있고, 내용에 이번 개강일(예: 11.17 / 11/17)이 들어 있으면 작성 완료로 봄
 async function checkNote(st){
@@ -4034,7 +4034,7 @@ async function genNotify(){ try{ if(!KGW.ready||KGW.mode==='r'||!KWIN.snapLoad||
   Object.keys(seen).forEach(k=>{ if(now-seen[k]>14*864e5) delete seen[k]; });
   KWIN.snapSave('genSeen',seen);
   if(first||!nw.length) return;
-  KWIN.pushMe(`생성 가능 DB ${nw.length}건 새로 생김`,nw.slice(0,4).map(o=>`${o.name}${o.dept?' '+o.dept.replace(/학과$/,''):''}`).join(', ')+(nw.length>4?` 외 ${nw.length-4}건`:'')+` · 오늘 생성 가능 전체 ${L.length}건`,'#work:pgGen');
+  KWIN.pushMe(`생성 가능 DB ${nw.length}건 새로 생김`,nw.slice(0,4).map(o=>`${KWIN.PRIV?'':o.name}${o.dept?' '+o.dept.replace(/학과$/,''):''}`).join(', ')+(nw.length>4?` 외 ${nw.length-4}건`:'')+` · 오늘 생성 가능 전체 ${L.length}건`,'#work:pgGen');
 }catch(_){} }
 function drawGen(){
   const grps=['전화안받음','재컨텍요망','상담완료','기타','날짜'];

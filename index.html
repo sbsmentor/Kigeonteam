@@ -884,6 +884,25 @@ let db=null,auth=null;
 try{firebase.initializeApp(firebaseConfig);db=firebase.database();auth=firebase.auth();}catch(e){console.error(e)}
 const R=p=>db.ref(ROOT+'/'+p);
 const RQ=p=>db.ref('rq/'+ROOT+'/'+me+'/'+p);   // 본인만 읽고 쓰는 칸 (회사 PC 중계 요청·응답) — 규칙: rq/{사이트}/{팀원}
+// ── 개인정보 최소화 (2026-12-14): 학생·문의자 정보는 외부 서버(Firebase)에 남기지 않고, 휴대폰 중계도 끔 ──
+const PRIV=true;window.PRIV=PRIV;
+// 이 창 메모리에만 두는 저장소 (새로고침하면 사라짐) — Firebase ref와 같은 모양으로 씀 (원서 작업·원서 이미지)
+const MEMDB={v:{},S:[]};
+function memRef(path){const P=String(path).split('/').filter(Boolean);
+  const getAt=ps=>{let o=MEMDB.v;for(const p of ps){if(o==null||typeof o!=='object')return null;o=o[p]}return o===undefined?null:o};
+  const setAt=(ps,val)=>{if(!ps.length){MEMDB.v=val||{};return}let o=MEMDB.v;for(const p of ps.slice(0,-1)){if(o[p]==null||typeof o[p]!=='object')o[p]={};o=o[p]}if(val==null)delete o[ps[ps.length-1]];else o[ps[ps.length-1]]=JSON.parse(JSON.stringify(val))};
+  const snap=v=>({val:()=>v==null?null:JSON.parse(JSON.stringify(v)),exists:()=>v!=null,key:P[P.length-1]});
+  const fire=()=>setTimeout(()=>MEMDB.S.slice().forEach(s=>{try{s.cb(snap(s.lim?(()=>{const v=getAt(s.P);if(!v||typeof v!=='object')return v;return Object.fromEntries(Object.entries(v).slice(-s.lim))})():getAt(s.P)))}catch(_){}}),0);
+  const R0={get:async()=>snap(getAt(P)),once:async()=>snap(getAt(P)),
+    set:async v=>{setAt(P,v);fire()},remove:async()=>{setAt(P,null);fire()},
+    update:async o=>{Object.entries(o||{}).forEach(([k,v])=>setAt(P.concat(k.split('/').filter(Boolean)),v));fire()},
+    push:async v=>{const k='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);setAt(P.concat(k),v);fire();return {key:k}},
+    transaction:async f=>{const cur=getAt(P),nv=f(cur==null?null:JSON.parse(JSON.stringify(cur)));if(nv===undefined)return {committed:false,snapshot:snap(cur)};setAt(P,nv);fire();return {committed:true,snapshot:snap(nv)}},
+    on:(ev,cb)=>{MEMDB.S.push({P,cb,lim:R0._lim||0});setTimeout(()=>{try{cb(snap(getAt(P)))}catch(_){}},0);return cb},
+    off:(ev,cb)=>{MEMDB.S=MEMDB.S.filter(s=>s.cb!==cb||s.P.join('/')!==P.join('/'))},
+    limitToLast:n=>{const r=memRef(path);r._lim=n;return r}};
+  return R0}
+const WQ=p=>PRIV?memRef('ws/'+p):RQ(p);   // 원서 작업은 회사 PC 창 메모리에서만
 
 // ── 기본값 (해당 경로가 비어 있을 때 한 번만 저장) ──
 const DEFAULT_PERIODS={
@@ -1683,7 +1702,7 @@ async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(
     const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
     const F=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}),n=F.length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
     const nl=F.slice(0,60).map(x=>({no:String(x.inquiry_no),a:String(x.asis_db_no||1),sc:String(x.site_code||'02'),pl:String(x.place_no||6),n:inqDec(x.name||'').trim(),p:x.cellphone||'',s:inqDec(x.desired_department||'').replace(/학과$/,''),r:inqDec(x.result_name||''),tm:String(x.counsel_datetime||'').slice(11,16)}));
-    HM.nct={d:t,n,L:nl,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update({nct:n,nctL:nl,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
+    HM.nct={d:t,n,L:nl,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update(PRIV?{nct:n,nctL:null,nctAt:Date.now()}:{nct:n,nctL:nl,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
   catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
 async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
   try{const g=await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02',placeNo:'',domainGrpNo:'',domainGubun:'',url:''});const D=new Map();((g&&g.list)||[]).forEach(x=>{if(hmNm(x.user_name)===nm&&!D.has(x.domain_no))D.set(x.domain_no,x.url)});
@@ -1695,7 +1714,7 @@ async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(
 let HDS=null;
 function hmDue(t){try{for(const k of ['kgw_'+me+'_kn_home_due','kn_home_due']){const x=JSON.parse(localStorage.getItem(k)||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}}catch(e){}
   try{if(!me)return null;if(!HDS||HDS.me!==me||HDS.t!==t&&!HDS.ing&&Date.now()-HDS.got>600000){HDS={me,t,ing:1,got:Date.now()};
-      Promise.all([R(`snap/${me}/stu_me`).get(),R(`snap/${me}/hiddenStu`).get()]).then(([sn,hs])=>{const v=sn.val();let L=[],H=[];try{L=JSON.parse(v.data).list||[]}catch(_){}try{H=JSON.parse(hs.val().data).list||[]}catch(_){}HDS={me,t,L,H,got:Date.now()};if(curPage==='home')rerender()}).catch(()=>{HDS={me,t,L:[],got:Date.now()}});return null}
+      Promise.all([window.snapLoad('stu_me'),window.snapLoad('hiddenStu')]).then(([sv,hv])=>{let L=[],H=[];try{L=sv.data.list||[]}catch(_){}try{H=hv.data.list||[]}catch(_){}HDS={me,t,L,H,got:Date.now()};if(curPage==='home')rerender()}).catch(()=>{HDS={me,t,L:[],got:Date.now()}});return null}
     if(HDS.ing||!HDS.L||!HDS.L.length)return null;
     let hid=new Set((HDS.H||[]).map(String));try{JSON.parse(localStorage.getItem('kgw_'+me+'_kn_hidden_students_v1')||'[]').forEach(x=>hid.add(String(x)))}catch(_){}   // 종강으로 옮긴 학생 제외
     const T0=new Date(t+'T00:00:00').getTime(),d0=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
@@ -1735,9 +1754,9 @@ let RL_ON=null;function relayListen(){if(!me||RL_ON===me)return;RL_ON=me;S.relay
 const CINFO={};let CINFO_ING=false,CJ=null;   // CJ: 저장해 둔 수강생 일지·번호 (members/나/callJ) — 한 번 불러오면 다시 안 부름
 async function callInfoFill(t,L){if(CINFO_ING)return;const K=window.KGW;if(!K)return;CINFO_ING=true;const gap=()=>new Promise(r=>setTimeout(r,1600));let n=0;
   try{const pc=K.ready&&K.mode==='x'&&!KGR()&&INTRA_EXP<=INTRA_OK;
-    if(!CJ){const v=await R('members/'+me+'/callJ').once('value').catch(()=>null);CJ=(v&&v.val())||{}}
+    if(!CJ){CJ=PRIV?((await LDB.get('callJ/'+me))||{}):(((await R('members/'+me+'/callJ').once('value').catch(()=>null))||{val:()=>null}).val()||{})}
     for(const x of L){if(CINFO[x.k]||(!x.inq&&!x.sno))continue;
-      if(x.inq){const v=await R('inqJl/'+x.inq).once('value').catch(()=>null),o=v&&v.val();   // 저장본이 있으면 그대로
+      if(x.inq){const o=PRIV?(await LDB.get('inqJl/'+x.inq)):((await R('inqJl/'+x.inq).once('value').catch(()=>null))||{val:()=>null}).val();   // 저장본이 있으면 그대로
         if(o&&o.list){CINFO[x.k]={j:o.list.slice(0,3)};continue}
         if(!pc){CINFO[x.k]={none:1};continue}
         try{const J=await inqJournals({inq:x.inq,inqA:x.inqA});CINFO[x.k]={j:(J||[]).slice(0,3)}}catch(e){CINFO[x.k]={err:1}}await gap()}
@@ -1746,7 +1765,7 @@ async function callInfoFill(t,L){if(CINFO_ING)return;const K=window.KGW;if(!K)re
         try{const d=await intraPost('cm09/search/getStudentNoteList01',{siteCode:'02',studentNo:x.sno,extInfo1:'1'});await gap();
           const J=((d&&d.list)||[]).slice().sort((a,b)=>(+b.reg_date||0)-(+a.reg_date||0)).slice(0,3).map(j=>({reg_date:j.reg_date||'',mentor_name:j.employee_name||'',counsel_content:String(j.content||'').slice(0,600)}));
           let p='';try{const q=await intraPost('sv/c01/c0102/searchStudent/list',{studentNo:String(x.sno),site:'02',placeNo:'6',isRegister:false,enrollment_no:1});const r=(Array.isArray(q)?q:((q&&q.list)||[]))[0]||{};p=r.smart_phone||''}catch(_){}await gap();
-          CINFO[x.k]={j:J,p};CJ[x.sno]={at:Date.now(),j:J,p};R('members/'+me+'/callJ/'+x.sno).set(CJ[x.sno]).catch(()=>{})}catch(e){CINFO[x.k]={err:1}}}
+          CINFO[x.k]={j:J,p};CJ[x.sno]={at:Date.now(),j:J,p};if(PRIV)LDB.set('callJ/'+me,CJ);else R('members/'+me+'/callJ/'+x.sno).set(CJ[x.sno]).catch(()=>{})}catch(e){CINFO[x.k]={err:1}}}
       if(++n%3===0&&curPage==='home')rerender()}}
   finally{CINFO_ING=false;if(n&&curPage==='home')rerender()}}
 const fmtPh=p=>String(p||'').replace(/[^0-9*]/g,'').replace(/^(\d{3})([\d*]{3,4})([\d*]{4})$/,'$1-$2-$3');
@@ -1790,11 +1809,12 @@ function relayForm(x){if(!x||!x.db)return;const t=todayStr(),al=relayAliveTxt();
     if(!date)return $('rlErr').textContent='다음컨택일을 넣어 주세요.';if(tm===null)return $('rlErr').textContent='시간은 14:00처럼 넣어 주세요.';
     if(code==='11'&&!tm)return $('rlErr').textContent='상담예정은 시간이 필요합니다.';if(!tx)return $('rlErr').textContent='컨택내용을 적어 주세요.';
     const job={at:Date.now(),d:t,st:'wait',inq:x.db.no,a:x.db.a||'1',sc:x.db.sc||'02',pl:x.db.pl||'6',name:x.n,code,res:(RL_RES.find(r=>r[1]===code)||[''])[0],date,tm:tm||'',tx};
+    if(PRIV){$('rlErr').textContent='휴대폰에서 회사 PC로 보내기는 꺼져 있습니다. 회사 PC에서 인트라넷에 직접 저장해 주세요.';return}
     try{await RQ('relay').push(job);closeModal();toast(al.ok?'회사 PC로 보냈습니다. 1분 안에 인트라넷에 저장됩니다.':'보냈습니다. 회사 PC가 켜지면 인트라넷에 저장됩니다.')}catch(e){$('rlErr').textContent='보내지 못했습니다: '+e.message}}}
 // 회사 PC 쪽: 연결돼 있으면 1분마다 '살아 있음' 표시 + 쌓인 요청 처리
 let RL_BUSY=0,RL_SELF=0,RL_USER_PUT='',RL_DEV='';try{RL_DEV=localStorage.getItem('kg_dev')||'';if(!RL_DEV){RL_DEV=Math.random().toString(36).slice(2,10);localStorage.setItem('kg_dev',RL_DEV)}}catch(_){RL_DEV='x'+Math.random()}
 // ── 실시간 중계: 휴대폰·집의 인트라넷 요청을 kgq/{나} 에 넣으면, 인트라넷에 연결된 '내' 회사 PC 창이 대신 요청하고 kgr/{나} 에 답을 넣음 ──
-async function relayFetch(url,opt){opt=opt||{};const tag=x=>Object.prototype.toString.call(x),o={m:String(opt.method||'GET'),h:{}};
+async function relayFetch(url,opt){if(PRIV)throw new Error('휴대폰 중계가 꺼져 있습니다 — 인트라넷 조회는 회사 PC에서만 됩니다.');opt=opt||{};const tag=x=>Object.prototype.toString.call(x),o={m:String(opt.method||'GET'),h:{}};
   Object.entries(opt.headers||{}).forEach(([k,v])=>{if(v!=null)o.h[String(k).replace(/[.#$\/\[\]]/g,'_')]=String(v)});
   if(tag(opt.body)==='[object FormData]'){o.fd=[];for(const [k,v] of opt.body.entries()){if(v&&typeof v==='object'&&typeof v.text==='function')o.fd.push({k,blob:1,text:await v.text(),type:v.type||'',name:v.name||'file'});else o.fd.push({k,v:String(v)})}}
   else if(opt.body!=null)o.b=String(opt.body);
@@ -1806,7 +1826,7 @@ async function relayFetch(url,opt){opt=opt||{};const tag=x=>Object.prototype.toS
       res({status:v.status,ok:v.status>=200&&v.status<300,text:async()=>v.body||'',json:async()=>JSON.parse(v.body||'null')})});
     ref.set({at:Date.now(),url:String(url),o}).catch(e=>{if(done)return;fin();rej(new Error('회사 PC로 보내지 못했습니다: '+e.message))})})}
 let KQ_ON=null;
-function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)return;if(!relayMeOk().ok)return;KQ_ON=me;
+function kqListen(){if(PRIV)return;const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)return;if(!relayMeOk().ok)return;KQ_ON=me;
   RQ('kgq').on('child_added',async sn=>{const k=sn.key,q=sn.val(),K=window.KGW;if(!q||!q.o||!K.ready||KGR()||!relayMeOk().ok)return;
     if(Date.now()-(q.at||0)>95000){RQ(`kgq/${k}`).remove().catch(()=>{});return}
     const tr=await RQ(`kgq/${k}/st`).transaction(v=>v?undefined:'run');if(!tr.committed)return;
@@ -1818,7 +1838,7 @@ function kqListen(){const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)r
     try{await RQ(`kgr/${k}`).set(out)}catch(_){}RQ(`kgq/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
 let RLM_ON=null,RLM_A=0,RLM_U='',RLM_D='',RLM_DL=0;
-function rlModeTick(){const K=window.KGW;if(!me||!K)return;
+function rlModeTick(){const K=window.KGW;if(!me||!K)return;if(PRIV){if(K.mode==='r'){K.ready=false;K.mode=null;K.emit()}return}
   if(RLM_ON!==me){RLM_ON=me;R('relayAlive/'+me).on('value',x=>{RLM_A=x.val()||0;rlModeTick()},()=>{});R('relayUser/'+me).on('value',x=>{RLM_U=x.val()||'';rlModeTick()},()=>{});R('relayDev/'+me).on('value',x=>{RLM_D=x.val()||'';RLM_DL=1;rlModeTick()},()=>{})}
   if(K.ext()||K.mode==='x'||(K.ready&&K.mode!=='r')||Date.now()-RL_SELF<5*60000||!RLM_DL||RLM_D===RL_DEV)return;   // 확장 있는 PC·직접 연결된 창·바로 그 회사 PC는 제외   // 이 창이 직접 연결돼 있거나 이 창이 바로 그 회사 PC
   const alive=RLM_A&&Date.now()-RLM_A<150000&&RLM_U&&RLM_A>INTRA_EXP;
@@ -1827,7 +1847,7 @@ function rlModeTick(){const K=window.KGW;if(!me||!K)return;
 setInterval(rlModeTick,15000);setTimeout(rlModeTick,1500);setTimeout(rlModeTick,5000);
 
 function relayMeOk(){try{const u=JSON.parse(window.KGW.user()||'{}');return {ok:!!u.name&&hmNm(u.name)===hmNm((S.members[me]||{}).name),no:String(u.employeeNo||''),nm:u.name||''}}catch(e){return {ok:false}}}
-async function relayRun(){const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready||INTRA_EXP>INTRA_OK)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
+async function relayRun(){if(PRIV)return;const K=window.KGW;if(KGR()||RL_BUSY||!me||!K||!K.ready||INTRA_EXP>INTRA_OK)return;const who=relayMeOk();if(!who.ok||!who.no)return;RL_BUSY=1;
   try{RL_SELF=Date.now();R('relayAlive/'+me).set(Date.now()).catch(()=>{});R('relayDev/'+me).set(RL_DEV).catch(()=>{});if(K._user&&K._user!==RL_USER_PUT){RL_USER_PUT=K._user;R('relayUser/'+me).set(K._user).catch(()=>{})}kqListen();
     const all=(await RQ('relay').get()).val()||{};
     for(const [k,j] of Object.entries(all)){if(!j)continue;
@@ -1874,7 +1894,7 @@ function celebrateFx(o){try{o=o||{};const d=document.createElement('div');d.clas
 async function celebrateSale(pid,id,e,d){try{const r=await R(`cal/${pid}/${id}/celAt`).transaction(v=>v?undefined:Date.now());if(!r.committed)return;
   const nm=(S.members[e.owner]||{}).name||'',man=d.amount?fmtMan(Math.round(d.amount/10000))+'만':'';
   celebrateFx({res:d.result,amount:d.amount,name:e.name,subj:evSubj(e),type:e.type,who:nm});
-  pushTeam(`${nm} · ${d.result} ${man}`.trim(),`${[e.name,evSubj(e),e.type].filter(Boolean).join(' · ')} 등록`,{except:[e.owner],hash:'#consult'})}catch(_){}}
+  pushTeam(`${nm} · ${d.result} ${man}`.trim(),`${[PRIV?'':e.name,evSubj(e),e.type].filter(Boolean).join(' · ')} 등록`,{except:[e.owner],hash:'#consult'})}catch(_){}}
 // 지난주 MVP: 총매출 1등 · 내방 1등 (이번 주 홈 위 배너) · 월요일 9시 이후 처음 연 사람이 팀 전체에 한 번 알림
 function mvpOf(t){const W=weekStats(t),rows=W.mem.map(([id,m])=>({id,nm:m.name,...W.st[id]}));const top=k=>{const mx=Math.max(0,...rows.map(r=>r[k]));return mx>0?{v:mx,who:rows.filter(r=>r[k]===mx).map(r=>r.nm)}:null};
   return {W,m:top('m'),c:top('c')}}
@@ -1916,7 +1936,13 @@ async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),
     if(r.status!==200)throw new Error(r.err||('응답 '+r.status));let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
   const by={};all.forEach(m=>{if(String(m.createdAt||'').slice(0,10)!==d)return;const t=String(m.message||'').split('\n').map(x=>x.trim()).filter(Boolean),i=t.findIndex(x=>/^\S+\s*>\s*\S+$/.test(x));if(i<0)return;
     const b=t[i].split('>')[1].trim(),x=by[b]=by[b]||{n:0,L:[]};x.n++;x.L.push(((t[0]!==t[i]?t[0]+' ':'')+(t[i+1]||'')).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3').slice(0,60))});return by}
-async function recSyncDay(d){const ms=membersOn(d).filter(([id,m])=>REC_USER[m.name]&&!recNoWork(d,id)),put=(id,k,x)=>{S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
+// PRIV: 번호별 통화 기록(recN·recPN)은 이 PC 브라우저에만 저장 — 외부 서버엔 건수만
+const LOCD={};let LOCD_LD=0;
+function locLoad(){if(!PRIV||LOCD_LD)return;LOCD_LD=1;const t=todayStr();for(let i=0;i<32;i++){const d=addD(t,-i);LDB.get('daily/'+d).then(v=>{if(v)LOCD[d]=Object.assign(v,LOCD[d]||{})})}}
+function locSet(d,id,k,x){LOCD[d]=LOCD[d]||{};LOCD[d][id]=LOCD[d][id]||{};LOCD[d][id][k]=x;LDB.set('daily/'+d,LOCD[d])}
+const locGet=(d,id,k)=>(((LOCD[d]||{})[id]||{})[k])||null;
+setTimeout(locLoad,500);
+async function recSyncDay(d){const ms=membersOn(d).filter(([id,m])=>REC_USER[m.name]&&!recNoWork(d,id)),put=(id,k,x)=>{if(PRIV){if(k==='recN'||k==='recPN'){locSet(d,id,k,x);return Promise.resolve()}if((k==='vis'||k==='genA')&&x)x={n:x.n,at:x.at}}S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
   try{for(const [id,m] of ms){const x=await recDay(REC_USER[m.name],d),N=x.N;delete x.N;await put(id,'rec',x);await put(id,'recN',Object.keys(N).length?N:null)}REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
   // 상담 인정 건수: 인트라넷 내사방문관리 기준 (방문체크가 퇴근시간 전까지 돼 있는 상담 · 실상담자, 메모에 '/ 이름'이 있으면 그 사람)
   if(window.KGW&&window.KGW.ready)try{const vc=await visDay(d),now=Date.now();for(const [id,m] of ms){const v=vc[String(m.name||'').trim()]||{n:0,L:[]};await put(id,'vis',{n:v.n,L:v.L,at:now})}}catch(e){console.warn('visDay',e)}
@@ -1973,7 +1999,7 @@ function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.
     </div>`}
 // 재통화 목록: 최근 7일 내선으로 걸었는데 한 번도 안 받은 번호 (3번 미만) · 이미 일정 잡힌 번호는 뺌
 function recallCard(t){const id=me,m=S.members[id]||{};if(!REC_USER[m.name])return '';const a=addD(t,-6),DD=ddRange(a,t);if(!DD)return '';
-  const H={};for(let d=a;d<=t;d=addD(d,1)){const N=(((DD[d]||{})[id]||{}).recN)||(d===t?((((S.daily||{})[t]||{})[id]||{}).recN):null)||{};Object.entries(N).forEach(([ph,x])=>{if(FWD_PH.has(ph))return;const h=H[ph]=H[ph]||{n:0,ok:0,last:''};h.n+=x[0];if(x[1])h.ok=1;const l=d+' '+x[2];if(l>h.last)h.last=l})}
+  const H={};for(let d=a;d<=t;d=addD(d,1)){const N=locGet(d,id,'recN')||(((DD[d]||{})[id]||{}).recN)||(d===t?((((S.daily||{})[t]||{})[id]||{}).recN):null)||{};Object.entries(N).forEach(([ph,x])=>{if(FWD_PH.has(ph))return;const h=H[ph]=H[ph]||{n:0,ok:0,last:''};h.n+=x[0];if(x[1])h.ok=1;const l=d+' '+x[2];if(l>h.last)h.last=l})}
   const nz=v=>String(v||'').replace(/\D/g,''),known={};Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.phone)known[nz(e.phone)]=e}));
   const L=Object.entries(H).filter(([ph,h])=>!h.ok&&h.n<3&&!(known[ph]&&(known[ph].type==='상담'||known[ph].type==='재상담')&&known[ph].date>=h.last.slice(0,10))).sort((x,y)=>x[1].last<y[1].last?1:-1);if(!L.length)return '';
   const fp=ph=>ph.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
@@ -2001,14 +2027,14 @@ const AM_WARN='오전(12시 이전) 상담은 최근 3개월 내방률 7%(14건 
 const amWarnOn=(type,time)=>(type==='상담'||type==='재상담')&&/^\d{1,2}:\d{2}$/.test(time||'')&&+time.split(':')[0]<12;
 // 번호 → 문의DB(게임강남) 이름·과목·결과 — 팀장 PC가 인트라넷 문의DB를 6시간마다 읽어서, 전화 순서에 나오는 번호만 phName에 저장
 let PHN=null,PHN_AT=0,PH_IDX=null,PH_IDX_AT=0,PH_ING=false;
-function phnLoad(){if(!db||Date.now()-PHN_AT<10*60000)return;PHN_AT=Date.now();db.ref(ROOT+'/phName').once('value').then(s=>{PHN=s.val()||{};if(curPage==='home')rerender()}).catch(()=>{})}
+function phnLoad(){if(!db||Date.now()-PHN_AT<10*60000)return;PHN_AT=Date.now();if(PRIV){LDB.get('phName').then(v=>{PHN=v||PHN||{};if(curPage==='home')rerender()});return}db.ref(ROOT+'/phName').once('value').then(s=>{PHN=s.val()||{};if(curPage==='home')rerender()}).catch(()=>{})}
 const PH_SKIP=/완납|COD|국비등록|사업부더블|컨텍금지|삭제요청|없는번호|상담예정/;   // 이미 수강생·학부모거나 걸면 안 되는 번호, 이미 상담 잡힌 번호
 async function phSync(){if(PH_ING||ROOT!=='team5'||!amAdmin()||KGR()||!(window.KGW&&KGW.ready)||!db)return;PH_ING=true;
   try{if(!PH_IDX||Date.now()-PH_IDX_AT>6*3600000){const base={siteCode:'02',placeNo:'6',dateType:'01',startDate:'2025-06-01 00:00:00',endDate:todayStr()+' 23:59:59',domainGrpNo:'',domainGubun:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,excludeLongProspect:null,userSiteCode:'02',ownSiteCrossPlace:'',length:500,skipCount:'Y'};
       const M={};for(let page=1;page<=60;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page});const L=(d&&d.list)||[];L.forEach(x=>{const ph=String(x.cellphone||'').replace(/\D/g,'');if(!/^01\d{8,9}$/.test(ph))return;const r=+x.reg_date||0;if(!M[ph]||M[ph].r<r)M[ph]={n:String(x.name||'').trim(),s:String(x.desired_department||'').replace('학과','').trim()||String(x.subject||'').trim(),res:String(x.result_name||'').replace(/&#40;.*$/,''),m:[x.mentor_name1,x.mentor_name2].filter(Boolean).join('/'),r}});if(L.length<500)break;await new Promise(z=>setTimeout(z,1500))}
       PH_IDX=M;PH_IDX_AT=Date.now()}
-    const t=todayStr(),a=addD(t,-30),DD=ddRange(a,t);if(!DD)return;const want=new Set();for(let d=a;d<=t;d=addD(d,1))Object.values(DD[d]||{}).forEach(o=>Object.keys((o&&o.recN)||{}).forEach(ph=>want.add(ph)));Object.values((S.daily||{})[t]||{}).forEach(o=>Object.keys((o&&o.recN)||{}).forEach(ph=>want.add(ph)));
-    const u={};want.forEach(ph=>{const m=PH_IDX[ph];if(m)u[ph]={n:m.n.slice(0,20),s:m.s.slice(0,20),res:m.res.slice(0,12),m:m.m.slice(0,30)}});await R('phName').set(u);PHN=u;PHN_AT=Date.now();if(curPage==='home')rerender()}
+    const t=todayStr(),a=addD(t,-30),DD=ddRange(a,t);if(!DD)return;const want=new Set();for(let d=a;d<=t;d=addD(d,1))Object.values(DD[d]||{}).forEach(o=>Object.keys((o&&o.recN)||{}).forEach(ph=>want.add(ph)));Object.values((S.daily||{})[t]||{}).forEach(o=>Object.keys((o&&o.recN)||{}).forEach(ph=>want.add(ph)));for(let d=a;d<=t;d=addD(d,1))Object.values(LOCD[d]||{}).forEach(o=>Object.keys((o&&o.recN)||{}).forEach(ph=>want.add(ph)));
+    const u={};want.forEach(ph=>{const m=PH_IDX[ph];if(m)u[ph]={n:m.n.slice(0,20),s:m.s.slice(0,20),res:m.res.slice(0,12),m:m.m.slice(0,30)}});if(PRIV)LDB.set('phName',u);else await R('phName').set(u);PHN=u;PHN_AT=Date.now();if(curPage==='home')rerender()}
   catch(e){}finally{PH_ING=false}}
 setInterval(phSync,15*60000);setTimeout(phSync,25000);
 // ══ 상담 확인 문자: 내일 상담(12시 이후 표시) + 오늘 남은 상담 중 확인 안 보낸 것 ══
@@ -2027,12 +2053,12 @@ function cfmBind(v){v.querySelectorAll('[data-cfmcp]').forEach(b=>b.onclick=()=>
 // 19시: 내일 상담 확인 문자 안 보낸 팀원에게 알림 (팀장 PC)
 async function cfmPush(){if(!amAdmin()||KGR()||!db||ROOT!=='team5')return;const n=new Date();if(n.getHours()!==19)return;const t=todayStr();
   try{const r=await R('cfmPush/'+t).transaction(v=>v?undefined:Date.now());if(!r.committed)return}catch(e){return}
-  membersOn(t).forEach(([id])=>{const L=cfmList(t,id).filter(x=>x[2].date!==t);if(L.length)pushTeam('내일 상담 '+L.length+'건 확인 문자',L.map(x=>`${x[2].time||''} ${x[2].name||''}`).join(', ')+' — 홈에서 문자 보내고 [보냄]',{to:[id],hash:'home'})})}
+  membersOn(t).forEach(([id])=>{const L=cfmList(t,id).filter(x=>x[2].date!==t);if(L.length)pushTeam('내일 상담 '+L.length+'건 확인 문자',(PRIV?L.map(x=>x[2].time||'').filter(Boolean).join(', '):L.map(x=>`${x[2].time||''} ${x[2].name||''}`).join(', '))+' — 홈에서 문자 보내고 [보냄]',{to:[id],hash:'home'})})}
 setInterval(cfmPush,5*60000);
 // ══ DB 권한 끝나기 직전 (게임강남 생성규정) — 팀장 PC가 2시간마다 인트라넷 문의DB에서 팀원 담당 DB를 읽어 오늘·내일 권한이 끝나는 것만 dbExp/{id}에 저장
 // 재컨텍요망: 마지막 컨택(일지 등록일)+6일 · 전화안받음: 배정일+6일 · 상담완료: 상담완료일+29일과 마지막 컨택+6일 중 늦은 날 · DB 등록 후 7일 전엔 생성 불가 · 행사·개인·추천·[게임강남] DB 제외
 let EXPD=null,EXPD_AT=0,EXP_LAST=0,EXP_ING=false;
-function expLoad(){if(!db||Date.now()-EXPD_AT<10*60000)return;EXPD_AT=Date.now();db.ref(ROOT+'/dbExp').once('value').then(s=>{EXPD=s.val()||{};if(curPage==='home')rerender()}).catch(()=>{})}
+function expLoad(){if(!db||Date.now()-EXPD_AT<10*60000)return;EXPD_AT=Date.now();if(PRIV){LDB.get('dbExp').then(v=>{if(v){EXPD=v;if(curPage==='home')rerender()}});return}db.ref(ROOT+'/dbExp').once('value').then(s=>{EXPD=s.val()||{};if(curPage==='home')rerender()}).catch(()=>{})}
 const ldt=v=>{v=+v;if(!v)return '';const d=new Date(v),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 async function expSync(force){if(EXP_ING||ROOT!=='team5'||!amAdmin()||KGR()||!(window.KGW&&KGW.ready)||!db)return;const h=new Date().getHours();if(!force&&(h<8||h>=21))return;if(!force&&Date.now()-EXP_LAST<2*3600000)return;
   EXP_ING=true;EXP_LAST=Date.now();const t=todayStr(),t1=addD(t,1),nmz=n=>String(n||'').replace(/&#\d+;/g,'').replace(/\d+$/,'').trim();
@@ -2043,17 +2069,17 @@ async function expSync(force){if(EXP_ING||ROOT!=='team5'||!amAdmin()||KGR()||!(w
         let end=/^재컨텍/.test(res)?addD(last,6):res==='전화안받음'?addD(asg,6):[addD(cd||last,29),addD(last,6)].sort().pop();if(reg&&end<addD(reg,6))end=addD(reg,6);
         if(end<t){past++;return}if(end>t1)return;R2.push({no:String(x.inquiry_no),a:String(x.asis_db_no||''),n:String(x.name||'').slice(0,20),ph:String(x.cellphone||'').replace(/\D/g,''),s:String(x.desired_department||'').replace('학과','').trim().slice(0,16)||String(x.subject||'').slice(0,16),res:res.replace(/&#40;.*$/,'').slice(0,10),end})});
       out[id]={at:Date.now(),L:R2.length?R2:null,past};await new Promise(z=>setTimeout(z,1500))}
-    await R('dbExp').set(out);EXPD=out;EXPD_AT=Date.now();if(curPage==='home')rerender()}catch(e){}finally{EXP_ING=false}}
+    if(PRIV){LDB.set('dbExp',out);const c={};Object.entries(out).forEach(([k,v])=>c[k]={at:v.at,n:(v.L||[]).length,past:v.past});await R('dbExp').set(c)}else await R('dbExp').set(out);EXPD=out;EXPD_AT=Date.now();if(curPage==='home')rerender()}catch(e){}finally{EXP_ING=false}}
 setInterval(()=>expSync(),10*60000);setTimeout(()=>expSync(),40000);
 // ══ 오늘 전화 순서 (팀원이 거는 목록) ══ ① 3분+ 통화했는데 상담 안 잡힘 ② 방문·미등록 ③ 노쇼·취소 ④ 안 받은 번호(3번 미만)
 // 재학생(재학·신규·휴학) 번호·이름: 각자 수강생관리 저장본(snap/{팀원}/stu_me) → 전화 순서에서 뺌
 let STU=null;const FWD_PH=new Set(['01039697445']);   // 착신전환(포워딩)으로 잡히는 번호
 function stuLoad(){if(STU)return;STU={ph:new Set(),nm:new Set(),ing:1};const nz=v=>String(v||'').replace(/\D/g,'');
-  Promise.all(Object.keys(S.members||{}).map(id=>R(`snap/${id}/stu_me`).get().then(sn=>{const v=sn.val();if(!v)return;let L=[];try{L=JSON.parse(v.data).list||[]}catch(_){}
+  Promise.all(Object.keys(S.members||{}).filter(id=>!PRIV||id===me).map(id=>(PRIV?window.snapLoad('stu_me').then(x=>x&&{data:JSON.stringify(x.data)}):R(`snap/${id}/stu_me`).get().then(sn=>sn.val())).then(v=>{if(!v)return;let L=[];try{L=JSON.parse(v.data).list||[]}catch(_){}
     L.forEach(x=>{if(!['재학','신규','휴학'].includes(x.status))return;const p=nz(x.phone);if(p)STU.ph.add(p);if(x.name)STU.nm.add(String(x.name).replace(/\s+/g,''))})}).catch(()=>{}))).then(()=>{STU.ing=0;if(curPage==='home')route()})}
 function cqList(t,id){const a=addD(t,-30),DD=ddRange(a,t);if(!DD)return null;stuLoad();if(STU.ing)return null;const nz=v=>String(v||'').replace(/\D/g,'');
   const ev={};Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.phone){const p=nz(e.phone);(ev[p]=ev[p]||[]).push(e)}}));
-  const H={};for(let d=a;d<=t;d=addD(d,1)){const X=(DD[d]||{})[id]||{},T=d===t?((((S.daily||{})[t]||{})[id])||{}):{},N=X.recN||T.recN||{},PN=X.recPN||T.recPN||{};
+  const H={};for(let d=a;d<=t;d=addD(d,1)){const X=(DD[d]||{})[id]||{},T=d===t?((((S.daily||{})[t]||{})[id])||{}):{},N=locGet(d,id,'recN')||X.recN||T.recN||{},PN=locGet(d,id,'recPN')||X.recPN||T.recPN||{};
     [[N,'내선'],[PN,'개인']].forEach(([NN,src])=>Object.entries(NN).forEach(([ph,x])=>{if(FWD_PH.has(ph)||STU.ph.has(ph)||(x[4]&&STU.nm.has(String(x[4]).replace(/\s+/g,''))))return;const h=H[ph]=H[ph]||{n:0,ok:0,max:0,last:'',today:0};if(src==='내선')h.n+=x[0];if(x[4])h.pnm=x[4];if(x[1])h.ok=1;if((+x[3]||0)>h.max){h.max=+x[3]||0;h.maxD=d;h.maxS=src}const l=d+' '+x[2];if(l>h.last)h.last=l;if(d===t)h.today=1}))}
   const out=[],seen=new Set(),skip=FU_SKIP||{};
   phnLoad();const PN=PHN||{};
@@ -2062,15 +2088,15 @@ function cqList(t,id){const a=addD(t,-30),DD=ddRange(a,t);if(!DD)return null;stu
     else if(!h.ok&&h.n<3&&h.last.slice(0,10)>=addD(t,-6)){out.push({g:4,k:'p'+ph,ph,nm:nm&&nm.name,memo:nm&&nm.memo,res:pn&&pn.res,h,why:`${h.n}번 안 받음`,sc:0});seen.add(ph)}});
   expLoad();(((EXPD||{})[id]||{}).L||[]).forEach(x=>{if(skip['i'+x.no]||x.end<t)return;if(x.ph&&(H[x.ph]||{}).today&&(H[x.ph]||{}).ok)return;out.push({g:0,k:'i'+x.no,ph:x.ph,nm:x.n,memo:x.s,res:x.res,why:x.end===t?'권한 오늘까지 — 오늘 연결해야 지킴':'권한 내일까지',sc:x.end===t?1:0});if(x.ph)seen.add(x.ph)});
   fuList(t).filter(x=>x.e.owner===id&&!skip[x.id]).forEach(x=>{const ph=nz(x.e.phone);if(ph&&seen.has(ph))return;out.push({g:x.why==='방문 · 미등록'?2:3,k:x.id,ph,nm:x.e.name,memo:x.e.memo,ev:x,why:x.why+' · '+md(x.e.date),sc:0})});
-  asgLoad();((ASG&&ASG.m&&ASG.m[id])||[]).forEach(x=>{const k='a'+x.no;if(skip[k])return;const ph=nz(x.ph);if(ph&&seen.has(ph))return;seen.add(ph);out.push({g:5,k,ph,nm:x.name,memo:x.st,why:x.why,sc:0})});   // 팀장 담당 수강생 배분 (남은 과목 0 · 등록자 이기건 아님)
+  asgLoad();((ASG&&ASG.m&&ASG.m[id])||[]).forEach(x=>{const k='a'+x.no;if(skip[k])return;const ph=nz(x.ph);if(ph&&seen.has(ph))return;seen.add(ph);out.push({g:5,k,ph,nm:x.name||('원서 '+(x.app||x.no)),memo:x.st,why:x.why,sc:0})});   // 팀장 담당 수강생 배분 (남은 과목 0 · 등록자 이기건 아님)
   {const ip=new Set(out.filter(x=>x.g===0&&x.ph).map(x=>x.ph));for(let i=out.length-1;i>=0;i--)if(out[i].g!==0&&out[i].ph&&ip.has(out[i].ph)&&(out[i].g===1||out[i].g===4))out.splice(i,1)}
   const h=new Date().getHours(),late=h>=14&&h<15||h>=18;   // 잘 받는 시간(14시·18시대)엔 안 받은 번호를 위로
   const ord=g=>late&&g===4?1.5:g;return out.sort((x,y)=>ord(x.g)-ord(y.g)||y.sc-x.sc||(x.h&&y.h?(x.h.last<y.h.last?1:-1):0))}
 const CQ_G={0:['DB 권한 끝나기 직전','g0'],1:['길게 통화했는데 상담 안 잡힘','g1'],2:['방문했는데 미등록','g2'],3:['노쇼 · 취소','g3'],4:['안 받은 번호','g4'],5:['팀장 배분 · 수강생','g5']};
 let ASG=null,ASG_LD=false;function asgLoad(){if(ASG_LD||!db)return;ASG_LD=true;R('stuAssign').on('value',sn=>{ASG=sn.val()||{};if(curPage==='home')rerender()},()=>{})}
 window.asgCan=()=>ROOT==='team5'&&!!me&&amAdmin()&&(S.members[me]||{}).name==='이기건';
-window.asgGet=async()=>{try{return (await R('stuAssign').get()).val()}catch(e){return null}};
-window.asgSave=o=>R('stuAssign').set(o);
+window.asgGet=async()=>{try{if(PRIV){const v=await LDB.get('stuAssign');if(v)return v}return (await R('stuAssign').get()).val()}catch(e){return null}};
+window.asgSave=o=>{if(PRIV){LDB.set('stuAssign',o);const m={};Object.entries((o&&o.m)||{}).forEach(([id,l])=>m[id]=(l||[]).map(y=>({no:y.no,app:y.app||'',st:y.st||'',why:String(y.why||'').replace(/등록 [^·]*· /,'')})));return R('stuAssign').set({at:o.at,by:o.by,m})}return R('stuAssign').set(o)};   // PRIV: 외부엔 원서번호·상태만, 이름·번호는 이 PC에만
 window.asgMembers=()=>membersOn(todayStr()).filter(([id,m])=>['김기은','김동혁'].includes(m.name)).map(([id,m])=>[id,m.name]);
 let cqWho=null;
 // ── 개강 임박 미배정 (배정 탭 조회 저장본) · 휴대폰에서 [배정] 누르면 회사 PC가 처리 ──
@@ -2097,7 +2123,7 @@ function cqCard(t){if(!FU_SKIP){FU_SKIP={};fuSkipLoad()}const team=membersOn(t).
   const fp=ph=>String(ph||'').replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
   const list=(id,L)=>L.slice(0,40).map(x=>`<div class="cq-r"><span class="cq-g ${CQ_G[x.g][1]}">${CQ_G[x.g][0]}</span><b>${x.nm?esc(x.nm):fp(x.ph)}</b><span class="muted">${[x.nm&&x.ph?fp(x.ph):'',x.memo?'<b class="cq-s">'+esc(String(x.memo).replace('학과','').slice(0,16))+'</b>':'',x.res?esc(x.res):'',esc(x.why)].filter(Boolean).join(' · ')}</span>
       <span class="fu-a">${x.ph?`<a class="btn ghost sm" href="tel:${x.ph}">전화</a>`:''}${id===me?`<button class="btn sm" data-cqre="${esc(x.k)}">재상담 잡기</button>`:''}<button class="btn ghost sm" data-cqsk="${esc(x.k)}">빼기</button></span></div>`).join('')+(L.length>40?`<div class="muted" style="font-size:12px;margin-top:6px">외 ${L.length-40}명</div>`:'');
-  if(amAdmin()&&team.length){const rows=team.map(([id,m])=>{const L=cqList(t,id);if(!L)return null;const c=[1,2,3,4,0,5].map(g=>L.filter(x=>x.g===g).length);const N=((((S.daily||{})[t]||{})[id]||{}).recN)||{},done=L.filter(x=>x.h&&x.h.today).length;return [id,m,L,c,Object.keys(N).length]}).filter(Boolean);if(!rows.length)return '';
+  if(amAdmin()&&team.length){const rows=team.map(([id,m])=>{const L=cqList(t,id);if(!L)return null;const c=[1,2,3,4,0,5].map(g=>L.filter(x=>x.g===g).length);const N=locGet(t,id,'recN')||((((S.daily||{})[t]||{})[id]||{}).recN)||{},done=L.filter(x=>x.h&&x.h.today).length;return [id,m,L,c,Object.keys(N).length]}).filter(Boolean);if(!rows.length)return '';
     const w=cqWho&&rows.find(r=>r[0]===cqWho);
     return `<div class="card cq"><h3>팀원 전화 순서 <span class="muted">DB 권한 직전 → 3분+ 통화 후 상담 미확보(30일) → 방문 미등록 → 노쇼·취소 → 안 받은 번호(7일)</span></h3>
       <div class="cq-t">${rows.map(([id,m,L,c,tn])=>`<button class="cq-m${cqWho===id?' on':''}" data-cqw="${id}"><b>${esc(m.name)}</b><span class="cq-n">${L.length}<small>명</small></span><span class="muted">${c[4]?`<b class="red">권한 직전 ${c[4]}</b> · `:''}길게 ${c[0]} · 방문 ${c[1]} · 노쇼 ${c[2]} · 안받음 ${c[3]}${c[5]?` · 배분 ${c[5]}`:''}</span><span class="muted">오늘 내선 건 번호 ${tn}개</span></button>`).join('')}</div>
@@ -2145,7 +2171,7 @@ function weekCard(t){const W=weekStats(t),adm=amAdmin(),rows=W.mem.filter(([id])
     <table class="wk-t"><tr><th></th><th>상담</th><th>등록</th><th>추가</th><th>총매출</th>${adm?'<th>보고 누락</th>':''}</tr>${rows.map(([id,m])=>{const s=W.st[id];return `<tr><td><b>${esc(m.name)}</b></td><td>${s.c}</td><td>${s.r}</td><td>${s.a}</td><td>${fmtMan(man(s.m))}만</td>${adm?`<td class="${s.miss?'bad':''}">${isAdmin(id)?'—':s.miss+'회'}</td>`:''}</tr>`}).join('')}</table></div>`}
 RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);ensureDaily(addD(t,-1));if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
-  const due=hmDue(t);if(due){const H0=((((S.daily||{})[t]||{})[me]||{}).hm||{});if(H0.due!==due.n||(due.L&&JSON.stringify(H0.dueL||[])!==JSON.stringify(due.L)))try{R(`daily/${t}/${me}/hm`).update({due:due.n,dueL:due.L||null}).catch(()=>{})}catch(_){}}
+  const due=hmDue(t);if(due){const H0=((((S.daily||{})[t]||{})[me]||{}).hm||{});if(H0.due!==due.n||(due.L&&JSON.stringify(H0.dueL||[])!==JSON.stringify(due.L)))try{R(`daily/${t}/${me}/hm`).update({due:due.n,dueL:PRIV?null:(due.L||null)}).catch(()=>{})}catch(_){}}
   const ev=hmEvents(t,me),left=ev.filter(([,e])=>!e.done).length,rep=hmRep(t,me);
   const row=pid?(periodRows(pid).find(r=>r.id===me)):null,net=row?row.c.net:0,tg=row?row.target:0,rate=tg>0?net/tg*100:0;
   const dleft=p?Math.round((new Date(p.end)-new Date(t))/864e5):null;
@@ -2975,7 +3001,7 @@ async function inqJournals(e,force){
   const K=window.KGW,no=String(e.inq||'');if(!no)return null;
   const c=JL[no];if(c&&!force&&Date.now()-c.at<300000)return c.list;
   if(!K.ready){   // 휴대폰·집: 회사 PC가 저장해 둔 상담일지
-    const sv=(await R('inqJl/'+no).once('value').catch(()=>null));const v=sv&&sv.val();if(v&&v.list){JL[no]={at:Date.now(),list:v.list,saved:v.at};return v.list}
+    const v=PRIV?(await LDB.get('inqJl/'+no)):((await R('inqJl/'+no).once('value').catch(()=>null))||{val:()=>null}).val();if(v&&v.list){JL[no]={at:Date.now(),list:v.list,saved:v.at};return v.list}
     if(!apiOffline())throw new Error('아직 저장된 상담일지가 없습니다. 회사 PC가 인트라넷에 연결되면 자동으로 저장됩니다.')}
   const tryA=[...new Set([String(e.inqA||''),'1','2'].filter(Boolean))];let last='';
   for(const a of tryA){const r=await K.fetch('/api/st/a02/search/getInqDbDtlInfo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inquiry_no:+no,asis_db_no:+a,site_code:'02',place_no:6})});
@@ -2986,7 +3012,7 @@ async function inqJournals(e,force){
 }
 // 상담일지 저장 (회사 PC에서 불러올 때마다) → 휴대폰·집에서 실시간으로 봄
 const JL_F=['reg_date','type','result_name','mentor_name','reservation_datetime','counsel_memo','counsel_content','result_memo'];
-function jlSave(no,L){try{const list=(L||[]).slice(0,30).map(j=>{const o={};JL_F.forEach(k=>{if(j[k]!=null&&j[k]!=='')o[k]=j[k]});return o});R('inqJl/'+no).set({at:Date.now(),list}).catch(()=>{})}catch(_){}}
+function jlSave(no,L){if(PRIV){try{const list=(L||[]).slice(0,30).map(j=>{const o={};JL_F.forEach(k=>{if(j[k]!=null&&j[k]!=='')o[k]=j[k]});return o});LDB.set('inqJl/'+no,{at:Date.now(),list})}catch(_){}return}try{const list=(L||[]).slice(0,30).map(j=>{const o={};JL_F.forEach(k=>{if(j[k]!=null&&j[k]!=='')o[k]=j[k]});return o});R('inqJl/'+no).set({at:Date.now(),list}).catch(()=>{})}catch(_){}}
 const jlBr=t=>inqDec(String(t||'')).replace(/<br\s*\/?>/gi,'\n').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
 const jlDt=v=>{if(!v)return '';const d=new Date(typeof v==='number'||/^\d+$/.test(v)?+v:String(v).replace(' ','T'));if(isNaN(d))return esc(String(v));const p=n=>String(n).padStart(2,'0');return `${String(d.getFullYear()).slice(2)}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 function jlHtml(L){
@@ -3000,7 +3026,7 @@ async function jlFill(el,e,force){
 }
 const jlSavedH=at=>{const d=new Date(at),p=n=>String(n).padStart(2,'0');return `<div class="jle" style="padding:4px 2px 8px;text-align:left">회사 PC 저장본 · ${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())} 기준 (바뀌면 바로 갱신)</div>`};
 // 휴대폰·집: 저장본이 바뀌면 열린 상담일지 창도 바로 바뀜
-function jlLive(e){const no=String(e.inq||'');if(!no||window.KGW.ready)return;const ref=R('inqJl/'+no);let first=true;
+function jlLive(e){if(PRIV)return;const no=String(e.inq||'');if(!no||window.KGW.ready)return;const ref=R('inqJl/'+no);let first=true;
   const cb=s=>{const box=$('jlBox');if(!box||!box.isConnected){ref.off('value',cb);return}if(first){first=false;return}const v=s.val();if(v&&v.list){JL[no]={at:Date.now(),list:v.list,saved:v.at};box.innerHTML=jlSavedH(v.at)+jlHtml(v.list)}};
   ref.on('value',cb)}
 // 상담 전 준비 카드: 학생 정보 · 남은 시간 · 가망 · 컨택 결과 · 같은 번호 지난 일정 · 인트라넷 상담일지
@@ -4878,11 +4904,11 @@ function bgPrefetch(){try{const K=window.KGW;if(KGR()||!K||!K.ready||!me||docume
     }catch(e){}finally{f.remove();try{localStorage.setItem('kg_bgPre',String(Date.now()))}catch(_){}}}}catch(e){}}
 setInterval(()=>{try{const last=+(localStorage.getItem('kg_bgPre')||0);if(Date.now()-last>60*60000)bgPrefetch()}catch(e){}},5*60000);
 setTimeout(()=>{try{const last=+(localStorage.getItem('kg_bgPre')||0);if(Date.now()-last>60*60000)bgPrefetch()}catch(e){}},90000);
-async function apiGet(k){if(!k||!db||!me)return null;if(API_MEM[k])return API_MEM[k];try{const v=(await db.ref(ROOT+'/snap/'+me+'/api/'+k).get()).val();if(v&&v.b){API_MEM[k]=v;return v}}catch(e){}return null}
+async function apiGet(k){if(!k||!db||!me)return null;if(API_MEM[k])return API_MEM[k];if(PRIV){try{const v=await LDB.get('api/'+me+'/'+k);if(v&&v.b){API_MEM[k]=v;return v}}catch(e){}return null}try{const v=(await db.ref(ROOT+'/snap/'+me+'/api/'+k).get()).val();if(v&&v.b){API_MEM[k]=v;return v}}catch(e){}return null}
 function kgwWho(){let n='';try{n=String(JSON.parse(window.KGW._user||'{}').name||'').trim()}catch(e){}return {n,mine:String((S.members[me]||{}).name||'').trim()}}
 function kgwSame(){try{const K=window.KGW;if(!K||!K._user||K._user==='{}')return true;const n=String(JSON.parse(K._user).name||'').trim(),mine=String((S.members[me]||{}).name||'').trim();return !n||!mine||n===mine}catch(e){return true}}   // 회사 PC 인트라넷 로그인 사람과 이 사이트 로그인 사람이 다르면 저장 안 함 (남의 자료가 섞이지 않게)
 function apiPut(k1,k2,u,t){try{if(!db||!me||!t||t.length>3e6||!kgwSame())return;const now=Date.now(),o=API_MEM[k1];if(o&&o.b===t&&now-o.at<10*60000)return;   // 같은 내용은 10분에 한 번만
-  const v={at:now,u:String(u).slice(0,120),b:t};API_MEM[k1]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k1).set(v).catch(()=>{});if(k2&&k2!==k1){API_MEM[k2]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k2).set(v).catch(()=>{})}}catch(e){}}
+  const v={at:now,u:String(u).slice(0,120),b:t};API_MEM[k1]=v;if(PRIV){LDB.set('api/'+me+'/'+k1,v);if(k2&&k2!==k1){API_MEM[k2]=v;LDB.set('api/'+me+'/'+k2,v)}return}db.ref(ROOT+'/snap/'+me+'/api/'+k1).set(v).catch(()=>{});if(k2&&k2!==k1){API_MEM[k2]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k2).set(v).catch(()=>{})}}catch(e){}}
 window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
   me:()=>me||'x',user(){return this._user||'{}'},
   emit(){window.dispatchEvent(new Event('kgw'))},
@@ -5066,8 +5092,12 @@ setInterval(()=>{ if(window.KGW&&window.KGW.ready&&(curPage==='dashboard'||curPa
 
 // ── 집에서 보기(스냅샷): 회사에서 연결됐을 때 자료를 사이트에 저장해 두고, 집에서는 그 저장본을 읽음 ──
 // 인트라넷이 안 열리는 집에서도 내 DB·수강생·콜리스트를 보게 함 (읽기 전용)
-window.snapSave=function(key,data){ try{ if(!db||!me||!kgwSame()) return; db.ref(ROOT+'/snap/'+me+'/'+key).set({at:Date.now(),data:JSON.stringify(data)}); }catch(e){} };
-window.snapLoad=async function(key){ try{ if(!db||!me) return null; const s=await db.ref(ROOT+'/snap/'+me+'/'+key).get(); const v=s.val(); if(!v) return null; return {at:v.at||0,data:JSON.parse(v.data)}; }catch(e){ return null; } };
+// PRIV: 저장본은 이 PC 브라우저(IndexedDB)에만 — 외부 서버에 안 올림
+const LDB=(()=>{let P=null;const op=()=>P||(P=new Promise((res,rej)=>{const r=indexedDB.open('kg_local',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=(m,f)=>op().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',m),st=t.objectStore('kv'),q=f(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+  return {get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),set:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{}),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>{})}})();
+window.snapSave=function(key,data){ if(PRIV){ try{ if(!me||!kgwSame()) return; LDB.set('snap/'+me+'/'+key,{at:Date.now(),data:JSON.stringify(data)}); }catch(e){} return; } try{ if(!db||!me||!kgwSame()) return; db.ref(ROOT+'/snap/'+me+'/'+key).set({at:Date.now(),data:JSON.stringify(data)}); }catch(e){} };
+window.snapLoad=async function(key){ if(PRIV){ try{ if(!me) return null; const v=await LDB.get('snap/'+me+'/'+key); return v?{at:v.at||0,data:JSON.parse(v.data)}:null; }catch(e){ return null; } } try{ if(!db||!me) return null; const s=await db.ref(ROOT+'/snap/'+me+'/'+key).get(); const v=s.val(); if(!v) return null; return {at:v.at||0,data:JSON.parse(v.data)}; }catch(e){ return null; } };
 window.snapAgo=function(at){ if(!at) return ''; const m=Math.round((Date.now()-at)/60000); if(m<1)return '방금'; if(m<60)return m+'분 전'; const h=Math.round(m/60); if(h<24)return h+'시간 전'; const d=new Date(at); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 window.kgwOn=()=>!!(window.KGW&&window.KGW.ready);
 // 인트라넷 로그인 사용자 정보(이름·사번)도 저장 → 휴대폰·집에서도 '내 DB' 등 내 이름 기준 조회가 저장본과 맞게
@@ -5092,7 +5122,7 @@ async function wsLists(){if(WS.L||WS.ing)return;WS.ing=1;WS.lErr='';try{
   WS.L={subs:(s.list||s||[]).map(x=>({no:x.subject_no,name:wsDec(x.subject_name),fee:Math.round(+x.class_fee||0)})),discs:(dc.list||dc||[]).map(x=>({no:x.discount_item_no,name:wsDec(x.discount_item_name),rate:+x.discount_ratio||0,amt:+x.discount_amount||0}))}}
   catch(e){WS.lErr=e.message}WS.ing=0;if(curPage==='wonseo')route()}
 const wsFee=s=>((WS.L&&WS.L.subs.find(x=>x.no===s.no))||{}).fee||0;
-function wsListen(){if(!me||WS.on===me)return;WS.on=me;RQ('wsJob').limitToLast(15).on('value',sn=>{WS.jobs=sn.val()||{};if(curPage==='wonseo')wsJobsDraw()},()=>{})}
+function wsListen(){if(!me||WS.on===me)return;WS.on=me;WQ('wsJob').limitToLast(15).on('value',sn=>{WS.jobs=sn.val()||{};if(curPage==='wonseo')wsJobsDraw()},()=>{})}
 const WS_ST={wait:['회사 PC 대기',''],run:['회사 PC가 채우는 중','#3182f6'],check:['확정 기다림','#f59f00'],go:['제출·서명 중','#3182f6'],done:['완료','#0a8754'],err:['실패','#e5484d']};
 function wsMts(u){const me0=u&&u.name||'';return [me0].concat(Object.values(S.members||{}).filter(m=>m&&m.name&&m.name!==me0&&m.active!==false&&!m.left).sort((a,b)=>(a.order||0)-(b.order||0)).map(m=>m.name)).filter(Boolean)}
 // 교육인터뷰 신청서: 고른 문의DB와 같은 문의번호(없으면 이름+연락처 끝 4자리)로 찾고, [불러오기]로 생년월일·이메일·주소·법정대리인을 채움
@@ -5125,15 +5155,15 @@ function wsJobsDraw(){const el=$('wsJobs');if(!el)return;const L=Object.entries(
     ${j.st==='done'?`<div style="font-size:13px;margin-top:4px">원서번호 <b>${esc(r.appNo||'')}</b> (${esc(r.round||'')}차) · ${won(r.total)}원 · 서명 ${r.sign==='done'?'완료':r.sign==='done-unchecked'?'완료 (인트라넷에서 확인 권장)':esc(r.sign||'')}${j.tcSt==='wait'||j.tcSt==='run'?' · 팀장확인 진행 중':r.tc?' · 팀장확인 '+(r.tc==='done'?'완료':'<span style="color:#e5484d">'+esc(r.tc)+'</span>'):''}</div>`:''}
     ${j.st==='err'?`<div style="font-size:13px;margin-top:4px;color:#e5484d">${esc(r.err||'')}</div>`:''}
     ${j.st==='wait'?`<button class="btn ghost sm" data-wsdel="${k}" style="margin-top:6px">보내기 취소</button>`:''}${j.st==='run'?`<button class="btn ghost sm" data-wsstop="${k}" style="margin-top:6px">작성 취소</button>`:''}${j.st==='go'?`<button class="btn ghost sm" data-wsstop2="${k}" style="margin-top:6px">중단</button>`:''}${j.st==='done'&&j.job.kind==='new'&&r.appNo&&r.tc!=='done'&&j.tcSt!=='wait'&&j.tcSt!=='run'?`<button class="btn sm" data-wstc="${k}" style="margin-top:6px;margin-right:6px">팀장확인</button>`:''}${j.st==='done'&&r.hasImg?`<button class="btn ghost sm" data-wsimg="${k}" style="margin-top:6px">원서 보기</button>`:''}${j.st==='err'||j.st==='done'||(j.st==='go'&&Date.now()-j.at>15*60000)||(j.st==='run'&&Date.now()-(j.runAt||j.at)>15*60000)?`<button class="btn ghost sm" data-wsrmj="${k}" style="margin-top:6px;margin-left:6px">목록에서 삭제</button>`:''}</div>`}).join(''):'<div class="muted">보낸 원서가 없습니다.</div>';
-  el.querySelectorAll('[data-wsdel]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsdel;const tr=await RQ('wsJob/'+k+'/st').transaction(v=>v==='wait'?'err':undefined);if(tr.committed){await RQ('wsJob/'+k+'/res').set({err:'보내기 취소'});toast('취소했습니다.')}else toast('이미 회사 PC가 작성 중입니다.')});
-  el.querySelectorAll('[data-wstc]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wstc,j=WS.jobs[k];if(!await askConfirm('팀장확인 할까요?',`<b>${esc(j.job.db.n)}</b> · 원서번호 ${esc(j.res.appNo)}<br>인트라넷에서 팀장 확인 상태로 바꿉니다. 확인 후에는 원서를 수정할 수 없습니다.`,'팀장확인'))return;await RQ('wsJob/'+k).update({tcSt:'wait',tcAt:Date.now()});toast('회사 PC로 보냈습니다.')});
-  el.querySelectorAll('[data-wsimg]').forEach(b=>b.onclick=async()=>{b.disabled=true;let src=null;try{src=(await RQ('wsImg/'+b.dataset.wsimg).get()).val()}catch(_){}b.disabled=false;if(!src)return toast('원서 그림이 없습니다.');const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);overflow:auto;-webkit-overflow-scrolling:touch;padding:44px 0 20px';o.innerHTML='<button style="position:fixed;top:8px;right:10px;z-index:1;border:0;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;background:#fff;color:#111">닫기</button><img style="display:block;width:100%;max-width:900px;margin:0 auto;background:#fff">';o.querySelector('img').src=src;o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)});
-  el.querySelectorAll('[data-wsstop2]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsstop2;if(!confirm('제출·서명을 중단할까요? 원서가 이미 인트라넷에 올라갔을 수 있습니다.'))return;const tr=await RQ('wsJob/'+k+'/st').transaction(v=>v==='go'?'err':undefined);if(!tr.committed)return toast('이미 끝났습니다.');await RQ('wsJob/'+k).update({go:false,res:{err:'중단했습니다. 원서가 이미 제출됐으면 인트라넷 등록대기목록에 남아 있으니 확인해 주세요.'}});toast('중단했습니다.')});
-  el.querySelectorAll('[data-wsstop]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsstop;const tr=await RQ('wsJob/'+k+'/st').transaction(v=>v==='run'?'err':undefined);if(!tr.committed)return toast('이미 다음 단계로 넘어갔습니다.');await RQ('wsJob/'+k).update({go:false,res:{err:'취소했습니다 (제출하지 않음)'}});toast('취소했습니다. 회사 PC가 원서 창을 닫습니다.')});
-  el.querySelectorAll('[data-wsrmj]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsrmj,j=WS.jobs[k];if(!await askConfirm('목록에서 지울까요?',`<b>${esc(j.job.db.n)}</b> · ${esc((WS_ST[j.st]||[j.st])[0])}<br>이 목록에서만 지웁니다. ${j.st==='done'?'인트라넷에 들어간 원서는 그대로 남습니다.':''}`,'삭제'))return;await RQ('wsJob/'+k).remove();RQ('wsImg/'+k).remove().catch(()=>{});toast('지웠습니다.')});
+  el.querySelectorAll('[data-wsdel]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsdel;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='wait'?'err':undefined);if(tr.committed){await WQ('wsJob/'+k+'/res').set({err:'보내기 취소'});toast('취소했습니다.')}else toast('이미 회사 PC가 작성 중입니다.')});
+  el.querySelectorAll('[data-wstc]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wstc,j=WS.jobs[k];if(!await askConfirm('팀장확인 할까요?',`<b>${esc(j.job.db.n)}</b> · 원서번호 ${esc(j.res.appNo)}<br>인트라넷에서 팀장 확인 상태로 바꿉니다. 확인 후에는 원서를 수정할 수 없습니다.`,'팀장확인'))return;await WQ('wsJob/'+k).update({tcSt:'wait',tcAt:Date.now()});toast('회사 PC로 보냈습니다.')});
+  el.querySelectorAll('[data-wsimg]').forEach(b=>b.onclick=async()=>{b.disabled=true;let src=null;try{src=(await WQ('wsImg/'+b.dataset.wsimg).get()).val()}catch(_){}b.disabled=false;if(!src)return toast('원서 그림이 없습니다.');const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);overflow:auto;-webkit-overflow-scrolling:touch;padding:44px 0 20px';o.innerHTML='<button style="position:fixed;top:8px;right:10px;z-index:1;border:0;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;background:#fff;color:#111">닫기</button><img style="display:block;width:100%;max-width:900px;margin:0 auto;background:#fff">';o.querySelector('img').src=src;o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)});
+  el.querySelectorAll('[data-wsstop2]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsstop2;if(!confirm('제출·서명을 중단할까요? 원서가 이미 인트라넷에 올라갔을 수 있습니다.'))return;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='go'?'err':undefined);if(!tr.committed)return toast('이미 끝났습니다.');await WQ('wsJob/'+k).update({go:false,res:{err:'중단했습니다. 원서가 이미 제출됐으면 인트라넷 등록대기목록에 남아 있으니 확인해 주세요.'}});toast('중단했습니다.')});
+  el.querySelectorAll('[data-wsstop]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsstop;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='run'?'err':undefined);if(!tr.committed)return toast('이미 다음 단계로 넘어갔습니다.');await WQ('wsJob/'+k).update({go:false,res:{err:'취소했습니다 (제출하지 않음)'}});toast('취소했습니다. 회사 PC가 원서 창을 닫습니다.')});
+  el.querySelectorAll('[data-wsrmj]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsrmj,j=WS.jobs[k];if(!await askConfirm('목록에서 지울까요?',`<b>${esc(j.job.db.n)}</b> · ${esc((WS_ST[j.st]||[j.st])[0])}<br>이 목록에서만 지웁니다. ${j.st==='done'?'인트라넷에 들어간 원서는 그대로 남습니다.':''}`,'삭제'))return;await WQ('wsJob/'+k).remove();WQ('wsImg/'+k).remove().catch(()=>{});toast('지웠습니다.')});
   el.querySelectorAll('[data-wsgo]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsgo,j=WS.jobs[k];if(!await askConfirm('이 금액으로 제출할까요?',`<b>${esc(j.job.db.n)}</b> ${j.job.kind==='new'?'신규원서':'추가원서'}<br>총 견적금액 <b>${won(j.sum.total)}원</b><br>${j.job.kind==='new'?'개인정보 동의서가 저장되고, ':''}인트라넷에 제출되고 서명까지 들어갑니다.`,'확정 · 제출'))return;
-    const tr=await RQ('wsJob/'+k+'/st').transaction(v=>v==='check'?'go':undefined);if(tr.committed){await RQ('wsJob/'+k+'/go').set(true);toast('제출합니다. 1분쯤 걸립니다.')}else toast('이미 처리된 원서입니다.')});
-  el.querySelectorAll('[data-wsno]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsno;const tr=await RQ('wsJob/'+k+'/st').transaction(v=>v==='check'?'go':undefined);if(tr.committed){await RQ('wsJob/'+k+'/go').set(false);toast('제출하지 않고 취소합니다.')}})}
+    const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='check'?'go':undefined);if(tr.committed){await WQ('wsJob/'+k+'/go').set(true);toast('제출합니다. 1분쯤 걸립니다.')}else toast('이미 처리된 원서입니다.')});
+  el.querySelectorAll('[data-wsno]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsno;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='check'?'go':undefined);if(tr.committed){await WQ('wsJob/'+k+'/go').set(false);toast('제출하지 않고 취소합니다.')}})}
 // 서명칸: 인트라넷 서명칸과 같은 4:1 비율. 획을 0~1 좌표로 모아 회사 PC가 그대로 다시 그림
 function wsPad(id,key){const c=$(id);if(!c)return;const dpr=window.devicePixelRatio||1,W=c.clientWidth,H=Math.round(W/4);c.style.height=H+'px';c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#191f28';
   WS[key].forEach(s=>{g.beginPath();s.forEach((p,i)=>i?g.lineTo(p[0]*W,p[1]*H):g.moveTo(p[0]*W,p[1]*H));g.stroke()});
@@ -5163,6 +5193,7 @@ function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔
       if(!WS.db&&(q.info||{}).name)WS.q=q.info.name;closeModal();toast(miss.length?'못 찾은 과목: '+miss.join(', '):`과목 ${subs.length}개를 넣었습니다.`)}};
   list()}
 RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 작성은 이기건 팀장 전용입니다.</div>';return}
+  if(PRIV&&!(window.KGW&&window.KGW.ready&&window.KGW.mode==='x'&&wsExtOk())){v.innerHTML='<div class="card"><h3>원서 작성은 회사 PC에서만</h3><p class="muted">학생 정보·서명이 외부 서버를 거치지 않도록, 원서 작성은 확장 프로그램이 있는 회사 PC 화면에서만 할 수 있습니다.</p></div>';return}
   wsListen();const K=window.KGW,ok=K&&K.ready;if(ok&&!WS.L)wsLists();const u=wsUser();
   const paid=WS.subs.filter(s=>!s.free).reduce((a,s)=>a+wsFee(s),0),free=WS.subs.filter(s=>s.free).reduce((a,s)=>a+wsFee(s),0);
   const segB=(on,t,attr)=>`<button class="btn ${on?'':'ghost'}" ${attr} style="flex:1;border-radius:10px">${t}</button>`;
@@ -5241,32 +5272,32 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
     if(!WS.rule)return er('학칙 및 환불규정 동의에 체크해 주세요.');
     if(!WS.sig.length)return er('수강생 서명을 받아 주세요.');if(WS.gOn&&!WS.gsig.length)return er('법정대리인 서명을 받거나 체크를 풀어 주세요.');
     const job={kind:WS.kind,mt:WS.mt&&WS.mt!==u.name?{n:WS.mt,no:WS.db.mtNo||''}:null,nw:WS.kind==='new'?{by:String(+WS.nw.by),bm:String(+WS.nw.bm),bd:String(+WS.nw.bd),gender:WS.nw.gender,email:WS.nw.email,addr:WS.nw.addr,course:WS.nw.course,guard:WS.nw.guard,guardPh:WS.nw.guardPh,rel:WS.nw.rel||'',school:WS.nw.school||''}:null,consent:WS.kind==='new'?WS.consent.map(Boolean):null,db:{n:WS.db.n,ph4:String(WS.db.ph).slice(-4),dt:WS.db.dt,ph:WS.db.ph},subs:WS.subs.map(({no,name,free,nodisc})=>({no,name,free:!!free,nodisc:!!nodisc})),discs:WS.discs.map(({no,name})=>({no,name})),damt:WS.damt>free?WS.damt:0,cut:!!WS.cut,memo:WS.memo.trim(),req:WS.rtx.trim()?{cat:WS.rcat,text:WS.rtx.trim()}:null,rule:!!WS.rule,sig:WS.sig,gsig:WS.gOn?WS.gsig:[]};
-    try{await RQ('wsJob').push({at:Date.now(),st:'wait',job});Object.assign(WS,{db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',rcat:'',rtx:'',nw:{by:'',bm:'',bd:'',gender:'',email:'',addr:'',course:'',guard:'',guardPh:'',rel:'',school:''},consent:[false,false,false,false,false],sig:[],gsig:[],gOn:false,sq:''});toast('회사 PC로 보냈습니다. 1~2분 뒤 금액 확인이 뜹니다.');route()}catch(ex){er('보내지 못했습니다: '+ex.message)}}};
+    try{await WQ('wsJob').push({at:Date.now(),st:'wait',job});Object.assign(WS,{db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',rcat:'',rtx:'',nw:{by:'',bm:'',bd:'',gender:'',email:'',addr:'',course:'',guard:'',guardPh:'',rel:'',school:''},consent:[false,false,false,false,false],sig:[],gsig:[],gOn:false,sq:''});toast('회사 PC로 보냈습니다. 1~2분 뒤 금액 확인이 뜹니다.');route()}catch(ex){er('보내지 못했습니다: '+ex.message)}}};
 // 회사 PC 쪽: 확장 2.7 + 본인 인트라넷 로그인이면 쌓인 원서를 하나씩 인트라넷 전자원서로 채움
 let WSR_ON=null,WSR_BUSY=0,WSR_K=null;const WSP={};
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};
   if(d.t==='kgwx-ws-res'){const p=WSP[d.id];if(p){delete WSP[d.id];p(d)}return}
-  if(d.t==='kgwx-ws-sum'&&WSR_K&&d.sum&&d.sum.st==='check')RQ('wsJob/'+WSR_K).update({st:'check',sum:d.sum}).catch(()=>{})});
+  if(d.t==='kgwx-ws-sum'&&WSR_K&&d.sum&&d.sum.st==='check')WQ('wsJob/'+WSR_K).update({st:'check',sum:d.sum}).catch(()=>{})});
 const wsExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.7')};
 function wsRunner(){const K=window.KGW;if(!me||!db||!wsMine()||!K||!K.ready||K.mode!=='x'||!wsExtOk()||!relayMeOk().ok||WSR_ON===me)return;WSR_ON=me;
-  RQ('wsJob').on('value',()=>wsNext(),()=>{})}
+  WQ('wsJob').on('value',()=>wsNext(),()=>{})}
 async function wsNext(){if(WSR_BUSY)return;const K=window.KGW;if(!K||!K.ready||K.mode!=='x'||!relayMeOk().ok)return;
-  const all=(await RQ('wsJob').get()).val()||{},L=Object.entries(all).filter(([,j])=>j.st==='wait'&&Date.now()-j.at<6*3600000).sort((a,b)=>a[1].at-b[1].at);
+  const all=(await WQ('wsJob').get()).val()||{},L=Object.entries(all).filter(([,j])=>j.st==='wait'&&Date.now()-j.at<6*3600000).sort((a,b)=>a[1].at-b[1].at);
   if(!L.length){const T=Object.entries(all).filter(([,j])=>j.tcSt==='wait'&&j.res&&j.res.appNo&&Date.now()-(j.tcAt||0)<6*3600000)[0];if(!T)return;const [tk,tj]=T;
-    const tr=await RQ('wsJob/'+tk+'/tcSt').transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)return;WSR_BUSY=1;let r;
+    const tr=await WQ('wsJob/'+tk+'/tcSt').transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)return;WSR_BUSY=1;let r;
     try{r=await new Promise((res,rej)=>{const id='ws'+Date.now();WSP[id]=res;window.postMessage({t:'kgwx-ws',id,job:{kind:'tc',appNo:String(tj.res.appNo),db:{n:tj.job.db.n},subs:[],discs:[],sig:[],gsig:[]}},location.origin);setTimeout(()=>{if(WSP[id]){delete WSP[id];rej(new Error('회사 PC 응답 없음'))}},3*60000)})}catch(e){r={ok:0,err:e.message}}
-    try{await RQ('wsJob/'+tk).update({tcSt:r.ok?'done':'err','res/tc':r.ok?'done':String(r.err||'실패').slice(0,200)})}catch(_){}
+    try{await WQ('wsJob/'+tk).update({tcSt:r.ok?'done':'err','res/tc':r.ok?'done':String(r.err||'실패').slice(0,200)})}catch(_){}
     WSR_BUSY=0;setTimeout(wsNext,2000);return}
-  const [k,j]=L[0];const tr=await RQ('wsJob/'+k+'/st').transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)return;WSR_BUSY=1;WSR_K=k;
-  RQ('wsJob/'+k).update({runAt:Date.now(),dev:RL_DEV}).catch(()=>{});
-  const goRef=RQ('wsJob/'+k+'/go'),onGo=sn=>{const g=sn.val();if(g===true||g===false)window.postMessage({t:'kgwx-ws-go',id:'g'+Date.now(),go:g},location.origin)};goRef.on('value',onGo);
+  const [k,j]=L[0];const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)return;WSR_BUSY=1;WSR_K=k;
+  WQ('wsJob/'+k).update({runAt:Date.now(),dev:RL_DEV}).catch(()=>{});
+  const goRef=WQ('wsJob/'+k+'/go'),onGo=sn=>{const g=sn.val();if(g===true||g===false)window.postMessage({t:'kgwx-ws-go',id:'g'+Date.now(),go:g},location.origin)};goRef.on('value',onGo);
   const job=Object.assign({},j.job,{subs:j.job.subs||[],discs:j.job.discs||[],sig:j.job.sig||[],gsig:j.job.gsig||[]});
   let r;try{r=await new Promise((res,rej)=>{const id='ws'+Date.now();WSP[id]=res;window.postMessage({t:'kgwx-ws',id,job},location.origin);setTimeout(()=>{if(WSP[id]){delete WSP[id];rej(new Error('회사 PC 응답 없음 (20분)'))}},20*60000)})}
   catch(e){r={ok:0,err:e.message}}
   goRef.off('value',onGo);
-  const wImg=r&&r.img;const res=JSON.parse(JSON.stringify(Object.assign({},r,{t:undefined,id:undefined,img:undefined})));if(wImg){res.hasImg=1;try{await RQ('wsImg/'+k).set(wImg)}catch(_){res.hasImg=0}}
-  try{if((await RQ('wsJob/'+k).get()).exists())await RQ('wsJob/'+k).update({st:r.ok?'done':'err',res,doneAt:Date.now()})}catch(_){}
-  if(!r.ok&&!/확정 안 함/.test(r.err||''))logErr('원서 자동 작성 실패: '+(r.err||''),JSON.stringify(res).slice(0,1500),'ws');
+  const wImg=r&&r.img;const res=JSON.parse(JSON.stringify(Object.assign({},r,{t:undefined,id:undefined,img:undefined})));if(wImg){res.hasImg=1;try{await WQ('wsImg/'+k).set(wImg)}catch(_){res.hasImg=0}}
+  try{if((await WQ('wsJob/'+k).get()).exists())await WQ('wsJob/'+k).update({st:r.ok?'done':'err',res,doneAt:Date.now()})}catch(_){}
+  if(!r.ok&&!/확정 안 함/.test(r.err||''))logErr('원서 자동 작성 실패: '+(r.err||''),PRIV?'':JSON.stringify(res).slice(0,1500),'ws');
   WSR_BUSY=0;WSR_K=null;setTimeout(wsNext,2000)}
 setInterval(wsRunner,20000);setTimeout(wsRunner,6000);
 RENDER.fee=function(){const f=$('estF');if(f.dataset.on){estGo();return}f.dataset.on='1';
