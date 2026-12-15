@@ -4885,6 +4885,9 @@ const KG_MOB=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||w
 // 저장해도 되는 '조회' 요청만 (저장·수정·연락처 열람은 저장 안 함)
 const apiReadable=(u,m)=>{u=String(u);if(/\/save\/|\/save$|unmask|class-assignments\/general/i.test(u))return false;if(/visit-journals/.test(u))return m==='GET';return m==='GET'||m==='POST'};
 const apiNorm=b=>String(b||'').replace(/\d{4}-?\d{2}-?\d{2}(T[\d:.]+Z?)?/g,'D');   // 날짜만 다른 같은 조회는 마지막 저장본으로
+// 날짜만 다른 저장본은 날짜 차이가 3일 이내일 때만 씀 (오늘 기준 '최근 N일' 조회용). 영업월·기간이 다른 조회(11월 vs 12월)는 안 씀
+const apiDates=b=>(String(b||'').match(/\d{4}-?\d{2}-?\d{2}/g)||[]).map(x=>{x=x.replace(/-/g,'');return Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8))});
+const apiNear=(sv,bd)=>{const a=sv&&sv.q,b=apiDates(bd);if(!a||a.length!==b.length)return false;return a.every((x,i)=>Math.abs(x-b[i])<=3*864e5)};
 const apiKey=(u,b)=>{let h=2166136261;const x=String(u)+'|'+String(b);for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return 'a'+(h>>>0).toString(36)+x.length.toString(36)};
 const apiOffline=()=>{const K=window.KGW;return !!K&&!K.ready&&((KG_MOB()&&!K.ext())||K.xNoLogin)};
 // 폰에서 인트라넷을 못 쓰는 상태면 화면 위에 띠로 알림 (회사 PC가 꺼졌거나 인트라넷 로그인이 풀렸을 때)
@@ -4920,8 +4923,8 @@ setTimeout(()=>{try{const last=+(localStorage.getItem('kg_bgPre')||0);if(Date.no
 async function apiGet(k){if(!k||!db||!me)return null;if(API_MEM[k])return API_MEM[k];if(PRIV){try{const v=await LDB.get('api/'+me+'/'+k);if(v&&v.b){API_MEM[k]=v;return v}}catch(e){}return null}try{const v=(await db.ref(ROOT+'/snap/'+me+'/api/'+k).get()).val();if(v&&v.b){API_MEM[k]=v;return v}}catch(e){}return null}
 function kgwWho(){let n='';try{n=String(JSON.parse(window.KGW._user||'{}').name||'').trim()}catch(e){}return {n,mine:String((S.members[me]||{}).name||'').trim()}}
 function kgwSame(){try{const K=window.KGW;if(!K||!K._user||K._user==='{}')return true;const n=String(JSON.parse(K._user).name||'').trim(),mine=String((S.members[me]||{}).name||'').trim();return !n||!mine||n===mine}catch(e){return true}}   // 회사 PC 인트라넷 로그인 사람과 이 사이트 로그인 사람이 다르면 저장 안 함 (남의 자료가 섞이지 않게)
-function apiPut(k1,k2,u,t){try{if(!db||!me||!t||t.length>3e6||!kgwSame())return;const now=Date.now(),o=API_MEM[k1];if(o&&o.b===t&&now-o.at<10*60000)return;   // 같은 내용은 10분에 한 번만
-  const v={at:now,u:String(u).slice(0,120),b:t};API_MEM[k1]=v;if(PRIV){LDB.set('api/'+me+'/'+k1,v);if(k2&&k2!==k1){API_MEM[k2]=v;LDB.set('api/'+me+'/'+k2,v)}return}db.ref(ROOT+'/snap/'+me+'/api/'+k1).set(v).catch(()=>{});if(k2&&k2!==k1){API_MEM[k2]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k2).set(v).catch(()=>{})}}catch(e){}}
+function apiPut(k1,k2,u,t,bd){try{if(!db||!me||!t||t.length>3e6||!kgwSame())return;const now=Date.now(),o=API_MEM[k1];if(o&&o.b===t&&now-o.at<10*60000)return;   // 같은 내용은 10분에 한 번만
+  const v={at:now,u:String(u).slice(0,120),b:t,q:apiDates(bd)};API_MEM[k1]=v;if(PRIV){LDB.set('api/'+me+'/'+k1,v);if(k2&&k2!==k1){API_MEM[k2]=v;LDB.set('api/'+me+'/'+k2,v)}return}db.ref(ROOT+'/snap/'+me+'/api/'+k1).set(v).catch(()=>{});if(k2&&k2!==k1){API_MEM[k2]=v;db.ref(ROOT+'/snap/'+me+'/api/'+k2).set(v).catch(()=>{})}}catch(e){}}
 window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
   me:()=>me||'x',user(){return this._user||'{}'},
   emit(){window.dispatchEvent(new Event('kgw'))},
@@ -4950,14 +4953,14 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
     if(this.ready&&!kgwSame()){const w=kgwWho();throw new Error(`회사 PC 인트라넷이 ${w.n} 계정으로 로그인돼 있습니다. 인트라넷에 ${w.mine} 계정으로 로그인해야 ${w.mine} 자료가 나옵니다.`)}   // 남의 인트라넷 자료는 보여 주지 않음
     if(!this.ready&&apiOffline()){
       if(!ok)throw new Error('휴대폰·집에서는 저장·수정할 수 없습니다 (회사 PC에서 해 주세요)');
-      const sv=(await apiGet(k1))||(opt.exact?null:await apiGet(k2));   // exact: 기간이 다른 저장본(지난 영업월 매출 등)으로 대신 답하지 않음
+      let sv=await apiGet(k1);if(!sv&&!opt.exact&&k2!==k1){const s2=await apiGet(k2);if(s2&&apiNear(s2,bd))sv=s2}   // exact: 기간이 다른 저장본(지난 영업월 매출 등)으로 대신 답하지 않음
       if(sv){window.__apiSnapAt=sv.at;return {status:200,ok:true,fromSnap:sv.at,text:async()=>sv.b,json:async()=>JSON.parse(sv.b)}}
       (window.__apiMiss=window.__apiMiss||[]).push(meth+' '+url+' '+String(bd).slice(0,300));
       throw new Error('저장된 자료가 없습니다. 회사 PC에서 이 화면을 한 번 열면 저장됩니다.');}
     const r=await apiQueue(()=>this._fetch(url,opt));
     if(r&&r.status===200)INTRA_OK=Date.now();
     if(r&&r.status===401){try{const tx=r.clone?await r.clone().text():await r.text();if(/TOKEN_(EXPIRED|MISMATCH)|Expired Token|Token string mismatch/i.test(tx))intraExpired(this.mode==='r')}catch(_){}}
-    if(ok&&r&&r.status===200){const t=await r.text();apiPut(k1,k2,url,t);return {status:r.status,ok:true,text:async()=>t,json:async()=>JSON.parse(t)}}
+    if(ok&&r&&r.status===200){const t=await r.text();apiPut(k1,k2,url,t,bd);return {status:r.status,ok:true,text:async()=>t,json:async()=>JSON.parse(t)}}
     return r},
   async _fetch(url,opt){opt=opt||{};if(this.mode==='r')return relayFetch(url,opt);await this.wait();
     // 업무 화면(iframe)에서 만든 FormData·파일은 다른 창 것이라 instanceof로는 못 알아봄 → 종류 이름으로 확인
