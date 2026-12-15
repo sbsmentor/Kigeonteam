@@ -912,7 +912,8 @@ const DEFAULT_PERIODS={
   '2026-08':{name:'26년 8월',start:'2026-08-13',end:'2026-09-14'},
   '2026-09':{name:'26년 9월',start:'2026-09-15',end:'2026-10-19'},
   '2026-10':{name:'26년 10월',start:'2026-10-20',end:'2026-11-17'},
-  '2026-11':{name:'26년 11월',start:'2026-11-18',end:'2026-12-15'}
+  '2026-11':{name:'26년 11월',start:'2026-11-18',end:'2026-12-15'},
+  '2026-12':{name:'26년 12월',start:'2026-12-16',end:'2027-01-14'}
 };
 
 // ── 메뉴 ──
@@ -991,7 +992,12 @@ function subscribe(){
     },e=>{clearTimeout(t);$('loginErr').textContent='데이터를 불러오지 못했습니다: '+e.message;logout()});
     R('periods').on('value',async s=>{
       if(!s.exists()){await R('periods').set(DEFAULT_PERIODS);return}
-      S.periods=s.val();if(!selPeriod||!S.periods[selPeriod])selPeriod=defaultPeriod();rerender();
+      S.periods=s.val();
+      // 정해진 영업월(DEFAULT_PERIODS) 중 시작일이 지났는데 아직 없는 달은 자동으로 추가 → 영업월 첫날 보고가 새 달로 넘어감
+      const tA=todayStr(),miss=Object.entries(DEFAULT_PERIODS).filter(([k,p])=>!S.periods[k]&&p.start<=tA);
+      if(miss.length&&me&&isAdmin(me)){miss.forEach(([k,p])=>R('periods/'+k).set(p));}
+      miss.forEach(([k,p])=>S.periods[k]=p);
+      if(!selPeriod||!S.periods[selPeriod]||(S.periods[selPeriod].end<tA&&curPage!=='dashboard'))selPeriod=defaultPeriod();rerender();
     });
     R('targets').on('value',s=>{S.targets=s.val()||{};rerender()});
     R('brGoal').on('value',s=>{S.brGoal=s.val()||{};if(curPage==='dashboard')rerender()},()=>{});   // 지점 결산 목표 (월별, 원)
