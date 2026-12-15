@@ -1229,7 +1229,7 @@ async function intraLoad(pid,force){ const p=S.periods[pid]; const K=window.KGW;
   if(!force&&INTRA[pid]&&Date.now()-(INTRA[pid].got||INTRA[pid].at)<5*60000) return;   // got = 불러온 시각 (저장본이면 at은 예전 시각이라 이걸로 막아야 무한 반복 안 함)
   if(!force&&INTRA_FAIL[pid]&&Date.now()-INTRA_FAIL[pid]<60000) return;
   INTRA_ING[pid]=1;
-  try{ const r=await K.fetch('/api/op/sl/sl0a03/person/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:p.start,toDate:p.end,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
+  try{ const r=await K.fetch('/api/op/sl/sl0a03/person/list',{exact:1,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:p.start,toDate:p.end,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
     const j=await r.json(); if(!j||!j.errorCode||j.errorCode.code!=='OK') throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');
     const by={}; ((j.data&&j.data.rows)||[]).forEach(x=>{ const n=String(x.employee_name||'').replace(/\d+$/,'').trim(); if(n) by[n]={nw:+x.new_current_amount||0,ad:+x.add_current_amount||0,rf:+x.return_amount_all||0}; });
     // 지점(강남 전체) 영업기준 합계(참조용): 영업월 전체 행의 수납액·환불액 합 — 사업부 마감보고와 같은 계산
@@ -1244,7 +1244,7 @@ window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready&&(curPage===
 //  가져온 건은 e.intra 표시 → 대시보드 합산에는 안 들어감(이전 영업월은 직접 입력값, 11/18~는 인트라넷 숫자 사용)
 const IMP_FROM='2026-06-12';
 const decH=x=>{const t=document.createElement('textarea');t.innerHTML=x||'';return t.value};
-async function intraPost(path,body){const r=await window.KGW.fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function intraPost(path,body){const r=await window.KGW.fetch('/api/'+path,{exact:/^op\/sl\//.test(path)?1:0,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');return j.data}
 async function importIntraSales(prog){
   const K=window.KGW;if(!K)throw new Error('인트라넷 연결 기능이 없습니다');if(!K.ready&&!apiOffline()){K.auto&&K.auto();await K.wait()}
@@ -1570,7 +1570,7 @@ const brmOf=ym=>{const a=BRM[ym],b=(S.intraSales||{})['br_'+ym];if(a&&b)return a
 async function brmLoad(ym,force){const K=window.KGW;if(!K||BRM_ING[ym])return;if(!K.ready){K.auto();if(K.x())return}
   if(!force&&BRM[ym]&&Date.now()-(BRM[ym].got||BRM[ym].at||0)<5*60000)return;BRM_ING[ym]=1;
   try{const f=ym+'-01',t=ymEnd(ym);
-    const r=await K.fetch('/api/op/sl/sl0a03/person/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:f,toDate:t,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
+    const r=await K.fetch('/api/op/sl/sl0a03/person/list',{exact:1,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',placeSeq:6,fromDate:f,toDate:t,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null})});
     const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');
     const L=(j.data&&j.data.rows)||[],by={};L.forEach(x=>{const n=String(x.employee_name||'').replace(/\d+$/,'').trim();if(n)by[n]={pay:(by[n]?by[n].pay:0)+(+x.payed_amount||0),ret:(by[n]?by[n].ret:0)+(+x.return_amount_all||0)}});
     BRM[ym]={at:r.fromSnap||Date.now(),got:Date.now(),f,t,pay:L.reduce((a,x)=>a+(+x.payed_amount||0),0),ret:L.reduce((a,x)=>a+(+x.return_amount_all||0),0),by};
@@ -4950,7 +4950,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
     if(this.ready&&!kgwSame()){const w=kgwWho();throw new Error(`회사 PC 인트라넷이 ${w.n} 계정으로 로그인돼 있습니다. 인트라넷에 ${w.mine} 계정으로 로그인해야 ${w.mine} 자료가 나옵니다.`)}   // 남의 인트라넷 자료는 보여 주지 않음
     if(!this.ready&&apiOffline()){
       if(!ok)throw new Error('휴대폰·집에서는 저장·수정할 수 없습니다 (회사 PC에서 해 주세요)');
-      const sv=(await apiGet(k1))||(await apiGet(k2));
+      const sv=(await apiGet(k1))||(opt.exact?null:await apiGet(k2));   // exact: 기간이 다른 저장본(지난 영업월 매출 등)으로 대신 답하지 않음
       if(sv){window.__apiSnapAt=sv.at;return {status:200,ok:true,fromSnap:sv.at,text:async()=>sv.b,json:async()=>JSON.parse(sv.b)}}
       (window.__apiMiss=window.__apiMiss||[]).push(meth+' '+url+' '+String(bd).slice(0,300));
       throw new Error('저장된 자료가 없습니다. 회사 PC에서 이 화면을 한 번 열면 저장됩니다.');}
