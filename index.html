@@ -3158,11 +3158,11 @@ async function ivRegister(d){const K=window.KGW;if(!K||!K.ready)throw new Error(
 function dutyPool(){
   const cnt={};Object.values(S.duty||{}).forEach(v=>String(v).split(/\s+/).forEach(w=>{w=dsplit(w)[1].replace(/[()]/g,'');if(w&&w!=='지원')cnt[w]=(cnt[w]||0)+1}));
   sortedMembers().forEach(([,m])=>{cnt[m.name]=(cnt[m.name]||0)+1000});
-  // 짬순: 팀장 6명(경력일 순) → 멘토(지점 짬순) → 그 밖의 이름 → 맨 끝 '지원'
+  // 짬순: 팀장 6명(현재 팀 순서 1~6팀) → 멘토(지점 짬순) → 그 밖의 이름 → 맨 끝 '지원'
   const rest=Object.keys(cnt).filter(n=>!DUTY_ORD.includes(n)).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ko'));
   return [...DUTY_ORD,...rest];
 }
-const DUTY_ORD=['정승운','제갈배준','안소현','최인규','이종혁','이기건','윤초롱','손병운','박무경','이민희','김기은','이연재','조영승','황유진','김동혁','강민석','김나영','박연우','강수연'];
+const DUTY_ORD=['정승운','제갈배준','안소현','최인규','이기건','이종혁','윤초롱','손병운','박무경','이민희','김기은','이연재','조영승','황유진','김동혁','강민석','김나영','박연우','강수연'];
 function openDuty(d){
   if(!amAdmin())return;
   let list=String((S.duty||{})[d]||'').split(/\s+/).filter(Boolean);
