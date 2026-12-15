@@ -3375,7 +3375,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
   const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=callMembers(team?membersOn(d).map(x=>x[0]):[who]);
   const ev=repEvents(d,who),[tot,fix]=expSum(ev);
   // 개인 보고 = 한눈형(A, 총매출 기준) · 팀 전체(팀장방) 보고는 아래 기존 양식 그대로
-  const psL=ps?`영업월 총매출 ${fmtMan(man(ps.tot))} / 목표 ${fmtMan(man(ps.tg))} (${ps.tg?(ps.tot/ps.tg*100).toFixed(1):'0'}%) · D-${ps.left+1}`:'';
+  const psL=ps?`영업월 총매출 ${fmtMan(man(ps.tot))} / 목표 ${fmtMan(man(ps.tg))} (${ps.tg?(ps.tot/ps.tg*100).toFixed(1):'0'}%) · D-${ps.left}`:'';
   if(!team&&kind==='am'){
     L.push(`[5팀 ${nm} 출근보고] ${md(d)}(${w})`);
     if(ps){let n=0;for(const id in (S.cal[ps.pid]||{})){const e=S.cal[ps.pid][id];const c=(e&&e.cs)||{};if(e&&e.owner===who&&(e.type==='상담'||e.type==='재상담')&&e.date>=d&&e.date<=ps.p.end&&c.visit!=='취소'&&!c.result)n++}
