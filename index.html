@@ -3159,23 +3159,26 @@ function dutyPool(){
   const cnt={};Object.values(S.duty||{}).forEach(v=>String(v).split(/\s+/).forEach(w=>{w=dsplit(w)[1].replace(/[()]/g,'');if(w&&w!=='지원')cnt[w]=(cnt[w]||0)+1}));
   sortedMembers().forEach(([,m])=>{cnt[m.name]=(cnt[m.name]||0)+1000});
   // 짬순: 팀장 6명(현재 팀 순서 1~6팀) → 멘토(지점 짬순) → 그 밖의 이름 → 맨 끝 '지원'
-  const rest=Object.keys(cnt).filter(n=>!DUTY_ORD.includes(n)).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ko'));
+  const rest=Object.keys(cnt).filter(n=>!DUTY_ORD.includes(n)&&!DUTY_OUT.includes(n)).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ko'));
   return [...DUTY_ORD,...rest];
 }
-const DUTY_ORD=['정승운','제갈배준','안소현','최인규','이기건','이종혁','윤초롱','손병운','박무경','이민희','김기은','이연재','조영승','황유진','김동혁','강민석','김나영','박연우','강수연'];
+const DUTY_ORD=['정승운','제갈배준','안소현','최인규','이기건','이종혁','윤초롱','손병운','박무경','김기은','이연재','조영승','황유진','김동혁','강민석','김나영','박연우','강수연'];
+const DUTY_OUT=['이민희'];   // 퇴사 — 당직 이름 버튼에서 뺌
+// 당직 한 날 안의 순서도 짬순: 조(없음·오전·오후·추당) → 짬순 → 그 밖의 이름 → 지원
+function dutySort(L){const rk=w=>{const [sh,nm]=dsplit(w),b=nm.replace(/[()]/g,''),g=sh?SHIFTS.indexOf(sh)+1:0,i=DUTY_ORD.indexOf(b);return g*1000+(b==='지원'?999:i>=0?i:500)};return L.map((w,k)=>[w,k]).sort((x,y)=>rk(x[0])-rk(y[0])||x[1]-y[1]).map(x=>x[0])}
 function openDuty(d){
   if(!amAdmin())return;
   let list=String((S.duty||{})[d]||'').split(/\s+/).filter(Boolean);
   const pool=dutyPool(),bare=w=>dsplit(w)[1].replace(/[()]/g,''),wk=[0,6].includes(dowOf(d));
-  const save=async()=>{const val=list.join(' ');S.duty=Object.assign({},S.duty,{[d]:val||undefined});try{await R('duty/'+d).set(val||null);const st=$('dSt');if(st){st.textContent='저장됨';st.className='dst ok'}}catch(er){const st=$('dSt');if(st){st.textContent='저장하지 못했습니다: '+er.message;st.className='dst bad'}}};
+  const save=async()=>{list=dutySort(list);const val=list.join(' ');S.duty=Object.assign({},S.duty,{[d]:val||undefined});try{await R('duty/'+d).set(val||null);const st=$('dSt');if(st){st.textContent='저장됨';st.className='dst ok'}}catch(er){const st=$('dSt');if(st){st.textContent='저장하지 못했습니다: '+er.message;st.className='dst bad'}}};
   const draw=()=>{
     const team=new Set(sortedMembers().map(([,m])=>m.name));
     $('dCur').innerHTML=list.length?list.map((w,k)=>{const [sh,nm]=dsplit(w);return `<span class="dchip2${team.has(bare(w))?' me':''}">${wk?`<span class="dshb">${SHIFTS.map(x=>`<button class="${sh===x?'on':''}" data-sh="${k}" data-v="${x}">${x}</button>`).join('')}</span>`:''}<b>${esc(nm)}</b><button data-del="${k}" title="지우기">×</button></span>`}).join(''):'<span class="muted">아직 없습니다. 아래 이름을 누르거나 직접 써 주세요.</span>';
     const on=new Set(list.map(bare));
     $('dPool').innerHTML=[...pool,'지원'].map(n=>`<button class="dpick${on.has(n)?' on':''}" data-pick="${esc(n)}">${esc(n)}</button>`).join('');
     $('dCur').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.del,1);draw();save()});
-    $('dCur').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const k=+b.dataset.sh,[sh,nm]=dsplit(list[k]);list[k]=sh===b.dataset.v?nm:b.dataset.v+':'+nm;draw();save()});
-    $('dPool').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const n=b.dataset.pick,k=list.findIndex(w=>bare(w)===n);if(k>=0)list.splice(k,1);else list.push(n);draw();save()});
+    $('dCur').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const k=+b.dataset.sh,[sh,nm]=dsplit(list[k]);list[k]=sh===b.dataset.v?nm:b.dataset.v+':'+nm;list=dutySort(list);draw();save()});
+    $('dPool').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const n=b.dataset.pick,k=list.findIndex(w=>bare(w)===n);if(k>=0)list.splice(k,1);else list.push(n);list=dutySort(list);draw();save()});
   };
   const w=dowOf(d);
   openModal(`<div class="dmh"><button class="dnav" id="dPv" aria-label="전날">‹</button><h1 style="font-size:18px;margin:0">${md(d)} (${DOWK[w]}) 당직</h1><button class="dnav" id="dNx" aria-label="다음날">›</button><span class="dst" id="dSt"></span></div>
@@ -3184,7 +3187,7 @@ function openDuty(d){
     <div class="muted" style="font-size:12px;margin:12px 0 6px">이름을 누르면 넣고, 한 번 더 누르면 뺍니다.${[0,6].includes(dowOf(d))?' 주말은 이름 앞 오전·오후·추당을 눌러 조를 정합니다. 같은 사람을 추당에도 넣으려면 직접 입력에 "추당:이름"으로 써 주세요.':''}</div>
     <div class="dpool" id="dPool"></div>
     <div class="row-actions"><button class="btn ghost" id="dClr">비우기</button><button class="btn" id="mCancel">닫기</button></div>`,'wide');
-  const addTyped=()=>{const v=$('dIn').value.split(/[\s,]+/).filter(Boolean);if(!v.length)return;list.push(...v);$('dIn').value='';draw();save()};
+  const addTyped=()=>{const v=$('dIn').value.split(/[\s,]+/).filter(Boolean);if(!v.length)return;list.push(...v);list=dutySort(list);$('dIn').value='';draw();save()};
   $('dAdd').onclick=addTyped;
   $('dIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();addTyped()}});
   $('dClr').onclick=()=>{list=[];draw();save()};
