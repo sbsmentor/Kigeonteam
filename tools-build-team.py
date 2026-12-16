@@ -6,9 +6,11 @@ R = os.path.dirname(os.path.abspath(__file__)) if os.path.exists(os.path.join(os
 T = {
  't3': dict(num='3', lead='안소현', mates=['이연재'],
             rec={'안소현': '7875', '이연재': '7869'},
+            rival={'안소현': '최인규', '이연재': '김기은'}, rmon={},
             fwd={'안소현': '01022179309', '이연재': '01064198498'}),
  't4': dict(num='4', lead='최인규', mates=['윤초롱', '김나영'],
             rec={'최인규': '2630', '윤초롱': '7879', '김나영': '7887'},
+            rival={'최인규': '안소현', '윤초롱': '조영승', '김나영': '김동혁'}, rmon={'김나영': 3},
             fwd={'최인규': '01064516879', '최인규 ': '01074113444', '윤초롱': '01030953329', '김나영': '01072739486'}),
 }
 SL = sys.argv[1]; C = T[SL]; N = C['num']; LEAD = C['lead']; MATES = C['mates']
@@ -68,6 +70,10 @@ s = sub(s, 'placeholder="이기건"', f'placeholder="{LEAD}"', count=0)
 s = sub(s, '예: <code>14:00 이기건 상담</code>', f'예: <code>14:00 {LEAD} 상담</code>')
 s = sub(s, '"이기건 - 웹툰 / 28분 후 19:00"', f'"{LEAD} - 웹툰 / 28분 후 19:00"')
 s = s.replace('5팀', f'{N}팀')   # 화면 글자·보고 머리말·알림 제목·신입교육 글
+# 멘토 라이벌: 그 팀 사람별로 지정 (2026-12-16 기준 마감 6개 영업월 평균 총매출이 가장 가까운 다른 팀 멘토)
+s = sub(s, "const RIVAL_PICK={'김동혁':'김나영'};", f"const RIVAL_PICK={js(C.get('rival', {}))};")
+s = sub(s, "${pk?'직접 지목 · ':''}", "${pk?'지정 · ':''}")
+s = sub(s, "const RIVAL_MON={'김동혁':3};", f"const RIVAL_MON={js(C.get('rmon', {}))};")
 open(f'{R}/{SL}/index.html', 'w', encoding='utf-8').write(s)
 
 # ── work.html ──
