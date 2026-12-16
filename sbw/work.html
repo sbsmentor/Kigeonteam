@@ -3960,12 +3960,15 @@ async function openGen(o,mode){
         <div><label class="lb">상담결과</label><select id="gRes" class="sel">${Object.keys(RESMAP).filter(n=>!G_EXCL.includes(n)||n==='관심없음'||n==='상담예정').map(n=>`<option${n===o.res?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
         <div><label class="lb">다음컨택일</label><input type="date" id="gDate" class="sel"></div>
       </div>
+      <div style="display:flex;gap:6px;margin-bottom:6px"><button type="button" class="b sec" data-gq="[내선]\n부재" style="height:32px;padding:0 12px;font-size:13px">내선 부재</button><button type="button" class="b sec" data-gq="[개인]\n부재" style="height:32px;padding:0 12px;font-size:13px">개인 부재</button></div>
       <textarea id="gMemo" placeholder="통화 내용을 적어 주세요."></textarea>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="b ok" id="gSave">상담일지 저장</button><span class="msg" id="gMsg"></span></div></div>
     <div class="box"><h3>다우 생성방 공유 문구</h3><textarea id="gDaou" style="height:78px"></textarea><div class="hint" style="font-size:12px;color:#8b95a1">과목은 문의과목에서 찾은 과목명(웹툰·게임원화 등)입니다. 필요하면 고친 뒤 복사하세요.</div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="b" id="gDaouCp">공유 문구 복사</button><span class="msg" id="gDaouMsg"></span></div></div>
     <div class="box"><h3>상담일지</h3><div id="gMemos"><div class="empty" style="padding:10px">불러오는 중…</div></div></div></div>`;
   $('gSave').onclick=()=>gAsk(o);
+  // [내선]/[개인] 부재 문구 넣기 — 이미 쓴 내용이 있으면 다음 줄에 이어서
+  document.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>{const m=$('gMemo'),q=b.dataset.gq.replace(/\\n/g,'\n');m.value=m.value.trim()?m.value.replace(/\s+$/,'')+'\n'+q:q;m.focus();m.dispatchEvent(new Event('input',{bubbles:true}))});
   if(mode==='ct'){ const setMy=()=>{const d=$('tMyD').value, t=$('tMyT').value; const L=ctLoad(); const it=L.find(c=>ctKey(c)===ctKey(o)); const v=d?(t?`${d}T${t}`:d):''; if(it){it.my=v; ctSave(L);} o.my=v; $('tMyMsg').className='msg ok'; $('tMyMsg').textContent=v?'저장됨':'지움'; drawCt();};
     $('tMyD').onchange=setMy; $('tMyT').onchange=setMy; }
   if(mode==='ct') $('tDel').onclick=()=>{ctSave(ctLoad().filter(c=>ctKey(c)!==ctKey(o))); $('tPv').innerHTML='<div class="empty">컨택 목록에서 뺐습니다.</div>'; drawCt();};
