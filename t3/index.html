@@ -2891,6 +2891,7 @@ function updateBadges(){if(typeof S==='undefined'||!me)return;const n=pendingLis
   const pt=$('pageTitle');if(pt){let hb=$('hdBadge');if(curPage==='calendar'&&n){if(!hb){hb=document.createElement('span');hb.id='hdBadge';hb.className='mbadge';pt.appendChild(hb)}hb.textContent=n;hb.title=(amAdmin()?'팀 전체 ':'')+'완료 안 한 일정 '+n+'건'}else if(hb)hb.remove()}}
 const evColor=e=>calView==='team'?memCol(e.owner):(ETYPES[e.type]||ETYPES['교육']);
 const canEdit=e=>e.owner===me||amAdmin();
+const csCan=e=>!!me&&!!(S.members||{})[me];   // 매출 리스트 결과·보고는 팀원 누구나 서로 써 줄 수 있음 (삭제는 본인·관리자만)
 const calEdit=e=>calView!=='team'&&canEdit(e);   // 팀 캘린더는 보기만
 function evList(view,from,to){
   const out=[];
@@ -5574,7 +5575,7 @@ RENDER.consult=function(v){
   <div class="card" style="padding:0;overflow:hidden">
     <div class="csr h"><span>시간</span><span>담당</span><span>이름 · 내용</span><span>전화번호</span><span>방문</span><span>결과</span><span class="r">수강료 · 회수</span><span class="c">팀장 확인</span></div>
     ${loading?'<div class="empty">불러오는 중…</div>':LR.length?LR.map(([id,e,pid],ri)=>{const c=e.cs||{},m=S.members[e.owner]||{};const dh=ri===0||LR[ri-1][1].date!==e.date;const dn=LR.filter(x=>x[1].date===e.date).length;return `${dh?`<div class="csd${e.date===todayStr()?' today':''}">${md(e.date)} (${DOWK[dowOf(e.date)]})${e.date===todayStr()?' · 오늘':''}<span>${dn}건</span></div>`:''}
-      <div class="csr${csOpen===id?' open':''}${canEdit(e)?' can':''}${evLate(e)?' late':''}" data-cs="${id}">
+      <div class="csr${csOpen===id?' open':''}${csCan(e)?' can':''}${evLate(e)?' late':''}" data-cs="${id}">
         <span class="num">${e.time?esc(e.time):'<span class="muted">미정</span>'}</span>
         <span class="own"><span class="ownb" style="background:${memCol(e.owner)[0]};color:${memCol(e.owner)[1]}">${esc(m.name||'')}</span></span>
         <span class="nm"><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b> <button class="ctb${e.contact?' on':''}" data-ct="${id}">${e.contact?'✓ '+esc(e.contact.result||'컨택'):'컨택'}${e.inq?' · 상담일지':''}</button><div class="muted ell">${esc(e.memo||'')}${c.colDate&&!isCol(e)?` <span class="colhint">· 회수 ${md(c.colDate)}${c.colTime?' '+esc(c.colTime):''}</span>`:''}</div></span>
@@ -5729,14 +5730,14 @@ function openRefund(){const t=todayStr(),adm=amAdmin(),mem=adm?membersOn(t):[[me
     const key=R('cal/'+np).push().key;try{await R(`cal/${np}/${key}`).set(o);ensureCal(np);S.cal[np]=S.cal[np]||{};S.cal[np][key]=o;toast('환불 예정을 저장했습니다.');try{notifyNewEv([{...o,_go:np+'/'+key}])}catch(_){}openRefList()}catch(er){$('rfErr').textContent='저장하지 못했습니다: '+er.message}}}
 function drawRefForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
-  const own=canEdit(e),adm=amAdmin(),c=e.cs||{},dis=own?'':' disabled';
+  const own=csCan(e),mine=canEdit(e),adm=amAdmin(),c=e.cs||{},dis=own?'':' disabled';
   box.innerHTML=`<div class="csl">
     <div class="frow"><span class="fl">등록금액</span><input class="inp r money" id="rfPaid" inputmode="numeric" style="max-width:200px" value="${c.paidAmt?won(c.paidAmt):''}"${dis}><span class="muted">원</span></div>
     <div class="frow"><span class="fl">공제금</span><input class="inp r money" id="rfDed" inputmode="numeric" style="max-width:200px" value="${c.deduct?won(c.deduct):''}"${dis}><span class="muted">원</span></div>
     <div class="frow"><span class="fl">실 환불금</span><b id="rfNet" style="color:var(--red)"></b><span class="muted" style="margin-left:6px">대시보드 환불에 들어갑니다</span></div>
     <div class="frow"><span class="fl">환불 사유</span><input class="inp" id="rfWhy" value="${esc(c.reason||'')}"${dis}></div>
   </div><div class="err" id="csErr"></div>
-  ${own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${own?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:''}`;
+  ${own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${mine?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:''}`;
   box.onclick=ev=>ev.stopPropagation();moneyInputs(box);
   const netv=()=>Math.max(0,toNum($('rfPaid').value)-toNum($('rfDed').value)),show=()=>{$('rfNet').textContent=won(netv())+'원'};
   ['rfPaid','rfDed'].forEach(k=>{$(k).addEventListener('input',show);$(k).addEventListener('calc',show)});show();
@@ -5751,7 +5752,7 @@ function drawRefForm(pid,id){
 }
 function drawColForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
-  const own=canEdit(e),adm=amAdmin(),ci=colInfo(e);
+  const own=csCan(e),mine=canEdit(e),adm=amAdmin(),ci=colInfo(e);
   if(!csDraft)csDraft=Object.assign({},e.cs||{});
   const d=csDraft,chip=(v,t)=>`<button class="chip${d.collect===v?' on':''}" data-cv="${v}"${own?'':' disabled'}>${t||v}</button>`;
   const due=ci&&ci.due!=null?ci.due:null,left=()=>due==null?null:Math.max(0,due-(d.collect==='COD유지'?(d.got||0):0));
@@ -5762,7 +5763,7 @@ function drawColForm(pid,id){
     ${d.collect==='환불'?`<div class="frow"><span class="muted">저장하면 원래 상담 결과가 환불로 바뀝니다.</span></div>`:''}
     ${d.collect==='COD유지'?`<div class="frow"><span class="muted">COD 그대로 둡니다${due!=null?` · 잔액 ${won(due)}원`:''}</span></div>`:''}
   </div><div class="err" id="csErr"></div>
-  ${own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${own?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:''}`;
+  ${own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${mine?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:''}`;
   box.onclick=ev=>ev.stopPropagation();moneyInputs(box);
   const keep=()=>{if($('colGot'))d.got=toNum($('colGot').value);if($('csColD')){d.colDate=$('csColD').value;d.colTime=$('csColT').value}};
   box.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{keep();d.collect=d.collect===b.dataset.cv?null:b.dataset.cv;drawColForm(pid,id)});
@@ -5796,12 +5797,12 @@ async function saveCol(pid,id,e,d,ci){
 }
 function drawCsForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
-  const own=canEdit(e),adm=amAdmin(),lk=String(e.intra||'').startsWith('py|')&&!!(e.cs||{}).result,ed=own&&!lk;   // 인트라넷 매출로 자동 입력된 줄: 결과·금액은 고정, 보고·회수날짜만 씀
+  const own=csCan(e),mine=canEdit(e),adm=amAdmin(),lk=String(e.intra||'').startsWith('py|')&&!!(e.cs||{}).result,ed=own&&!lk;   // 인트라넷 매출로 자동 입력된 줄: 결과·금액은 고정, 보고·회수날짜만 씀
   if(!csDraft)csDraft=Object.assign({},e.cs||{});
   const d=csDraft,chip=(k,val)=>`<button class="chip${d[k]===val?' on':''}" data-k="${k}" data-v="${val}"${ed?'':' disabled'}>${val}</button>`;
   const needCol=d.visit==='취소'||(d.visit==='방문'&&(d.result==='COD'||d.result==='미등록'));
   const showRep=d.visit==='방문'&&!!d.result;
-  const btns=own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${own?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:'';
+  const btns=own||adm?`<div class="frow fbtns" style="justify-content:flex-end"><button class="btn sm" id="csSave">저장</button>${mine?'<button class="btn danger sm" id="csDel">삭제</button>':''}<button class="btn ghost sm" id="csCancel">닫기</button></div>`:'';
   box.innerHTML=`<div class="cstop${showRep?'':' one'}"><div class="csgrid${showRep?' two':''}"><div class="csl">
     ${lk?`<div class="cslk">✓ 인트라넷 매출로 자동 입력됨 (${esc(d.result)}${d.result==='COD'?' · 잔액 '+won(Math.max(0,(d.amount||0)-(d.paid||0)))+'원':''}) — ${d.result==='COD'?'<b>회수일정</b>과 ':''}<b>보고</b>만 쓰면 됩니다</div>`:''}
     <div class="frow"><span class="fl">방문</span>${chip('visit','방문')}${chip('visit','취소')}</div>
