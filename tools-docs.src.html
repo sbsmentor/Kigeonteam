@@ -94,11 +94,11 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
     <label>과정명</label><input id="j_course">
   </div>
   <div class="grp"><h3>교육기간 · 교육시간</h3>
-    <div class="row"><div><label>교육 시작일</label><input type="date" id="j_s"></div><div><label>교육 종료일</label><input type="date" id="j_e"></div></div>
+    <div class="row"><div><label>교육 시작일</label><input id="j_s" class="dtx" placeholder="예: 2026.11.09"></div><div><label>교육 종료일</label><input id="j_e" class="dtx" placeholder="예: 2026.11.09"></div></div>
     <div class="row"><div><label>시작 시간 (직접 입력)</label><input id="j_ts" placeholder="예: 20:00"></div><div><label>끝 시간 (직접 입력)</label><input id="j_te" placeholder="예: 22:00"></div></div>
   </div>
   <div class="grp"><h3>발급일</h3>
-    <input type="date" id="j_d"><label class="chk"><input type="checkbox" id="j_dBlank"> 날짜 빈칸 (손으로 기입)</label>
+    <input id="j_d" class="dtx" placeholder="예: 2026.12.16"><label class="chk"><input type="checkbox" id="j_dBlank"> 날짜 빈칸 (손으로 기입)</label>
   </div>
   <button class="btn" data-print>인쇄 · PDF 저장</button>
 </div>
@@ -112,7 +112,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   <p class="sub">국민취업지원제도 양식 그대로입니다. 훈련생 이름과 기간을 넣고 <b>[수업 불러오기]</b>를 누르면 그 학생의 수업일이 채워집니다. 같은 날 수업은 한 줄 (이어지는 수업은 18:00~22:00처럼 합침, 떨어진 수업은 첫 수업만). 비워 둔 칸은 인쇄 후 손으로 적거나, 용지의 표 칸을 눌러 직접 고칠 수 있습니다.</p>
   <div class="grp"><h3>학생 수업으로 채우기 (인트라넷)</h3>
     <label>훈련생 성명</label><div class="row"><div><input id="a_name" placeholder="이름 넣고 [수업 불러오기]"></div><div style="flex:0 0 auto"><button class="addb" id="a_load" style="margin:0;padding:7px 12px;border-style:solid;background:var(--navy);color:#fff;border-color:var(--navy)">수업 불러오기</button></div></div>
-    <div class="row"><div><label>훈련 시작일</label><input type="date" id="a_s"></div><div><label>훈련 종료일</label><input type="date" id="a_e"></div></div>
+    <div class="row"><div><label>훈련 시작일</label><input id="a_s" class="dtx" placeholder="예: 2026.11.09"></div><div><label>훈련 종료일</label><input id="a_e" class="dtx" placeholder="예: 2026.11.09"></div></div>
     <label class="chk"><input type="checkbox" id="a_att" checked> 인트라넷 출석 체크도 넣기 (출석·결석·지각/조퇴)</label>
     <div class="hint">기간 안에 있는 그 학생의 <b>모든 수업일</b>이 날짜·시간과 함께 들어갑니다. 기간을 비우면 학생의 전체 수업이 들어갑니다. 회사 PC가 인트라넷에 연결돼 있어야 합니다.</div>
     <div id="a_pick"></div><div class="hint" id="a_lmsg" style="font-weight:700"></div>
@@ -126,7 +126,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
     <div class="row"><div><select id="a_pay"><option value="">표시 안 함</option><option value="n">없음</option><option value="y">있음</option></select></div><div><input id="a_amt" inputmode="numeric" placeholder="있음 금액 (원)"></div></div>
   </div>
   <div class="grp"><h3>맨 아래 (비우면 빈칸)</h3>
-    <input type="date" id="a_d"><label>수급자(제출자) 성명</label><input id="a_sname">
+    <input id="a_d" class="dtx" placeholder="예: 2026.12.16"><label>수급자(제출자) 성명</label><input id="a_sname">
   </div>
   <button class="btn" data-print>인쇄 · PDF 저장</button>
 </div>
@@ -142,8 +142,8 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   <div class="grp"><h3>참여자 · 과정</h3>
     <label>참여자 성명</label><input id="p_name">
     <label>훈련 과정명</label><input id="p_course">
-    <div class="row"><div><label>전체 훈련기간 시작</label><input type="date" id="p_ts"></div><div><label>전체 훈련기간 끝</label><input type="date" id="p_te"></div></div>
-    <div class="row"><div><label>단위 훈련기간 시작</label><input type="date" id="p_us"></div><div><label>단위 훈련기간 끝</label><input type="date" id="p_ue"></div></div>
+    <div class="row"><div><label>전체 훈련기간 시작</label><input id="p_ts" class="dtx" placeholder="예: 2026.11.09"></div><div><label>전체 훈련기간 끝</label><input id="p_te" class="dtx" placeholder="예: 2026.11.09"></div></div>
+    <div class="row"><div><label>단위 훈련기간 시작</label><input id="p_us" class="dtx" placeholder="예: 2026.11.09"></div><div><label>단위 훈련기간 끝</label><input id="p_ue" class="dtx" placeholder="예: 2026.11.09"></div></div>
     <label>단위 훈련기간 일수 (일)</label><input id="p_n" inputmode="numeric">
   </div>
   <div class="grp"><h3>출석</h3>
@@ -151,7 +151,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
     <div class="row"><div><label>출석인정일수</label><input id="p_ok" inputmode="numeric" value="0"></div><div><label>실제 출석 일수</label><input id="p_real" inputmode="numeric" placeholder="비우면 훈련기간 일수 전부"></div></div>
   </div>
   <div class="grp"><h3>확인</h3>
-    <label>확인 날짜</label><input type="date" id="p_d">
+    <label>확인 날짜</label><input id="p_d" class="dtx" placeholder="예: 2026.12.16">
     <label>확인자</label><input id="p_who" list="whoL" value="운영부 안주현 사원">
   </div>
   <button class="btn" data-print>인쇄 · PDF 저장</button>
@@ -171,11 +171,11 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   </div>
   <div class="grp"><h3>과정</h3>
     <label>훈련 과정명</label><input id="e_course">
-    <div class="row"><div><label>전체 훈련기간 시작</label><input type="date" id="e_s"></div><div><label>전체 훈련기간 끝</label><input type="date" id="e_e"></div></div>
+    <div class="row"><div><label>전체 훈련기간 시작</label><input id="e_s" class="dtx" placeholder="예: 2026.11.09"></div><div><label>전체 훈련기간 끝</label><input id="e_e" class="dtx" placeholder="예: 2026.11.09"></div></div>
     <div class="row"><div><label>총 일수 (일)</label><input id="e_days" inputmode="numeric"></div><div><label>총 시간 (시간)</label><input id="e_hours" inputmode="numeric"></div></div>
   </div>
   <div class="grp"><h3>확인</h3>
-    <label>확인 날짜</label><input type="date" id="e_d">
+    <label>확인 날짜</label><input id="e_d" class="dtx" placeholder="예: 2026.12.16">
     <label>확인자</label><input id="e_who" list="whoL" value="운영부 안주현 사원">
   </div>
   <button class="btn" data-print>인쇄 · PDF 저장</button>
@@ -188,7 +188,9 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const v=id=>esc($(id).value.trim());
-const ymd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?[m[1],m[2],m[3]]:null};
+const ymd=s=>{s=String(s||'').trim();let m=/^(\d{4}|\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*[.일]?$/.exec(s)||/^(\d{4})(\d{2})(\d{2})$/.exec(s);if(!m)return null;
+  const y=m[1].length===2?'20'+m[1]:m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return null;return [y,String(mo).padStart(2,'0'),String(d).padStart(2,'0')]};   // 손으로 쓴 날짜도 읽음
+const iso=id=>{const a=ymd($(id).value);return a?a.join('-'):''};
 const pad=n=>String(n).padStart(2,'0');
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const LOGO='%%LOGO%%', FLOGO='%%FLOGO%%';
@@ -268,7 +270,7 @@ async function aLoadStu(st){
   try{lmsg('수업일 불러오는 중…');
     const b={site_code:'02',place_no:6,student_no:st.student_no};
     const C=((await kgPost('sv/c01/c010235/attend-by-class/classes',{...b,include_past_classes:true}))||{}).list||[];
-    const s0=$('a_s').value,e0=$('a_e').value,out=[];
+    const s0=iso('a_s'),e0=iso('a_e'),out=[];
     for(const c of C){
       const r=await kgPost('sv/c01/c010235/attend-by-class/days',{...b,class_time_no:c.class_time_no});
       const A={};((r&&r.attends)||[]).forEach(a=>A[a.class_time_dtl_no]=a);
@@ -293,7 +295,7 @@ async function aLoadStu(st){
     A_ROWS=out.map(o=>({m:+o.x.slice(5,7),d:+o.x.slice(8,10),ts:o.ts,te:o.te,k:o.k,kn:o.kn}));
     $('a_name').value=dec(st.student_name||'');
     if(!$('a_course').value)$('a_course').value=dec(st.course_name||'');
-    if(!s0)$('a_s').value=out[0].x;if(!e0)$('a_e').value=out[out.length-1].x;
+    if(!s0)$('a_s').value=out[0].x.replace(/-/g,'.');if(!e0)$('a_e').value=out[out.length-1].x.replace(/-/g,'.');
     const subj=[...new Set(out.map(o=>o.subj))];
     if($('a_att').checked){const chk=out.filter(o=>o.k).length,att=out.filter(o=>o.k==='O'||o.k==='L').length;
       $('a_days1').value=out.length;
@@ -352,7 +354,7 @@ document.querySelectorAll('#vJ input').forEach(i=>i.addEventListener('input',dra
 document.querySelectorAll('#vA .panel input:not([type=checkbox]),#vA select').forEach(i=>{i.addEventListener('input',drawA);i.addEventListener('change',drawA)});
 document.querySelectorAll('#vP input').forEach(i=>i.addEventListener('input',drawP));
 document.querySelectorAll('#vE input').forEach(i=>i.addEventListener('input',drawE));
-$('j_d').value=todayISO();
+$('j_d').value=todayISO().replace(/-/g,'.');
 ['운영부 안주현 사원','운영부 현재순 과장'].forEach(t=>{const o=document.createElement('option');o.value=t;$('whoL').appendChild(o)});
 let TAB='j';
 function setTab(t){TAB=t;document.body.className='tab-'+t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));DRAW[t]();fit();try{localStorage.setItem('kg_docTab',t)}catch(e){}}
