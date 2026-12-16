@@ -65,6 +65,10 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
 .cbox h1{text-align:center;font-size:19pt;font-weight:700;margin:0;line-height:2;text-decoration:underline double;text-underline-offset:3px;text-decoration-thickness:1px}
 .cbox p{margin:0}.cbox .ind{margin-left:7.4mm;text-indent:3.53mm;letter-spacing:-.01em}.cbox .lm{margin-left:7.04mm;text-align:justify}.cbox .lm2{margin-left:7.4mm;letter-spacing:-.01em}
 .cbox .sp{height:2em}
+.cbox .n{display:inline-block;min-width:2.2em;text-align:center}   /* 숫자를 넣어도 칸 너비 그대로 */
+.cbox .cf{display:grid;grid-template-columns:auto auto auto;justify-content:center;column-gap:.45em}
+.cbox .cf i{font-style:normal;display:inline-flex;justify-content:space-between;width:4em}.cbox .cf i b{font-weight:inherit}
+.cbox .cf .v{display:flex;gap:.5em}.cbox .cf .v b{flex:1;text-align:center;font-weight:inherit}.cbox .cf .v em{font-style:normal}
 .cbox em.o{font-style:normal;display:inline-block;width:1.3em}.cbox .ind2{padding-left:1.3em}   /* ○ 다음 첫 글자에 줄 맞춤 */
 .cbox .two{display:grid;grid-template-columns:47% 53%}.cbox .two i{font-style:normal;display:inline-flex;justify-content:space-between;vertical-align:bottom}.cbox .two i b{font-weight:inherit}.cbox .two .l1{width:5.6em}.cbox .two .l2{width:7em}   /* 두 줄 칸 맞춤 */
 .cbox .c{text-align:center}
@@ -150,7 +154,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   </div>
   <div class="grp"><h3>확인</h3>
     <label>확인 날짜</label><input type="date" id="p_d">
-    <label>확인자</label><input id="p_who" list="whoL" placeholder="예: 운영부 ○○○ 사원">
+    <label>확인자</label><input id="p_who" list="whoL" value="운영부 안주현 사원">
   </div>
   <button class="btn" data-print>인쇄 · PDF 저장</button>
 </div>
@@ -174,7 +178,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   </div>
   <div class="grp"><h3>확인</h3>
     <label>확인 날짜</label><input type="date" id="e_d">
-    <label>확인자</label><input id="e_who" list="whoL" placeholder="예: 운영부 ○○○ 과장">
+    <label>확인자</label><input id="e_who" list="whoL" value="운영부 안주현 사원">
   </div>
   <button class="btn" data-print>인쇄 · PDF 저장</button>
 </div>
@@ -315,11 +319,11 @@ function drawP(){
   <p class="lm"><em class="o">○</em>훈련 과정명 : ${v('p_course')}</p><div class="sp"></div>
   <p class="lm"><em class="o">○</em>전체 훈련기간</p><p class="lm ind2">${dP(g('p_ts'))} ~ ${dP(g('p_te'))}</p><div class="sp"></div>
   <p class="lm"><em class="o">○</em>단위 훈련기간</p><p class="lm ind2">${dP(g('p_us'))} ~ ${dP(g('p_ue'))} / ( ${v('p_n')||B} 일* )</p>
-  <div class="lm two"><span><em class="o">○</em><i class="l1">${J("결석일수")}</i> : ( ${v('p_ab')||B} )일</span><span><em class="o">○</em><i class="l2">${J("지각&조퇴 일수")}</i> : ( ${v('p_lt')||B} )일</span></div>
-  <div class="lm two"><span><em class="o">○</em><i class="l1">${J("출석인정일수")}</i> : ( ${v('p_ok')||B} )일</span><span><em class="o">○</em><i class="l2">${J("실제 출석 일수")}</i> : ( ${v('p_real')||v('p_n')||B} )일</span></div>
+  <div class="lm two"><span><em class="o">○</em><i class="l1">${J("결석일수")}</i> : (<span class="n">${v('p_ab')||B}</span>)일</span><span><em class="o">○</em><i class="l2">${J("지각&조퇴 일수")}</i> : (<span class="n">${v('p_lt')||B}</span>)일</span></div>
+  <div class="lm two"><span><em class="o">○</em><i class="l1">${J("출석인정일수")}</i> : (<span class="n">${v('p_ok')||B}</span>)일</span><span><em class="o">○</em><i class="l2">${J("실제 출석 일수")}</i> : (<span class="n">${v('p_real')||v('p_n')||B}</span>)일</span></div>
   <div class="sp"></div><p class="c">${dN(g('p_d'))}</p><div class="sp"></div>
-  <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
-  <p class="c">확 인 자 : ${v('p_who')||B+B+B} (인)</p>
+  <div class="cf"><i>${J('확인기관')}</i><span>:</span><span class="v"><b>에스비에스(SBS)아카데미게임학원</b><em>(인)</em></span>
+  <i>${J('확인자')}</i><span>:</span><span class="v"><b>${v('p_who')}</b><em>(인)</em></span></div>
   </div>`;
 }
 $('p_auto').onclick=()=>{
@@ -339,8 +343,8 @@ function drawE(){
   <p class="lm"><em class="o">○</em>전체 훈련기간</p><p class="lm ind2">${dE(g('e_s'))} ~ ${dE(g('e_e'))} ( ${v('e_days')||B}일 / ${v('e_hours')||B}시간 )</p><div class="sp"></div>
   <p class="lm"><em class="o">○</em>성명 : ${v('e_name')}</p><p class="lm"><em class="o">○</em>전화번호 : ${v('e_tel')}</p><p class="lm"><em class="o">○</em>생년월일 : ${v('e_birth')}</p>
   <div class="sp"></div><div class="sp"></div><p class="c">${dN(g('e_d'))}</p><div class="sp"></div>
-  <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
-  <p class="c">확 인 자 : ${v('e_who')||B+B+B} (인)</p>
+  <div class="cf"><i>${J('확인기관')}</i><span>:</span><span class="v"><b>에스비에스(SBS)아카데미게임학원</b><em>(인)</em></span>
+  <i>${J('확인자')}</i><span>:</span><span class="v"><b>${v('e_who')}</b><em>(인)</em></span></div>
   </div><img class="flogo" alt="SBS아카데미게임학원" src="${FLOGO}">`;
 }
 
