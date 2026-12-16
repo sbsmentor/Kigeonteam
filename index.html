@@ -2375,12 +2375,12 @@ function leadCoachCard(pid){if(!amAdmin())return '';const t=todayStr(),ps=sorted
   const dy=(id,[a,b])=>{let d=0,call=0,gen=0;if(!DD)return null;for(let x=a;x<=b&&x<t;x=addD(x,1)){const r=((S.daily||{})[x]||{})[id];if(!r||!(r.rec||r.recP))continue;d++;call+=((r.rec||{}).out||0)+((r.recP||{}).n||0);gen+=((r.genA||{}).n||0)}return d?{call:call/d,gen:gen/d}:null};
   const team=membersIn(ps[ci][0]).filter(([,m])=>REC_USER[m.name]);if(!team.length)return '';
   const pc=x=>x==null?'—':Math.round(x*100)+'%',nm=x=>x==null?'—':(Math.round(x*10)/10).toLocaleString('ko-KR');
-  const cell=(c,b,fmt,isRate)=>{const low=c!=null&&b!=null&&(isRate?c<b-0.1:c<b*0.8);return `<td class="num${low?' neg':''}"><b>${fmt(c)}</b><small class="muted"> / ${fmt(b)}</small></td>`};
+  const cell=(c,b,fmt,isRate)=>{const low=c!=null&&b!=null&&(isRate?c<b-0.1:c<b*0.8);return `<td class="num"${low?' style="color:var(--red)"':''}><b>${fmt(c)}</b><small class="muted"> / ${fmt(b)}</small></td>`};
   const avg=L=>{const v=L.filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
   const rows=team.map(([id,m])=>{const c=ev(id,cur),B=base.map(w=>ev(id,w)),cd=dy(id,cur),bd=dy(id,base[0]);
     return `<tr><td class="who"><b>${esc(m.name)}</b><span>${esc(m.role||'')}</span></td>${cell(c.n,avg(B.map(x=>x.n)),nm,false)}${cell(c.vr,avg(B.map(x=>x.vr)),pc,true)}${cell(c.rr,avg(B.map(x=>x.rr)),pc,true)}${cell(cd&&cd.call,bd&&bd.call,nm,false)}${cell(cd&&cd.gen,bd&&bd.gen,nm,false)}</tr>`}).join('');
   return `<div class="card"><h3>팀장 코칭 카드 <span class="muted">${useCur?`이번 달 ${N}일 / 그전 3개월 같은 ${N}일 평균`:`지난 영업월(${esc(ps[ci][1].name)}) / 그전 3개월 평균`} · 빨간색 = 떨어짐 (건수 20%↓, 비율 10%p↓) · 팀장에게만 보임</span></h3>
-    <div class="tbl-wrap"><table class="t"><thead><tr><th>이름</th><th>상담</th><th>내방률</th><th>등록률</th><th>통화/일<small class="muted"> (지난 영업월 대비)</small></th><th>생성/일<small class="muted"> (지난 영업월 대비)</small></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>이름</th><th>상담</th><th>내방률</th><th>등록률</th><th>통화/일<small class="muted"> (직전 영업월 대비)</small></th><th>생성/일<small class="muted"> (직전 영업월 대비)</small></th></tr></thead><tbody>${rows}</tbody></table></div>
     ${DD?'':'<div class="muted" style="font-size:12px;margin-top:6px">통화·생성 기록 불러오는 중…</div>'}</div>`}
 function dashFlow(pid,p){const t=todayStr(),end=p.end<t?p.end:t;if(!p.start||end<p.start)return '';
   const DD=ddRange(p.start,end),rows=membersIn(pid);
