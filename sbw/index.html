@@ -4975,7 +4975,7 @@ if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)
 const EXT_BASE='2.4';
 const verLow=(v,l)=>{ const a=String(v||'0').split('.').map(Number), b=l.split('.').map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)<(b[i]||0); } return false; };
 function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgwExt) return;   // 확장이 없는 PC는 안내 안 함
-  const EXT_LATEST=amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
+  const EXT_LATEST=(S.members[me]||{}).name==='손병운'?'2.8':amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
   const v=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1':'1.1'), vLab=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1 이하':'1.x'); if(!verLow(v,EXT_LATEST)) return;
   const k='kgwExtSkip_'+EXT_LATEST; try{ if(localStorage.getItem(k)===todayStr()) return; }catch(e){}
   if(!$('modal').classList.contains('hidden')) return setTimeout(extUpdateCheck,5000);
@@ -5182,7 +5182,7 @@ let WSR_ON=null,WSR_BUSY=0,WSR_K=null;const WSP={};
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};
   if(d.t==='kgwx-ws-res'){const p=WSP[d.id];if(p){delete WSP[d.id];p(d)}return}
   if(d.t==='kgwx-ws-sum'&&WSR_K&&d.sum&&d.sum.st==='check')WQ('wsJob/'+WSR_K).update({st:'check',sum:d.sum}).catch(()=>{})});
-const wsExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.7')};
+const wsExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.8')};
 function wsRunner(){const K=window.KGW;if(!me||!db||!wsMine()||!K||!K.ready||K.mode!=='x'||!wsExtOk()||!relayMeOk().ok||WSR_ON===me)return;WSR_ON=me;
   WQ('wsJob').on('value',()=>wsNext(),()=>{})}
 async function wsNext(){if(WSR_BUSY)return;const K=window.KGW;if(!K||!K.ready||K.mode!=='x'||!relayMeOk().ok)return;

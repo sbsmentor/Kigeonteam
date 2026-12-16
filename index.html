@@ -5482,7 +5482,7 @@ let WSR_ON=null,WSR_BUSY=0,WSR_K=null;const WSP={};
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};
   if(d.t==='kgwx-ws-res'){const p=WSP[d.id];if(p){delete WSP[d.id];p(d)}return}
   if(d.t==='kgwx-ws-sum'&&WSR_K&&d.sum&&d.sum.st==='check')WQ('wsJob/'+WSR_K).update({st:'check',sum:d.sum}).catch(()=>{})});
-const wsExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.7')};
+const wsExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.8')};
 function wsRunner(){const K=window.KGW;if(!me||!db||!wsMine()||!K||!K.ready||K.mode!=='x'||!wsExtOk()||!relayMeOk().ok||WSR_ON===me)return;WSR_ON=me;
   WQ('wsJob').on('value',()=>wsNext(),()=>{})}
 async function wsNext(){if(WSR_BUSY)return;const K=window.KGW;if(!K||!K.ready||K.mode!=='x'||!relayMeOk().ok)return;
