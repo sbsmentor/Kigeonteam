@@ -1755,7 +1755,8 @@ const recBig=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3
 const recDur=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${s%60}초`:`${s}초`};
 // 게임강남 업무량 규정: 통화량(분) 기준 · 차감(면접·교육·상담 건당 10분, 통화연결 15건당 10분) · 업무량 제외(상담·면접 건수)
 function recRule(id,m,t,okN,min){const we=[0,6].includes(dowOf(t)),lead=/팀장|원장|부장/.test(m.role||'');
-  const c2=m.career?(()=>{const d=new Date(m.career+'T00:00:00');d.setMonth(d.getMonth()+2);return d.toISOString().slice(0,10)})():'',early=!lead&&m.career&&t<c2;
+  // 초경력 = 경력 전환일이 든 영업월 + 다음 영업월 (2개 영업월). 예: 10/20 전환 → 10월·11월 영업월(~12/15)까지, 12/16부터 경력
+  const c2=m.career?(()=>{const P=sortedPeriods(),i=P.findIndex(([,x])=>x.start<=m.career&&m.career<=x.end);if(i>=0&&P[i+1])return addD(P[i+1][1].end,1);const d=new Date(m.career+'T00:00:00');d.setMonth(d.getMonth()+2);return d.toISOString().slice(0,10)})():'',early=!lead&&m.career&&t<c2;
   const base=lead?[20,20]:we?[30,20]:early?[30,30]:[40,30],lv=lead?'팀장':early?'초경력':'경력';
   let cons=0,itv=0,edu=0;Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(!e||e.date!==t||e.owner!==id)return;const c=e.cs||{};
     if((e.type==='상담'||e.type==='재상담')&&c.visit==='방문')cons++;else if(e.type==='면접'&&c.visit!=='취소')itv++;else if(e.type==='교육')edu++}));
