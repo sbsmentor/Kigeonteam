@@ -95,7 +95,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   </div>
   <div class="grp"><h3>교육기간 · 교육시간</h3>
     <div class="row"><div><label>교육 시작일</label><input type="date" id="j_s"></div><div><label>교육 종료일</label><input type="date" id="j_e"></div></div>
-    <div class="row"><div><label>시작 시간</label><input type="time" id="j_ts"></div><div><label>끝 시간</label><input type="time" id="j_te"></div></div>
+    <div class="row"><div><label>시작 시간 (직접 입력)</label><input id="j_ts" placeholder="예: 20:00"></div><div><label>끝 시간 (직접 입력)</label><input id="j_te" placeholder="예: 22:00"></div></div>
   </div>
   <div class="grp"><h3>발급일</h3>
     <input type="date" id="j_d"><label class="chk"><input type="checkbox" id="j_dBlank"> 날짜 빈칸 (손으로 기입)</label>
@@ -198,7 +198,7 @@ const B='&nbsp;&nbsp;&nbsp;&nbsp;';   // 빈칸 자리
 function drawJ(){
   const s=ymd($('j_s').value), e=ymd($('j_e').value), d=ymd($('j_d').value), blank=$('j_dBlank').checked||!d;
   const yy=a=>a?`${a[0].slice(2)}. ${a[1]}. ${a[2]}`:'';
-  const per=s||e?`${yy(s)} ~ ${yy(e)}`:'', ts=$('j_ts').value, te=$('j_te').value, tm=ts||te?`${ts} ~ ${te}`:'';
+  const per=s||e?`${yy(s)} ~ ${yy(e)}`:'', ts=$('j_ts').value.trim(), te=$('j_te').value.trim(), tm=ts||te?`${ts} ~ ${te}`:'';
   const rrn=$('j_rrn').value.replace(/\D/g,'').slice(0,6);
   $('jpaper').innerHTML=`<div class="ahd"><img class="lg" alt="SBS아카데미게임학원" src="${LOGO}"><small>CERTIFICATE OF ENROLLMENT</small></div>
   <div class="att"><h1>재원증명서</h1><span>SBS아카데미게임학원 강남지점</span></div>
