@@ -4102,6 +4102,7 @@ async function openGen(o,mode){
     catch(e){ $('gDaou').select(); document.execCommand('copy'); $('gDaouMsg').className='msg ok'; $('gDaouMsg').textContent='복사했습니다. 다우 생성방에 붙여넣으세요.'; } };
   try{ const _f=await gDetailFull(o.x); o.memos=_f.memos; o.seenSub=_f.db?dec(_f.db.mentor_name2||'').trim():''; if(_f.db){ o.sub=o.seenSub; if(GSEL===o&&$('gDaou')){ const v=$('gDaou').value.split('\n'); if(v.length>=2){ v[1]=`${String((o.sub&&o.sub.replace(/\d+$/,'')!==ME().name)?o.sub:(o.m1||'')).replace(/\d+$/,'')} > ${ME().name}`; $('gDaou').value=v.join('\n'); } } } o.seenTop=o.memos.length?Math.max(...o.memos.map(m=>+m.reg_date||0)):0; if(GSEL!==o) return;
     $('gMemos').innerHTML=o.memos.length?o.memos.map(memoHtml).join(''):'<div class="empty" style="padding:10px">상담일지가 없습니다.</div>';
+    fillNext('gDate',o.memos);
   }catch(err){$('gMemos').innerHTML=`<div class="msg warn">불러오기 실패: ${esc(err.message||err)}</div>`;}
 }
 
@@ -4169,11 +4170,15 @@ $('tGo').onclick=async()=>{ const from=$('tFrom').value,to=$('tTo').value,me=ME(
 $('tList').onclick=e=>{ const tr=e.target.closest('tr.r'); if(!tr) return; const o=TS.find(o=>tKey(o.x)===tr.dataset.k); if(!o) return; TSEL=o; drawCt(); $('tPvW').classList.add('open'); openMy(o); };
 $('tPvX').onclick=()=>{ $('tPvW').classList.remove('open'); TSEL=null; drawCt(); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('tPvW').classList.contains('open')) $('tPvX').click(); });
+// 다음컨택일 기본값 = 마지막에 작성된 상담일지(등록일 기준)의 다음컨택일 — 칸이 비어 있을 때만 채움
+function lastNextDay(M){ const L=(M||[]).slice().sort((a,b)=>(+b.reg_date||0)-(+a.reg_date||0)); for(const m of L){ const v=m.reservation_datetime; if(!v) continue;
+    const d=typeof v==='number'||/^\d{10,}$/.test(String(v))?new Date(+v):new Date(String(v).replace(' ','T')); if(isNaN(d)) continue; const q=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${q(d.getMonth()+1)}-${q(d.getDate())}`; } return ''; }
+function fillNext(id,M){ const el=$(id); if(!el||el.value) return; const d=lastNextDay(M); if(d){ el.value=d; el.dispatchEvent(new Event('change',{bubbles:true})); } }
 // 상담일지: 연결이 없으면(휴대폰·집) 회사 PC가 저장해 둔 것을 보여 주고, 회사 PC와 실시간 연결되면 바로 새로 불러와 갱신
 const jlOff=()=>!KGW.ready&&!!(KWIN.apiOffline&&KWIN.apiOffline());
 async function tMemosLoad(o){ if(o._jlW){ clearInterval(o._jlW); o._jlW=null; }
   const off=jlOff(), watch=()=>{ o._jlW=setInterval(()=>{ if(TSEL!==o||!$('tMemos')){ clearInterval(o._jlW); o._jlW=null; return; } if(KGW.ready){ clearInterval(o._jlW); o._jlW=null; tMemosLoad(o); } },3000); };
-  try{ const f=await gDetailFull(o.x); o.memos=f.memos; if(TSEL!==o) return;
+  try{ const f=await gDetailFull(o.x); o.memos=f.memos; if(TSEL!==o) return; fillNext('tDate',f.memos);
     const at=off?KWIN.__apiSnapAt:0;
     $('tMemos').innerHTML=(off?`<div class="msg" style="margin-bottom:8px;color:#4e5968">저장본 · ${at&&KWIN.snapAgo?esc(KWIN.snapAgo(at))+' 저장':'저장된 내용'} · 회사 PC와 연결되면 새로 불러옵니다</div>`:'')+(f.memos.length?f.memos.map(memoHtml).join(''):'<div class="empty" style="padding:10px">상담일지가 없습니다.</div>');
     if(off) watch(); }
