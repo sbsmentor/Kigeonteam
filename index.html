@@ -2204,7 +2204,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
       <button class="hm-kc" data-go="calendar">${ic(svgI('cal',24),'#3182f6')}<div><small>오늘 일정</small><b>${ev.length}<em>건</em></b><span>남은 ${left}건</span></div></button>
       <button class="hm-kc" data-go="work:pgCt">${ic(svgI('phone',24),'#16a974')}<div><small>오늘 다음컨택 DB</small><b>${esc(String(nct).replace(/건$/,''))}${/건$/.test(nct)?'<em>건</em>':''}</b><span>${esc(nctSub)}</span></div></button>
       <button class="hm-kc" data-go="manage:pgCall">${ic(svgI('cap',24),'#e5484d')}<div><small>오늘 연락할 수강생</small><b class="${(due?due.n:savedHm.due)?'red':''}">${due?due.n+'<em>명</em>':(savedHm.due!=null?savedHm.due+'<em>명</em>':'—')}</b><span>${(due||savedHm.due!=null)?'학사일지 29일 지남':'수강생관리를 열면 계산'}</span></div></button>
-      ${lead?(()=>{const miss=team.map(([id,tm])=>{const r=hmRep(t,id);return [tm.name,[['출근',r.am],['퇴근',r.pm],['바이럴',r.viral]].filter(x=>!x[1]).map(x=>x[0])]}).filter(x=>x[1].length),n=miss.reduce((a,x)=>a+x[1].length,0);
+      ${lead?(()=>{const nowHm=(()=>{const n=new Date();return n.getHours()*100+n.getMinutes()})(),miss=team.map(([id,tm])=>{const r=hmRep(t,id);return [tm.name,[['출근',r.am||nowHm<935],['퇴근',r.pm||nowHm<2100],['바이럴',r.viral]].filter(x=>!x[1]).map(x=>x[0])]}).filter(x=>x[1].length),n=miss.reduce((a,x)=>a+x[1].length,0);
         return `<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div style="min-width:0"><small>팀원 보고 누락</small><b class="${n?'red':''}">${n}<em>건</em></b>${miss.length?`<div class="hm-miss">${miss.map(([nm,L])=>`<span><i>${esc(nm)}</i>${L.join(' · ')}</span>`).join('')}</div>`:'<span>모두 보고함</span>'}</div></button>`})()
       :`<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>`}
     </div>
@@ -3785,7 +3785,11 @@ RENDER.daily=function(v){
     try{await R(`cal/${pid}/${id}/exp`).set(amt||pct!=null?{amt:amt||null,pct}:null);e.exp=amt||pct!=null?{amt,pct}:null;refresh()}catch(er){toast('저장하지 못했습니다: '+er.message)}}));
   v.querySelectorAll('[data-cl]').forEach(i=>i.addEventListener('change',async()=>{const m=i.dataset.cl,f=i.dataset.f,n=toNum(i.value);
     try{await R(`daily/${d}/${m}/${key}/${f}`).set(n||null);S.daily[d]=S.daily[d]||{};S.daily[d][m]=S.daily[d][m]||{};S.daily[d][m][key]=Object.assign({},S.daily[d][m][key],{[f]:n||undefined});refresh()}catch(er){toast('저장하지 못했습니다: '+er.message)}}));
+  // 출근보고 매출 숫자는 인트라넷 숫자 — 이번 영업월 인트라넷 매출을 아직 못 불러왔으면 한 번 더 눌러야 저장 (12/16 로그인 풀린 채 저장돼 지난 영업월 숫자가 들어간 일 방지)
+  const ixMiss=()=>{const pid=periodOf(d);return repTab==='am'&&pid&&!intraOf(pid)};
+  if($('repSend')&&ixMiss()){const w=document.createElement('div');w.className='muted';w.style.cssText='color:#e5484d;font-size:12.5px;margin-top:6px';w.textContent='⚠ 이번 영업월 인트라넷 매출을 아직 못 불러왔습니다 (인트라넷 로그인 확인). 지금 저장하면 매출 숫자가 틀릴 수 있습니다.';($('repSend').closest('.card')||$('repSend').parentNode).appendChild(w)}
   if($('repSend'))$('repSend').onclick=async()=>{const t=$('repTxt').value.trim();if(!t){toast('보고 내용이 없습니다.');return}
+    if(ixMiss()&&!$('repSend').dataset.force){$('repSend').dataset.force='1';$('repSend').textContent='그래도 저장';toast('인트라넷 매출을 못 불러와 숫자가 틀릴 수 있습니다. 그래도 저장하려면 한 번 더 누르세요.');return}
     try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('저장했습니다. 팀장 화면에 바로 보입니다.');
       route()}catch(er){toast('저장하지 못했습니다: '+er.message)}};
   recBind(v);
