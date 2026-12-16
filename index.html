@@ -5319,10 +5319,12 @@ const WS_RCAT=['온라인강의','교재/교보재/재료비','입금정보','�
 const wsMine=()=>(S.members[me]||{}).name==='이기건';
 const wsDec=s=>{const t=document.createElement('textarea');t.innerHTML=String(s||'');return t.value};
 const wsUser=()=>{try{return JSON.parse(window.KGW.user()||'{}')}catch(e){return {}}};
-async function wsLists(){if(WS.L||WS.ing)return;WS.ing=1;WS.lErr='';try{
+async function wsLists(){if(WS.L||WS.ing)return;WS.ing=1;const prevErr=WS.lErr;try{
   const s=await intraPost('st/e05/search/getSubjectList',{siteCode:'02',governmentSupportYn:'',subjectSearchDiv:'N',placeNo:'6'}),dc=await intraPost('st/e05/search/getDiscountItem',{siteCode:'02',placeNo:'6'});
   WS.L={subs:(s.list||s||[]).map(x=>({no:x.subject_no,name:wsDec(x.subject_name),fee:Math.round(+x.class_fee||0)})),discs:(dc.list||dc||[]).map(x=>({no:x.discount_item_no,name:wsDec(x.discount_item_name),rate:+x.discount_ratio||0,amt:+x.discount_amount||0}))}}
-  catch(e){WS.lErr=e.message}WS.ing=0;if(curPage==='wonseo')route()}
+  catch(e){WS.lErr=(e&&e.message)||'불러오기 실패';WS.lAt=Date.now()}WS.ing=0;if(WS.L)WS.lErr='';
+  // 실패하면 1분 뒤에만 다시 시도 (예전엔 실패 → 다시 그림 → 또 시도가 1초에 몇 번씩 돌아서 입력 칸 글자가 지워졌음)
+  if(curPage==='wonseo'&&(WS.L||WS.lErr!==prevErr)&&!viewTyping())route()}
 const wsFee=s=>((WS.L&&WS.L.subs.find(x=>x.no===s.no))||{}).fee||0;
 function wsListen(){if(!me||WS.on===me)return;WS.on=me;WQ('wsJob').limitToLast(15).on('value',sn=>{WS.jobs=sn.val()||{};if(curPage==='wonseo')wsJobsDraw()},()=>{})}
 const WS_ST={wait:['회사 PC 대기',''],run:['회사 PC가 채우는 중','#3182f6'],check:['확정 기다림','#f59f00'],go:['제출·서명 중','#3182f6'],done:['완료','#0a8754'],err:['실패','#e5484d']};
@@ -5396,7 +5398,7 @@ function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔
   list()}
 RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 작성은 이기건 팀장 전용입니다.</div>';return}
   if(PRIV_F&&!(window.KGW&&window.KGW.ready&&window.KGW.mode==='x'&&wsExtOk())){v.innerHTML='<div class="card"><h3>원서 작성은 회사 PC에서만</h3><p class="muted">학생 정보·서명이 외부 서버를 거치지 않도록, 원서 작성은 확장 프로그램이 있는 회사 PC 화면에서만 할 수 있습니다.</p></div>';return}
-  wsListen();const K=window.KGW,ok=K&&K.ready;if(ok&&!WS.L)wsLists();const u=wsUser();
+  wsListen();const K=window.KGW,ok=K&&K.ready;if(ok&&!WS.L&&!(WS.lErr&&Date.now()-(WS.lAt||0)<60000))wsLists();const u=wsUser();
   const paid=WS.subs.filter(s=>!s.free).reduce((a,s)=>a+wsFee(s),0),free=WS.subs.filter(s=>s.free).reduce((a,s)=>a+wsFee(s),0);
   const segB=(on,t,attr)=>`<button class="btn ${on?'':'ghost'}" ${attr} style="flex:1;border-radius:10px">${t}</button>`;
   const pick=()=>{if(!WS.L||!WS.sq.trim())return '';const k=WS.sq.replace(/\s/g,'').toLowerCase(),L=WS.L.subs.filter(s=>s.name.replace(/\s/g,'').toLowerCase().includes(k)).slice(0,30);WS.chk=WS.chk||{};
@@ -5406,7 +5408,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
     ${WS.kind==='new'?'<div class="muted" style="font-size:12.5px;margin-bottom:6px">신규원서 제출은 아직 실제 건으로 확인 전입니다. 첫 건은 금액 확인 뒤 회사 PC 창을 같이 봐 주세요.</div>':''}
     <div style="font-size:12.5px;color:var(--sub2);margin-bottom:4px">담당멘토 (누구 DB로 쓸지)</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${wsMts(u).map(n=>segB((WS.mt||u.name)===n,n,`data-wsmt="${esc(n)}"`)).join('')}</div>
     ${ok?`<div class="muted" style="font-size:12.5px;margin-bottom:6px">인트라넷: ${esc(u.name||'')} · ${K.mode==='r'?'회사 PC 거쳐 연결됨':'이 PC에서 연결됨'}</div>`:`<div style="color:#e5484d;font-size:13px;margin-bottom:6px">인트라넷에 연결되지 않았습니다. 회사 PC에서 사이트가 켜져 있어야 합니다.</div>`}
-    ${WS.lErr?`<div style="color:#e5484d;font-size:13px;margin-bottom:6px">과목 목록을 못 불러왔습니다: ${esc(WS.lErr)} <button class="btn ghost sm" id="wsRe">다시</button></div>`:''}
+    ${WS.lErr?`<div style="color:#e5484d;font-size:13px;margin-bottom:6px">과목 목록을 못 불러왔습니다: ${esc(WS.lErr)}${/조회 실패|Token|401/i.test(WS.lErr)?' (인트라넷 로그인이 풀렸을 수 있습니다 — 인트라넷 다시 로그인)':''} <button class="btn ghost sm" id="wsRe">다시</button></div>`:''}
     ${WS.db?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(WS.db.n)}</b> <span class="muted">${esc(WS.db.ph)} · ${esc(WS.db.dt)}</span></div><button class="btn ghost sm" id="wsDbX">바꾸기</button></div>`:
     `<div style="display:flex;gap:8px"><input class="inp" id="wsQ" placeholder="수강생 이름" value="${esc(WS.q)}" style="flex:1"><button class="btn" id="wsQGo">찾기</button></div><div>${WS.dbs?WS.dbs.length?WS.dbs.map((x,i)=>`<div data-wsdb="${i}" style="padding:10px 4px;border-top:1px solid var(--line);cursor:pointer"><b>${esc(x.n)}</b> <span class="muted">${esc(x.ph)}</span><div class="muted" style="font-size:12px">${esc(x.dt)} · 담당 ${esc(x.mt)}</div></div>`).join(''):'<div class="muted" style="padding:8px 0">찾은 DB가 없습니다.</div>':''}</div>`}</div>
   ${WS.kind==='new'?`<div class="card"><h3>수강생 정보 (신규)</h3><div class="muted" style="font-size:12.5px;margin-bottom:6px">이름·연락처는 문의DB에서 자동으로 들어갑니다. 이메일·주소는 비워도 됩니다.</div>${WS.db?`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px">${!WS.iv||WS.iv.busy?'<span class="muted">교육인터뷰 신청서 찾는 중…</span>':WS.iv.err?`<span class="muted">교육인터뷰 신청서 조회 실패 — ${esc(WS.iv.err)}</span>`:WS.iv.no?`<span>📝 교육인터뷰 신청서 있음${WS.iv.cnt>1?` (${WS.iv.cnt}건 중 최근 것)`:''}</span><button class="btn sm" id="wsIvGo">${WS.iv.done?'다시 불러오기':'불러오기'}</button>${WS.iv.done?`<span class="muted" style="font-size:12px">${esc(WS.iv.done)}</span>`:''}`:'<span class="muted">교육인터뷰 신청서 없음</span>'}</div>`:''}
@@ -5444,7 +5446,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   v.querySelectorAll('[data-wscs]').forEach(el=>el.onclick=()=>{const [i,on]=el.dataset.wscs.split(':');WS.consent[+i]=on==='1';const y=window.scrollY;route();window.scrollTo(0,y)});
   $('wsKN').onclick=()=>{WS.kind='new';route()};$('wsKA').onclick=()=>{WS.kind='add';route()};
   $('wsMemo').oninput=e=>WS.memo=e.target.value;$('wsRcat').onchange=e=>WS.rcat=e.target.value;$('wsRtx').oninput=e=>WS.rtx=e.target.value;$('wsDamt').onchange=e=>{WS.damt=toNum(e.target.value);route()};$('wsCut').onchange=e=>WS.cut=e.target.checked;
-  if($('wsRe'))$('wsRe').onclick=()=>{WS.lErr='';wsLists()};
+  if($('wsRe'))$('wsRe').onclick=()=>{WS.lAt=0;wsLists()};
   const q=$('wsQ');if(q){q.oninput=()=>WS.q=q.value;q.onkeydown=e=>{if(e.key==='Enter')$('wsQGo').click()}}
   if($('wsQGo'))$('wsQGo').onclick=async()=>{const n=WS.q.trim();if(!n)return;$('wsQGo').disabled=true;try{const r=await intraPost('st/e05/search/getInquiryDbList',{name:n,mentor:WS.mt||u.name||'',mentorNo:WS.mt&&WS.mt!==u.name?'':String(u.employeeNo||''),siteCode:'02',placeNo:6,page:1,length:20});
       WS.dbs=(r.list||r||[]).map(x=>({ino:x.inquiry_no,n:wsDec(x.name),ph:x.cellphone||'',dt:String(x.reg_date||'').slice(0,16),mt:wsDec(x.mentor_name2||x.mentor_name1||''),mtNo:(()=>{const w=WS.mt||u.name;return wsDec(x.mentor_name1||'')===w?String(x.mentor_no1||''):wsDec(x.mentor_name2||'')===w?String(x.mentor_no2||''):''})()}))}catch(e){toast('DB 찾기 실패: '+e.message)}route()};
