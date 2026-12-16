@@ -872,6 +872,7 @@ const PAGES=[
   {id:'home',icon:'home',title:'홈'},
   {id:'dashboard',icon:'chart',title:'대시보드'},
   {id:'calendar',icon:'cal',title:'영업 캘린더'},
+  {id:'daily',icon:'pen',title:'업무보고'},
   {id:'consult',icon:'won',title:'매출 · 매출 리스트'},
   {id:'plan',icon:'won',title:'매출 · 매출계획',sub:true},
   {id:'work',icon:'db',title:'DB'},
@@ -879,7 +880,6 @@ const PAGES=[
   {id:'manage',icon:'cap',title:'관리'},
   {id:'memo',icon:'users',title:'멘토 · 메모장'},
   {id:'biz',icon:'users',title:'멘토 · 사업부',sub:true},
-  {id:'daily',icon:'users',title:'멘토 · 업무보고',sub:true},
   {id:'pay',icon:'users',title:'멘토 · 급여계산기',sub:true},
   {id:'game',icon:'users',title:'멘토 · 게임',sub:true},
   {id:'admin',icon:'gear',title:'설정',admin:true}
@@ -1001,7 +1001,7 @@ const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['peri
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
 const SL_TABS=[['consult','매출 리스트'],['plan','매출계획'],['fee','견적서']];
-const MT_TABS=[['memo','메모장'],['biz','사업부'],['daily','업무보고'],['pay','급여계산기'],['game','게임']];let mtOpen=false;
+const MT_TABS=[['memo','메모장'],['biz','사업부'],['pay','급여계산기'],['game','게임']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
 let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료'],['guide','가이드북 (사이트 사용법)']];let edOpen=false;
