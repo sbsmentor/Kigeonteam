@@ -877,6 +877,7 @@ const PAGES=[
   {id:'plan',icon:'won',title:'매출 · 매출계획',sub:true},
   {id:'work',icon:'db',title:'DB'},
   {id:'fee',icon:'won',title:'매출 · 견적서',sub:true},
+  {id:'wonseo',icon:'won',title:'매출 · 원서 작성',sub:true},
   {id:'manage',icon:'cap',title:'관리'},
   {id:'memo',icon:'users',title:'멘토 · 메모장'},
   {id:'biz',icon:'users',title:'멘토 · 사업부',sub:true},
@@ -1000,7 +1001,7 @@ async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash
 const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴'],['miss','보고 누락'],['err','오류 기록']];
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
-const SL_TABS=[['consult','매출 리스트'],['plan','매출계획'],['fee','견적서']];
+const SL_TABS=[['consult','매출 리스트'],['plan','매출계획'],['fee','견적서'],['wonseo','원서 작성']];
 const MT_TABS=[['memo','메모장'],['biz','사업부'],['pay','급여계산기'],['game','게임']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
@@ -1013,7 +1014,7 @@ function buildMenu(){
   vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
     if(rookie()&&(p.id==='work'||p.id==='manage'))return;
     if(p.id==='consult'){const op=slOpen||SL_TABS.some(x=>x[0]===curPage);
-      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">${svgI('won')} 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
+      h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">${svgI('won')} 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.filter(([k])=>k!=='wonseo'||wsMine()).map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='memo'){const op=mtOpen||MT_TABS.some(x=>x[0]===curPage);
       h+=`<a href="#memo" data-id="memo" class="mdd" id="mMt">${svgI('users')} 멘토<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${MT_TABS.map(([k,t])=>`<a href="#${k}" data-mttab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='manage'){const op=mgOpen||curPage==='manage';
@@ -5006,6 +5007,200 @@ setInterval(()=>{try{const K=window.KGW;if(!K||!me)return;
   if(!K.ready&&apiOffline()&&(!K._user||K._user==='{}')&&!window.__kgUserLoading){window.__kgUserLoading=1;window.snapLoad('kgwUser').then(v=>{if(v&&v.data&&!K.ready)K._user=v.data}).finally(()=>{window.__kgUserLoading=0})}}catch(e){}},2000);
 window.apiOffline=apiOffline;
 function estGo(){}
+const PRIV=false,PRIV_F=false;const WQ=p=>RQ(p);   // 손병운 사이트: 원서 작업은 팀 데이터(ws)에 — 5팀과 같은 방식
+// ══ 원서 작성 (손병운 전용, 5팀 사이트에서 가져옴): 휴대폰에서 추가원서를 쓰면 회사 PC가 인트라넷 전자원서를 그대로 채움 ══
+// 회사 PC가 채운 뒤 인트라넷이 계산한 금액·할인을 휴대폰으로 보내고, [확정]을 눌러야 제출 → 서명까지 넣음
+const WS={mt:'',kind:'new',db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',rcat:'',rtx:'',nw:{by:'',bm:'',bd:'',gender:'',email:'',addr:'',course:'',guard:'',guardPh:'',rel:'',school:''},consent:[false,false,false,false,false],sig:[],gsig:[],gOn:false,L:null,lErr:'',sq:'',jobs:{},on:null};
+const WS_CONSENT=[['개인정보 수집·이용',1],['개인정보 제3자 제공',1],['선택적 개인정보 수집·이용',0],['마케팅 목적 활용',0],['개인정보 제3자 제공(선택)',0]];   // 인트라넷 개인정보 동의서 5항목 (1=필수)
+const WS_COURSE=['게임원화','게임그래픽','게임프로그래밍','게임기획','게임아트웍','웹툰','웹소설','기타'];
+const WS_RCAT=['온라인강의','교재/교보재/재료비','입금정보','수강정보','기타','인문학강좌'];   // 인트라넷 원서요청내역 구분 (ST065)
+const wsMine=()=>(S.members[me]||{}).name==='손병운';
+const wsDec=s=>{const t=document.createElement('textarea');t.innerHTML=String(s||'');return t.value};
+const wsUser=()=>{try{return JSON.parse(window.KGW.user()||'{}')}catch(e){return {}}};
+async function wsLists(){if(WS.L||WS.ing)return;WS.ing=1;WS.lErr='';try{
+  const s=await intraPost('st/e05/search/getSubjectList',{siteCode:'02',governmentSupportYn:'',subjectSearchDiv:'N',placeNo:'6'}),dc=await intraPost('st/e05/search/getDiscountItem',{siteCode:'02',placeNo:'6'});
+  WS.L={subs:(s.list||s||[]).map(x=>({no:x.subject_no,name:wsDec(x.subject_name),fee:Math.round(+x.class_fee||0)})),discs:(dc.list||dc||[]).map(x=>({no:x.discount_item_no,name:wsDec(x.discount_item_name),rate:+x.discount_ratio||0,amt:+x.discount_amount||0}))}}
+  catch(e){WS.lErr=e.message}WS.ing=0;if(curPage==='wonseo')route()}
+const wsFee=s=>((WS.L&&WS.L.subs.find(x=>x.no===s.no))||{}).fee||0;
+function wsListen(){if(!me||WS.on===me)return;WS.on=me;WQ('wsJob').limitToLast(15).on('value',sn=>{WS.jobs=sn.val()||{};if(curPage==='wonseo')wsJobsDraw()},()=>{})}
+const WS_ST={wait:['회사 PC 대기',''],run:['회사 PC가 채우는 중','#3182f6'],check:['확정 기다림','#f59f00'],go:['제출·서명 중','#3182f6'],done:['완료','#0a8754'],err:['실패','#e5484d']};
+function wsMts(u){const me0=u&&u.name||'';return [me0].concat(Object.values(S.members||{}).filter(m=>m&&m.name&&m.name!==me0&&m.active!==false&&!m.left).sort((a,b)=>(a.order||0)-(b.order||0)).map(m=>m.name)).filter(Boolean)}
+// 교육인터뷰 신청서: 고른 문의DB와 같은 문의번호(없으면 이름+연락처 끝 4자리)로 찾고, [불러오기]로 생년월일·이메일·주소·법정대리인을 채움
+async function wsIvFind(){const db=WS.db;if(!db||WS.kind!=='new')return;WS.iv={busy:1};
+  try{const r=await intraPost('st/e05/search/getEducationInterviewList',{studentName:db.n,page:1,length:20,siteCode:'02',placeNo:6});
+    const d4=x=>String(x||'').replace(/\D/g,'').slice(-4),L=((r&&r.list)||[]).filter(x=>(db.ino&&String(x.inquiry_no)===String(db.ino))||(wsDec(x.student_name||'')===db.n&&d4(x.student_contact)&&d4(x.student_contact)===d4(db.ph))).sort((a,b)=>(+b.no||0)-(+a.no||0));
+    if(WS.db!==db)return;WS.iv=L.length?{no:L[0].no,cnt:L.length}:{}}
+  catch(e){if(WS.db!==db)return;WS.iv={err:e.message}}
+  if(curPage==='wonseo')route()}
+async function wsIvLoad(){const iv=WS.iv;if(!iv||!iv.no)return;const b=$('wsIvGo');if(b){b.disabled=true;b.textContent='불러오는 중…'}
+  try{const x=await intraPost('st/e05/search/getEducationInterviewDetail',{educationInterviewNo:iv.no});if(!x||!x.educationinterviewno)throw new Error('내용이 비어 있습니다');
+    const got=[],N=WS.nw,bd=String(x.birthdate||'').replace(/\D/g,'');
+    if(bd.length===8){N.by=bd.slice(0,4);N.bm=String(+bd.slice(4,6));N.bd=String(+bd.slice(6,8));got.push('생년월일')}
+    if(x.email){N.email=String(x.email).trim();got.push('이메일')}
+    const ad=[x.residence_area2].filter(v=>v&&String(v).trim()).join(' ');if(ad){N.addr=wsDec(ad).trim();got.push('주소')}
+    const sx=String(x.inquiry_sex||'').trim();if(/^(1|M|남)/i.test(sx)){N.gender='남';got.push('성별')}else if(/^(2|F|여)/i.test(sx)){N.gender='여';got.push('성별')}
+    if(x.guardian_name){N.guard=wsDec(x.guardian_name).trim();got.push('법정대리인')}if(x.guardian_contact)N.guardPh=String(x.guardian_contact).trim();
+    iv.done=got.length?got.join('·')+' 불러옴':'신청서에 채울 내용이 없습니다';toast(iv.done)}
+  catch(e){toast('불러오기 실패: '+e.message)}route()}
+function wsJobsDraw(){const el=$('wsJobs');if(!el)return;const L=Object.entries(WS.jobs).sort((a,b)=>b[1].at-a[1].at);
+  el.innerHTML=L.length?L.map(([k,j])=>{const st=WS_ST[j.st]||[j.st,''],r=j.res||{},sm=j.sum;return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(j.job.db.n)}</b><span style="color:${st[1]};font-weight:700">${esc(st[0])}</span></div>
+    <div class="muted" style="font-size:12.5px">${new Date(j.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · 과목 ${(j.job.subs||[]).length}개${j.job.mt&&j.job.mt.n?' · 담당 '+esc(j.job.mt.n):''}${j.st==='wait'&&Date.now()-j.at>30*60000?' · 30분 넘게 처리 안 됨 (회사 PC 꺼짐?)':''}</div>
+    ${j.st==='check'&&sm?`<div style="margin-top:8px;border:1.5px solid #f59f00;border-radius:12px;padding:10px 12px"><div style="font-size:12.5px;color:var(--sub2);margin-bottom:4px">인트라넷이 계산한 내용 · ${sm.kind==='new'?'신규원서':'추가원서'}${sm.mentor?' · 담당멘토 <b>'+esc(sm.mentor)+'</b>':''}</div>${sm.stu?`<div style="font-size:13.5px;margin-bottom:4px"><b>${esc(sm.stu.name)}</b> · ${esc(sm.stu.birth)} · ${esc(sm.stu.gender||'')}${sm.stu.course?' · '+esc(sm.stu.course):''}${sm.stu.guard&&sm.stu.guard.trim()?'<br>법정대리인 '+esc(sm.stu.guard):''}</div>`:''}
+      ${(sm.subs||[]).map(s=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0"><span>${esc(s.name)}</span><span>${s.free?'<b style="color:#0a8754">무료</b>':s.disc?'':'<span class="muted">할인 제외</span>'}</span></div>`).join('')}
+      ${(sm.discs||[]).map(x=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0;color:#e5484d"><span>${esc(x.name)} ${esc(x.rate)}</span><span>−${won(x.amt)}원</span></div>`).join('')}
+      <div style="font-size:13px;color:var(--sub2);margin-top:4px">할인 ${esc(sm.disc)} · 할인 후 과목 수강료 ${won(sm.subTotal)}원${sm.req?' · 요청내역 '+esc(sm.req):''}</div>
+      <div style="font-size:18px;font-weight:800;margin:6px 0 10px">총 견적금액 ${won(sm.total)}원</div>
+      <div style="display:flex;gap:8px"><button class="btn ghost" data-wsno="${k}" style="flex:1">취소</button><button class="btn" data-wsgo="${k}" style="flex:2">확정 · 제출</button></div>
+      <div class="muted" style="font-size:12px;margin-top:6px">12분 안에 확정하지 않으면 제출하지 않습니다.</div></div>`:''}
+    ${j.st==='done'?`<div style="font-size:13px;margin-top:4px">원서번호 <b>${esc(r.appNo||'')}</b> (${esc(r.round||'')}차) · ${won(r.total)}원 · 서명 ${r.sign==='done'?'완료':r.sign==='done-unchecked'?'완료 (인트라넷에서 확인 권장)':esc(r.sign||'')}${j.tcSt==='wait'||j.tcSt==='run'?' · 팀장확인 진행 중':r.tc?' · 팀장확인 '+(r.tc==='done'?'완료':'<span style="color:#e5484d">'+esc(r.tc)+'</span>'):''}</div>`:''}
+    ${j.st==='err'?`<div style="font-size:13px;margin-top:4px;color:#e5484d">${esc(r.err||'')}</div>`:''}
+    ${j.st==='wait'?`<button class="btn ghost sm" data-wsdel="${k}" style="margin-top:6px">보내기 취소</button>`:''}${j.st==='run'?`<button class="btn ghost sm" data-wsstop="${k}" style="margin-top:6px">작성 취소</button>`:''}${j.st==='go'?`<button class="btn ghost sm" data-wsstop2="${k}" style="margin-top:6px">중단</button>`:''}${j.st==='done'&&j.job.kind==='new'&&r.appNo&&r.tc!=='done'&&j.tcSt!=='wait'&&j.tcSt!=='run'?`<button class="btn sm" data-wstc="${k}" style="margin-top:6px;margin-right:6px">팀장확인</button>`:''}${j.st==='done'&&r.hasImg?`<button class="btn ghost sm" data-wsimg="${k}" style="margin-top:6px">원서 보기</button>`:''}${j.st==='err'||j.st==='done'||(j.st==='go'&&Date.now()-j.at>15*60000)||(j.st==='run'&&Date.now()-(j.runAt||j.at)>15*60000)?`<button class="btn ghost sm" data-wsrmj="${k}" style="margin-top:6px;margin-left:6px">목록에서 삭제</button>`:''}</div>`}).join(''):'<div class="muted">보낸 원서가 없습니다.</div>';
+  el.querySelectorAll('[data-wsdel]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsdel;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='wait'?'err':undefined);if(tr.committed){await WQ('wsJob/'+k+'/res').set({err:'보내기 취소'});toast('취소했습니다.')}else toast('이미 회사 PC가 작성 중입니다.')});
+  el.querySelectorAll('[data-wstc]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wstc,j=WS.jobs[k];if(!await askConfirm('팀장확인 할까요?',`<b>${esc(j.job.db.n)}</b> · 원서번호 ${esc(j.res.appNo)}<br>인트라넷에서 팀장 확인 상태로 바꿉니다. 확인 후에는 원서를 수정할 수 없습니다.`,'팀장확인'))return;await WQ('wsJob/'+k).update({tcSt:'wait',tcAt:Date.now()});toast('회사 PC로 보냈습니다.')});
+  el.querySelectorAll('[data-wsimg]').forEach(b=>b.onclick=async()=>{b.disabled=true;let src=null;try{src=(await WQ('wsImg/'+b.dataset.wsimg).get()).val()}catch(_){}b.disabled=false;if(!src)return toast('원서 그림이 없습니다.');const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);overflow:auto;-webkit-overflow-scrolling:touch;padding:44px 0 20px';o.innerHTML='<button style="position:fixed;top:8px;right:10px;z-index:1;border:0;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;background:#fff;color:#111">닫기</button><img style="display:block;width:100%;max-width:900px;margin:0 auto;background:#fff">';o.querySelector('img').src=src;o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)});
+  el.querySelectorAll('[data-wsstop2]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsstop2;if(!confirm('제출·서명을 중단할까요? 원서가 이미 인트라넷에 올라갔을 수 있습니다.'))return;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='go'?'err':undefined);if(!tr.committed)return toast('이미 끝났습니다.');await WQ('wsJob/'+k).update({go:false,res:{err:'중단했습니다. 원서가 이미 제출됐으면 인트라넷 등록대기목록에 남아 있으니 확인해 주세요.'}});toast('중단했습니다.')});
+  el.querySelectorAll('[data-wsstop]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsstop;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='run'?'err':undefined);if(!tr.committed)return toast('이미 다음 단계로 넘어갔습니다.');await WQ('wsJob/'+k).update({go:false,res:{err:'취소했습니다 (제출하지 않음)'}});toast('취소했습니다. 회사 PC가 원서 창을 닫습니다.')});
+  el.querySelectorAll('[data-wsrmj]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsrmj,j=WS.jobs[k];if(!await askConfirm('목록에서 지울까요?',`<b>${esc(j.job.db.n)}</b> · ${esc((WS_ST[j.st]||[j.st])[0])}<br>이 목록에서만 지웁니다. ${j.st==='done'?'인트라넷에 들어간 원서는 그대로 남습니다.':''}`,'삭제'))return;await WQ('wsJob/'+k).remove();WQ('wsImg/'+k).remove().catch(()=>{});toast('지웠습니다.')});
+  el.querySelectorAll('[data-wsgo]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsgo,j=WS.jobs[k];if(!await askConfirm('이 금액으로 제출할까요?',`<b>${esc(j.job.db.n)}</b> ${j.job.kind==='new'?'신규원서':'추가원서'}<br>총 견적금액 <b>${won(j.sum.total)}원</b><br>${j.job.kind==='new'?'개인정보 동의서가 저장되고, ':''}인트라넷에 제출되고 서명까지 들어갑니다.`,'확정 · 제출'))return;
+    const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='check'?'go':undefined);if(tr.committed){await WQ('wsJob/'+k+'/go').set(true);toast('제출합니다. 1분쯤 걸립니다.')}else toast('이미 처리된 원서입니다.')});
+  el.querySelectorAll('[data-wsno]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsno;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='check'?'go':undefined);if(tr.committed){await WQ('wsJob/'+k+'/go').set(false);toast('제출하지 않고 취소합니다.')}})}
+// 서명칸: 인트라넷 서명칸과 같은 4:1 비율. 획을 0~1 좌표로 모아 회사 PC가 그대로 다시 그림
+function wsPad(id,key){const c=$(id);if(!c)return;const dpr=window.devicePixelRatio||1,W=c.clientWidth,H=Math.round(W/4);c.style.height=H+'px';c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#191f28';
+  WS[key].forEach(s=>{g.beginPath();s.forEach((p,i)=>i?g.lineTo(p[0]*W,p[1]*H):g.moveTo(p[0]*W,p[1]*H));g.stroke()});
+  let cur=null;const pt=e=>{const r=c.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))].map(v=>Math.round(v*1000)/1000)};
+  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);cur=[pt(e)];WS[key].push(cur)};
+  c.onpointermove=e=>{if(!cur)return;e.preventDefault();const p=pt(e),l=cur[cur.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])<0.004)return;cur.push(p);g.beginPath();g.moveTo(l[0]*W,l[1]*H);g.lineTo(p[0]*W,p[1]*H);g.stroke()};
+  c.onpointerup=c.onpointercancel=()=>{if(cur&&cur.length===1)cur.push([cur[0][0]+0.002,cur[0][1]]);cur=null}}
+// 원서 ← 사이트 견적서(이 기기에 저장된 견적) 불러오기: 견적 과목명 + 단계 번호로 인트라넷 과목을 찾음
+const wsNorm=s=>String(s||'').replace(/\s/g,'').toUpperCase();
+const wsQuotes=()=>{try{return JSON.parse(localStorage.getItem('sbs_fee_quotes_v1')||'[]')}catch(e){return []}};
+const WS_ALIAS={'웹소설PD(주말)A':'웹소설PD(주말)','문예창작B':'문예창작'};   // 견적서 이름 → 인트라넷 과목 이름 (수강료가 같은 것만)
+const wsFindSub=(name,step)=>{const L=WS.L.subs,nm=String(name||''),C=[nm,WS_ALIAS[nm],nm.replace(/\(주말\/[12]D\)/,'(주말)'),nm.replace(/1~2$/,'')].filter((x,i,A)=>x&&A.indexOf(x)===i);
+  for(const c of C){const a=wsNorm(c),f=step?L.find(x=>wsNorm(x.name)===a+step):L.find(x=>wsNorm(x.name)===a);if(f)return f}return null};
+function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔습니다.');const Q=wsQuotes().slice().reverse();
+  const cnt=g=>Math.max(1,Math.min(24,Math.round(+g.cnt)||1)),grp=q=>(q.subs||[]).filter(g=>g.name);
+  const list=()=>{openModal(`<h3>견적서 불러오기</h3><p class="muted" style="font-size:12.5px;margin:4px 0 8px">이 기기에서 저장한 견적서입니다.</p>${Q.length?Q.map((q,i)=>`<div data-wsq="${i}" style="padding:10px 4px;border-top:1px solid var(--line);cursor:pointer"><b>${esc(q.title||'(제목 없음)')}</b> <span class="muted">${esc((q.info||{}).name||'')}</span><div class="muted" style="font-size:12px">${grp(q).map(g=>esc(g.name)+' ×'+cnt(g)).join(', ')}</div></div>`).join(''):'<div class="muted" style="padding:10px 0">저장된 견적서가 없습니다. 견적서 화면에서 [저장]한 견적만 나옵니다.</div>'}<div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button></div>`,'mid');
+    $('mCancel').onclick=closeModal;document.querySelectorAll('[data-wsq]').forEach(el=>el.onclick=()=>pick(Q[+el.dataset.wsq]))};
+  const pick=q=>{const G=grp(q).map(g=>({g,n:cnt(g),fr:Math.max(0,Math.min(cnt(g),Math.round(+g.free)||0)),num:!!wsFindSub(g.name,1),one:!!wsFindSub(g.name,0)}));
+    {const nx={};G.forEach(x=>{if(!x.num)return;const k=wsNorm(x.g.name);x.st=nx[k]||1;nx[k]=x.st+x.n})}   // 같은 과목이 여러 줄이면 앞 줄 다음 단계부터 (유료 1~6 → 무료 7~8)
+    openModal(`<h3>${esc(q.title||'견적서')}</h3><p class="muted" style="font-size:12.5px;margin:4px 0 8px">단계가 있는 과목은 몇 단계부터인지 확인해 주세요. 무료는 견적서대로 뒤쪽 과목에 들어갑니다.</p>${G.map((x,i)=>`<div style="padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(x.g.name)}</b> ×${x.n}${x.fr?` <span style="color:#0a8754">무료 ${x.fr}</span>`:''}${!x.num&&!x.one?'<div style="color:#e5484d;font-size:12px">인트라넷에서 같은 이름의 과목을 못 찾음</div>':''}</div>${x.num?`<label style="font-size:13px;white-space:nowrap">시작 단계 <input class="inp" data-wsst="${i}" type="number" min="1" max="24" value="${x.st}" style="width:64px;height:34px;margin:0"></label>`:''}</div>`).join('')}<div class="row-actions"><button class="btn ghost" id="mCancel">뒤로</button><button class="btn" id="mSave">원서에 넣기</button></div>`,'mid');
+    $('mCancel').onclick=list;
+    document.querySelectorAll('[data-wsst]').forEach(el=>el.oninput=()=>{const nx={};G.forEach((x,i)=>{if(!x.num)return;const k=wsNorm(x.g.name),inp=document.querySelector(`[data-wsst="${i}"]`);if(nx[k]&&i>+el.dataset.wsst)inp.value=nx[k];nx[k]=Math.max(1,+inp.value||1)+x.n})});   // 앞 줄 단계를 바꾸면 같은 과목 뒷줄도 이어서
+    $('mSave').onclick=()=>{const subs=[],miss=[];G.forEach((x,i)=>{const st=x.num?Math.max(1,+(document.querySelector(`[data-wsst="${i}"]`)||{}).value||1):0;
+        for(let k=0;k<x.n;k++){const f=x.num?wsFindSub(x.g.name,st+k):(k===0?wsFindSub(x.g.name,0):null);if(!f){if(x.num||k===0)miss.push(x.g.name+(x.num?(st+k):''));continue}if(!subs.some(s=>s.no===f.no))subs.push({no:f.no,name:f.name,free:k>=x.n-x.fr,nodisc:false})}});
+      if(!subs.length)return toast('넣을 수 있는 과목이 없습니다.');WS.subs=subs;
+      {const sup=(q.sups||[]).reduce((a,x)=>a+toNum(x.amt),0),fr=subs.filter(x=>x.free).reduce((a,x)=>a+wsFee(x),0);const money=(q.sups||[]).some(x=>toNum(x.amt)&&!/과목\s*지원/.test(String(x.note||'')));WS.damt=fr&&money&&sup>fr?sup:0}
+      if(!WS.db&&(q.info||{}).name)WS.q=q.info.name;closeModal();toast(miss.length?'못 찾은 과목: '+miss.join(', '):`과목 ${subs.length}개를 넣었습니다.`)}};
+  list()}
+RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 작성은 손병운 책임 전용입니다.</div>';return}
+  if(PRIV_F&&!(window.KGW&&window.KGW.ready&&window.KGW.mode==='x'&&wsExtOk())){v.innerHTML='<div class="card"><h3>원서 작성은 회사 PC에서만</h3><p class="muted">학생 정보·서명이 외부 서버를 거치지 않도록, 원서 작성은 확장 프로그램이 있는 회사 PC 화면에서만 할 수 있습니다.</p></div>';return}
+  wsListen();const K=window.KGW,ok=K&&K.ready;if(ok&&!WS.L)wsLists();const u=wsUser();
+  const paid=WS.subs.filter(s=>!s.free).reduce((a,s)=>a+wsFee(s),0),free=WS.subs.filter(s=>s.free).reduce((a,s)=>a+wsFee(s),0);
+  const segB=(on,t,attr)=>`<button class="btn ${on?'':'ghost'}" ${attr} style="flex:1;border-radius:10px">${t}</button>`;
+  const pick=()=>{if(!WS.L||!WS.sq.trim())return '';const k=WS.sq.replace(/\s/g,'').toLowerCase(),L=WS.L.subs.filter(s=>s.name.replace(/\s/g,'').toLowerCase().includes(k)).slice(0,30);WS.chk=WS.chk||{};
+    const n=L.filter(s=>WS.chk[s.no]&&!WS.subs.some(x=>x.no===s.no)).length;
+    return `<div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px">${L.length?L.map(s=>{const had=WS.subs.some(x=>x.no===s.no);return `<label ${had?'':`data-wsadd="${s.no}"`} style="padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:8px;${had?'opacity:.5':''}"><input type="checkbox" ${had?'checked disabled':WS.chk[s.no]?'checked':''} style="width:18px;height:18px;flex:none"><span style="flex:1;min-width:0">${esc(s.name)}${had?' <span class="muted" style="font-size:12px">· 넣음</span>':''}</span><span class="muted" style="white-space:nowrap">${won(s.fee)}원</span></label>`}).join(''):'<div class="muted" style="padding:10px">검색 결과 없음</div>'}</div>${L.length?`<div style="display:flex;gap:6px;margin-top:6px"><button class="btn ghost sm" id="wsAll">전체 선택</button><button class="btn" id="wsAddB" style="flex:1" ${n?'':'disabled'}>선택한 ${n}개 추가</button></div>`:''}`};
+  v.innerHTML=`<div class="card"><h3>① 원서 종류 · 문의DB</h3><div style="display:flex;gap:8px;margin:6px 0 10px">${segB(WS.kind==='new','신규원서','id="wsKN"')}${segB(WS.kind==='add','추가원서','id="wsKA"')}</div>
+    ${WS.kind==='new'?'<div class="muted" style="font-size:12.5px;margin-bottom:6px">신규원서 제출은 아직 실제 건으로 확인 전입니다. 첫 건은 금액 확인 뒤 회사 PC 창을 같이 봐 주세요.</div>':''}
+    <div style="font-size:12.5px;color:var(--sub2);margin-bottom:4px">담당멘토 (누구 DB로 쓸지)</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${wsMts(u).map(n=>segB((WS.mt||u.name)===n,n,`data-wsmt="${esc(n)}"`)).join('')}</div>
+    ${ok?`<div class="muted" style="font-size:12.5px;margin-bottom:6px">인트라넷: ${esc(u.name||'')} · ${K.mode==='r'?'회사 PC 거쳐 연결됨':'이 PC에서 연결됨'}</div>`:`<div style="color:#e5484d;font-size:13px;margin-bottom:6px">인트라넷에 연결되지 않았습니다. 회사 PC에서 사이트가 켜져 있어야 합니다.</div>`}
+    ${WS.lErr?`<div style="color:#e5484d;font-size:13px;margin-bottom:6px">과목 목록을 못 불러왔습니다: ${esc(WS.lErr)} <button class="btn ghost sm" id="wsRe">다시</button></div>`:''}
+    ${WS.db?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(WS.db.n)}</b> <span class="muted">${esc(WS.db.ph)} · ${esc(WS.db.dt)}</span></div><button class="btn ghost sm" id="wsDbX">바꾸기</button></div>`:
+    `<div style="display:flex;gap:8px"><input class="inp" id="wsQ" placeholder="수강생 이름" value="${esc(WS.q)}" style="flex:1"><button class="btn" id="wsQGo">찾기</button></div><div>${WS.dbs?WS.dbs.length?WS.dbs.map((x,i)=>`<div data-wsdb="${i}" style="padding:10px 4px;border-top:1px solid var(--line);cursor:pointer"><b>${esc(x.n)}</b> <span class="muted">${esc(x.ph)}</span><div class="muted" style="font-size:12px">${esc(x.dt)} · 담당 ${esc(x.mt)}</div></div>`).join(''):'<div class="muted" style="padding:8px 0">찾은 DB가 없습니다.</div>':''}</div>`}</div>
+  ${WS.kind==='new'?`<div class="card"><h3>수강생 정보 (신규)</h3><div class="muted" style="font-size:12.5px;margin-bottom:6px">이름·연락처는 문의DB에서 자동으로 들어갑니다. 이메일·주소는 비워도 됩니다.</div>${WS.db?`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px">${!WS.iv||WS.iv.busy?'<span class="muted">교육인터뷰 신청서 찾는 중…</span>':WS.iv.err?`<span class="muted">교육인터뷰 신청서 조회 실패 — ${esc(WS.iv.err)}</span>`:WS.iv.no?`<span>📝 교육인터뷰 신청서 있음${WS.iv.cnt>1?` (${WS.iv.cnt}건 중 최근 것)`:''}</span><button class="btn sm" id="wsIvGo">${WS.iv.done?'다시 불러오기':'불러오기'}</button>${WS.iv.done?`<span class="muted" style="font-size:12px">${esc(WS.iv.done)}</span>`:''}`:'<span class="muted">교육인터뷰 신청서 없음</span>'}</div>`:''}
+    <label>생년월일</label><div style="display:flex;gap:6px"><input class="inp" data-wsn="by" inputmode="numeric" maxlength="4" placeholder="2005" value="${esc(WS.nw.by)}" style="flex:2"><input class="inp" data-wsn="bm" inputmode="numeric" maxlength="2" placeholder="월" value="${esc(WS.nw.bm)}" style="flex:1"><input class="inp" data-wsn="bd" inputmode="numeric" maxlength="2" placeholder="일" value="${esc(WS.nw.bd)}" style="flex:1"></div>
+    <label style="margin-top:8px">성별</label><div style="display:flex;gap:8px">${['남','여'].map(g=>`<button class="btn ${WS.nw.gender===g?'':'ghost'}" data-wsg="${g}" style="flex:1;border-radius:10px">${g}</button>`).join('')}</div>
+    <label style="margin-top:8px">과정</label><select class="inp" data-wsn="course"><option value="">과정 선택</option>${WS_COURSE.map(c=>`<option ${WS.nw.course===c?'selected':''}>${c}</option>`).join('')}</select>
+    <label style="margin-top:8px">이메일 (선택)</label><input class="inp" data-wsn="email" inputmode="email" value="${esc(WS.nw.email)}" placeholder="name@example.com">
+    <label style="margin-top:8px">주소 (선택 · 간편입력)</label><input class="inp" data-wsn="addr" value="${esc(WS.nw.addr)}" placeholder="서울시 서초구 양재동">
+    <label style="margin-top:8px">법정대리인 (미성년자)</label><div style="display:flex;gap:6px"><input class="inp" data-wsn="guard" value="${esc(WS.nw.guard)}" placeholder="이름" style="flex:1"><input class="inp" data-wsn="guardPh" inputmode="tel" value="${esc(WS.nw.guardPh)}" placeholder="연락처" style="flex:1"></div>
+    <div style="display:flex;gap:6px;margin-top:6px"><input class="inp" data-wsn="rel" value="${esc(WS.nw.rel||'')}" placeholder="관계 (예: 모)" style="flex:1"><input class="inp" data-wsn="school" value="${esc(WS.nw.school||'')}" placeholder="학교명 (선택)" style="flex:1"></div>
+    <div class="muted" style="font-size:12px;margin-top:4px">만 19세 미만은 법정대리인 이름·연락처 필수 · 만 14세 미만은 아래 법정대리인 서명도 필수</div></div>`:''}
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">② 과목</h3><button class="btn ghost sm" id="wsImp">견적서 불러오기</button></div>${WS.subs.map((s,i)=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><div style="font-weight:600">${esc(s.name)}</div><div class="muted" style="font-size:12px">${won(wsFee(s))}원</div></div><button class="btn ghost sm" data-wsrm="${i}">빼기</button></div>
+      <div style="display:flex;gap:14px;margin-top:4px;font-size:13.5px"><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-wsfree="${i}" ${s.free?'checked':''}> 무료</label><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-wsnd="${i}" ${s.nodisc?'checked':''}> 할인 제외</label></div></div>`).join('')}
+    <input class="inp" id="wsSq" placeholder="과목 검색 (예: 게임원화(3H/격))" value="${esc(WS.sq)}" style="margin-top:8px">${pick()}</div>
+  <div class="card"><h3>③ 할인</h3><div class="muted" style="font-size:12.5px;margin-bottom:6px">무료 과목은 인트라넷에 직권할인(할인금액)으로 자동으로 들어갑니다.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${(WS.L?WS.L.discs:[]).map(x=>{const on=WS.discs.some(d=>d.no===x.no);return `<button class="btn ${on?'':'ghost'} sm" data-wsdc="${x.no}">${esc(x.name)} ${x.rate?x.rate+'%':won(x.amt)+'원'}</button>`}).join('')}</div>
+    <label style="margin-top:10px">직권할인 금액 (원) <span class="muted" style="font-weight:400">· 비우면 무료 과목 값 ${won(free)}원 그대로</span></label><input class="inp" id="wsDamt" inputmode="numeric" value="${WS.damt?won(WS.damt):''}" placeholder="예: 무료 60만 + 상품권 20만 = 800,000">
+    <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px"><input type="checkbox" id="wsCut" ${WS.cut?'checked':''}> 천원 끝자리 절사</label></div>
+  <div class="card"><h3>④ 메모 · 서명</h3><textarea class="inp ta" id="wsMemo" rows="2" placeholder="전자원서 메모 (선택)">${esc(WS.memo)}</textarea>
+    <label style="margin-top:8px">원서요청내역 (선택)</label><select class="inp" id="wsRcat"><option value="">구분 선택</option>${WS_RCAT.map(c=>`<option ${WS.rcat===c?'selected':''}>${c}</option>`).join('')}</select><textarea class="inp ta" id="wsRtx" rows="2" placeholder="원서요청메모 (예: 입금 예정일, 수강 시작 달)" style="margin-top:6px">${esc(WS.rtx)}</textarea>
+    <div style="font-size:14px;line-height:1.8;margin:8px 0 12px">유료 과목 ${won(paid)}원${free?` · 무료 ${won(free)}원`:''}${WS.damt>free?` · 직권할인 ${won(WS.damt)}원`:''}${WS.discs.length?` · 할인 ${WS.discs.map(d=>esc(d.name)).join(', ')}`:''}<br><span class="muted" style="font-size:12.5px">최종 금액은 회사 PC가 인트라넷에 채운 뒤 아래 '보낸 원서'에 뜹니다. 확인하고 [확정]해야 제출됩니다.</span></div>
+    ${WS.kind==='new'?`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px"><div style="font-weight:700;margin-bottom:2px">개인정보 수집·이용 동의</div><div class="muted" style="font-size:12.5px;margin-bottom:6px">항목마다 동의 / 동의하지 않음을 고릅니다. 아래 수강생 서명이 동의서에도 들어갑니다.</div>
+      ${WS_CONSENT.map(([t,req],i)=>`<div style="padding:7px 0;border-top:1px solid var(--line)"><div style="font-size:14px;margin-bottom:5px">${i+1}. ${t} <b style="color:${req?'#e5484d':'var(--sub2)'};font-size:12px">${req?'필수':'선택'}</b></div><div style="display:flex;gap:8px"><button class="btn ${WS.consent[i]?'':'ghost'} sm" data-wscs="${i}:1" style="flex:1">동의</button><button class="btn ${WS.consent[i]?'ghost':''} sm" data-wscs="${i}:0" style="flex:1">동의하지 않음</button></div></div>`).join('')}</div>`:''}
+    <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;font-size:14px"><input type="checkbox" id="wsRule" ${WS.rule?'checked':''} style="width:18px;height:18px;flex:none;margin-top:2px"><span><b>학칙 및 환불규정 동의</b><br><span class="muted" style="font-size:12.5px">위 학칙 및 환불규정에 대하여 읽어보았으며 동의합니다. (체크해야 서명이 저장됩니다)</span></span></label>
+    <div style="font-weight:600;margin-bottom:4px">수강생 서명</div><canvas id="wsSig" style="width:100%;border:1.5px dashed #b0b8c1;border-radius:10px;touch-action:none;background:#fff;display:block"></canvas><button class="btn ghost sm" id="wsSigX" style="margin-top:6px">지우기</button>
+    <label style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:14px"><input type="checkbox" id="wsGOn" ${WS.gOn?'checked':''}> 법정대리인 서명도 넣기 (미성년자)</label>
+    ${WS.gOn?`<canvas id="wsGSig" style="width:100%;border:1.5px dashed #b0b8c1;border-radius:10px;touch-action:none;background:#fff;display:block;margin-top:6px"></canvas><button class="btn ghost sm" id="wsGSigX" style="margin-top:6px">지우기</button>`:''}
+    <div class="err" id="wsErr" style="margin-top:10px"></div><button class="btn" id="wsSend" style="width:100%;margin-top:6px">회사 PC로 보내기</button></div>
+  <div class="card"><h3>보낸 원서</h3><div id="wsJobs"></div></div>`;
+  wsJobsDraw();wsPad('wsSig','sig');if(WS.gOn)wsPad('wsGSig','gsig');
+  $('wsImp').onclick=wsImport;
+  v.querySelectorAll('[data-wsn]').forEach(el=>el.oninput=el.onchange=()=>{WS.nw[el.dataset.wsn]=el.value.trim()});
+  if($('wsIvGo'))$('wsIvGo').onclick=wsIvLoad;
+  v.querySelectorAll('[data-wsg]').forEach(el=>el.onclick=()=>{WS.nw.gender=el.dataset.wsg;route()});
+  v.querySelectorAll('[data-wscs]').forEach(el=>el.onclick=()=>{const [i,on]=el.dataset.wscs.split(':');WS.consent[+i]=on==='1';const y=window.scrollY;route();window.scrollTo(0,y)});
+  $('wsKN').onclick=()=>{WS.kind='new';route()};$('wsKA').onclick=()=>{WS.kind='add';route()};
+  $('wsMemo').oninput=e=>WS.memo=e.target.value;$('wsRcat').onchange=e=>WS.rcat=e.target.value;$('wsRtx').oninput=e=>WS.rtx=e.target.value;$('wsDamt').onchange=e=>{WS.damt=toNum(e.target.value);route()};$('wsCut').onchange=e=>WS.cut=e.target.checked;
+  if($('wsRe'))$('wsRe').onclick=()=>{WS.lErr='';wsLists()};
+  const q=$('wsQ');if(q){q.oninput=()=>WS.q=q.value;q.onkeydown=e=>{if(e.key==='Enter')$('wsQGo').click()}}
+  if($('wsQGo'))$('wsQGo').onclick=async()=>{const n=WS.q.trim();if(!n)return;$('wsQGo').disabled=true;try{const r=await intraPost('st/e05/search/getInquiryDbList',{name:n,mentor:WS.mt||u.name||'',mentorNo:WS.mt&&WS.mt!==u.name?'':String(u.employeeNo||''),siteCode:'02',placeNo:6,page:1,length:20});
+      WS.dbs=(r.list||r||[]).map(x=>({ino:x.inquiry_no,n:wsDec(x.name),ph:x.cellphone||'',dt:String(x.reg_date||'').slice(0,16),mt:wsDec(x.mentor_name2||x.mentor_name1||''),mtNo:(()=>{const w=WS.mt||u.name;return wsDec(x.mentor_name1||'')===w?String(x.mentor_no1||''):wsDec(x.mentor_name2||'')===w?String(x.mentor_no2||''):''})()}))}catch(e){toast('DB 찾기 실패: '+e.message)}route()};
+  v.querySelectorAll('[data-wsmt]').forEach(el=>el.onclick=()=>{const n=el.dataset.wsmt===u.name?'':el.dataset.wsmt;if(n===WS.mt)return;WS.mt=n;WS.db=null;WS.dbs=null;route()});
+  v.querySelectorAll('[data-wsdb]').forEach(el=>el.onclick=()=>{WS.db=WS.dbs[+el.dataset.wsdb];WS.iv=null;route();wsIvFind()});
+  if($('wsDbX'))$('wsDbX').onclick=()=>{WS.db=null;route()};
+  const e=$('wsSq');e.oninput=()=>{WS.sq=e.value;clearTimeout(e._t);e._t=setTimeout(()=>{const p=e.selectionStart;route();const f=$('wsSq');if(f){f.focus();try{f.setSelectionRange(p,p)}catch(_){}}},350)};
+  const wsCnt=()=>{const bx=[...v.querySelectorAll('[data-wsadd] input')],n=bx.filter(x=>x.checked).length,b=$('wsAddB');if(b){b.textContent='선택한 '+n+'개 추가';b.disabled=!n}const a=$('wsAll');if(a)a.textContent=bx.length&&n===bx.length?'전체 해제':'전체 선택'};
+  v.querySelectorAll('[data-wsadd]').forEach(el=>{const c=el.querySelector('input');c.onchange=()=>{WS.chk=WS.chk||{};if(c.checked)WS.chk[el.dataset.wsadd]=1;else delete WS.chk[el.dataset.wsadd];wsCnt()}});
+  if($('wsAll'))$('wsAll').onclick=()=>{const bx=[...v.querySelectorAll('[data-wsadd]')],on=!bx.every(el=>el.querySelector('input').checked);WS.chk=WS.chk||{};bx.forEach(el=>{el.querySelector('input').checked=on;if(on)WS.chk[el.dataset.wsadd]=1;else delete WS.chk[el.dataset.wsadd]});wsCnt()};
+  if($('wsAddB'))$('wsAddB').onclick=()=>{const ids=[...v.querySelectorAll('[data-wsadd]')].filter(el=>el.querySelector('input').checked).map(el=>+el.dataset.wsadd);let n=0;ids.forEach(no=>{const s=WS.L.subs.find(x=>x.no===no);if(s&&!WS.subs.some(x=>x.no===no)){WS.subs.push({no:s.no,name:s.name,free:false,nodisc:false});n++}});WS.chk={};if(n){toast(n+'개 넣었습니다.');route()}};
+  wsCnt();
+  v.querySelectorAll('[data-wsrm]').forEach(el=>el.onclick=()=>{WS.subs.splice(+el.dataset.wsrm,1);route()});
+  v.querySelectorAll('[data-wsfree]').forEach(el=>el.onchange=()=>{WS.subs[+el.dataset.wsfree].free=el.checked;route()});
+  v.querySelectorAll('[data-wsnd]').forEach(el=>el.onchange=()=>{WS.subs[+el.dataset.wsnd].nodisc=el.checked;route()});
+  v.querySelectorAll('[data-wsdc]').forEach(el=>el.onclick=()=>{const no=+el.dataset.wsdc,i=WS.discs.findIndex(d=>d.no===no);if(i>=0)WS.discs.splice(i,1);else{const x=WS.L.discs.find(d=>d.no===no);WS.discs.push({no:x.no,name:x.name})}route()});
+  $('wsRule').onchange=()=>{WS.rule=$('wsRule').checked};
+  $('wsSigX').onclick=()=>{WS.sig=[];route()};if($('wsGSigX'))$('wsGSigX').onclick=()=>{WS.gsig=[];route()};
+  $('wsGOn').onchange=ev=>{WS.gOn=ev.target.checked;if(!WS.gOn)WS.gsig=[];route()};
+  $('wsSend').onclick=async()=>{const er=t=>$('wsErr').textContent=t;
+    if(!WS.db)return er('문의DB를 골라 주세요.');
+    if(WS.kind==='new'){const n=WS.nw,y=+n.by,m=+n.bm,dd=+n.bd;if(!(y>=1940&&y<=new Date().getFullYear()&&m>=1&&m<=12&&dd>=1&&dd<=31))return er('생년월일을 정확히 넣어 주세요.');if(!n.gender)return er('성별을 골라 주세요.');
+      if(!WS.consent[0]||!WS.consent[1])return er('개인정보 동의 필수 항목(1·2번)은 [동의]여야 합니다.');
+      const age=new Date().getFullYear()-y-((new Date().getMonth()+1<m||(new Date().getMonth()+1===m&&new Date().getDate()<dd))?1:0);if(age<19){if(!WS.nw.guard||!WS.nw.guardPh)return er(`만 ${age}세 미성년자입니다. 법정대리인 이름과 연락처를 넣어 주세요.`);if(age<14&&!(WS.gOn&&WS.gsig.length))return er(`만 ${age}세(14세 미만)는 개인정보 동의서에 법정대리인 서명이 필요합니다. [법정대리인 서명도 넣기]를 켜고 서명을 받아 주세요.`)}}if(!WS.subs.length)return er('과목을 넣어 주세요.');
+    if(WS.damt&&!free)return er('직권할인 금액은 무료 과목이 있어야 넣을 수 있습니다.');if(WS.damt&&WS.damt<free)return er(`직권할인 금액이 무료 과목 값(${won(free)}원)보다 적습니다.`);if(WS.damt>paid+free)return er('직권할인 금액이 과목 합계보다 큽니다.');
+    if(WS.rtx.trim()&&!WS.rcat)return er('원서요청내역 구분을 골라 주세요.');if(WS.rcat&&!WS.rtx.trim())return er('원서요청내역 내용을 적어 주세요.');
+    if(!WS.rule)return er('학칙 및 환불규정 동의에 체크해 주세요.');
+    if(!WS.sig.length)return er('수강생 서명을 받아 주세요.');if(WS.gOn&&!WS.gsig.length)return er('법정대리인 서명을 받거나 체크를 풀어 주세요.');
+    const job={kind:WS.kind,mt:WS.mt&&WS.mt!==u.name?{n:WS.mt,no:WS.db.mtNo||''}:null,nw:WS.kind==='new'?{by:String(+WS.nw.by),bm:String(+WS.nw.bm),bd:String(+WS.nw.bd),gender:WS.nw.gender,email:WS.nw.email,addr:WS.nw.addr,course:WS.nw.course,guard:WS.nw.guard,guardPh:WS.nw.guardPh,rel:WS.nw.rel||'',school:WS.nw.school||''}:null,consent:WS.kind==='new'?WS.consent.map(Boolean):null,db:{n:WS.db.n,ph4:String(WS.db.ph).slice(-4),dt:WS.db.dt,ph:WS.db.ph},subs:WS.subs.map(({no,name,free,nodisc})=>({no,name,free:!!free,nodisc:!!nodisc})),discs:WS.discs.map(({no,name})=>({no,name})),damt:WS.damt>free?WS.damt:0,cut:!!WS.cut,memo:WS.memo.trim(),req:WS.rtx.trim()?{cat:WS.rcat,text:WS.rtx.trim()}:null,rule:!!WS.rule,sig:WS.sig,gsig:WS.gOn?WS.gsig:[]};
+    try{await WQ('wsJob').push({at:Date.now(),st:'wait',job});Object.assign(WS,{db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',rcat:'',rtx:'',nw:{by:'',bm:'',bd:'',gender:'',email:'',addr:'',course:'',guard:'',guardPh:'',rel:'',school:''},consent:[false,false,false,false,false],sig:[],gsig:[],gOn:false,sq:''});toast('회사 PC로 보냈습니다. 1~2분 뒤 금액 확인이 뜹니다.');route()}catch(ex){er('보내지 못했습니다: '+ex.message)}}};
+// 회사 PC 쪽: 확장 2.7 + 본인 인트라넷 로그인이면 쌓인 원서를 하나씩 인트라넷 전자원서로 채움
+let WSR_ON=null,WSR_BUSY=0,WSR_K=null;const WSP={};
+window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};
+  if(d.t==='kgwx-ws-res'){const p=WSP[d.id];if(p){delete WSP[d.id];p(d)}return}
+  if(d.t==='kgwx-ws-sum'&&WSR_K&&d.sum&&d.sum.st==='check')WQ('wsJob/'+WSR_K).update({st:'check',sum:d.sum}).catch(()=>{})});
+const wsExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.7')};
+function wsRunner(){const K=window.KGW;if(!me||!db||!wsMine()||!K||!K.ready||K.mode!=='x'||!wsExtOk()||!relayMeOk().ok||WSR_ON===me)return;WSR_ON=me;
+  WQ('wsJob').on('value',()=>wsNext(),()=>{})}
+async function wsNext(){if(WSR_BUSY)return;const K=window.KGW;if(!K||!K.ready||K.mode!=='x'||!relayMeOk().ok)return;
+  const all=(await WQ('wsJob').get()).val()||{},L=Object.entries(all).filter(([,j])=>j.st==='wait'&&Date.now()-j.at<6*3600000).sort((a,b)=>a[1].at-b[1].at);
+  if(!L.length){const T=Object.entries(all).filter(([,j])=>j.tcSt==='wait'&&j.res&&j.res.appNo&&Date.now()-(j.tcAt||0)<6*3600000)[0];if(!T)return;const [tk,tj]=T;
+    const tr=await WQ('wsJob/'+tk+'/tcSt').transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)return;WSR_BUSY=1;let r;
+    try{r=await new Promise((res,rej)=>{const id='ws'+Date.now();WSP[id]=res;window.postMessage({t:'kgwx-ws',id,job:{kind:'tc',appNo:String(tj.res.appNo),db:{n:tj.job.db.n},subs:[],discs:[],sig:[],gsig:[]}},location.origin);setTimeout(()=>{if(WSP[id]){delete WSP[id];rej(new Error('회사 PC 응답 없음'))}},3*60000)})}catch(e){r={ok:0,err:e.message}}
+    try{await WQ('wsJob/'+tk).update({tcSt:r.ok?'done':'err','res/tc':r.ok?'done':String(r.err||'실패').slice(0,200)})}catch(_){}
+    WSR_BUSY=0;setTimeout(wsNext,2000);return}
+  const [k,j]=L[0];const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='wait'?'run':undefined);if(!tr.committed)return;WSR_BUSY=1;WSR_K=k;
+  WQ('wsJob/'+k).update({runAt:Date.now(),dev:RL_DEV}).catch(()=>{});
+  const goRef=WQ('wsJob/'+k+'/go'),onGo=sn=>{const g=sn.val();if(g===true||g===false)window.postMessage({t:'kgwx-ws-go',id:'g'+Date.now(),go:g},location.origin)};goRef.on('value',onGo);
+  const job=Object.assign({},j.job,{subs:j.job.subs||[],discs:j.job.discs||[],sig:j.job.sig||[],gsig:j.job.gsig||[]});
+  let r;try{r=await new Promise((res,rej)=>{const id='ws'+Date.now();WSP[id]=res;window.postMessage({t:'kgwx-ws',id,job},location.origin);setTimeout(()=>{if(WSP[id]){delete WSP[id];rej(new Error('회사 PC 응답 없음 (20분)'))}},20*60000)})}
+  catch(e){r={ok:0,err:e.message}}
+  goRef.off('value',onGo);
+  const wImg=r&&r.img;const res=JSON.parse(JSON.stringify(Object.assign({},r,{t:undefined,id:undefined,img:undefined})));if(wImg){res.hasImg=1;try{await WQ('wsImg/'+k).set(wImg)}catch(_){res.hasImg=0}}
+  try{if((await WQ('wsJob/'+k).get()).exists())await WQ('wsJob/'+k).update({st:r.ok?'done':'err',res,doneAt:Date.now()})}catch(_){}
+  if(!r.ok&&!/확정 안 함/.test(r.err||''))logErr('원서 자동 작성 실패: '+(r.err||''),PRIV?'':JSON.stringify(res).slice(0,1500),'ws');
+  WSR_BUSY=0;WSR_K=null;setTimeout(wsNext,2000)}
+setInterval(wsRunner,20000);setTimeout(wsRunner,6000);
+
 RENDER.fee=function(){const f=$('estF');if(f.dataset.on){estGo();return}f.dataset.on='1';
   f.onload=()=>{estGo();try{const d=f.contentDocument,m=S.members[me]||{},mi=d.getElementById('mentor'),ph=d.getElementById('phone');
     if(mi){mi.value=m.name||'';mi.dispatchEvent(new Event('input'))}if(ph){ph.value=m.phone||PHONES[m.name]||ph.value;ph.dispatchEvent(new Event('input'))}}catch(e){}};
