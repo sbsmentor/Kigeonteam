@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서류 발급</title>
+<style>
+%%FONTS%%
+:root{--navy:#1f3a5f;--blue:#2f6fd6;--sky:#eaf2fb;--line:#c9d6e6;--ink:#1f2933;--sub:#6b7a8c;--red:#d6402b}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;color:var(--ink)}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:10px 22px;background:#fff;border-bottom:1px solid #dfe5ee;overflow-x:auto}
+.tabs button{border:0;background:#eef2f7;color:#4e5968;font:inherit;font-weight:700;font-size:15px;border-radius:9px;padding:9px 18px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff}
+.wrap{display:flex;gap:22px;padding:22px;align-items:flex-start;justify-content:center}
+.view{display:none}body.tab-j #vJ,body.tab-a #vA,body.tab-p #vP,body.tab-e #vE{display:block}
+.panel{width:400px;flex:none;background:#fff;border-radius:14px;padding:18px 18px 22px;position:sticky;top:76px;max-height:calc(100vh - 98px);overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.panel h2{margin:0 0 2px;font-size:19px;color:var(--navy)}
+.panel .sub{margin:0;font-size:12.5px;color:var(--sub);line-height:1.5}
+.grp{margin-top:16px;padding-top:12px;border-top:1px solid #edf0f4}
+.grp h3{margin:0 0 6px;font-size:14px;color:var(--navy)}
+.panel label{display:block;font-size:11.5px;color:var(--sub);font-weight:700;margin:7px 0 3px}
+.panel input,.panel select{width:100%;border:1px solid #d5dde8;border-radius:7px;padding:7px 9px;font:inherit;font-size:13.5px;color:var(--ink);background:#fff}
+.panel input:focus{outline:none;border-color:var(--blue)}
+.row{display:flex;gap:6px;align-items:flex-end}.row>*{flex:1;min-width:0}
+.chk{display:flex!important;align-items:center;gap:6px;color:var(--ink)!important;font-size:12.5px!important;margin-top:8px!important}
+.chk input{width:auto}
+.days{display:flex;gap:4px;flex-wrap:wrap}.days label{display:flex;align-items:center;gap:3px;margin:0;padding:5px 8px;border:1px solid #d5dde8;border-radius:7px;font-size:13px;color:var(--ink);cursor:pointer}.days input{width:auto}
+.hint{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.45}
+.addb{display:block;width:100%;margin-top:8px;padding:8px;border:1.5px dashed #c3cfdd;border-radius:9px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer}
+.btn{display:block;width:100%;margin-top:16px;padding:12px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+/* ---------- 재원증명서 (우리 형식: 견적서·환불신청서와 같은 모양) ---------- */
+.apaper{width:210mm;min-height:281mm;background:#fff;padding:12mm 16mm 8mm;box-shadow:0 4px 18px rgba(0,0,0,.08);color:#1c2b3c;font-weight:500;display:flex;flex-direction:column}
+.apaper .ahd{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:2px solid var(--navy)}
+.apaper .lg{height:15mm;width:auto;display:block}
+.apaper .ahd small{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:1px}
+.apaper .att{display:flex;justify-content:space-between;align-items:baseline;margin:6mm 0 4mm}
+.apaper h1{font-size:24px;font-weight:800;margin:0;letter-spacing:-.3px;color:var(--navy)}
+.apaper .att span{font-size:13px;font-weight:700;color:#5f86b8}
+.apaper table{width:100%;border-collapse:collapse}
+.apaper .info td{border:1px solid #9fb3cc;padding:12px 14px;font-size:15px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.apaper .info td:first-child{width:28%;background:var(--navy);color:#fff;letter-spacing:2px;border-color:var(--navy);border-bottom-color:#5b7aa3}.apaper .info tr:last-child td:first-child{border-bottom-color:var(--navy)}
+.apaper .rsay{text-align:center;font-size:17px;font-weight:800;line-height:2.1;margin:14mm 0 8mm;color:var(--navy)}
+.apaper .dt{text-align:center;font-size:16px;font-weight:700;letter-spacing:1px}
+.apaper .dt span{display:inline-block;min-width:34px;text-align:center}
+.apaper .rissue{margin:auto 0;padding:4mm 0;text-align:center;font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--navy)}.apaper .rissue span{margin-left:10px;color:#555;font-weight:600}
+/* ---------- 고용센터 양식 (한글 원본 그대로) ---------- */
+.hpaper{width:210mm;min-height:297mm;background:#fff;padding:15mm 20mm;box-shadow:0 4px 18px rgba(0,0,0,.08);color:#000;font-family:'Malgun Gothic','맑은 고딕','P',sans-serif}
+.hpaper table{border-collapse:collapse}
+.hbox{border:1px solid #000;width:168.17mm;min-height:239mm;padding:4mm 1.8mm}
+.att-t{text-align:center;font-size:20px;font-weight:700;letter-spacing:1px;margin:2mm 0 0;white-space:pre}
+.att-s{text-align:center;font-size:14px;margin:1mm 0 4mm}
+.att-top td{border:1px solid #000;font-size:11px;text-align:center;vertical-align:middle}
+.att-top td.inf{text-align:left;vertical-align:top;padding:2mm 2.5mm;line-height:2.15;font-size:11px}
+.att-top td.gap{border:0}
+.att-grid{margin-top:2.5mm;table-layout:fixed;width:164.5mm}
+.att-grid td{border:1px solid #000;font-size:11px;text-align:center;vertical-align:middle;height:5.19mm;padding:0 1px;line-height:1.25}
+.att-grid thead td{padding:1px}
+.att-grid td.v{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-1px;padding:1mm 0;font-size:10px;line-height:1}
+.att-grid tbody tr:last-child td{border-bottom:2px solid #000}
+.att-ft{text-align:right;font-size:11px;line-height:2.4;margin-top:3mm;padding-right:1mm;white-space:pre}
+.cbox{border:1px solid #000;width:170mm;min-height:244.48mm;padding:14mm 8mm 10mm;font-weight:700;font-size:14.2px;line-height:2.05}
+.cbox h1{text-align:center;font-size:20px;font-weight:700;margin:0 0 8mm;text-decoration:underline double;text-underline-offset:4px}
+.cbox p{margin:0}.cbox .ind{text-indent:1.4em}.cbox .sp{height:2.05em}
+.cbox .c{text-align:center}
+.flogo{display:block;width:40mm;height:9mm;margin:2mm 0 0 66mm}
+@media (max-width:1000px){.wrap{flex-direction:column;align-items:center}.panel{position:static;width:100%;max-height:none}.pv{zoom:var(--z,1)}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}.tabs,.panel{display:none!important}
+  .wrap{display:block;padding:0}.pv{zoom:1!important}
+  .apaper,.hpaper{box-shadow:none;margin:0 auto;min-height:0;height:296mm;overflow:hidden}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head><body class="tab-j">
+<div class="tabs"><button data-tab="j" class="on">① 재원증명서</button><button data-tab="a">② 출석부 (미인정 훈련과정)</button><button data-tab="p">③ 참여확인서</button><button data-tab="e">④ 참여확인서 (참여 예정)</button></div>
+
+<!-- ① 재원증명서 -->
+<div class="view" id="vJ"><div class="wrap">
+<div class="panel">
+  <h2>재원증명서</h2>
+  <p class="sub">처음에는 <b>빈칸</b>입니다. 넣은 내용이 바로 오른쪽 용지에 들어갑니다. 주민등록번호는 <b>앞 6자리</b>만 넣으면 뒤는 *******로 나옵니다.</p>
+  <div class="grp"><h3>수강생</h3>
+    <label>성명</label><input id="j_name">
+    <label>주민등록번호 앞 6자리</label><input id="j_rrn" inputmode="numeric" maxlength="6" placeholder="예: 000804">
+    <label>과정명</label><input id="j_course">
+  </div>
+  <div class="grp"><h3>교육기간 · 교육시간</h3>
+    <div class="row"><div><label>교육 시작일</label><input type="date" id="j_s"></div><div><label>교육 종료일</label><input type="date" id="j_e"></div></div>
+    <div class="row"><div><label>시작 시간</label><input type="time" id="j_ts"></div><div><label>끝 시간</label><input type="time" id="j_te"></div></div>
+  </div>
+  <div class="grp"><h3>발급일</h3>
+    <input type="date" id="j_d"><label class="chk"><input type="checkbox" id="j_dBlank"> 날짜 빈칸 (손으로 기입)</label>
+  </div>
+  <button class="btn" data-print>인쇄 · PDF 저장</button>
+</div>
+<div class="pv"><div class="apaper" id="jpaper"></div></div>
+</div></div>
+
+<!-- ② 출석부 -->
+<div class="view" id="vA"><div class="wrap">
+<div class="panel">
+  <h2>출석부 (미인정 훈련과정 수강자용)</h2>
+  <p class="sub">국민취업지원제도 양식 그대로입니다. 훈련 기간·요일·시간을 넣고 <b>[날짜 채우기]</b>를 누르면 훈련일자 줄이 채워집니다. 비워 둔 칸은 인쇄 후 손으로 적으면 됩니다. 용지의 표 칸은 눌러서 직접 고칠 수도 있습니다.</p>
+  <div class="grp"><h3>훈련생 · 과정</h3>
+    <label>훈련생 성명</label><input id="a_name">
+    <label>훈련 과정명</label><input id="a_course">
+    <div class="row"><div><label>훈련 시작일</label><input type="date" id="a_s"></div><div><label>훈련 종료일</label><input type="date" id="a_e"></div></div>
+  </div>
+  <div class="grp"><h3>훈련일자 채우기</h3>
+    <label>수업 요일</label>
+    <div class="days" id="a_days">
+      <label><input type="checkbox" value="1">월</label><label><input type="checkbox" value="2">화</label><label><input type="checkbox" value="3">수</label><label><input type="checkbox" value="4">목</label><label><input type="checkbox" value="5">금</label><label><input type="checkbox" value="6">토</label><label><input type="checkbox" value="0">일</label>
+    </div>
+    <div class="row"><div><label>훈련 시작 시간</label><input type="time" id="a_ts"></div><div><label>훈련 종료 시간</label><input type="time" id="a_te"></div></div>
+    <label>뺄 날짜 (휴강·공휴일)</label><input id="a_skip" placeholder="예: 12/25, 1/1">
+    <button class="addb" id="a_fill">날짜 채우기</button>
+    <button class="addb" id="a_clear" style="margin-top:6px">훈련일자 비우기</button>
+    <div class="hint" id="a_cnt"></div>
+  </div>
+  <div class="grp"><h3>위쪽 칸 (비우면 빈칸으로 인쇄)</h3>
+    <div class="row"><div><label>소정훈련일수 (일)</label><input id="a_days1" inputmode="numeric"></div><div><label>실제출석일수 (일)</label><input id="a_days2" inputmode="numeric"></div><div><label>출석률 (%)</label><input id="a_rate" inputmode="numeric"></div></div>
+    <label>별도 수당지급여부</label>
+    <div class="row"><div><select id="a_pay"><option value="">표시 안 함</option><option value="n">없음</option><option value="y">있음</option></select></div><div><input id="a_amt" inputmode="numeric" placeholder="있음 금액 (원)"></div></div>
+  </div>
+  <div class="grp"><h3>맨 아래 (비우면 빈칸)</h3>
+    <input type="date" id="a_d"><label>수급자(제출자) 성명</label><input id="a_sname">
+  </div>
+  <button class="btn" data-print>인쇄 · PDF 저장</button>
+</div>
+<div class="pv"><div class="hpaper" id="apaper"></div></div>
+</div></div>
+
+<!-- ③ 참여확인서 -->
+<div class="view" id="vP"><div class="wrap">
+<div class="panel">
+  <h2>미인정 훈련과정 참여확인서</h2>
+  <p class="sub">훈련에 <b>참여한</b> 기간을 확인해 주는 양식입니다 (원본 한글 양식 그대로).</p>
+  <button class="addb" id="p_auto">↻ 출석부 내용으로 채우기 (성명·과정명·단위 훈련기간·일수)</button>
+  <div class="grp"><h3>참여자 · 과정</h3>
+    <label>참여자 성명</label><input id="p_name">
+    <label>훈련 과정명</label><input id="p_course">
+    <div class="row"><div><label>전체 훈련기간 시작</label><input type="date" id="p_ts"></div><div><label>전체 훈련기간 끝</label><input type="date" id="p_te"></div></div>
+    <div class="row"><div><label>단위 훈련기간 시작</label><input type="date" id="p_us"></div><div><label>단위 훈련기간 끝</label><input type="date" id="p_ue"></div></div>
+    <label>단위 훈련기간 일수 (일)</label><input id="p_n" inputmode="numeric">
+  </div>
+  <div class="grp"><h3>출석</h3>
+    <div class="row"><div><label>결석 일수</label><input id="p_ab" inputmode="numeric" value="0"></div><div><label>지각&amp;조퇴 일수</label><input id="p_lt" inputmode="numeric" value="0"></div></div>
+    <div class="row"><div><label>출석인정일수</label><input id="p_ok" inputmode="numeric" value="0"></div><div><label>실제 출석 일수</label><input id="p_real" inputmode="numeric"></div></div>
+  </div>
+  <div class="grp"><h3>확인</h3>
+    <label>확인 날짜</label><input type="date" id="p_d">
+    <label>확인자</label><input id="p_who" list="whoL" placeholder="예: 운영부 ○○○ 사원">
+  </div>
+  <button class="btn" data-print>인쇄 · PDF 저장</button>
+</div>
+<div class="pv"><div class="hpaper" id="ppaper"></div></div>
+</div></div>
+
+<!-- ④ 참여확인서 (참여 예정) -->
+<div class="view" id="vE"><div class="wrap">
+<div class="panel">
+  <h2>미인정 훈련과정 참여확인서 (참여 예정)</h2>
+  <p class="sub">훈련 시작 전, <b>참여 예정</b>임을 확인해 주는 양식입니다 (원본 한글 양식 그대로).</p>
+  <div class="grp"><h3>참여자</h3>
+    <label>성명</label><input id="e_name">
+    <label>전화번호</label><input id="e_tel" inputmode="tel" placeholder="010-0000-0000">
+    <label>생년월일</label><input id="e_birth" placeholder="예: 1995.05.25">
+  </div>
+  <div class="grp"><h3>과정</h3>
+    <label>훈련 과정명</label><input id="e_course">
+    <div class="row"><div><label>전체 훈련기간 시작</label><input type="date" id="e_s"></div><div><label>전체 훈련기간 끝</label><input type="date" id="e_e"></div></div>
+    <div class="row"><div><label>총 일수 (일)</label><input id="e_days" inputmode="numeric"></div><div><label>총 시간 (시간)</label><input id="e_hours" inputmode="numeric"></div></div>
+  </div>
+  <div class="grp"><h3>확인</h3>
+    <label>확인 날짜</label><input type="date" id="e_d">
+    <label>확인자</label><input id="e_who" list="whoL" placeholder="예: 운영부 ○○○ 과장">
+  </div>
+  <button class="btn" data-print>인쇄 · PDF 저장</button>
+</div>
+<div class="pv"><div class="hpaper" id="epaper"></div></div>
+</div></div>
+<datalist id="whoL"></datalist>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const v=id=>esc($(id).value.trim());
+const ymd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?[m[1],m[2],m[3]]:null};
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const LOGO='%%LOGO%%', FLOGO='%%FLOGO%%';
+const B='&nbsp;&nbsp;&nbsp;&nbsp;';   // 빈칸 자리
+
+// ── ① 재원증명서 ──
+function drawJ(){
+  const s=ymd($('j_s').value), e=ymd($('j_e').value), d=ymd($('j_d').value), blank=$('j_dBlank').checked||!d;
+  const yy=a=>a?`${a[0].slice(2)}. ${a[1]}. ${a[2]}`:'';
+  const per=s||e?`${yy(s)} ~ ${yy(e)}`:'', ts=$('j_ts').value, te=$('j_te').value, tm=ts||te?`${ts} ~ ${te}`:'';
+  const rrn=$('j_rrn').value.replace(/\D/g,'').slice(0,6);
+  $('jpaper').innerHTML=`<div class="ahd"><img class="lg" alt="SBS아카데미게임학원" src="${LOGO}"><small>CERTIFICATE OF ENROLLMENT</small></div>
+  <div class="att"><h1>재원증명서</h1><span>SBS아카데미게임학원 강남지점</span></div>
+  <table class="info">
+    <tr><td>성 명</td><td>${v('j_name')}</td></tr>
+    <tr><td>주민등록번호</td><td>${rrn?esc(rrn)+' -*******':''}</td></tr>
+    <tr><td>과 정 명</td><td>${v('j_course')}</td></tr>
+    <tr><td>교 육 기 간</td><td>${esc(per)}</td></tr>
+    <tr><td>교 육 시 간</td><td>${esc(tm)}</td></tr>
+  </table>
+  <div class="rsay">위 사람은 본 SBS아카데미학원에서<br>상기의 과정을 수강 중 임을 확인합니다.</div>
+  <div class="dt"><span style="min-width:64px">${blank?'':d[0]}</span> 년 <span>${blank?'':d[1]}</span> 월 <span>${blank?'':d[2]}</span> 일</div>
+  <div class="rissue">발행인 : 강경훈 대표<span>(인)</span></div>`;
+}
+
+// ── ② 출석부 ──
+let A_ROWS=[];   // [{m,d,ts,te}]
+const A_MIN=22;   // 원본 양식의 줄 수
+function aDates(){
+  const s=ymd($('a_s').value), e=ymd($('a_e').value);if(!s||!e)return null;
+  const days=[...$('a_days').querySelectorAll('input:checked')].map(i=>+i.value);if(!days.length)return [];
+  const skip=new Set($('a_skip').value.split(/[,\s]+/).map(x=>{const m=/^(\d{1,2})[\/.\-](\d{1,2})$/.exec(x.trim());return m?(+m[1])+'/'+(+m[2]):''}).filter(Boolean));
+  const out=[];const d=new Date(+s[0],+s[1]-1,+s[2]),end=new Date(+e[0],+e[1]-1,+e[2]);
+  for(let i=0;d<=end&&i<800;i++,d.setDate(d.getDate()+1)){if(!days.includes(d.getDay()))continue;if(skip.has((d.getMonth()+1)+'/'+d.getDate()))continue;out.push({m:d.getMonth()+1,d:d.getDate()})}
+  return out;
+}
+function drawA(){
+  const s=ymd($('a_s').value), e=ymd($('a_e').value), f=ymd($('a_d').value);
+  const per=`${s?s[0]:''} . ${s?s[1]:''} . ${s?s[2]:''} . ~ ${e?e[0]:''} . ${e?e[1]:''} . ${e?e[2]:''} .`;
+  const pay=$('a_pay').value, amt=v('a_amt');
+  const box=(on)=>on?'■':'□';
+  const n1=v('a_days1'),n2=v('a_days2'),rt=v('a_rate');
+  const rows=[];let lastM=null;
+  A_ROWS.forEach((r,i)=>{rows.push(`<tr><td>${r.m!==lastM?r.m:''}</td><td>${pad(r.d)}</td><td>${esc(r.ts)}</td><td>${esc(r.te)}</td><td></td><td></td><td></td><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td></tr>`);lastM=r.m});
+  for(let i=A_ROWS.length;i<A_MIN;i++)rows.push('<tr>'+'<td></td>'.repeat(13)+'</tr>');
+  $('apaper').innerHTML=`<div class="hbox">
+  <div class="att-t">출     석     부</div><div class="att-s">(미인정 훈련과정 수강자용)</div>
+  <table class="att-top"><tr>
+    <td class="inf" rowspan="3" style="width:105.32mm">훈련생 성명: ${v('a_name')}<br>훈련 기관명: SBS아카데미게임학원 (201703500)<br>훈련 과정명: ${v('a_course')}<br>훈련 기간 : ${per}<br>소정훈련일수: ${n1||B}일<br>실제출석일수: ${n2||B}일(출석률: ${rt||B}%)<br>별도 수당지급여부: ${box(pay==='n')}없음, ${box(pay==='y')}있음(금액: ${pay==='y'&&amt?amt:B}원)</td>
+    <td class="gap" style="width:4.6mm"></td><td colspan="3" style="height:6.23mm">결재</td></tr>
+    <tr><td class="gap"></td><td style="width:17.43mm;height:6.23mm">담당자</td><td style="width:17.43mm">부원장</td><td style="width:17.43mm">원장</td></tr>
+    <tr><td class="gap"></td><td style="height:25.94mm"></td><td></td><td></td></tr></table>
+  <table class="att-grid"><colgroup><col style="width:8.44mm"><col style="width:8.44mm"><col style="width:14.42mm"><col style="width:14.42mm"><col style="width:14.42mm"><col style="width:14.42mm"><col style="width:29.86mm"><col style="width:7.71mm"><col style="width:7.33mm"><col style="width:7.51mm"><col style="width:7.51mm"><col style="width:13.55mm"><col style="width:13.54mm"></colgroup>
+  <thead><tr><td colspan="2" style="height:18.39mm">훈련일자</td><td colspan="2">훈련시간</td><td colspan="3">실제 훈련참여 시간</td><td rowspan="2" class="v">소정출석일</td><td rowspan="2" class="v">실제출석일</td><td rowspan="2" class="v">결석일수</td><td rowspan="2" class="v">지각조퇴외출시간합계</td><td colspan="2">확인</td></tr>
+  <tr><td style="height:10.54mm">월</td><td>일</td><td>시작시간</td><td>종료시간</td><td>시작시간</td><td>종료시간</td><td>지각, 조퇴, 외출시 해당 시간</td><td>훈련생</td><td>훈련교사</td></tr></thead>
+  <tbody contenteditable="true" spellcheck="false">${rows.join('')}</tbody></table>
+  <div class="att-ft">${f?`${f[0]} . ${+f[1]} . ${+f[2]} .`:'20  .    .    .  '}
+위 내용이 사실임을 확인합니다.
+국민취업지원제도 수급자(제출자) 성명: ${$('a_sname').value.trim()?esc($('a_sname').value.trim())+'   ':'               '} (서명 또는 인)</div>
+  </div>`;
+}
+$('a_fill').onclick=()=>{const ds=aDates();
+  if(ds===null){$('a_cnt').textContent='훈련 시작일과 종료일을 넣어 주세요.';return}
+  if(!ds.length){$('a_cnt').textContent='수업 요일을 하나 이상 골라 주세요.';return}
+  const ts=$('a_ts').value,te=$('a_te').value;A_ROWS=ds.map(r=>({m:r.m,d:r.d,ts,te}));
+  $('a_cnt').textContent=`훈련일 ${ds.length}일을 채웠습니다.${ds.length>A_MIN?' (원본 22줄보다 많아 줄을 늘렸습니다)':''}`;drawA()};
+$('a_clear').onclick=()=>{A_ROWS=[];$('a_cnt').textContent='';drawA()};
+
+// ── ③ 참여확인서 ──
+const dP=a=>a?`${a[0]} 년 ${a[1]} 월 ${a[2]} 일`:`${B} 년 ${B} 월 ${B} 일`;   // 원본: 2026 년 01 월 03 일
+const dN=a=>a?`${a[0]} 년 ${+a[1]} 월 ${+a[2]} 일`:`${B} 년 ${B} 월 ${B} 일`;   // 원본: 2026 년 8 월 7 일
+const ORG=`<p>○ 훈련 기관명 : 에스비에스(SBS)아카데미게임학원 (201703500)</p><p>&nbsp;&nbsp;&nbsp;서울특별시 서초구 강남대로 69길 8, 8~9층</p>`;
+function drawP(){
+  const g=id=>ymd($(id).value);
+  $('ppaper').innerHTML=`<div class="cbox">
+  <h1>미인정 훈련과정 참여확인서</h1>
+  <p class="ind">『국민취업지원제도』 사업 참여자( ${v('p_name')||B} )가 아래와 같이 당 기관에서 실시하는 미인정 훈련과정에 참여하였음을 확인합니다.</p>
+  <div class="sp"></div>${ORG}<div class="sp"></div>
+  <p>○ 훈련 과정명 : ${v('p_course')}</p><div class="sp"></div>
+  <p>○ 전체 훈련기간</p><p>${dP(g('p_ts'))} ~ ${dP(g('p_te'))}</p><div class="sp"></div>
+  <p>○ 단위 훈련기간</p><p>${dP(g('p_us'))} ~ ${dP(g('p_ue'))} / ( ${v('p_n')||B} 일* )</p>
+  <p>○ 결 석 일 수 : ( ${v('p_ab')||B} )일 ○ 지각&amp;조퇴 일수: ( ${v('p_lt')||B} )일</p>
+  <p>○ 출석인정일수 : ( ${v('p_ok')||B} )일 ○ 실제 출석 일수 : ( ${v('p_real')||B} )일</p>
+  <div class="sp"></div><p class="c">${dN(g('p_d'))}</p><div class="sp"></div>
+  <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
+  <p class="c">확 인 자 : ${v('p_who')||B+B+B} (인)</p>
+  </div>`;
+}
+$('p_auto').onclick=()=>{
+  if($('a_name').value)$('p_name').value=$('a_name').value;if($('a_course').value)$('p_course').value=$('a_course').value;
+  if($('a_s').value)$('p_us').value=$('a_s').value;if($('a_e').value)$('p_ue').value=$('a_e').value;
+  if(A_ROWS.length)$('p_n').value=A_ROWS.length;drawP()};
+
+// ── ④ 참여확인서 (참여 예정) ──
+const dE=a=>a?`${a[0]}년 ${+a[1]}월 ${+a[2]}일`:`${B}년 ${B}월 ${B}일`;   // 원본: 2026년 7월 16일
+function drawE(){
+  const g=id=>ymd($(id).value);
+  $('epaper').innerHTML=`<div class="cbox">
+  <h1>미인정 훈련과정 참여확인서</h1>
+  <p class="ind">『국민취업지원제도』 사업 참여자( ${v('e_name')||B} )가 아래와 같이 당 기관에서 실시하는 미인정 훈련과정에 참여 예정임을 확인합니다.</p>
+  <div class="sp"></div>${ORG}<div class="sp"></div>
+  <p>○ 훈련 과정명 : ${v('e_course')}</p><div class="sp"></div>
+  <p>○ 전체 훈련기간</p><p>${dE(g('e_s'))} ~ ${dE(g('e_e'))} ( ${v('e_days')||B}일 / ${v('e_hours')||B}시간 )</p><div class="sp"></div>
+  <p>○ 성명 : ${v('e_name')}</p><p>○ 전화번호 : ${v('e_tel')}</p><p>○ 생년월일 : ${v('e_birth')}</p>
+  <div class="sp"></div><div class="sp"></div><p class="c">${dN(g('e_d'))}</p><div class="sp"></div>
+  <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
+  <p class="c">확 인 자 : ${v('e_who')||B+B+B} (인)</p>
+  </div><img class="flogo" alt="SBS아카데미게임학원" src="${FLOGO}">`;
+}
+
+// ── 공통 ──
+const DRAW={j:drawJ,a:drawA,p:drawP,e:drawE};
+document.querySelectorAll('#vJ input').forEach(i=>i.addEventListener('input',drawJ));$('j_dBlank').addEventListener('change',drawJ);
+document.querySelectorAll('#vA .panel input:not(#a_skip):not([type=checkbox]),#vA select').forEach(i=>{i.addEventListener('input',drawA);i.addEventListener('change',drawA)});
+document.querySelectorAll('#vP input').forEach(i=>i.addEventListener('input',drawP));
+document.querySelectorAll('#vE input').forEach(i=>i.addEventListener('input',drawE));
+$('j_d').value=todayISO();
+['운영부 안주현 사원','운영부 현재순 과장'].forEach(t=>{const o=document.createElement('option');o.value=t;$('whoL').appendChild(o)});
+let TAB='j';
+function setTab(t){TAB=t;document.body.className='tab-'+t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));DRAW[t]();fit();try{localStorage.setItem('kg_docTab',t)}catch(e){}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{DRAW[TAB]();window.print()});
+function fit(){const w=window.innerWidth;document.querySelectorAll('.pv').forEach(p=>p.style.setProperty('--z',w<=1000?Math.min(1,(w-24)/794).toFixed(3):1))}
+addEventListener('resize',fit);
+window.docTabStep=d=>{const o=['j','a','p','e'];setTab(o[(o.indexOf(TAB)+d+o.length)%o.length])};
+drawJ();drawA();drawP();drawE();
+let t0='j';try{t0=localStorage.getItem('kg_docTab')||'j'}catch(e){}setTab(DRAW[t0]?t0:'j');
+</script>
+</body></html>
