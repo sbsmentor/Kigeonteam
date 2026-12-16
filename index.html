@@ -227,7 +227,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .who .me{font-size:14px;font-weight:700;margin-right:2px}
 .who .sbslogo{height:20px;width:auto;display:block;margin-right:8px}.who .org{display:flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--sub2);margin-right:6px}.who .org .gg{display:flex;align-items:center}.who .org i{display:inline-block;width:1px;height:12px;background:#c9cdd2;margin:0 8px}
 .kebab{width:32px;height:32px;border:0;background:transparent;border-radius:8px;font-size:20px;line-height:1;color:var(--sub2);cursor:pointer}
-.kebab.hlp{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;font-weight:700;border:1.5px solid var(--line,#e5e8eb);width:26px;height:26px;border-radius:50%;margin-right:4px}
+.hlp{display:inline-flex;align-items:center;text-decoration:none;font-size:12.5px;font-weight:600;color:var(--sub2);border:1px solid var(--line,#e5e8eb);padding:5px 10px;border-radius:999px;margin:0 4px 0 8px;white-space:nowrap}.hlp:hover{background:var(--bg);color:var(--text)}
 .hm-more{margin-top:4px}.hm-more>summary{cursor:pointer;list-style:none;padding:12px 16px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#e5e8eb);font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hm-more>summary::-webkit-details-marker{display:none}.hm-more>summary::before{content:'▾';color:var(--sub2)}.hm-more[open]>summary::before{content:'▴'}.hm-more>summary .muted{font-weight:400;font-size:12.5px}.hm-more[open]>summary{margin-bottom:14px}
 .kebab:hover,.kebab.on{background:var(--bg);color:var(--text)}
 .dd{position:absolute;top:40px;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:150px;z-index:60}
@@ -848,7 +848,7 @@ html,body{overflow-x:clip}
       <div class="hd-l" style="display:flex;align-items:center;flex:none"><button id="menuBtn" aria-label="메뉴"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2 id="pageTitle"></h2></div>
       <div class="hline" id="hLine"></div>
       <div class="who"><span class="org"><span class="gg">게임강남<i></i></span>사업부 5팀</span><span class="me" id="meName"></span>
-        <a class="kebab hlp" href="#guide" id="helpBtn" aria-label="가이드북" title="가이드북">?</a><button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
+        <a class="hlp" href="#guide" id="helpBtn">가이드북</a><button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
         <div class="dd hidden" id="moreMenu"><button id="darkBtn">다크 모드</button><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
       </div>
     </header>
