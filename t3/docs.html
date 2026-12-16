@@ -43,26 +43,30 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
 .apaper .dt{text-align:center;font-size:16px;font-weight:700;letter-spacing:1px}
 .apaper .dt span{display:inline-block;min-width:34px;text-align:center}
 .apaper .rissue{margin:auto 0;padding:4mm 0;text-align:center;font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--navy)}.apaper .rissue span{margin-left:10px;color:#555;font-weight:600}
-/* ---------- 고용센터 양식 (한글 원본 그대로) ---------- */
-.hpaper{width:210mm;min-height:297mm;background:#fff;padding:15mm 20mm;box-shadow:0 4px 18px rgba(0,0,0,.08);color:#000;font-family:'Malgun Gothic','맑은 고딕','P',sans-serif}
+/* ---------- 고용센터 양식: 한글 원본(.hwp)의 글자 모양 그대로 (맑은 고딕, pt 크기, 장평·자간·줄간격) ---------- */
+.hpaper{width:210mm;min-height:297mm;background:#fff;padding:15mm 20mm;box-shadow:0 4px 18px rgba(0,0,0,.08);color:#000;font-family:'맑은 고딕','Malgun Gothic','P',sans-serif;font-weight:400}
 .hpaper table{border-collapse:collapse}
-.hbox{border:1px solid #000;width:168.17mm;min-height:239mm;padding:4mm 1.8mm}
-.att-t{text-align:center;font-size:20px;font-weight:700;letter-spacing:1px;margin:2mm 0 0;white-space:pre}
-.att-s{text-align:center;font-size:14px;margin:1mm 0 4mm}
-.att-top td{border:1px solid #000;font-size:11px;text-align:center;vertical-align:middle}
-.att-top td.inf{text-align:left;vertical-align:top;padding:2mm 2.5mm;line-height:2.15;font-size:11px}
+.hbox{border:1px solid #000;width:168.17mm;min-height:239.06mm;padding:.5mm 1.8mm}
+.att-t{text-align:center;font-size:17pt;font-weight:700;letter-spacing:-.05em;line-height:1.2;white-space:pre;margin-top:3mm}
+.att-s{text-align:center;font-size:14pt;line-height:1.2;margin-bottom:1.2em}
+.att-top td{border:1px solid #000;text-align:center;vertical-align:middle;padding:.5mm}
+.att-top td.inf{text-align:left;vertical-align:middle;padding:.5mm 1.8mm;font-size:10pt;line-height:2}
 .att-top td.gap{border:0}
-.att-grid{margin-top:2.5mm;table-layout:fixed;width:164.5mm}
-.att-grid td{border:1px solid #000;font-size:11px;text-align:center;vertical-align:middle;height:5.19mm;padding:0 1px;line-height:1.25}
-.att-grid thead td{padding:1px}
-.att-grid td.v{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-1px;padding:1mm 0;font-size:10px;line-height:1}
+.att-top .k1{font-size:11pt;line-height:1.6}.att-top .k1 i{font-style:normal;display:inline-block;transform:scaleX(.95)}
+.att-top .k2{font-size:10pt;line-height:1.6}
+.att-grid{margin-top:4mm;table-layout:fixed;width:164.5mm}
+.att-grid td{border:1px solid #000;text-align:center;vertical-align:middle;height:5.19mm;padding:0;overflow:hidden;font-size:12pt;line-height:1.2}
+.att-grid td>div{width:133.34%;transform:scaleX(.75);transform-origin:0 50%;white-space:nowrap}   /* 장평 75% */
+.att-grid td.vv>div{white-space:normal;line-height:1}
+.att-grid tbody td{font-family:'한양중고딕','HY중고딕','맑은 고딕','Malgun Gothic','P',sans-serif}
 .att-grid tbody tr:last-child td{border-bottom:2px solid #000}
-.att-ft{text-align:right;font-size:11px;line-height:2.4;margin-top:3mm;padding-right:1mm;white-space:pre}
-.cbox{border:1px solid #000;width:170mm;min-height:244.48mm;padding:14mm 8mm 10mm;font-weight:700;font-size:14.2px;line-height:2.05}
-.cbox h1{text-align:center;font-size:20px;font-weight:700;margin:0 0 8mm;text-decoration:underline double;text-underline-offset:4px}
-.cbox p{margin:0}.cbox .ind{text-indent:1.4em}.cbox .sp{height:2.05em}
+.att-ft{font-size:11pt;line-height:2;text-align:right;white-space:pre;margin-top:1.2em}
+.cbox{border:1px solid #000;width:170mm;min-height:244.48mm;padding:.5mm 4mm .5mm 1.8mm;font-size:14pt;font-weight:700;line-height:2}
+.cbox h1{text-align:center;font-size:19pt;font-weight:700;margin:0;line-height:2;text-decoration:underline double;text-underline-offset:3px;text-decoration-thickness:1px}
+.cbox p{margin:0}.cbox .ind{margin-left:7.4mm;text-indent:3.53mm;letter-spacing:-.01em}.cbox .lm{margin-left:7.04mm;text-align:justify}.cbox .lm2{margin-left:7.4mm;letter-spacing:-.01em}
+.cbox .sp{height:2em}
 .cbox .c{text-align:center}
-.flogo{display:block;width:40mm;height:9mm;margin:2mm 0 0 66mm}
+.flogo{display:block;width:40mm;height:9mm;margin:1mm auto 0}
 @media (max-width:1000px){.wrap{flex-direction:column;align-items:center}.panel{position:static;width:100%;max-height:none}.pv{zoom:var(--z,1)}}
 @media print{
   @page{size:A4;margin:0}
@@ -228,19 +232,21 @@ function drawA(){
   const pay=$('a_pay').value, amt=v('a_amt');
   const box=(on)=>on?'■':'□';
   const n1=v('a_days1'),n2=v('a_days2'),rt=v('a_rate');
+  const c=t=>`<td><div>${t}</div></td>`;
   const rows=[];let lastM=null;
-  A_ROWS.forEach((r,i)=>{rows.push(`<tr><td>${r.m!==lastM?r.m:''}</td><td>${pad(r.d)}</td><td>${esc(r.ts)}</td><td>${esc(r.te)}</td><td></td><td></td><td></td><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td></tr>`);lastM=r.m});
-  for(let i=A_ROWS.length;i<A_MIN;i++)rows.push('<tr>'+'<td></td>'.repeat(13)+'</tr>');
+  A_ROWS.forEach((r,i)=>{rows.push('<tr>'+c(r.m!==lastM?r.m:'')+c(pad(r.d))+c(esc(r.ts))+c(esc(r.te))+c('')+c('')+c('')+c(i+1)+c('')+c('')+c('')+c('')+c('')+'</tr>');lastM=r.m});
+  for(let i=A_ROWS.length;i<A_MIN;i++)rows.push('<tr>'+c('').repeat(13)+'</tr>');
+  const vv=(t,rs)=>`<td rowspan="${rs||1}" class="vv"><div>${t}</div></td>`;
   $('apaper').innerHTML=`<div class="hbox">
   <div class="att-t">출     석     부</div><div class="att-s">(미인정 훈련과정 수강자용)</div>
   <table class="att-top"><tr>
-    <td class="inf" rowspan="3" style="width:105.32mm">훈련생 성명: ${v('a_name')}<br>훈련 기관명: SBS아카데미게임학원 (201703500)<br>훈련 과정명: ${v('a_course')}<br>훈련 기간 : ${per}<br>소정훈련일수: ${n1||B}일<br>실제출석일수: ${n2||B}일(출석률: ${rt||B}%)<br>별도 수당지급여부: ${box(pay==='n')}없음, ${box(pay==='y')}있음(금액: ${pay==='y'&&amt?amt:B}원)</td>
-    <td class="gap" style="width:4.6mm"></td><td colspan="3" style="height:6.23mm">결재</td></tr>
-    <tr><td class="gap"></td><td style="width:17.43mm;height:6.23mm">담당자</td><td style="width:17.43mm">부원장</td><td style="width:17.43mm">원장</td></tr>
+    <td class="inf" rowspan="3" style="width:105.32mm;height:38.39mm">훈련생 성명: ${v('a_name')}<br>훈련 기관명: SBS아카데미게임학원 (201703500)<br>훈련 과정명: ${v('a_course')}<br>훈련 기간 : ${per}<br>소정훈련일수: ${n1||B}일<br>실제출석일수: ${n2||B}일(출석률: ${rt||B}%)<br>별도 수당지급여부: ${box(pay==='n')}없음, ${box(pay==='y')}있음(금액: ${pay==='y'&&amt?amt:B}원)</td>
+    <td class="gap" style="width:4.6mm"></td><td colspan="3" class="k1" style="height:6.23mm"><i>결재</i></td></tr>
+    <tr><td class="gap"></td><td class="k2" style="width:17.43mm;height:6.23mm;letter-spacing:-.04em">담당자</td><td class="k2" style="width:17.43mm">부원장</td><td class="k2" style="width:17.43mm">원장</td></tr>
     <tr><td class="gap"></td><td style="height:25.94mm"></td><td></td><td></td></tr></table>
   <table class="att-grid"><colgroup><col style="width:8.44mm"><col style="width:8.44mm"><col style="width:14.42mm"><col style="width:14.42mm"><col style="width:14.42mm"><col style="width:14.42mm"><col style="width:29.86mm"><col style="width:7.71mm"><col style="width:7.33mm"><col style="width:7.51mm"><col style="width:7.51mm"><col style="width:13.55mm"><col style="width:13.54mm"></colgroup>
-  <thead><tr><td colspan="2" style="height:18.39mm">훈련일자</td><td colspan="2">훈련시간</td><td colspan="3">실제 훈련참여 시간</td><td rowspan="2" class="v">소정출석일</td><td rowspan="2" class="v">실제출석일</td><td rowspan="2" class="v">결석일수</td><td rowspan="2" class="v">지각조퇴외출시간합계</td><td colspan="2">확인</td></tr>
-  <tr><td style="height:10.54mm">월</td><td>일</td><td>시작시간</td><td>종료시간</td><td>시작시간</td><td>종료시간</td><td>지각, 조퇴, 외출시 해당 시간</td><td>훈련생</td><td>훈련교사</td></tr></thead>
+  <thead><tr><td colspan="2" style="height:18.39mm"><div>훈련일자</div></td><td colspan="2"><div>훈련시간</div></td><td colspan="3"><div>실제 훈련참여 시간</div></td>${vv('소<br>정<br>출<br>석<br>일',2)}${vv('실<br>제<br>출<br>석<br>일',2)}${vv('결<br>석<br>일<br>수',2)}${vv('지각<br>조퇴<br>외출<br>시간<br>합계',2)}<td colspan="2"><div>확인</div></td></tr>
+  <tr><td style="height:10.54mm"><div>월</div></td><td><div>일</div></td><td><div>시작시간</div></td><td><div>종료시간</div></td><td><div>시작시간</div></td><td><div>종료시간</div></td>${vv('지각, 조퇴, 외출시<br>해당 시간')}${vv('훈련생')}${vv('훈련<br>교사')}</tr></thead>
   <tbody contenteditable="true" spellcheck="false">${rows.join('')}</tbody></table>
   <div class="att-ft">${f?`${f[0]} . ${+f[1]} . ${+f[2]} .`:'20  .    .    .  '}
 위 내용이 사실임을 확인합니다.
@@ -257,18 +263,18 @@ $('a_clear').onclick=()=>{A_ROWS=[];$('a_cnt').textContent='';drawA()};
 // ── ③ 참여확인서 ──
 const dP=a=>a?`${a[0]} 년 ${a[1]} 월 ${a[2]} 일`:`${B} 년 ${B} 월 ${B} 일`;   // 원본: 2026 년 01 월 03 일
 const dN=a=>a?`${a[0]} 년 ${+a[1]} 월 ${+a[2]} 일`:`${B} 년 ${B} 월 ${B} 일`;   // 원본: 2026 년 8 월 7 일
-const ORG=`<p>○ 훈련 기관명 : 에스비에스(SBS)아카데미게임학원 (201703500)</p><p>&nbsp;&nbsp;&nbsp;서울특별시 서초구 강남대로 69길 8, 8~9층</p>`;
+const ORG=`<p class="lm">○ 훈련 기관명 : 에스비에스(SBS)아카데미게임학원 (201703500)</p><p class="lm2">&nbsp;&nbsp;&nbsp;서울특별시 서초구 강남대로 69길 8, 8~9층</p>`;
 function drawP(){
   const g=id=>ymd($(id).value);
   $('ppaper').innerHTML=`<div class="cbox">
-  <h1>미인정 훈련과정 참여확인서</h1>
+  <div class="sp"></div><h1>미인정 훈련과정 참여확인서</h1><div class="sp"></div>
   <p class="ind">『국민취업지원제도』 사업 참여자( ${v('p_name')||B} )가 아래와 같이 당 기관에서 실시하는 미인정 훈련과정에 참여하였음을 확인합니다.</p>
   <div class="sp"></div>${ORG}<div class="sp"></div>
-  <p>○ 훈련 과정명 : ${v('p_course')}</p><div class="sp"></div>
-  <p>○ 전체 훈련기간</p><p>${dP(g('p_ts'))} ~ ${dP(g('p_te'))}</p><div class="sp"></div>
-  <p>○ 단위 훈련기간</p><p>${dP(g('p_us'))} ~ ${dP(g('p_ue'))} / ( ${v('p_n')||B} 일* )</p>
-  <p>○ 결 석 일 수 : ( ${v('p_ab')||B} )일 ○ 지각&amp;조퇴 일수: ( ${v('p_lt')||B} )일</p>
-  <p>○ 출석인정일수 : ( ${v('p_ok')||B} )일 ○ 실제 출석 일수 : ( ${v('p_real')||B} )일</p>
+  <p class="lm">○ 훈련 과정명 : ${v('p_course')}</p><div class="sp"></div>
+  <p class="lm">○ 전체 훈련기간</p><p class="lm">${dP(g('p_ts'))} ~ ${dP(g('p_te'))}</p><div class="sp"></div>
+  <p class="lm">○ 단위 훈련기간</p><p class="lm">${dP(g('p_us'))} ~ ${dP(g('p_ue'))} / ( ${v('p_n')||B} 일* )</p>
+  <p class="lm">○ 결 석 일 수 : ( ${v('p_ab')||B} )일 ○ 지각&amp;조퇴 일수: ( ${v('p_lt')||B} )일</p>
+  <p class="lm">○ 출석인정일수 : ( ${v('p_ok')||B} )일 ○ 실제 출석 일수 : ( ${v('p_real')||B} )일</p>
   <div class="sp"></div><p class="c">${dN(g('p_d'))}</p><div class="sp"></div>
   <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
   <p class="c">확 인 자 : ${v('p_who')||B+B+B} (인)</p>
@@ -284,12 +290,12 @@ const dE=a=>a?`${a[0]}년 ${+a[1]}월 ${+a[2]}일`:`${B}년 ${B}월 ${B}일`;   
 function drawE(){
   const g=id=>ymd($(id).value);
   $('epaper').innerHTML=`<div class="cbox">
-  <h1>미인정 훈련과정 참여확인서</h1>
+  <div class="sp"></div><h1>미인정 훈련과정 참여확인서</h1><div class="sp"></div>
   <p class="ind">『국민취업지원제도』 사업 참여자( ${v('e_name')||B} )가 아래와 같이 당 기관에서 실시하는 미인정 훈련과정에 참여 예정임을 확인합니다.</p>
   <div class="sp"></div>${ORG}<div class="sp"></div>
-  <p>○ 훈련 과정명 : ${v('e_course')}</p><div class="sp"></div>
-  <p>○ 전체 훈련기간</p><p>${dE(g('e_s'))} ~ ${dE(g('e_e'))} ( ${v('e_days')||B}일 / ${v('e_hours')||B}시간 )</p><div class="sp"></div>
-  <p>○ 성명 : ${v('e_name')}</p><p>○ 전화번호 : ${v('e_tel')}</p><p>○ 생년월일 : ${v('e_birth')}</p>
+  <p class="lm">○ 훈련 과정명 : ${v('e_course')}</p><div class="sp"></div>
+  <p class="lm">○ 전체 훈련기간</p><p class="lm">${dE(g('e_s'))} ~ ${dE(g('e_e'))} ( ${v('e_days')||B}일 / ${v('e_hours')||B}시간 )</p><div class="sp"></div>
+  <p class="lm">○ 성명 : ${v('e_name')}</p><p class="lm">○ 전화번호 : ${v('e_tel')}</p><p class="lm">○ 생년월일 : ${v('e_birth')}</p>
   <div class="sp"></div><div class="sp"></div><p class="c">${dN(g('e_d'))}</p><div class="sp"></div>
   <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
   <p class="c">확 인 자 : ${v('e_who')||B+B+B} (인)</p>
