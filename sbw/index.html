@@ -5500,14 +5500,19 @@ RENDER.mentor=function(v){
     if(f==='kinName'){const h=kinHref(m.kin);const t=val||(h?'지식인':'');return t?(h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)):''}
     if(!val)return '';if(f==='phone')return telL(val);if(MI_LINK.includes(f))return String(val).split(/[\s,]+/).filter(Boolean).map(u=>`<a href="${esc(miHref(u))}" target="_blank" rel="noopener">${esc(miShow(u))}</a>`).join('<br>');return esc(val)};
   const can=id=>amAdmin()||id===me;
-  // 한 명씩: 이름 버튼(영업 캘린더 내/팀 캘린더와 같은 모양) · 누르거나 Tab 키로 다음 사람
-  if(!mtWho||!list.some(([id])=>id===mtWho))mtWho=(list.find(([id])=>id===me)||list[0]||[])[0];
-  const cur=list.find(([id])=>id===mtWho);
-  v.innerHTML=`<div class="seg" style="margin-bottom:14px">${list.map(([id,m])=>`<button class="${id===mtWho?'on':''}" data-mtw="${id}">${esc(m.name)}</button>`).join('')}</div>
+  // 카드에는 사진·이름·직급만 → 카드를 누르면 아래에 그 사람 정보(다시 누르면 닫힘)
+  if(mtWho&&!list.some(([id])=>id===mtWho))mtWho=null;
+  const cur=mtWho?list.find(([id])=>id===mtWho):null;
+  v.innerHTML=`<style>.mtc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+    .mtc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 14px;border-radius:16px;background:var(--card,#fff);box-shadow:0 0 0 1px var(--line,#e5e8eb);cursor:pointer;transition:transform .12s,box-shadow .12s;text-align:center;border:0;font:inherit;color:inherit}
+    .mtc:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line,#e5e8eb),0 8px 18px rgba(0,0,0,.07)}.mtc.on{box-shadow:0 0 0 2px var(--blue,#3182f6),0 8px 18px rgba(0,0,0,.08)}
+    .mtc .mph{width:64px;height:84px;border-radius:12px;object-fit:cover}.mtc .mph.none{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+    .mtc b{font-size:16px}.mtc small{font-size:12.5px;color:var(--sub2)}.mtc .me{font-size:10.5px;font-weight:800;color:#fff;background:var(--blue,#3182f6);border-radius:6px;padding:1px 6px}</style>
+  <div class="mtc-g">${list.map(([id,m])=>{const x=miOf(m);return `<button class="mtc${id===mtWho?' on':''}" data-mtw="${id}">${x.photo?`<img class="mph" src="${esc(x.photo)}" alt="">`:`<div class="mph none">${esc((m.name||'').slice(-2))}</div>`}<b>${esc(m.name)}</b><small>${esc(m.role||(isLead(m)?'팀장':'멘토'))}</small>${id===me?'<span class="me">나</span>':''}</button>`}).join('')}</div>
   ${cur?(([id,m])=>`<div class="card mtab mt1"><div class="mt1h">${miOf(m).photo?`<img class="mph" src="${esc(miOf(m).photo)}" alt="">`:`<div class="mph none">${esc((m.name||'').slice(-2))}</div>`}
       <div><small>${esc(isLead(m)?'팀장':'멘토')}</small><b>${esc(m.name)}</b></div>${can(id)?`<button class="btn ghost sm" data-mied="${id}">✎ 수정</button>`:''}</div>
-    <table class="mit mt1t">${MI_F.map(([f,t])=>`<tr><th>${t}</th><td>${cell(f,m)||'<span class="muted">-</span>'}</td></tr>`).join('')}</table></div>${coachCard(id,m)}`)(cur):'<div class="card"><div class="empty">팀원이 없습니다.</div></div>'}`;
-  v.querySelectorAll('[data-mtw]').forEach(b=>b.onclick=()=>{mtWho=b.dataset.mtw;route()});
+    <table class="mit mt1t">${MI_F.map(([f,t])=>`<tr><th>${t}</th><td>${cell(f,m)||'<span class="muted">-</span>'}</td></tr>`).join('')}</table></div>${coachCard(id,m)}`)(cur):(list.length?'':'<div class="card"><div class="empty">팀원이 없습니다.</div></div>')}`;
+  v.querySelectorAll('[data-mtw]').forEach(b=>b.onclick=()=>{mtWho=mtWho===b.dataset.mtw?null:b.dataset.mtw;route();if(mtWho)setTimeout(()=>{const d=v.querySelector('.mt1');if(d)d.scrollIntoView({behavior:'smooth',block:'nearest'})},50)});
   if(cur)coachBind(v,cur[0]);
   v.querySelectorAll('[data-mied]').forEach(b=>b.onclick=()=>{const id=b.dataset.mied,m=S.members[id],x=miOf(m);
     let photo=x.photo||'';
