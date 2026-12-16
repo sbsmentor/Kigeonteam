@@ -1050,7 +1050,9 @@ async function intraExpired(relay){const K=window.KGW;if(!K||Date.now()-INTRA_EX
   if(!me||!db)return;{const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=22*60||m<9*60+30)return;try{if(recNoWork(todayStr(),me))return}catch(_){}}   // 밤 10시~아침 9시 30분, 휴무·병가·디비X인 날, 주말에 당직표에 이름 없는 날엔 알림 안 보냄
   try{const k='kg_intraExp_'+me,v=+localStorage.getItem(k)||0;if(Date.now()-v<30*60000)return;localStorage.setItem(k,String(Date.now()))}catch(_){}
   pushTeam('인트라넷 로그인 만료','회사 PC 인트라넷에 다시 로그인해 주세요. 로그인 전까지 조회·저장이 안 됩니다.',{to:[me],hash:'home'})}
-function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
+function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
+// 원서 작성: 이름·금액 등을 입력하는 중에는 다른 자료가 바뀌어도 화면을 다시 그리지 않음 (다시 그리면 입력 중인 글자·한글 조합이 지워짐)
+function viewTyping(){const a=document.activeElement;return !!(a&&$('view')&&$('view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
 // ── 로그인 ──
 function fillLogin(){const i=$('loginName');if(!i.value){try{i.value=localStorage.getItem('t4_lastName')||''}catch(e){}}if(i.value&&!$('loginPw').value)$('loginPw').focus();else if(!i.value)i.focus()}

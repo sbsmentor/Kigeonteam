@@ -957,7 +957,9 @@ function subscribe(){
     R('config/blogApi').on('value',s=>{blogApi=s.val()||BLOG_API_DEF;if(blogApi&&curPage==='home')setTimeout(()=>newsLoad(),0)});
   });
 }
-function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&!memoTyping()&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping()))route()}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
+function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&!memoTyping()&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
+// 원서 작성: 이름·금액 등을 입력하는 중에는 다른 자료가 바뀌어도 화면을 다시 그리지 않음 (다시 그리면 입력 중인 글자·한글 조합이 지워짐)
+function viewTyping(){const a=document.activeElement;return !!(a&&$('view')&&$('view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
 // ── 로그인 ──
 function fillLogin(){const i=$('loginName');if(!i.value){try{i.value=localStorage.getItem('sbw_lastName')||''}catch(e){}}if(i.value&&!$('loginPw').value)$('loginPw').focus();else if(!i.value)i.focus()}
