@@ -878,6 +878,7 @@ const PAGES=[
   {id:'fee',icon:'won',title:'매출 · 견적서',sub:true},
   {id:'manage',icon:'cap',title:'관리'},
   {id:'memo',icon:'users',title:'멘토 · 메모장'},
+  {id:'biz',icon:'users',title:'멘토 · 사업부',sub:true},
   {id:'daily',icon:'users',title:'멘토 · 업무보고',sub:true},
   {id:'pay',icon:'users',title:'멘토 · 급여계산기',sub:true},
   {id:'game',icon:'users',title:'멘토 · 게임',sub:true},
@@ -1000,7 +1001,7 @@ const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['peri
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
 const SL_TABS=[['consult','매출 리스트'],['plan','매출계획'],['fee','견적서']];
-const MT_TABS=[['memo','메모장'],['daily','업무보고'],['pay','급여계산기'],['game','게임']];let mtOpen=false;
+const MT_TABS=[['memo','메모장'],['biz','사업부'],['daily','업무보고'],['pay','급여계산기'],['game','게임']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
 let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료'],['guide','가이드북 (사이트 사용법)']];let edOpen=false;
@@ -2353,6 +2354,42 @@ async function ln3(stage){let T;try{T=await t3()}catch(e){return}
     bm.forEach((m,i)=>m.emissiveIntensity=spinning?((Math.floor(t/80)+i)%3===0?4:.3):((Math.floor(t/520)+i)%2?2.4:.5));
     machine.rotation.y=Math.sin(t/2300)*.07-.04;
     const a=cam.aspect,k=a<.85?.85/a:1;cam.position.set(CP[0]*k,CP[1]*k,CP[2]*k);cam.lookAt(.15,.35,0)})}
+// ── 멘토 › 사업부: 자리배치도 · DB 배정 짬순 · 입사일·경력전환일 ──
+// 출처: 게임강남 통합시트 '게임강남' 탭(사무실 배치도·사업부 현황), '[운영] 12월' 탭(순번·경력전환일), 규정집 '[DB] 배정규정' DB순번 — 2026-12-16 확인
+// 퇴사자(이민희 12월, 유지환) 제외. 입사일은 시트에 없어 설정에서 넣은 것만 표시(org/hire)
+const BIZ_AT='2026-12-16';
+const BIZ_SEAT=[ // [행, 열, 소속, 이름 직급]  배치도 그대로 (열 1~15, 2칸씩)
+ [0,1,'운영부 (국비)','안주현 사원'],[0,5,'원장팀','손병운 책임'],[0,7,'5팀','김동혁 경력'],[0,11,'1팀','박연우 경력'],[0,15,'원장팀','박무경 경력'],
+ [1,1,'대외협력부','조우정 과장'],[1,3,'운영부 (총무)','이형빈 사원'],[1,7,'5팀','김기은 경력'],[1,11,'1팀','조영승 경력'],[1,13,'4팀','윤초롱 책임'],[1,15,'2팀','강수연 신인'],
+ [2,1,'운영부 (취업)','박준석 사원'],[2,3,'운영부 (마케팅)','황혜민 사원'],[2,5,'6팀','강민석 경력'],[2,9,'3팀','이연재 경력'],[2,11,'1팀','황유진 경력'],[2,13,'4팀','김나영 경력'],
+ [3,1,'교육부','나주연 학과장'],[3,3,'대외협력부','전현우 부장'],[3,5,'6팀','이종혁 팀장'],[3,7,'5팀','이기건 팀장'],[3,9,'3팀','안소현 팀장'],[3,11,'1팀','정승운 팀장'],[3,13,'4팀','최인규 팀장'],[3,15,'2팀','제갈배준 팀장'],
+ [4,1,'교육부','박솔이 강사'],
+ [5,6,'임원','아지은 부원장'],[5,9,'임원','한대희 원장'],[5,13,'','프린터'],[5,14,'','탕비 공간'],[5,17,'','냉장고']];
+const BIZ_ORD=[ // [순번, 이름, 경력전환일, 직급] — 운영 12월 탭·규정집 DB순번
+ [1,'정승운','','팀장'],[2,'제갈배준','','팀장'],[3,'안소현','','팀장'],[4,'최인규','','팀장'],[5,'이기건','','팀장'],[6,'이종혁','','팀장'],
+ [7,'윤초롱','2019-09-12','책임'],[8,'손병운','2023-06-13','책임'],[9,'박무경','2025-04-11','선임'],[10,'김기은','2026-01-13','경력'],[11,'이연재','2026-03-17','경력'],
+ [12,'조영승','2026-05-14','경력'],[13,'황유진','2026-07-15','경력'],[14,'김동혁','2026-10-20','경력'],[15,'강민석','2026-10-20','경력'],[16,'김나영','2026-10-20','경력'],[17,'박연우','','경력']];
+const BIZ_TEAM={'정승운':'1팀','조영승':'1팀','황유진':'1팀','박연우':'1팀','제갈배준':'2팀','강수연':'2팀','안소현':'3팀','이연재':'3팀','최인규':'4팀','윤초롱':'4팀','김나영':'4팀','이기건':'5팀','김기은':'5팀','김동혁':'5팀','이종혁':'6팀','강민석':'6팀','손병운':'원장팀','박무경':'원장팀'};
+let BIZ_HIRE=null;
+function bizMonths(d,t){if(!d)return '';const a=new Date(d+'T00:00:00'),b=new Date(t+'T00:00:00');let m=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());if(b.getDate()<a.getDate())m--;if(m<0)return '';const y=Math.floor(m/12);return (y?y+'년 ':'')+(m%12)+'개월'}
+RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).name;
+  if(BIZ_HIRE===null){BIZ_HIRE={};R('org/hire').once('value').then(x=>{BIZ_HIRE=x.val()||{};if(curPage==='biz')rerender()}).catch(()=>{})}
+  const tc=k=>({'1팀':'#3182f6','2팀':'#f04452','3팀':'#16a974','4팀':'#ff8a3d','5팀':'#8b5cf6','6팀':'#00a0c6','원장팀':'#191f28','임원':'#4e5968'})[k]||'#b0b8c1';
+  const rows=Math.max(...BIZ_SEAT.map(x=>x[0]))+1;
+  const seat=BIZ_SEAT.map(([r,c,g,n])=>{const me1=myN&&n.startsWith(myN+' ');const thing=!g;
+    return `<div class="bz-s${thing?' th':''}${me1?' me':''}" style="grid-row:${r+1};grid-column:${c} / span ${thing?1:2};--tc:${tc(g)}">${g?`<small>${esc(g)}</small>`:''}<b>${esc(n)}</b></div>`}).join('');
+  const hireRow=n=>{const h=(BIZ_HIRE||{})[n]||'';return adm?`<input type="date" class="sel bz-h" data-hn="${esc(n)}" value="${esc(h)}" style="height:30px;font-size:13px">`:(h?esc(h):'<span class="muted">—</span>')};
+  v.innerHTML=`<style>.bz-g{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+    .bz-s{border:1px solid var(--line,#e5e8eb);border-left:4px solid var(--tc);border-radius:10px;padding:8px 10px;background:var(--card,#fff);min-width:0}.bz-s small{display:block;font-size:11px;color:var(--tc);font-weight:700}.bz-s b{font-size:13.5px;white-space:nowrap}
+    .bz-s.th{border:1px dashed var(--line,#d1d6db);text-align:center;color:var(--sub2)}.bz-s.th b{font-weight:500;font-size:12px}.bz-s.me{box-shadow:0 0 0 2px var(--tc)}</style>
+  <div class="card"><h3>자리배치도 <span class="muted">게임강남 사무실 · 통합시트 '게임강남' 탭 기준 (${BIZ_AT} 확인)</span></h3><div class="bz-g" style="grid-template-rows:repeat(${rows},auto)">${seat}</div></div>
+  <div class="card"><h3>DB 배정 짬순 <span class="muted">부장 → 팀장(팀 순번) → 수석 > 책임 > 선임 > 경력 전환 순 · 규정집 DB순번 기준 (${BIZ_AT} 확인, 퇴사자 제외)</span></h3>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th style="width:56px">순번</th><th>이름</th><th>팀</th><th>직급</th><th>입사일</th><th>경력전환일</th><th>경력</th></tr></thead><tbody>
+    ${BIZ_ORD.map(([o,n,c,r])=>`<tr${n===myN?' style="background:color-mix(in srgb,var(--blue,#3182f6) 8%,transparent)"':''}><td class="num"><b>${o}</b></td><td><b>${esc(n)}</b></td><td>${esc(BIZ_TEAM[n]||'')}</td><td>${esc(r)}</td><td>${hireRow(n)}</td><td>${c?esc(c):'<span class="muted">—</span>'}</td><td>${c?bizMonths(c,t):'<span class="muted">—</span>'}</td></tr>`).join('')}
+    <tr><td class="num muted">신인</td><td><b>강수연</b></td><td>2팀</td><td>신인</td><td>${hireRow('강수연')}</td><td class="muted">—</td><td class="muted">—</td></tr>
+    </tbody></table></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">경력은 경력전환일부터 오늘까지. 팀장·박연우는 시트에 경력전환일이 없어 비워 둠. 입사일은 시트에 없어서${adm?' 여기서 넣으면 저장됩니다(팀장만 수정).':' 팀장이 넣은 것만 보입니다.'}</div></div>`;
+  v.querySelectorAll('.bz-h').forEach(i=>i.onchange=()=>{const n=i.dataset.hn,val=i.value;BIZ_HIRE[n]=val;R('org/hire/'+n).set(val||null).then(()=>toast(`${n} 입사일 저장`)).catch(e=>toast('저장 실패: '+e.message))})};
 RENDER.game=function(v){gx3Stop();
   if(!RR)RR=rrNew(gmDefNames().length>=2?gmDefNames():['참가자1','참가자2']);
   v.innerHTML=`<div class="gx"><div class="gx-tabs"><button class="${gmTab==='rr'?'on':''}" data-gmt="rr">🔫 러시안룰렛</button><button class="${gmTab==='lunch'?'on':''}" data-gmt="lunch">🍚 점심 뽑기</button></div>
