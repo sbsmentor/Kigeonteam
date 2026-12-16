@@ -65,6 +65,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
 .cbox h1{text-align:center;font-size:19pt;font-weight:700;margin:0;line-height:2;text-decoration:underline double;text-underline-offset:3px;text-decoration-thickness:1px}
 .cbox p{margin:0}.cbox .ind{margin-left:7.4mm;text-indent:3.53mm;letter-spacing:-.01em}.cbox .lm{margin-left:7.04mm;text-align:justify}.cbox .lm2{margin-left:7.4mm;letter-spacing:-.01em}
 .cbox .sp{height:2em}
+.cbox em.o{font-style:normal;display:inline-block;width:1.3em}.cbox .ind2{padding-left:1.3em}   /* ○ 다음 첫 글자에 줄 맞춤 */
 .cbox .two{display:grid;grid-template-columns:47% 53%}.cbox .two i{font-style:normal;display:inline-flex;justify-content:space-between;vertical-align:bottom}.cbox .two i b{font-weight:inherit}.cbox .two .l1{width:5.6em}.cbox .two .l2{width:7em}   /* 두 줄 칸 맞춤 */
 .cbox .c{text-align:center}
 .flogo{display:block;width:40mm;height:9mm;margin:1mm auto 0}
@@ -145,7 +146,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   </div>
   <div class="grp"><h3>출석</h3>
     <div class="row"><div><label>결석 일수</label><input id="p_ab" inputmode="numeric" value="0"></div><div><label>지각&amp;조퇴 일수</label><input id="p_lt" inputmode="numeric" value="0"></div></div>
-    <div class="row"><div><label>출석인정일수</label><input id="p_ok" inputmode="numeric" value="0"></div><div><label>실제 출석 일수</label><input id="p_real" inputmode="numeric"></div></div>
+    <div class="row"><div><label>출석인정일수</label><input id="p_ok" inputmode="numeric" value="0"></div><div><label>실제 출석 일수</label><input id="p_real" inputmode="numeric" placeholder="비우면 훈련기간 일수 전부"></div></div>
   </div>
   <div class="grp"><h3>확인</h3>
     <label>확인 날짜</label><input type="date" id="p_d">
@@ -304,18 +305,18 @@ async function aLoadStu(st){
 const J=t=>[...t.replace(/\s+/g,'')].map(ch=>`<b>${esc(ch)}</b>`).join('');   // 글자를 칸 너비에 고르게 벌림
 const dP=a=>a?`${a[0]} 년 ${a[1]} 월 ${a[2]} 일`:`${B} 년 ${B} 월 ${B} 일`;   // 원본: 2026 년 01 월 03 일
 const dN=a=>a?`${a[0]} 년 ${+a[1]} 월 ${+a[2]} 일`:`${B} 년 ${B} 월 ${B} 일`;   // 원본: 2026 년 8 월 7 일
-const ORG=`<p class="lm">○ 훈련 기관명 : 에스비에스(SBS)아카데미게임학원 (201703500)</p><p class="lm2">&nbsp;&nbsp;&nbsp;서울특별시 서초구 강남대로 69길 8, 8~9층</p>`;
+const ORG=`<p class="lm"><em class="o">○</em>훈련 기관명 : 에스비에스(SBS)아카데미게임학원 (201703500)</p><p class="lm2 ind2">서울특별시 서초구 강남대로 69길 8, 8~9층</p>`;
 function drawP(){
   const g=id=>ymd($(id).value);
   $('ppaper').innerHTML=`<div class="cbox">
   <div class="sp"></div><h1>미인정 훈련과정 참여확인서</h1><div class="sp"></div>
   <p class="ind">『국민취업지원제도』 사업 참여자( ${v('p_name')||B} )가 아래와 같이 당 기관에서 실시하는 미인정 훈련과정에 참여하였음을 확인합니다.</p>
   <div class="sp"></div>${ORG}<div class="sp"></div>
-  <p class="lm">○ 훈련 과정명 : ${v('p_course')}</p><div class="sp"></div>
-  <p class="lm">○ 전체 훈련기간</p><p class="lm">${dP(g('p_ts'))} ~ ${dP(g('p_te'))}</p><div class="sp"></div>
-  <p class="lm">○ 단위 훈련기간</p><p class="lm">${dP(g('p_us'))} ~ ${dP(g('p_ue'))} / ( ${v('p_n')||B} 일* )</p>
-  <div class="lm two"><span>○ <i class="l1">${J("결석일수")}</i> : ( ${v('p_ab')||B} )일</span><span>○ <i class="l2">${J("지각&조퇴 일수")}</i> : ( ${v('p_lt')||B} )일</span></div>
-  <div class="lm two"><span>○ <i class="l1">${J("출석인정일수")}</i> : ( ${v('p_ok')||B} )일</span><span>○ <i class="l2">${J("실제 출석 일수")}</i> : ( ${v('p_real')||B} )일</span></div>
+  <p class="lm"><em class="o">○</em>훈련 과정명 : ${v('p_course')}</p><div class="sp"></div>
+  <p class="lm"><em class="o">○</em>전체 훈련기간</p><p class="lm ind2">${dP(g('p_ts'))} ~ ${dP(g('p_te'))}</p><div class="sp"></div>
+  <p class="lm"><em class="o">○</em>단위 훈련기간</p><p class="lm ind2">${dP(g('p_us'))} ~ ${dP(g('p_ue'))} / ( ${v('p_n')||B} 일* )</p>
+  <div class="lm two"><span><em class="o">○</em><i class="l1">${J("결석일수")}</i> : ( ${v('p_ab')||B} )일</span><span><em class="o">○</em><i class="l2">${J("지각&조퇴 일수")}</i> : ( ${v('p_lt')||B} )일</span></div>
+  <div class="lm two"><span><em class="o">○</em><i class="l1">${J("출석인정일수")}</i> : ( ${v('p_ok')||B} )일</span><span><em class="o">○</em><i class="l2">${J("실제 출석 일수")}</i> : ( ${v('p_real')||v('p_n')||B} )일</span></div>
   <div class="sp"></div><p class="c">${dN(g('p_d'))}</p><div class="sp"></div>
   <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
   <p class="c">확 인 자 : ${v('p_who')||B+B+B} (인)</p>
@@ -334,9 +335,9 @@ function drawE(){
   <div class="sp"></div><h1>미인정 훈련과정 참여확인서</h1><div class="sp"></div>
   <p class="ind">『국민취업지원제도』 사업 참여자( ${v('e_name')||B} )가 아래와 같이 당 기관에서 실시하는 미인정 훈련과정에 참여 예정임을 확인합니다.</p>
   <div class="sp"></div>${ORG}<div class="sp"></div>
-  <p class="lm">○ 훈련 과정명 : ${v('e_course')}</p><div class="sp"></div>
-  <p class="lm">○ 전체 훈련기간</p><p class="lm">${dE(g('e_s'))} ~ ${dE(g('e_e'))} ( ${v('e_days')||B}일 / ${v('e_hours')||B}시간 )</p><div class="sp"></div>
-  <p class="lm">○ 성명 : ${v('e_name')}</p><p class="lm">○ 전화번호 : ${v('e_tel')}</p><p class="lm">○ 생년월일 : ${v('e_birth')}</p>
+  <p class="lm"><em class="o">○</em>훈련 과정명 : ${v('e_course')}</p><div class="sp"></div>
+  <p class="lm"><em class="o">○</em>전체 훈련기간</p><p class="lm ind2">${dE(g('e_s'))} ~ ${dE(g('e_e'))} ( ${v('e_days')||B}일 / ${v('e_hours')||B}시간 )</p><div class="sp"></div>
+  <p class="lm"><em class="o">○</em>성명 : ${v('e_name')}</p><p class="lm"><em class="o">○</em>전화번호 : ${v('e_tel')}</p><p class="lm"><em class="o">○</em>생년월일 : ${v('e_birth')}</p>
   <div class="sp"></div><div class="sp"></div><p class="c">${dN(g('e_d'))}</p><div class="sp"></div>
   <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
   <p class="c">확 인 자 : ${v('e_who')||B+B+B} (인)</p>
