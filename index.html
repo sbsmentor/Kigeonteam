@@ -2078,11 +2078,11 @@ function addTargets(t){if(!me)return null;if(!ADDS||ADDS.me!==me||(!ADDS.ing&&Da
   const hid=new Set((ADDS.H||[]).map(String));try{JSON.parse(localStorage.getItem('kgw_'+me+'_kn_hidden_students_v1')||'[]').forEach(x=>hid.add(String(x)))}catch(_){}
   const lim=addD(t,60),has=new Set();Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.type==='추가'&&e.date>=t&&e.name)has.add(String(e.name).trim())}));
   return ADDS.L.filter(s=>!['휴학','중퇴','수료'].includes(s.status)&&!hid.has(String(s.no))&&!has.has(String(s.name||'').trim())).map(s=>{const e=CE[String(s.no)];
-      if(e&&e.d===t){const un=Math.max(0,(s.rem||0)-(e.nxt||0)),base=e.last&&e.last>t?e.last:t,exp=addD(base,un*28);return exp<=lim?{s,exp}:null}
+      if(e&&e.d&&e.d>=addD(t,-7)){const un=Math.max(0,(s.rem||0)-(e.nxt||0)),base=e.last&&e.last>t?e.last:t,exp=addD(base,un*28);return exp<=lim?{s,exp}:null}
       return (s.rem||0)<=3&&s.status==='재학'?{s,exp:''}:null}).filter(Boolean).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9'))}
 let ADD_ALL=false;
 function addCard(t){const L=addTargets(t);if(!L||!L.length)return '';const show=ADD_ALL?L:L.slice(0,5),est=L.some(x=>!x.exp);
-  return `<div class="card cfm"><h3>추가등록 대상 <span class="muted">${L.length}명 · 예상 종강 60일 안 · 추가 일정 잡으면 빠짐${est?' · 종강일 없는 사람은 남은 과목 3개 이하 기준 (수강생관리를 열면 정확해짐)':''}</span></h3>${show.map(({s,exp})=>{const ph=String(s.phone||'').replace(/\D/g,'');
+  return `<div class="card cfm"><h3>추가등록 대상 <span class="muted">${L.length}명 · 예상 종강 60일 안 · 추가 일정 잡으면 빠짐${est?' · 종강일 없는 사람은 남은 과목 3개 이하 기준 (수강생관리 › 재등록 대상을 한 번 열면 배정된 수업 종강일로 정확해짐)':''}</span></h3>${show.map(({s,exp})=>{const ph=String(s.phone||'').replace(/\D/g,'');
     return `<div class="cq-r"><span class="cq-g g5">${exp?'종강 '+md(exp):'남은 '+(s.rem||0)+'과목'}</span><b>${esc(s.name||'')}</b><span class="muted">${esc(s.course||s.dept||'')}${s.remNames?' · '+esc(String(s.remNames).split(',').pop().trim()):''}</span>
       <span class="fu-a">${ph?`<a class="btn ghost sm" href="tel:${ph}">전화</a>`:''}<button class="btn sm" data-addre="${esc(String(s.no))}">추가 상담 잡기</button></span></div>`}).join('')}${L.length>5?`<button class="btn ghost sm" id="addMore" style="margin-top:8px">${ADD_ALL?'접기':'전체 '+L.length+'명 보기'}</button>`:''}</div>`}
 function addBind(v){const m=v.querySelector('#addMore');if(m)m.onclick=()=>{ADD_ALL=!ADD_ALL;rerender()};
