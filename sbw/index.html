@@ -3387,9 +3387,10 @@ function kdLine(){const t=todayStr();ensureDaily(t);const hm=x=>{const d=new Dat
   return `<div class="card vcard" style="margin-bottom:12px"><div class="vch"><b>업무도우미 자동 올리기</b><span class="muted" style="font-size:12px;margin-left:8px">각자 PC에서 각자 계정으로 · 오늘 기준</span></div>${membersOn(t).map(row).join('')}</div>`}
 let virLoading=null;
 async function virLoadAll(d,btn){if(virLoading)return;let n=0;const list=membersOn(d).filter(([,m])=>{const sr=virSrc(m);return sr.L.length||sr.Y.length||sr.T.length||sr.I.length||sr.C.length||sr.K});virErrs=[];
+  if(!list.length){toast('불러올 곳이 없습니다. 설정 › 바이럴에서 블로그·유튜브 등 주소를 먼저 등록하세요.');return}
   const show=t=>{virLoading={d,t};if(curPage==='daily'&&repTab==='viral'&&!repTyping())route()};show('불러오는 중…');
-  try{for(const [k,[id,m]] of list.entries()){show(`${m.name} 불러오는 중… (${k+1}/${list.length})`);const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;
-      await virSave(d,id,virMerge(virOf(d,id),got))}
+  try{let fin=0;show(`불러오는 중… (0/${list.length})`);   // 팀원도 동시에 조회
+    await Promise.all(list.map(async([id,m])=>{const got=await virCollect(d,id);n+=got.blog.length+got.sns.length+got.kin.length;await virSave(d,id,virMerge(virOf(d,id),got));fin++;show(`불러오는 중… (${fin}/${list.length})`)}));
     toast(`${md(d)} 바이럴 ${n}건을 불러왔습니다.`+(virErrs.length?` · 못 불러온 곳: ${[...new Set(virErrs)].join(' / ')}`:''))}catch(e){toast('불러오지 못했습니다: '+e.message)}virLoading=null;if(curPage==='daily'&&repTab==='viral')route()}
 function renderViral(v,tabH,d){
   const ms=membersOn(d),can=id=>(id===me||amAdmin())&&(S.members[id]||{}).active!==false;
@@ -3462,14 +3463,15 @@ function kwOf(title,kw){const t=String(title||'').trim();if(!t)return kw||'';con
   const a=W.map(w=>w.replace(/(역|에서|에서는)$/,'')).find(w=>AREA.has(w));
   if(a){if(hwAt.length)return a+hwOf(hwAt[0]);const ai=W.findIndex(w=>w.replace(/(역|에서|에서는)$/,'')===a),s2=W.slice(ai+1).find(w=>SUBJ.test(w))||W.find(w=>SUBJ.test(w));return a+(s2||'게임')+'학원'}
   if(hwAt.length)return hwOf(hwAt[0]);return kw||''}
-async function blogDay(blogs,d){const out=[];for(const b of blogs){const r=await fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>{if(p.url&&!p.error)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})})}return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
-async function igDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?ig='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
+// have: 이미 키워드·글자수까지 받아 둔 글 주소 → 블로그 도구가 그 글은 다시 읽지 않음 (skip=글번호들). 예전 버전 도구는 skip을 무시하고 전부 읽어 줌
+async function blogDay(blogs,d,have){const sk=[...new Set((have||[]).map(u=>(String(u).match(/(\d+)\/?$/)||[])[1]).filter(Boolean))].join(',');const out=[];(await Promise.all(blogs.map(b=>fetch(blogApi+'?blog='+encodeURIComponent(b)+'&date='+d+(sk?'&skip='+sk:'')).then(x=>x.json())))).forEach(r=>(r.posts||[]).forEach(p=>{if(p.url&&!p.error&&!p.skip)out.push({url:p.url,kw:kwOf(p.title,p.keyword),chars:p.chars||''})}));return out.sort((a,b)=>a.url<b.url?-1:1)}   // 먼저 올린 글부터
+async function igDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?ig='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
 // 블로그 도구 호출: 오류면 한 번 더, 그래도 안 되면 virErrs에 남겨 화면에 알림 (예전엔 조용히 0건 처리)
 let virErrs=[];
 async function vApi(q,label){for(let k=0;k<2;k++){try{const r=await fetch(blogApi+'?'+q).then(x=>x.json());if(!r.error)return r.posts||[];if(k)virErrs.push(label+': '+r.error)}catch(e){if(k)virErrs.push(label+': '+e.message)}}return []}
-async function clipDay(us,d){const out=[];for(const u of us){(await vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')).forEach(p=>p.url&&out.push(p.url))}return out}
-async function ttDay(us,d){const out=[];for(const u of us){try{const r=await fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json());(r.posts||[]).forEach(p=>p.url&&out.push(p.url))}catch(e){}}return out}
-async function ytDay(chs,d){const out=[];for(const c of chs){(await vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)).forEach(p=>p.url&&out.push(p.url))}return out}
+async function clipDay(us,d){const out=[];(await Promise.all(us.map(u=>vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
+async function ttDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
+async function ytDay(chs,d){const out=[];(await Promise.all(chs.map(c=>vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
 // 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈 (목록 날짜는 질문 날짜라서)
 const virSrc=m=>({C:String(m.clip||'').split(/[,\s]+/).filter(Boolean),L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),T:String(m.tt||'').split(/[,\s]+/).filter(Boolean),I:String(m.ig||miOf(m).insta||'').split(/[,\s]+/).filter(x=>/^@?[\w.]+$|instagram\.com\//.test(x)),K:m.kin||''});
