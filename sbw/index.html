@@ -1004,10 +1004,13 @@ const MT_TABS=[['memo','메모장'],['daily','업무보고'],['pay','급여계�
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 const MG_TABS=[['pgCall','수강생관리'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내']];
 let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료'],['guide','가이드북 (사이트 사용법)']];let edOpen=false;
+// 신인멘토에게는 DB·관리 메뉴를 숨김 (팀장·관리자는 제외)
+function rookie(){const m=(S.members||{})[me]||{};return m.role==='신인멘토'&&!amAdmin()}
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${svgI(p.icon)} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
   let h='';
   vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
+    if(rookie()&&(p.id==='work'||p.id==='manage'))return;
     if(p.id==='consult'){const op=slOpen||SL_TABS.some(x=>x[0]===curPage);
       h+=`<a href="#consult" data-id="consult" class="mdd" id="mSl">${svgI('won')} 매출<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${SL_TABS.map(([k,t])=>`<a href="#${k}" data-sltab="${k}" class="${curPage===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='memo'){const op=mtOpen||MT_TABS.some(x=>x[0]===curPage);
@@ -1049,6 +1052,7 @@ function route(){
   if(id.includes(':')){const [pg,tb]=id.split(':');if(tb)workTab=tb;id=pg;try{history.replaceState(null,'','#'+pg)}catch(_){}}   // 알림 링크 '#work:pgPdb' → 업무 › 개인DB 탭
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
+  if(rookie()&&(page.id==='work'||page.id==='manage'))page=PAGES.find(p=>p.id==='home')||PAGES[0];   // 신인멘토는 DB·관리 화면 못 엶
   if(page.id==='dashboard'&&curPage!=='dashboard')dashPid=null;
   if((page.id==='calendar'||page.id==='consult'||page.id==='plan')&&curPage!==page.id&&S.periods&&Object.keys(S.periods).length)selPeriod=defaultPeriod();   // 캘린더·매출 리스트도 들어올 때마다 오늘 기준 영업월   // 대시보드로 들어올 때마다 오늘 기준 영업월
   curPage=page.id;
@@ -5609,7 +5613,7 @@ $('loginForm').addEventListener('submit',e=>{e.preventDefault();doLogin()});
   $('loginName').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(e.isComposing||e.keyCode===229)setTimeout(go,30);else go()})}   // 한글 입력 중 엔터도 한 번에
 $('logoutBtn').onclick=logout;
 document.querySelectorAll('#bnav [data-bn]').forEach(b=>b.onclick=()=>{const k=b.dataset.bn;if(k==='more'){$('nav').classList.toggle('open');return}$('nav').classList.remove('open');const [pg,tab]=k.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
-function bnavMark(){document.querySelectorAll('#bnav [data-bn]').forEach(b=>{const [pg,tab]=b.dataset.bn.split(':');b.classList.toggle('on',pg===curPage&&(!tab||tab===workTab))})}
+function bnavMark(){document.querySelectorAll('#bnav [data-bn^="work"]').forEach(b=>b.style.display=rookie()?'none':'');document.querySelectorAll('#bnav [data-bn]').forEach(b=>{const [pg,tab]=b.dataset.bn.split(':');b.classList.toggle('on',pg===curPage&&(!tab||tab===workTab))})}
 window.addEventListener('hashchange',()=>setTimeout(bnavMark,50));
 $('brandHome').onclick=()=>{$('nav').classList.remove('open');if(location.hash!=='#home')location.hash='home';else route()};
 $('pwBtn').onclick=()=>{closeMore();openPw()};
