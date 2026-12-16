@@ -120,6 +120,12 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   <div class="grp"><h3>훈련 과정</h3>
     <label>훈련 과정명</label><input id="a_course">
   </div>
+  <div class="grp"><h3>훈련교사 서명</h3>
+    <div class="hint" style="margin:0 0 6px">강사가 아래 칸에 <b>직접</b> 서명합니다 (손가락·펜·마우스). [서명 넣기]를 누르면 훈련일자가 있는 줄의 훈련교사 칸에 모두 들어갑니다. 용지에서 훈련교사 칸을 누르면 그 줄만 넣었다 뺐다 할 수 있습니다.</div>
+    <canvas id="sgPad" width="640" height="220" style="width:100%;height:120px;border:1.5px dashed #9fb3cc;border-radius:9px;background:#fff;touch-action:none;cursor:crosshair;display:block"></canvas>
+    <div class="row" style="margin-top:6px"><div><button class="addb" id="sgClr" style="margin:0">지우기</button></div><div><button class="addb" id="sgPut" style="margin:0;border-style:solid;background:var(--navy);color:#fff;border-color:var(--navy)">서명 넣기</button></div><div><button class="addb" id="sgOff" style="margin:0">서명 빼기</button></div></div>
+    <div class="hint" id="sgMsg"></div>
+  </div>
   <div class="grp"><h3>위쪽 칸 (비우면 빈칸으로 인쇄)</h3>
     <div class="row"><div><label>소정훈련일수 (일)</label><input id="a_days1" inputmode="numeric"></div><div><label>실제출석일수 (일)</label><input id="a_days2" inputmode="numeric"></div><div><label>출석률 (%)</label><input id="a_rate" inputmode="numeric"></div></div>
     <label>별도 수당지급여부</label>
@@ -227,7 +233,7 @@ function drawA(){
   const n1=v('a_days1'),n2=v('a_days2'),rt=v('a_rate');
   const c=t=>`<td><div>${t}</div></td>`;
   const rows=[];let lastM=null;
-  A_ROWS.forEach((r,i)=>{const k=r.k||'';rows.push('<tr>'+c(r.m!==lastM?r.m:'')+c(pad(r.d))+c(esc(r.ts))+c(esc(r.te))+c(k==='O'||k==='L'?esc(r.ts):'')+c(k==='O'||k==='L'?esc(r.te):'')+c(k==='L'?esc(r.kn):'')+c(i+1)+c(k==='O'||k==='L'?'1':'')+c(k==='X'?'1':'')+c('')+c('')+c('')+'</tr>');lastM=r.m});
+  A_ROWS.forEach((r,i)=>{const k=r.k||'';rows.push('<tr>'+c(r.m!==lastM?r.m:'')+c(pad(r.d))+c(esc(r.ts))+c(esc(r.te))+c(k==='O'||k==='L'?esc(r.ts):'')+c(k==='O'||k==='L'?esc(r.te):'')+c(k==='L'?esc(r.kn):'')+c(i+1)+c(k==='O'||k==='L'?'1':'')+c(k==='X'?'1':'')+c('')+c('')+`<td contenteditable="false" data-sg="${i}" style="cursor:pointer">${r.sig&&SIG?`<img src="${SIG}" alt="서명" style="display:block;margin:0 auto;max-width:100%;height:4.6mm;object-fit:contain">`:''}</td>`+'</tr>');lastM=r.m});
   for(let i=A_ROWS.length;i<A_MIN;i++)rows.push('<tr>'+c('').repeat(13)+'</tr>');
   const vv=(t,rs)=>`<td rowspan="${rs||1}" class="vv"><div>${t}</div></td>`;
   $('apaper').innerHTML=`<div class="hbox">
@@ -246,6 +252,27 @@ function drawA(){
 국민취업지원제도 수급자(제출자) 성명: ${$('a_sname').value.trim()?esc($('a_sname').value.trim())+'   ':'               '} (서명 또는 인)</div>
   </div>`;
 }
+// ── 훈련교사 서명: 강사가 직접 그린 서명만 넣음 (메모리에만, 저장 안 함) ──
+let SIG='',SIG_ALL=false;
+(function(){const cv=$('sgPad'),cx=cv.getContext('2d');let dn=false,drawn=false,lx=0,ly=0;
+  cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#111';cx.lineWidth=7;
+  const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);[lx,ly]=pt(e);cx.beginPath();cx.arc(lx,ly,cx.lineWidth/2,0,7);cx.fillStyle='#111';cx.fill();drawn=true});
+  cv.addEventListener('pointermove',e=>{if(!dn)return;const [x,y]=pt(e);cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y;drawn=true});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>dn=false));
+  $('sgClr').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);drawn=false;$('sgMsg').textContent=''};
+  $('sgPut').onclick=()=>{if(!drawn){$('sgMsg').textContent='먼저 위 칸에 서명해 주세요.';return}
+    // 서명 부분만 잘라 냄
+    const d=cx.getImageData(0,0,cv.width,cv.height).data;let x0=cv.width,y0=cv.height,x1=-1,y1=-1;
+    for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1<0){$('sgMsg').textContent='먼저 위 칸에 서명해 주세요.';return}
+    const m=6,w=x1-x0+1+m*2,h=y1-y0+1+m*2,o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(cv,x0-m,y0-m,w,h,0,0,w,h);
+    SIG=o.toDataURL('image/png');SIG_ALL=true;A_ROWS.forEach(r=>r.sig=true);drawA();
+    $('sgMsg').textContent=A_ROWS.length?`훈련일자 ${A_ROWS.length}줄에 서명을 넣었습니다.`:'서명을 받았습니다. 수업을 불러오면 줄마다 들어갑니다.'};
+  $('sgOff').onclick=()=>{SIG_ALL=false;A_ROWS.forEach(r=>r.sig=false);drawA();$('sgMsg').textContent='서명을 모두 뺐습니다.'};
+  $('apaper').addEventListener('click',e=>{const td=e.target.closest('[data-sg]');if(!td)return;const r=A_ROWS[+td.dataset.sg];if(!r)return;
+    if(!SIG){$('sgMsg').textContent='먼저 왼쪽 서명 칸에 서명하고 [서명 넣기]를 눌러 주세요.';return}r.sig=!r.sig;drawA()});
+})();
 // ── 인트라넷: 학생 이름 → 그 학생 수업일(출석부) 전부 ──
 const dec=t=>{const x=document.createElement('textarea');x.innerHTML=t||'';return x.value};
 const KG=()=>{try{return parent.KGW}catch(e){return null}};
@@ -292,7 +319,7 @@ async function aLoadStu(st){
     out.length=0;out.push(...day);
     if(!out.length){lmsg(s0||e0?'이 기간에 이 학생의 수업일이 없습니다.':'이 학생의 수업일이 없습니다.',1);return}
     if(!$('a_att').checked)out.forEach(o=>{o.k='';o.kn=''});
-    A_ROWS=out.map(o=>({m:+o.x.slice(5,7),d:+o.x.slice(8,10),ts:o.ts,te:o.te,k:o.k,kn:o.kn}));
+    A_ROWS=out.map(o=>({m:+o.x.slice(5,7),d:+o.x.slice(8,10),ts:o.ts,te:o.te,k:o.k,kn:o.kn,sig:SIG_ALL}));
     $('a_name').value=dec(st.student_name||'');
     if(!$('a_course').value)$('a_course').value=dec(st.course_name||'');
     if(!s0)$('a_s').value=out[0].x.replace(/-/g,'.');if(!e0)$('a_e').value=out[out.length-1].x.replace(/-/g,'.');
