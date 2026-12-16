@@ -104,7 +104,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
 <div class="view" id="vA"><div class="wrap">
 <div class="panel">
   <h2>출석부 (미인정 훈련과정 수강자용)</h2>
-  <p class="sub">국민취업지원제도 양식 그대로입니다. 훈련 기간·요일·시간을 넣고 <b>[날짜 채우기]</b>를 누르면 훈련일자 줄이 채워집니다. 비워 둔 칸은 인쇄 후 손으로 적으면 됩니다. 용지의 표 칸은 눌러서 직접 고칠 수도 있습니다.</p>
+  <p class="sub">국민취업지원제도 양식 그대로입니다. 훈련생 이름과 기간을 넣고 <b>[수업 불러오기]</b>를 누르면 그 학생의 수업일이 채워집니다. 같은 날 수업은 한 줄 (이어지는 수업은 18:00~22:00처럼 합침, 떨어진 수업은 첫 수업만). 비워 둔 칸은 인쇄 후 손으로 적거나, 용지의 표 칸을 눌러 직접 고칠 수 있습니다.</p>
   <div class="grp"><h3>학생 수업으로 채우기 (인트라넷)</h3>
     <label>훈련생 성명</label><div class="row"><div><input id="a_name" placeholder="이름 넣고 [수업 불러오기]"></div><div style="flex:0 0 auto"><button class="addb" id="a_load" style="margin:0;padding:7px 12px;border-style:solid;background:var(--navy);color:#fff;border-color:var(--navy)">수업 불러오기</button></div></div>
     <div class="row"><div><label>훈련 시작일</label><input type="date" id="a_s"></div><div><label>훈련 종료일</label><input type="date" id="a_e"></div></div>
@@ -114,17 +114,6 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   </div>
   <div class="grp"><h3>훈련 과정</h3>
     <label>훈련 과정명</label><input id="a_course">
-  </div>
-  <div class="grp"><h3>훈련일자 직접 채우기 (요일로)</h3>
-    <label>수업 요일</label>
-    <div class="days" id="a_days">
-      <label><input type="checkbox" value="1">월</label><label><input type="checkbox" value="2">화</label><label><input type="checkbox" value="3">수</label><label><input type="checkbox" value="4">목</label><label><input type="checkbox" value="5">금</label><label><input type="checkbox" value="6">토</label><label><input type="checkbox" value="0">일</label>
-    </div>
-    <div class="row"><div><label>훈련 시작 시간</label><input type="time" id="a_ts"></div><div><label>훈련 종료 시간</label><input type="time" id="a_te"></div></div>
-    <label>뺄 날짜 (휴강·공휴일)</label><input id="a_skip" placeholder="예: 12/25, 1/1">
-    <button class="addb" id="a_fill">날짜 채우기</button>
-    <button class="addb" id="a_clear" style="margin-top:6px">훈련일자 비우기</button>
-    <div class="hint" id="a_cnt"></div>
   </div>
   <div class="grp"><h3>위쪽 칸 (비우면 빈칸으로 인쇄)</h3>
     <div class="row"><div><label>소정훈련일수 (일)</label><input id="a_days1" inputmode="numeric"></div><div><label>실제출석일수 (일)</label><input id="a_days2" inputmode="numeric"></div><div><label>출석률 (%)</label><input id="a_rate" inputmode="numeric"></div></div>
@@ -223,14 +212,6 @@ function drawJ(){
 // ── ② 출석부 ──
 let A_ROWS=[];   // [{m,d,ts,te}]
 const A_MIN=22;   // 원본 양식의 줄 수
-function aDates(){
-  const s=ymd($('a_s').value), e=ymd($('a_e').value);if(!s||!e)return null;
-  const days=[...$('a_days').querySelectorAll('input:checked')].map(i=>+i.value);if(!days.length)return [];
-  const skip=new Set($('a_skip').value.split(/[,\s]+/).map(x=>{const m=/^(\d{1,2})[\/.\-](\d{1,2})$/.exec(x.trim());return m?(+m[1])+'/'+(+m[2]):''}).filter(Boolean));
-  const out=[];const d=new Date(+s[0],+s[1]-1,+s[2]),end=new Date(+e[0],+e[1]-1,+e[2]);
-  for(let i=0;d<=end&&i<800;i++,d.setDate(d.getDate()+1)){if(!days.includes(d.getDay()))continue;if(skip.has((d.getMonth()+1)+'/'+d.getDate()))continue;out.push({m:d.getMonth()+1,d:d.getDate()})}
-  return out;
-}
 function drawA(){
   const s=ymd($('a_s').value), e=ymd($('a_e').value), f=ymd($('a_d').value);
   const per=`${s?s[0]:''} . ${s?s[1]:''} . ${s?s[2]:''} . ~ ${e?e[0]:''} . ${e?e[1]:''} . ${e?e[2]:''} .`;
@@ -258,11 +239,6 @@ function drawA(){
 국민취업지원제도 수급자(제출자) 성명: ${$('a_sname').value.trim()?esc($('a_sname').value.trim())+'   ':'               '} (서명 또는 인)</div>
   </div>`;
 }
-$('a_fill').onclick=()=>{const ds=aDates();
-  if(ds===null){$('a_cnt').textContent='훈련 시작일과 종료일을 넣어 주세요.';return}
-  if(!ds.length){$('a_cnt').textContent='수업 요일을 하나 이상 골라 주세요.';return}
-  const ts=$('a_ts').value,te=$('a_te').value;A_ROWS=ds.map(r=>({m:r.m,d:r.d,ts,te}));
-  $('a_cnt').textContent=`훈련일 ${ds.length}일을 채웠습니다.${ds.length>A_MIN?' (원본 22줄보다 많아 줄을 늘렸습니다)':''}`;drawA()};
 // ── 인트라넷: 학생 이름 → 그 학생 수업일(출석부) 전부 ──
 const dec=t=>{const x=document.createElement('textarea');x.innerHTML=t||'';return x.value};
 const KG=()=>{try{return parent.KGW}catch(e){return null}};
@@ -298,6 +274,15 @@ async function aLoadStu(st){
         out.push({x,ts:dd.start_time||c.class_start_time||'',te:dd.end_time||'',k:!a||t==='M'?'':t==='O'?'O':t==='X'?'X':'L',kn:a?(a.attendance_type_name||''):'',subj:dec(c.subject_name||'')})});
     }
     out.sort((p,q)=>p.x.localeCompare(q.x)||p.ts.localeCompare(q.ts));
+    // 같은 날 수업은 한 줄: 이어지는 수업(18~20, 20~22)은 18~22로 합치고, 사이가 떨어진 수업은 첫 수업 하나만
+    const day=[];for(const o of out){const L=day[day.length-1];
+      if(!L||L.x!==o.x){day.push({...o,ks:[o]});continue}
+      if(L.te&&o.ts&&o.ts<=L.te){if(o.te>L.te)L.te=o.te;L.ks.push(o)}}
+    day.forEach(D=>{const ks=D.ks.map(z=>z.k);
+      if(ks.some(k=>!k)&&ks.some(k=>k)){const f=D.ks.find(z=>z.k);D.k=ks.every(k=>!k||k===f.k)?f.k:'L';D.kn=f.kn}
+      else if(ks.every(k=>k==='O'))D.k='O';else if(ks.every(k=>k==='X'))D.k='X';else if(ks.every(k=>!k))D.k='';
+      else{D.k='L';D.kn=[...new Set(D.ks.filter(z=>z.k!=='O').map(z=>z.kn))].join('·')}});
+    out.length=0;out.push(...day);
     if(!out.length){lmsg(s0||e0?'이 기간에 이 학생의 수업일이 없습니다.':'이 학생의 수업일이 없습니다.',1);return}
     if(!$('a_att').checked)out.forEach(o=>{o.k='';o.kn=''});
     A_ROWS=out.map(o=>({m:+o.x.slice(5,7),d:+o.x.slice(8,10),ts:o.ts,te:o.te,k:o.k,kn:o.kn}));
@@ -312,7 +297,6 @@ async function aLoadStu(st){
     else lmsg(`${subj.join(' · ')} — 수업일 ${out.length}일을 채웠습니다.`);
     drawA();
   }catch(e){lmsg(e.message||String(e),1)}}
-$('a_clear').onclick=()=>{A_ROWS=[];$('a_cnt').textContent='';drawA()};
 
 // ── ③ 참여확인서 ──
 const J=t=>[...t.replace(/\s+/g,'')].map(ch=>`<b>${esc(ch)}</b>`).join('');   // 글자를 칸 너비에 고르게 벌림
@@ -360,7 +344,7 @@ function drawE(){
 // ── 공통 ──
 const DRAW={j:drawJ,a:drawA,p:drawP,e:drawE};
 document.querySelectorAll('#vJ input').forEach(i=>i.addEventListener('input',drawJ));$('j_dBlank').addEventListener('change',drawJ);
-document.querySelectorAll('#vA .panel input:not(#a_skip):not([type=checkbox]),#vA select').forEach(i=>{i.addEventListener('input',drawA);i.addEventListener('change',drawA)});
+document.querySelectorAll('#vA .panel input:not([type=checkbox]),#vA select').forEach(i=>{i.addEventListener('input',drawA);i.addEventListener('change',drawA)});
 document.querySelectorAll('#vP input').forEach(i=>i.addEventListener('input',drawP));
 document.querySelectorAll('#vE input').forEach(i=>i.addEventListener('input',drawE));
 $('j_d').value=todayISO();
