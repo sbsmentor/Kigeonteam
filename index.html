@@ -2363,6 +2363,25 @@ function dashTrend(pid,p,target){const t=todayStr(),end=p.end<t?p.end:t;if(!p.st
     </svg>
     <div class="dtr-lg"><span><i class="ct"></i>누적 총매출</span><span><i class="cn"></i>누적 순매출</span>${proj!=null?'<span><i class="pc"></i>마감 예상 (순매출 + 남은 추가·회수·상담)</span>':''}</div></div>`}
 function autoDone(o){o=o||{};const x=o.done||{},r=o.rec,pp=o.recP,g=o.genA;return {contact:r||pp?(r?r.out:0)+(pp?pp.n:0):+x.contact||0,gen:g?g.n:+x.gen||0,made:+x.made||0,ok:r||pp?(r?r.ok:0)+(pp?pp.n:0):null,sec:r||pp?(r?r.sec:0)+(pp?pp.min*60:0):null,auto:!!(r||pp||g)}}
+// ── 팀장 코칭 카드: 팀원별 최근 실적을 그전 3개 영업월과 비교해서 떨어진 것만 빨간색 ──
+//  영업월 4일째부터는 '이번 달 지금까지'를 그전 3개월의 같은 날수(시작일부터 N일)와 비교, 그 전에는 '지난 영업월' 전체를 그전 3개월과 비교
+//  상담 = 상담·재상담 일정 수 · 내방률 = 방문 ÷ (방문+취소) · 등록률 = (완납+COD) ÷ 방문 · 통화·생성 = 기록 있는 날 하루 평균 (통화는 내선 발신 + 개인폰 통화 건수)
+function coachCard(pid){if(!amAdmin())return '';const t=todayStr(),ps=sortedPeriods().filter(([,x])=>x.start<=t),i=ps.findIndex(([k])=>k===pid);if(i<0)return '';
+  const P=ps[i][1],N=Math.round((new Date(t)-new Date(P.start))/864e5),useCur=N>=3,ci=useCur?i:i-1;if(ci<3)return '';
+  const win=j=>{const x=ps[j][1];return useCur?[x.start,addD(x.start,N-1)<x.end?addD(x.start,N-1):x.end]:[x.start,x.end]};
+  const cur=win(ci),base=[ci-1,ci-2,ci-3].map(win);[ci,ci-1,ci-2,ci-3].forEach(j=>ensureCal(ps[j][0]));
+  const DD=ddRange(base[0][0],cur[1]);
+  const ev=(id,[a,b])=>{let n=0,v=0,c=0,r=0;Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(!e||e.owner!==id||!(e.type==='상담'||e.type==='재상담')||e.date<a||e.date>b||e.date>=t)return;n++;const s=e.cs||{};if(s.visit==='방문'){v++;if(s.result==='완납'||s.result==='COD')r++}else if(s.visit==='취소')c++}));return {n,vr:v+c?v/(v+c):null,rr:v?r/v:null}};
+  const dy=(id,[a,b])=>{let d=0,call=0,gen=0;if(!DD)return null;for(let x=a;x<=b&&x<t;x=addD(x,1)){const r=((S.daily||{})[x]||{})[id];if(!r||!(r.rec||r.recP))continue;d++;call+=((r.rec||{}).out||0)+((r.recP||{}).n||0);gen+=((r.genA||{}).n||0)}return d?{call:call/d,gen:gen/d}:null};
+  const team=membersIn(ps[ci][0]).filter(([,m])=>REC_USER[m.name]);if(!team.length)return '';
+  const pc=x=>x==null?'—':Math.round(x*100)+'%',nm=x=>x==null?'—':(Math.round(x*10)/10).toLocaleString('ko-KR');
+  const cell=(c,b,fmt,isRate)=>{const low=c!=null&&b!=null&&(isRate?c<b-0.1:c<b*0.8);return `<td class="num${low?' neg':''}"><b>${fmt(c)}</b><small class="muted"> / ${fmt(b)}</small></td>`};
+  const avg=L=>{const v=L.filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const rows=team.map(([id,m])=>{const c=ev(id,cur),B=base.map(w=>ev(id,w)),cd=dy(id,cur),bd=dy(id,base[0]);
+    return `<tr><td class="who"><b>${esc(m.name)}</b><span>${esc(m.role||'')}</span></td>${cell(c.n,avg(B.map(x=>x.n)),nm,false)}${cell(c.vr,avg(B.map(x=>x.vr)),pc,true)}${cell(c.rr,avg(B.map(x=>x.rr)),pc,true)}${cell(cd&&cd.call,bd&&bd.call,nm,false)}${cell(cd&&cd.gen,bd&&bd.gen,nm,false)}</tr>`}).join('');
+  return `<div class="card"><h3>팀장 코칭 카드 <span class="muted">${useCur?`이번 달 ${N}일 / 그전 3개월 같은 ${N}일 평균`:`지난 영업월(${esc(ps[ci][1].name)}) / 그전 3개월 평균`} · 빨간색 = 떨어짐 (건수 20%↓, 비율 10%p↓) · 팀장에게만 보임</span></h3>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>이름</th><th>상담</th><th>내방률</th><th>등록률</th><th>통화/일<small class="muted"> (지난 영업월 대비)</small></th><th>생성/일<small class="muted"> (지난 영업월 대비)</small></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${DD?'':'<div class="muted" style="font-size:12px;margin-top:6px">통화·생성 기록 불러오는 중…</div>'}</div>`}
 function dashFlow(pid,p){const t=todayStr(),end=p.end<t?p.end:t;if(!p.start||end<p.start)return '';
   const DD=ddRange(p.start,end),rows=membersIn(pid);
   const st={};rows.forEach(([id])=>st[id]={ct:0,cok:0,sec:0,gn:0,md:0,vis:0,can:0,ok:0,no:0,amt:0,amtN:0});
@@ -2674,7 +2693,7 @@ RENDER.dashboard=function(v){
   </div>
   ${dashFcst(pid,p,rows,teamTarget)}
   ${dashTrend(pid,p,teamTarget)}`}
-  ${dashSub==='rank'?brTeamRankH(pid)+rivalH(pid)+dashFlow(pid,p):''}
+  ${dashSub==='rank'?coachCard(pid)+brTeamRankH(pid)+rivalH(pid)+dashFlow(pid,p):''}
   ${dashSub==='avg'?brTeamAvgRankH()+teamAvgH():''}`;
   v.querySelectorAll('[data-dsub]').forEach(b=>b.onclick=()=>{dashSub=b.dataset.dsub;try{localStorage.setItem('kg_dsub',dashSub)}catch(_){}route()});
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
