@@ -131,7 +131,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
   <div class="grp"><h3>위쪽 칸 (비우면 빈칸으로 인쇄)</h3>
     <div class="row"><div><label>소정훈련일수 (일)</label><input id="a_days1" inputmode="numeric"></div><div><label>실제출석일수 (일)</label><input id="a_days2" inputmode="numeric"></div><div><label>출석률 (%)</label><input id="a_rate" inputmode="numeric"></div></div>
     <label>별도 수당지급여부</label>
-    <div class="row"><div><select id="a_pay"><option value="">표시 안 함</option><option value="n">없음</option><option value="y">있음</option></select></div><div><input id="a_amt" inputmode="numeric" placeholder="있음 금액 (원)"></div></div>
+    <div class="row" style="align-items:center"><div style="flex:0 0 auto;display:flex;gap:6px"><label class="chk" style="margin:0!important"><input type="checkbox" id="a_payN"> 없음</label><label class="chk" style="margin:0!important"><input type="checkbox" id="a_payY"> 있음</label></div><div><input id="a_amt" inputmode="numeric" placeholder="있음 금액 (원)"></div></div>
   </div>
   <div class="grp"><h3>맨 아래 (비우면 빈칸)</h3>
     <input id="a_d" class="dtx" placeholder="예: 2026.12.16"><label>수급자(제출자) 성명</label><input id="a_sname">
@@ -230,8 +230,8 @@ const A_MIN=22;   // 원본 양식의 줄 수
 function drawA(){
   const s=ymd($('a_s').value), e=ymd($('a_e').value), f=ymd($('a_d').value);
   const per=`${s?s[0]:''} . ${s?s[1]:''} . ${s?s[2]:''} . ~ ${e?e[0]:''} . ${e?e[1]:''} . ${e?e[2]:''} .`;
-  const pay=$('a_pay').value, amt=v('a_amt');
-  const box=(on)=>on?'■':'□';
+  const pay=$('a_payY').checked?'y':$('a_payN').checked?'n':'', amt=v('a_amt');
+  const box=(on)=>on?'☑':'□';
   const n1=v('a_days1'),n2=v('a_days2'),rt=v('a_rate');
   const c=t=>`<td><div>${t}</div></td>`;
   const rows=[];let lastM=null;
@@ -256,6 +256,7 @@ function drawA(){
 }
 // ── 훈련교사 서명: 강사가 직접 그린 서명만 넣음 (메모리에만, 저장 안 함) ──
 let SIG='',SIG_ALL=false;
+['a_payN','a_payY'].forEach((id,i,a)=>$(id).addEventListener('change',()=>{if($(id).checked)$(a[1-i]).checked=false;drawA()}));   // 별도 수당: 없음·있음 중 하나만 체크
 (function(){const cv=$('sgPad'),cx=cv.getContext('2d');let dn=false,drawn=false,lx=0,ly=0;
   cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#111';cx.lineWidth=7;
   const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
