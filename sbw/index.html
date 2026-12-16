@@ -2374,7 +2374,8 @@ const BIZ_ORD0=[ // {n,t:팀,p:직급,c:경력전환일}
  {n:'강수연',t:'2팀',p:'신인',c:''}];
 const BIZ_TC={'1팀':'#e06666','2팀':'#f6b26b','3팀':'#6fa8dc','4팀':'#93c47d','5팀':'#f1c232','6팀':'#8e7cc3','원장팀':'#191f28','임원':'#191f28'};
 const BIZ_HD={'1팀':['#ea9999','#3a1515'],'2팀':['#fce5cd','#4a2a00'],'3팀':['#dce8f6','#13304f'],'4팀':['#d9ead3','#1d3a14'],'5팀':['#fff2cc','#4a3a00'],'6팀':['#d9d2e9','#2a1d4f'],'원장팀':['#000','#fff'],'임원':['#000','#fff']};
-const bizHd=(g,dept)=>BIZ_HD[g]||(dept||/부$|부 \(/.test(g||'')?['#595959','#fff']:['#fff','#8b95a1']);
+const bizLum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16);return ((n>>16)*299+((n>>8&255)*587)+((n&255)*114))/255000};
+const bizHd=(g,dept,hb)=>hb?[hb,bizLum(hb)>.6?'#191f28':'#fff']:BIZ_HD[g]||(dept||/부$|부 \(/.test(g||'')?['#595959','#fff']:g?['#e5e8eb','#333d4b']:['#fff','#8b95a1']);
 const bizTc=g=>BIZ_TC[g]||'#8b95a1';
 let BIZ=null,BIZ_EDIT=false,BIZ_SEL=null;   // BIZ={seats,ord,hire}
 function bizLoad(){BIZ={seats:BIZ_SEAT0.map(x=>({...x})),ord:BIZ_ORD0,hire:{},ing:1};R('org').once('value').then(x=>{const o=x.val()||{};BIZ={seats:Array.isArray(o.seats)&&o.seats.length?o.seats.filter(Boolean):BIZ_SEAT0,ord:Array.isArray(o.ord)&&o.ord.length?o.ord.filter(Boolean):BIZ_ORD0,hire:o.hire||{}};BIZ.seats=Array.isArray(o.seats2)&&o.seats2.length?o.seats2.filter(Boolean):BIZ_SEAT0.map(x=>({...x}));if(curPage==='biz')rerender()}).catch(()=>{BIZ.ing=0})}
@@ -2388,13 +2389,13 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
   if(BIZ_EDIT){const occ=new Set(SE.filter(s=>s.x==null).map(s=>s.r+','+s.c));for(let r=0;r<rows;r++)BIZ_X.forEach((x,c)=>{if(!occ.has(r+','+c))cells+=`<div class="bz-e" data-er="${r}" data-ec="${c}" style="left:${L(x)};width:${L(BIZ_W)};top:${34+r*RH}px" title="여기에 자리 추가">＋</div>`})}
   SE.forEach((s,i)=>{const pos=`left:${L(sx(s))};width:${L(sw(s))};top:${34+s.r*RH}px`,ed=BIZ_EDIT?' ed':'',sl=BIZ_SEL===i?' sel':'',dr=BIZ_EDIT?'draggable="true"':'';
     if(s.th){cells+=`<div class="bz-th${ed}${sl}" data-si="${i}" ${dr} style="${pos}">${esc(s.n)}</div>`;return}
-    const [hb,hc]=bizHd(s.g,s.dept),mine=s.n&&s.n===myN,empty=!s.n;
+    const [hb,hc]=bizHd(s.g,s.dept,s.hb),mine=s.n&&s.n===myN,empty=!s.n;
     cells+=`<div class="bz-d${mine?' me':''}${empty?' empty':''}${ed}${sl}" data-si="${i}" ${dr} style="${pos};--hb:${hb};--hc:${hc};--tc:${bizTc(s.g)}"><div class="bz-hd">${esc(s.g||'')}</div><div class="bz-bd">${empty?'':`<b>${esc(s.n)}</b> ${esc(s.p||'')}`}</div></div>`});
   const sel=BIZ_SEL!=null?SE[BIZ_SEL]:null;
   const editor=BIZ_EDIT&&sel?`<div class="bz-ed"><b>${sel.th?'시설':'자리'} 수정</b>
-      ${sel.th?'':`<label>소속<input id="bzG" list="bzGl" value="${esc(sel.g||'')}"></label>`}<label>${sel.th?'이름':'이름'}<input id="bzN" value="${esc(sel.n||'')}"></label>${sel.th?'':`<label>직급<input id="bzP" value="${esc(sel.p||'')}"></label>`}
+      ${sel.th?'':`<label>소속<input id="bzG" list="bzGl" value="${esc(sel.g||'')}" placeholder="직접 입력 가능" style="width:150px"></label><label>머리 색<input type="color" id="bzC" value="${esc(sel.hb||bizHd(sel.g,sel.dept)[0]||'#ffffff')}" style="width:40px;padding:0"><button type="button" class="btn ghost sm" id="bzCa" title="소속에 맞는 기본 색">자동</button></label>`}<label>${sel.th?'이름':'이름'}<input id="bzN" value="${esc(sel.n||'')}"></label>${sel.th?'':`<label>직급<input id="bzP" value="${esc(sel.p||'')}"></label>`}
       <button class="btn sm" id="bzOk">적용</button><button class="btn ghost sm" id="bzDel" style="color:var(--red)">자리 삭제</button><button class="btn ghost sm" id="bzX">닫기</button>
-      <datalist id="bzGl">${[...new Set([...Object.keys(BIZ_TC),...SE.map(s=>s.g).filter(Boolean)])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>`:'';
+      <datalist id="bzGl">${[...new Set(['1팀','2팀','3팀','4팀','5팀','6팀','7팀','원장팀','임원','운영부 (국비)','운영부 (총무)','운영부 (취업)','운영부 (마케팅)','운영부 (인사)','운영부 (회계)','대외협력부','교육부',...SE.map(s=>s.g).filter(Boolean)])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>`:'';
   const O=BIZ.ord;
   const ordRows=O.map((o,i)=>{const h=(BIZ.hire||{})[o.n]||'',mine=o.n===myN,nOrd=O.slice(0,i+1).filter(x=>x.p!=='신인').length;
     return `<tr${mine?' class="bz-meRow"':''}><td class="num"><b>${o.p==='신인'?'신인':nOrd}</b></td><td><span class="bz-dot" style="background:${bizTc(o.t)}"></span><b>${esc(o.n)}</b></td><td>${adm?`<input class="sel bz-i" data-oi="${i}" data-of="t" value="${esc(o.t||'')}" list="bzGl2" style="width:80px">`:esc(o.t||'')}</td>
@@ -2426,7 +2427,7 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     <div class="bz-floor"><div class="bz-map" style="height:${34+rows*RH}px">${cells}</div></div>${editor}</div>
   <div class="card"><h3>DB 배정 짬순 · 입사일 · 경력 <span class="muted">부장 → 팀장(팀 순번) → 수석 > 책임 > 선임 > 경력 전환 순${adm?' · 칸을 고치면 바로 저장, ▲▼로 순번 변경':''}</span></h3>
     <div class="tbl-wrap"><table class="t"><thead><tr><th style="width:52px">순번</th><th>이름</th><th>팀</th><th>직급</th><th>입사일</th><th>경력전환일</th><th>경력</th>${adm?'<th></th>':''}</tr></thead><tbody>${ordRows}</tbody></table></div>
-    ${adm?`<div style="display:flex;gap:6px;margin-top:10px;align-items:center"><input class="sel" id="bzNewN" placeholder="이름" style="width:110px;height:32px"><input class="sel" id="bzNewT" placeholder="팀" list="bzGl2" style="width:80px;height:32px"><input class="sel" id="bzNewP" placeholder="직급" style="width:80px;height:32px"><button class="btn sm" id="bzAdd">맨 아래에 추가</button></div><datalist id="bzGl2">${Object.keys(BIZ_TC).map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`:''}
+    ${adm?`<div style="display:flex;gap:6px;margin-top:10px;align-items:center"><input class="sel" id="bzNewN" placeholder="이름" style="width:110px;height:32px"><input class="sel" id="bzNewT" placeholder="팀" list="bzGl2" style="width:80px;height:32px"><input class="sel" id="bzNewP" placeholder="직급" style="width:80px;height:32px"><button class="btn sm" id="bzAdd">맨 아래에 추가</button></div><datalist id="bzGl2">${['1팀','2팀','3팀','4팀','5팀','6팀','7팀','원장팀','임원','운영부','대외협력부','교육부'].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`:''}
     <div class="muted" style="font-size:12px;margin-top:8px">처음 값은 통합시트 '[운영] 12월' 탭·규정집 DB순번(${BIZ_AT} 확인, 퇴사자 제외). 경력은 경력전환일부터 오늘까지. 입사일은 시트에 없어 팀장이 넣은 것만 보입니다.</div></div>`;
   if(!adm)return;
   const eb=v.querySelector('#bzEdit');if(eb)eb.onclick=()=>{BIZ_EDIT=!BIZ_EDIT;BIZ_SEL=null;rerender()};
@@ -2439,9 +2440,11 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
       d.onclick=()=>{if(BIZ_SEL!=null){const s=SE[BIZ_SEL];s.r=r;s.c=c;delete s.x;if(!s.th)delete s.w;BIZ_SEL=null;bizSave('seats');rerender();return}SE.push({r,c,g:'',n:'',p:''});BIZ_SEL=SE.length-1;bizSave('seats');rerender()};
       d.ondragover=e=>{e.preventDefault();d.classList.add('ov')};d.ondragleave=()=>d.classList.remove('ov');
       d.ondrop=e=>{e.preventDefault();const a=+e.dataTransfer.getData('text/plain');if(isNaN(a))return;SE[a].r=r;SE[a].c=c;delete SE[a].x;if(!SE[a].th)delete SE[a].w;BIZ_SEL=null;bizSave('seats');rerender()}});
-    const ok=v.querySelector('#bzOk');if(ok)ok.onclick=()=>{const s=SE[BIZ_SEL];if(!s)return;s.n=v.querySelector('#bzN').value.trim();if(!s.th){s.g=v.querySelector('#bzG').value.trim();s.p=v.querySelector('#bzP').value.trim()}bizSave('seats');rerender()};
+    const ok=v.querySelector('#bzOk');if(ok)ok.onclick=()=>{const s=SE[BIZ_SEL];if(!s)return;s.n=v.querySelector('#bzN').value.trim();if(!s.th){const g=v.querySelector('#bzG').value.trim();if(g!==s.g&&!s.hbSet)delete s.hb;s.g=g;s.p=v.querySelector('#bzP').value.trim();if(s.hbSet){s.hb=s.hbSet;delete s.hbSet}if(!s.hb)delete s.hb}bizSave('seats');rerender()};
     const del=v.querySelector('#bzDel');if(del)del.onclick=()=>{const s=SE[BIZ_SEL];if(!s||!confirm(`${s.n||'빈'} 자리를 삭제할까요?`))return;SE.splice(BIZ_SEL,1);BIZ_SEL=null;bizSave('seats');rerender()};
-    const x=v.querySelector('#bzX');if(x)x.onclick=()=>{BIZ_SEL=null;rerender()}}
+    const x=v.querySelector('#bzX');if(x)x.onclick=()=>{BIZ_SEL=null;rerender()};
+    const cc=v.querySelector('#bzC');if(cc)cc.oninput=()=>{const s=SE[BIZ_SEL];if(s)s.hbSet=cc.value};
+    const ca=v.querySelector('#bzCa');if(ca)ca.onclick=()=>{const s=SE[BIZ_SEL];if(!s)return;delete s.hb;delete s.hbSet;bizSave('seats');rerender()}}
   v.querySelectorAll('.bz-i').forEach(i=>i.onchange=()=>{const o=O[+i.dataset.oi];if(!o)return;o[i.dataset.of]=i.value.trim();bizSave('ord');rerender()});
   v.querySelectorAll('.bz-h').forEach(i=>i.onchange=()=>{const n=i.dataset.hn;BIZ.hire[n]=i.value;R('org/hire/'+n).set(i.value||null).then(()=>toast(`${n} 입사일 저장`)).catch(e=>toast('저장 실패: '+e.message))});
   const mv=(i,j)=>{[O[i],O[j]]=[O[j],O[i]];bizSave('ord');rerender()};
