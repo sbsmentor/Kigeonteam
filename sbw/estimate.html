@@ -37,7 +37,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
 .tabs button.on{background:var(--navy);color:#fff}
 .tabs .tip{margin-left:auto;align-self:center;font-size:12.5px;color:var(--sub)}
 .tabs .tbtns{margin-left:auto;display:flex;gap:6px;align-items:center}.tabs .tb{background:#fff!important;color:var(--navy)!important;border:1px solid #cfd8e3!important;font-size:14px!important;padding:8px 14px!important}.tabs .tb:hover{border-color:var(--navy)!important}
-body.tab-a #tImg{display:none}.hidebtn{display:none!important}
+body.tab-a #tImg,body.tab-r #tImg{display:none}.hidebtn{display:none!important}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.row3 .b2{width:100%;margin:0!important;height:44px;padding:0!important}
 .md2{display:flex;align-items:center;gap:6px}.md2 select{width:auto!important;min-width:64px}.md2 span{font-size:13px;color:var(--sub)}
 body.tab-q #vC, body.tab-c #vQ{display:none}
@@ -161,7 +161,16 @@ table.t tr.sum td{background:var(--sky);font-weight:800;font-size:13.5px;color:v
 
 /* 동의서 */
 body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
-#vP{display:none}body.tab-p #vP{display:block}body.tab-p #vQ,body.tab-p #vC,body.tab-p #vA,body.tab-p .tbtns{display:none!important}#spF{border:0;width:100%;height:calc(100vh - var(--tabh,56px));display:block}
+#vR{display:none}body.tab-r #vR{display:block}body.tab-r #vQ,body.tab-r #vC,body.tab-r #vA{display:none}
+.apaper .rinfo td{text-align:center}.apaper .rinfo td.num{font-variant-numeric:tabular-nums}.apaper .rinfo td.ref{font-size:17px;color:#c0392b;font-variant-numeric:tabular-nums}
+.apaper .rinfo td.tall{height:30mm;vertical-align:middle;font-weight:600;line-height:1.7;white-space:pre-wrap}
+.apaper .rsay{text-align:center;font-size:17px;font-weight:800;line-height:2.1;margin:9mm 0 6mm;color:var(--navy)}
+.apaper .rsign{margin:10mm auto 0;width:62%}
+.apaper .rsign td{border:1px solid #9fb3cc;padding:8px 12px;font-size:15px;height:12mm}
+.apaper .rsign td.k{width:32%;background:#eef3fa;color:var(--navy);font-weight:800;text-align:center;letter-spacing:2px}
+.apaper .rsign td.v{position:relative;font-weight:700;text-align:center}.apaper .rsign td.v .in{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+.apaper .rissue{margin:auto 0;padding:4mm 0;text-align:center;font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--navy)}.apaper .rissue span{margin-left:10px;color:#555;font-weight:600}
+#vP{display:none}body.tab-p #vP{display:block}body.tab-p #vQ,body.tab-p #vC,body.tab-p #vA,body.tab-p #vR,body.tab-p .tbtns{display:none!important}#spF{border:0;width:100%;height:calc(100vh - var(--tabh,56px));display:block}
 .apaper{width:210mm;min-height:281mm;background:#fff;padding:12mm 16mm 8mm;box-shadow:0 4px 18px rgba(0,0,0,.08);color:#1c2b3c;font-weight:500;display:flex;flex-direction:column}
 .apaper .ahd{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:2px solid var(--navy)}
 .apaper .lg{height:15mm!important;width:auto!important;max-width:none!important;object-fit:contain;display:block;margin:0}
@@ -186,7 +195,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 .apaper .sign td.k{width:15%;background:#eef3fa;color:var(--navy);font-weight:800;text-align:center}
 .apaper .sign td.v{width:35%;text-align:center;position:relative}.apaper .sign td.v .in{position:absolute;right:10px;top:50%;transform:translateY(-50%);float:none}
 .apaper .in{float:right;color:#555}
-@media print{ body.tab-a .wrap{display:block;padding:0} body.tab-a .apaper{box-shadow:none;margin:0 auto;min-height:279mm} }
+@media print{ body.tab-a .wrap,body.tab-r .wrap{display:block;padding:0} body.tab-a .apaper,body.tab-r .apaper{box-shadow:none;margin:0 auto;min-height:279mm} }
 @media print{
   .tabs{display:none}
   body.tab-c .wrap{display:block;padding:0}
@@ -234,7 +243,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 #csheet.pr:not(.prl) .promo .pl0{flex:1}#csheet.pr:not(.prl) .promo{flex-wrap:nowrap}
 @media screen and (max-width:760px){.paper{zoom:.44}}
 </style></head><body class="tab-q">
-<div class="tabs"><button data-tab="q" class="on">① 견적서 작성</button><button data-tab="c">② 비교표</button><button data-tab="a">③ 동의서</button><button data-tab="p">④ 수강계획</button>
+<div class="tabs"><button data-tab="q" class="on">① 견적서 작성</button><button data-tab="c">② 비교표</button><button data-tab="a">③ 동의서</button><button data-tab="p">④ 수강계획</button><button data-tab="r">⑤ 환불신청서</button>
   <span class="tbtns"><button class="tb" id="tImg">이미지 복사</button><button class="tb" id="tPrint">인쇄 · PDF 저장</button></span></div>
 <div id="vP"><iframe id="spF" title="수강계획"></iframe></div>
 <div id="vQ"><div class="wrap">
@@ -283,6 +292,27 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
   </div>
 </div>
 <div class="apaper" id="apaper"></div>
+</div></div>
+<div id="vR"><div class="wrap">
+<div class="panel">
+  <h2>환불신청서 (수강포기 증명서)</h2>
+  <p class="sub">처음에는 <b>전부 빈칸</b>으로 나옵니다. 그대로 <b>인쇄</b>해서 손으로 적거나, 아래에 넣으면 용지에 들어갑니다. 수강료에서 공제금을 빼서 환불금이 자동 계산됩니다.</p>
+  <div class="grp"><h3>신청 내용</h3>
+    <label>성명</label><input id="r_name">
+    <label>과정명</label><input id="r_course">
+    <div class="row"><div><label>수강료 (원)</label><input id="r_fee" inputmode="numeric" placeholder="견적서 등록금"></div><div><label>공제금 (원)</label><input id="r_ded" inputmode="numeric" placeholder="0"></div></div>
+    <label>공제내역</label><input id="r_dnote" placeholder="예: 수강 2개월분 공제">
+    <label>환불금 (원) <span style="font-weight:400;color:var(--sub)">수강료 − 공제금 자동 계산</span></label><input id="r_ref" readonly style="background:#f3f6fa;font-weight:700">
+    <label>수강포기 사유</label><textarea id="r_why" style="width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;resize:vertical"></textarea>
+    <button class="addb" id="r_auto">↻ 견적서 내용으로 채우기 (성명·과정명·수강료)</button>
+  </div>
+  <div class="grp"><h3>서명란</h3>
+    <div class="row"><div><label>이름</label><input id="r_sname"></div><div><label>전화번호</label><input id="r_tel" placeholder="010-0000-0000"></div></div>
+    <label>작성일</label><input id="r_date" type="date">
+    <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:400"><input type="checkbox" id="r_dateBlank" style="width:auto"> 날짜 칸 비우기 (손으로 기입)</label>
+  </div>
+</div>
+<div class="apaper" id="rpaper"></div>
 </div></div>
 <div id="vC"><div class="wrap">
 <div class="panel" id="cpanel">
@@ -432,7 +462,8 @@ document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.da
   if(t==='p'){const f=document.getElementById('spF');if(!f.dataset.on){f.dataset.on='1';f.src='work.html?only=pgSp&v='+Date.now()}else{try{f.contentWindow.spInit()}catch(_){}}}
   document.body.className='tab-'+t; setPage(); document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   if(t==='c'){drawPick(); drawCompare();}
-  if(t==='a'){agreeAuto();}});
+  if(t==='a'){agreeAuto();}
+  if(t==='r'){refundAuto();}});
 // Tab 키 → ① 견적서 작성 → ② 비교표 → ③ 동의서 → ④ 수강계획 (Shift+Tab 거꾸로) · 입력칸에 있을 때는 원래대로 다음 칸
 window.estTabStep=d=>{const B=[...document.querySelectorAll('.tabs button[data-tab]')],i=Math.max(0,B.findIndex(b=>b.classList.contains('on')));const n=B[(i+d+B.length)%B.length];if(n)n.click()};
 document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;e.preventDefault();estTabStep(e.shiftKey?-1:1)});
@@ -485,6 +516,38 @@ function drawAgree(){
     <tr><td class="k">대 표 자</td><td class="v">강 경 훈<span class="in">(인)</span></td><td class="k">담당 멘토</td><td class="v">${v('a_mentor')}<span class="in">(인)</span></td></tr>
   </table>`;
 }
+/* ================= ⑤ 환불신청서 (수강포기 증명서) — 원본 서식 문구 그대로, 디자인은 동의서와 같게 ================= */
+let R_TOUCH=false;
+const rNum=id=>Number(String($(id).value).replace(/[^\d]/g,''))||0, rFmt=id=>{const e=$(id),n=rNum(id);e.value=e.value.trim()===''?'':n.toLocaleString('ko-KR')};
+function refundCalc(){ const has=$('r_fee').value.trim()!==''; $('r_ref').value=has?Math.max(0,rNum('r_fee')-rNum('r_ded')).toLocaleString('ko-KR'):''; }
+function refundAuto(force){ if(force){   /* 기본은 전부 빈칸 (손으로 적는 서식) — [견적서 내용으로 채우기]를 눌렀을 때만 채움 */ $('r_name').value=$('name').value; $('r_course').value=$('course').value; try{const fin=calc(snapshot('')).fin; $('r_fee').value=fin?fin.toLocaleString('ko-KR'):'';}catch(e){} $('r_sname').value=$('name').value; } drawRefund(); }
+function drawRefund(){
+  refundCalc();
+  if(!document.querySelector('#apaper .lg')) drawAgree();
+  const lg=(document.querySelector('#apaper .lg')||{}).src||'';
+  const v=id=>esc($(id).value), d=$('r_date').value.split('-'), blank=$('r_dateBlank').checked||!$('r_date').value;
+  const Y=blank?'':d[0], M=blank?'':String(+d[1]), D=blank?'':String(+d[2]);   // 날짜를 안 고르면 연도까지 빈칸 (손으로 기입)
+  $('rpaper').innerHTML=`<div class="ahd"><img class="lg" alt="SBS아카데미게임학원" src="${lg}"><small>REFUND · WITHDRAWAL</small></div>
+  <div class="att"><h1>수강포기 증명서</h1><span>SBS아카데미게임학원 강남지점</span></div>
+  <table class="info rinfo">
+    <tr><td>성 명</td><td>${v('r_name')}</td></tr>
+    <tr><td>과 정 명</td><td>${v('r_course')}</td></tr>
+    <tr><td>수 강 료</td><td class="num">${v('r_fee')?v('r_fee')+' 원':''}</td></tr>
+    <tr><td>공 제 금</td><td class="num">${v('r_fee')||v('r_ded')?(v('r_ded')||'0')+' 원':''}</td></tr>
+    <tr><td>공제내역</td><td>${v('r_dnote')}</td></tr>
+    <tr><td>환 불 금</td><td class="ref">${v('r_ref')?v('r_ref')+' 원':''}</td></tr>
+    <tr><td style="letter-spacing:0">수강포기 사유</td><td class="tall">${v('r_why')}</td></tr>
+  </table>
+  <div class="rsay">위 사람은 본 SBS아카데미학원에서<br>상기의 과정을 수강포기함을 확인합니다.</div>
+  <div class="dt"><span style="min-width:64px">${Y}</span> 년 <span>${M}</span> 월 <span>${D}</span> 일</div>
+  <table class="rsign">
+    <tr><td class="k">이 름</td><td class="v">${v('r_sname')}<span class="in">(서명)</span></td></tr>
+    <tr><td class="k">전화번호</td><td class="v">${v('r_tel')}</td></tr>
+  </table>
+  <div class="rissue">발행인 : SBS아카데미학원 강남지점<span>(인)</span></div>`;
+}
+['r_name','r_course','r_why','r_sname','r_tel','r_date','r_dateBlank','r_fee','r_ded','r_dnote'].forEach(id=>$(id).addEventListener('input',()=>{R_TOUCH=true;if(id==='r_fee'||id==='r_ded')rFmt(id);drawRefund()}));
+$('r_dateBlank').addEventListener('change',drawRefund);$('r_auto').onclick=()=>{R_TOUCH=false;refundAuto(true)};
 ['a_course','a_paid','a_free','a_promo','a_name','a_tel','a_birth','a_mentor','a_date','a_dateBlank'].forEach(id=>$(id).addEventListener('input',drawAgree));
 $('a_dateBlank').addEventListener('change',drawAgree);
 $('a_auto').onclick=agreeAuto;
@@ -573,7 +636,7 @@ setPage();
 let PRINT_SAVE=null;
 window.addEventListener('beforeprint',()=>{
   setPage();
-  if(document.body.classList.contains('tab-a')) return;   // 동의서는 A4 한 장 고정 레이아웃
+  if(document.body.classList.contains('tab-a')||document.body.classList.contains('tab-r')) return;   // 동의서·환불신청서는 A4 한 장 고정 레이아웃
   if(!document.body.classList.contains('tab-c')){
     // 인쇄 모양(여백·높이)으로 맞춘 뒤 높이를 재서, 넘치면 축소하고 축소된 높이만큼만 자리를 차지하게 감쌈
     const p=$('paper'); if(p.parentNode.id==='pbox') return;
@@ -769,7 +832,7 @@ buildPanel(); draw(); drawSaved();
 </script><script>
 // PDF 저장 파일 이름: 'OOO 수강료' (크롬 PDF 저장은 문서 제목을 파일 이름으로 씀)
 const PDF_T0=document.title;
-function pdfTitle(){ const g=id=>{const e=document.getElementById(id); return e?e.value.trim():'';}; const t=((()=>{ const c=document.body.classList; if(c.contains('tab-a')){ const n=g('a_name')||g('name'); return n?n+' 수강 동의서':''; } if(c.contains('tab-c')){ let n=g('cname'); if(!n){ try{ const all=loadAll(), q=PICK.map(id=>all.find(x=>x.id===id)).filter(Boolean)[0]; n=(q&&q.info&&q.info.name)||''; }catch(e){} } return n?n+' 비교표':''; } return g('name')?g('name')+' 수강료':''; })()); document.title=t?t.replace(/[\\/:*?"<>|]/g,' ').trim():PDF_T0; }
+function pdfTitle(){ const g=id=>{const e=document.getElementById(id); return e?e.value.trim():'';}; const t=((()=>{ const c=document.body.classList; if(c.contains('tab-a')){ const n=g('a_name')||g('name'); return n?n+' 수강 동의서':''; } if(c.contains('tab-r')){ const n=g('r_name')||g('name'); return n?n+' 수강포기 증명서':''; } if(c.contains('tab-c')){ let n=g('cname'); if(!n){ try{ const all=loadAll(), q=PICK.map(id=>all.find(x=>x.id===id)).filter(Boolean)[0]; n=(q&&q.info&&q.info.name)||''; }catch(e){} } return n?n+' 비교표':''; } return g('name')?g('name')+' 수강료':''; })()); document.title=t?t.replace(/[\\/:*?"<>|]/g,' ').trim():PDF_T0; }
 window.addEventListener('beforeprint',pdfTitle);
 window.addEventListener('afterprint',()=>{ setTimeout(()=>{document.title=PDF_T0;},500); });
 
