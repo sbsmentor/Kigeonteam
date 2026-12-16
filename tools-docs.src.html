@@ -63,6 +63,7 @@ body{margin:0;background:#eef2f7;font-family:'P','Malgun Gothic',sans-serif;colo
 .cbox h1{text-align:center;font-size:19pt;font-weight:700;margin:0;line-height:2;text-decoration:underline double;text-underline-offset:3px;text-decoration-thickness:1px}
 .cbox p{margin:0}.cbox .ind{margin-left:7.4mm;text-indent:3.53mm;letter-spacing:-.01em}.cbox .lm{margin-left:7.04mm;text-align:justify}.cbox .lm2{margin-left:7.4mm;letter-spacing:-.01em}
 .cbox .sp{height:2em}
+.cbox .two{display:grid;grid-template-columns:47% 53%}.cbox .two i{font-style:normal;display:inline-flex;justify-content:space-between;vertical-align:bottom}.cbox .two i b{font-weight:inherit}.cbox .two .l1{width:5.6em}.cbox .two .l2{width:7em}   /* 두 줄 칸 맞춤 */
 .cbox .c{text-align:center}
 .flogo{display:block;width:40mm;height:9mm;margin:1mm auto 0}
 @media (max-width:1000px){.wrap{flex-direction:column;align-items:center}.panel{position:static;width:100%;max-height:none}.pv{zoom:var(--z,1)}}
@@ -313,6 +314,7 @@ async function aLoadStu(st){
 $('a_clear').onclick=()=>{A_ROWS=[];$('a_cnt').textContent='';drawA()};
 
 // ── ③ 참여확인서 ──
+const J=t=>[...t.replace(/\s+/g,'')].map(ch=>`<b>${esc(ch)}</b>`).join('');   // 글자를 칸 너비에 고르게 벌림
 const dP=a=>a?`${a[0]} 년 ${a[1]} 월 ${a[2]} 일`:`${B} 년 ${B} 월 ${B} 일`;   // 원본: 2026 년 01 월 03 일
 const dN=a=>a?`${a[0]} 년 ${+a[1]} 월 ${+a[2]} 일`:`${B} 년 ${B} 월 ${B} 일`;   // 원본: 2026 년 8 월 7 일
 const ORG=`<p class="lm">○ 훈련 기관명 : 에스비에스(SBS)아카데미게임학원 (201703500)</p><p class="lm2">&nbsp;&nbsp;&nbsp;서울특별시 서초구 강남대로 69길 8, 8~9층</p>`;
@@ -325,8 +327,8 @@ function drawP(){
   <p class="lm">○ 훈련 과정명 : ${v('p_course')}</p><div class="sp"></div>
   <p class="lm">○ 전체 훈련기간</p><p class="lm">${dP(g('p_ts'))} ~ ${dP(g('p_te'))}</p><div class="sp"></div>
   <p class="lm">○ 단위 훈련기간</p><p class="lm">${dP(g('p_us'))} ~ ${dP(g('p_ue'))} / ( ${v('p_n')||B} 일* )</p>
-  <p class="lm">○ 결 석 일 수 : ( ${v('p_ab')||B} )일 ○ 지각&amp;조퇴 일수: ( ${v('p_lt')||B} )일</p>
-  <p class="lm">○ 출석인정일수 : ( ${v('p_ok')||B} )일 ○ 실제 출석 일수 : ( ${v('p_real')||B} )일</p>
+  <div class="lm two"><span>○ <i class="l1">${J("결석일수")}</i> : ( ${v('p_ab')||B} )일</span><span>○ <i class="l2">${J("지각&조퇴 일수")}</i> : ( ${v('p_lt')||B} )일</span></div>
+  <div class="lm two"><span>○ <i class="l1">${J("출석인정일수")}</i> : ( ${v('p_ok')||B} )일</span><span>○ <i class="l2">${J("실제 출석 일수")}</i> : ( ${v('p_real')||B} )일</span></div>
   <div class="sp"></div><p class="c">${dN(g('p_d'))}</p><div class="sp"></div>
   <p class="c">확인기관 : 에스비에스(SBS)아카데미게임학원 (인)</p>
   <p class="c">확 인 자 : ${v('p_who')||B+B+B} (인)</p>
