@@ -227,6 +227,8 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .who .me{font-size:14px;font-weight:700;margin-right:2px}
 .who .sbslogo{height:20px;width:auto;display:block;margin-right:8px}.who .org{display:flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--sub2);margin-right:6px}.who .org .gg{display:flex;align-items:center}.who .org i{display:inline-block;width:1px;height:12px;background:#c9cdd2;margin:0 8px}
 .kebab{width:32px;height:32px;border:0;background:transparent;border-radius:8px;font-size:20px;line-height:1;color:var(--sub2);cursor:pointer}
+.kebab.hlp{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;font-weight:700;border:1.5px solid var(--line,#e5e8eb);width:26px;height:26px;border-radius:50%;margin-right:4px}
+.hm-more{margin-top:4px}.hm-more>summary{cursor:pointer;list-style:none;padding:12px 16px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#e5e8eb);font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hm-more>summary::-webkit-details-marker{display:none}.hm-more>summary::before{content:'▾';color:var(--sub2)}.hm-more[open]>summary::before{content:'▴'}.hm-more>summary .muted{font-weight:400;font-size:12.5px}.hm-more[open]>summary{margin-bottom:14px}
 .kebab:hover,.kebab.on{background:var(--bg);color:var(--text)}
 .dd{position:absolute;top:40px;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:150px;z-index:60}
 .dd button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:9px 12px;font-size:13.5px;color:var(--text);cursor:pointer}
@@ -846,7 +848,7 @@ html,body{overflow-x:clip}
       <div class="hd-l" style="display:flex;align-items:center;flex:none"><button id="menuBtn" aria-label="메뉴"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2 id="pageTitle"></h2></div>
       <div class="hline" id="hLine"></div>
       <div class="who"><span class="org"><span class="gg">게임강남<i></i></span>사업부 5팀</span><span class="me" id="meName"></span>
-        <button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
+        <a class="kebab hlp" href="#guide" id="helpBtn" aria-label="가이드북" title="가이드북">?</a><button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
         <div class="dd hidden" id="moreMenu"><button id="darkBtn">다크 모드</button><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
       </div>
     </header>
@@ -936,7 +938,7 @@ const PAGES=[
   {id:'game',icon:'users',title:'멘토 · 게임',sub:true},
   {id:'edu',icon:'book',title:'신입교육'},
   {id:'guide',icon:'book',title:'가이드북'},
-  {id:'admin',icon:'gear',title:'관리',admin:true}
+  {id:'admin',icon:'gear',title:'설정',admin:true}
 ];
 const RENDER={};
 
@@ -1109,12 +1111,13 @@ function buildMenu(){
       h+=`<a href="#manage" data-id="manage" class="mdd" id="mMg">${svgI('cap')} 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${MG_TABS.map(([k,t])=>`<a href="#manage" data-mtab="${k}" class="${curPage==='manage'&&workTab===k?'on':''}">${t}</a>`).join('')}</div>`;return}
     if(p.id==='edu'){const op=edOpen||curPage==='edu';
       h+=`<a href="#edu" data-id="edu" class="mdd" id="mEd">${svgI('book')} 신입교육<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${EDU_TABS.map(([k,t])=>`<a href="#edu" data-edtab="${k}" class="${curPage==='edu'&&eduTab===k?'on':''}">${t}</a>`).join('')}</div>`;return}
+    if(p.id==='guide')return;   // 가이드북은 오른쪽 위 ? 버튼
     if(p.id!=='work'){h+=link(p);return}
     // 업무: 드롭다운 (예전 업무일지 탭 + 견적서)
     const op=wkOpen||curPage==='work';
     h+=`<a href="#work" data-id="work" class="mdd" id="mWork">${svgI('db')} DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.filter(([k])=>k!=='pgSub'||(S.members[me]||{}).name==='이기건').map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')+`<a href="#work" data-wtab="rec">녹취정리 ↗</a>`}</div>`});
   if(amAdmin()){const op=admOpen||curPage==='admin';
-    h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">${svgI('gear')} 관리<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
+    h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">${svgI('gear')} 설정<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
   $('menu').innerHTML=h;
   const mw=$('mWork');if(mw)mw.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mw.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mw.querySelector('.car').textContent=show?'▴':'▾';wkOpen=show};
   $('menu').querySelectorAll('[data-wtab]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.wtab;wkOpen=true;$('nav').classList.remove('open');
@@ -2178,6 +2181,7 @@ function weekCard(t){const W=weekStats(t),adm=amAdmin(),rows=W.mem.filter(([id])
   const tot=rows.reduce((a,[id])=>a+W.st[id].m,0),md2=x=>`${+x.slice(5,7)}/${+x.slice(8)}`;
   return `<div class="card wk"><h3>지난주 요약 <span class="muted">${md2(W.mon)}~${md2(W.sun)} · 총매출 ${fmtMan(man(tot))}만</span></h3>
     <table class="wk-t"><tr><th></th><th>상담</th><th>등록</th><th>추가</th><th>총매출</th>${adm?'<th>보고 누락</th>':''}</tr>${rows.map(([id,m])=>{const s=W.st[id];return `<tr><td><b>${esc(m.name)}</b></td><td>${s.c}</td><td>${s.r}</td><td>${s.a}</td><td>${fmtMan(man(s.m))}만</td>${adm?`<td class="${s.miss?'bad':''}">${isAdmin(id)?'—':s.miss+'회'}</td>`:''}</tr>`}).join('')}</table></div>`}
+let HM_MORE=false;try{HM_MORE=localStorage.getItem('kg_hmMore')==='1'}catch(_){}
 RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);ensureDaily(addD(t,-1));if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
   const due=hmDue(t);if(due){const H0=((((S.daily||{})[t]||{})[me]||{}).hm||{});if(H0.due!==due.n||(due.L&&JSON.stringify(H0.dueL||[])!==JSON.stringify(due.L)))try{R(`daily/${t}/${me}/hm`).update({due:due.n,dueL:PRIV?null:(due.L||null)}).catch(()=>{})}catch(_){}}
@@ -2211,11 +2215,12 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
       :`<button class="hm-kc" data-go="daily">${ic(svgI('pen',24),'#8b5cf6')}<div><small>오늘 보고</small><div class="hm-rps">${rp(rep.am,'출근')}${rp(rep.pm,'퇴근')}${rp(rep.viral,'바이럴')}</div></div></button>`}
     </div>
     ${(()=>{let n=0;Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.owner===me&&evLate(e))n++}));return n?`<div class="hm-late" data-go="consult">⚠ 결과 안 넣은 일정 <b>${n}</b>건<span>매출 리스트에서 넣기 ›</span></div>`:''})()}
-    ${cdCard(t,pid,p)}
     ${eduHomeCard()}
+    ${cfmCard(t)}
     ${callCard(t,ev,savedHm,due)}
     ${recCard(t)}
-    ${cfmCard(t)}
+    <details class="hm-more" id="hmMore"${HM_MORE?' open':''}><summary>더 보기 <span class="muted">마감 카운트다운 · 개강 임박 · ${lead?'팀원 전화 순서 · 팀원 현황 · ':''}지난주 요약 · 개인DB · 업계 뉴스</span></summary>
+    ${cdCard(t,pid,p)}
     ${asCard(t)}${ROOT==='team5'?cqCard(t):''}
     ${mvpCard(t)}
     ${weekCard(t)}
@@ -2235,7 +2240,9 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
       ${team.length?team.map(([id,tm])=>{const E=hmEvents(t,id),L2=E.filter(([,e])=>!e.done).length,r=hmRep(t,id),h=((((S.daily||{})[t]||{})[id]||{}).hm)||{};
         return `<div class="hm-tr"><b>${esc(tm.name)}<small>${esc(tm.role||'')}</small></b><span data-l="오늘 일정">${E.length}건 <em>남은 ${L2}</em></span><span data-l="다음컨택 DB">${h.nct!=null?h.nct+'건':'—'}</span><span data-l="연락할 수강생">${h.due!=null?h.due+'명':'—'}</span><span class="hm-trp">${rp(r.am,'출근')}${rp(r.pm,'퇴근')}${rp(r.viral,'바이럴')}</span></div>`}).join(''):'<div class="empty">팀원이 없습니다.</div>'}
       <div class="muted" style="font-size:12px;margin-top:10px">다음컨택 DB·연락할 수강생은 팀원이 오늘 홈이나 수강생관리를 연 뒤에 보입니다.</div></div>`:''}
+    </details>
   </div>`;
+  {const hm=v.querySelector('#hmMore');if(hm)hm.addEventListener('toggle',()=>{HM_MORE=hm.open;try{localStorage.setItem('kg_hmMore',HM_MORE?'1':'0')}catch(_){}})}
   newsBind();newsLoad();
   {const hl=v.querySelector('.hm-late');if(hl)hl.addEventListener('click',()=>{try{csView='period'}catch(_){}},true)}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
@@ -2243,6 +2250,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
 };
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
 
+let dashSub='now';try{dashSub=localStorage.getItem('kg_dsub')||'now'}catch(_){}
 let dashTab='team';   // 대시보드 안 탭: team = 우리 팀 · br = 지점
 // ══ 대시보드 추가: 일별 누적 매출 그래프 · 팀원별 영업 흐름 · (관리) 보고 누락 기록 ══
 // 하루 단위 업무보고 자료(daily)를 영업월 범위로 한 번에 읽어 둠 (5분 캐시)
@@ -2568,7 +2576,7 @@ RENDER.game=function(v){gx3Stop();
 
 RENDER.dashboard=function(v){
   const ps=sortedPeriods();
-  if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
+  if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>설정 메뉴에서 영업월을 추가해 주세요.</div>';return}
   if(dashTab==='br'){ps.forEach(([k])=>ensureCal(k));renderBranch(v);return}
   if(!dashPid||!S.periods[dashPid])dashPid=defaultPeriod();
   const pid=dashPid,p=S.periods[pid]||{};
@@ -2592,7 +2600,8 @@ RENDER.dashboard=function(v){
       ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}
     </div>
   </div>
-  <div class="kpis">
+  <div class="seg dsub" style="margin:0 0 14px">${[['now','이번 달'],['rank','순위 · 비교'],['avg','6개월']].map(([k,n])=>`<button class="${dashSub===k?'on':''}" data-dsub="${k}">${n}</button>`).join('')}</div>
+  ${dashSub!=='now'?'':`<div class="kpis">
     <div class="kpi"><div class="k">팀 목표매출</div><div class="v num">${teamTarget?won(teamTarget):'—'}</div><div class="s">개인 목표 합계</div></div>
     <div class="kpi best"><div class="k">팀 순매출 · 달성률</div><div class="v num">${won(T.net)}</div><div class="s">${teamTarget?'달성 '+rate.toFixed(1)+'%':'팀 목표 미설정'}</div><div class="prog"><i class="${rate>=100?'done':''}" style="width:${Math.min(rate,100)}%"></i></div></div>
     <div class="kpi"><div class="k">총매출</div><div class="v num">${won(T.total)}</div><div class="s">신규 ${won(T.nw)} · 추가 ${won(T.ad)}</div></div>
@@ -2628,12 +2637,10 @@ RENDER.dashboard=function(v){
     </div>
   </div>
   ${dashFcst(pid,p,rows,teamTarget)}
-  ${brTeamRankH(pid)}
-  ${rivalH(pid)}
-  ${dashFlow(pid,p)}
-  ${dashTrend(pid,p,teamTarget)}
-  ${brTeamAvgRankH()}
-  ${teamAvgH()}`;
+  ${dashTrend(pid,p,teamTarget)}`}
+  ${dashSub==='rank'?brTeamRankH(pid)+rivalH(pid)+dashFlow(pid,p):''}
+  ${dashSub==='avg'?brTeamAvgRankH()+teamAvgH():''}`;
+  v.querySelectorAll('[data-dsub]').forEach(b=>b.onclick=()=>{dashSub=b.dataset.dsub;try{localStorage.setItem('kg_dsub',dashSub)}catch(_){}route()});
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
   {const L=ps.filter(([id,x])=>x.start<=todayStr()||id===pid).map(([id])=>id),i=L.indexOf(pid),pv=$('dpPrev'),nx=$('dpNext');
     if(pv){pv.disabled=i<=0;pv.onclick=()=>{if(i>0){dashPid=L[i-1];route()}}}if(nx){nx.disabled=i<0||i>=L.length-1;nx.onclick=()=>{if(i>=0&&i<L.length-1){dashPid=L[i+1];route()}}}}
@@ -2765,7 +2772,7 @@ function ckBar(){const t=todayStr();ensureDaily(t);if(!ckNeeded(t,me)||(S.daily|
 let mobDay=null;   // 모바일 날짜 화면에서 고른 날 (없으면 오늘)
 RENDER.calendar=function(v){
   const ps=sortedPeriods();
-  if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>관리 메뉴에서 영업월을 추가해 주세요.</div>';return}
+  if(!ps.length){v.innerHTML='<div class="card placeholder"><b>영업월이 없습니다</b>설정 메뉴에서 영업월을 추가해 주세요.</div>';return}
   const pid=selPeriod,p=S.periods[pid]||{},t=todayStr();
   ensureCal(pid);
   const loading=S.cal[pid]===null||S.cal[pid]===undefined;
@@ -2991,7 +2998,7 @@ function openQuick(date){
   $('mSave').onclick=async()=>{
     const d=$('qDate').value,P=parse();
     if(!d){$('evErr').textContent='날짜를 넣어 주세요.';return}
-    const np=periodOf(d);if(!np){$('evErr').textContent='이 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.';return}
+    const np=periodOf(d);if(!np){$('evErr').textContent='이 날짜가 든 영업월이 없습니다. 설정 메뉴에서 영업월을 먼저 추가해 주세요.';return}
     if(!P.length){$('evErr').textContent='일정을 한 줄 이상 써 주세요.';return}
     const bad=P.find(([,q])=>q.err);if(bad){$('evErr').textContent=bad[0]+'번째 줄: '+bad[1].err;return}
     const u={},now=Date.now();P.forEach(([,q],i)=>{const o={date:d,time:q.time,type:q.type,name:q.name,memo:q.memo,owner:me,updatedAt:now+i};if(q.phone)o.phone=q.phone;
@@ -3112,7 +3119,7 @@ function openEventEdit(id,date,pid){
   $('mSave').onclick=async()=>{
     const d=$('eDate').value,nm=$('eNm').value.trim(),memo=$('eMemo').value.trim(),tm=normTime($('eTime').value);
     if(!d){$('evErr').textContent='날짜를 넣어 주세요.';return}
-    const np=periodOf(d);if(!np){$('evErr').textContent='이 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.';return}
+    const np=periodOf(d);if(!np){$('evErr').textContent='이 날짜가 든 영업월이 없습니다. 설정 메뉴에서 영업월을 먼저 추가해 주세요.';return}
     if(tm===null){$('evErr').textContent='시간은 24시간 기준 14:00, 11:30처럼 넣어 주세요.';return}
     if(!nm){$('evErr').textContent='이름을 넣어 주세요.';return}
     const data=Object.assign({},id?e:{}, {date:d,time:tm,type:$('eType').value.trim(),name:nm,memo,owner:e.owner,updatedAt:Date.now()});   // 다른 칸(문의번호·인트라넷 연결 등)은 그대로 둠
@@ -5510,7 +5517,7 @@ function codKeep(opid,oid,o){let cid=null,cpid=null,ce=null;const t=todayStr();
       $('ckOk').disabled=true;try{await whySave();if(ce){if(ce.date>=t){await R(`cal/${cpid}/${cid}`).remove();delete S.cal[cpid][cid]}else await saveCol(cpid,cid,ce,{collect:'COD유지'},colInfo(ce))}
         closeModal();toast(`${o.name||''} COD 유지 · 회수일 미정으로 저장했습니다.`);route()}catch(er){$('ckOk').disabled=false;toast('저장하지 못했습니다: '+er.message)}return}
     if(d<t){toast('오늘 이후 날짜로 넣어 주세요.');return}if(tm===null){toast('시간은 14:00, 11:30처럼 넣어 주세요.');return}
-    const np=periodOf(d);if(!np){toast('그 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');return}
+    const np=periodOf(d);if(!np){toast('그 날짜가 든 영업월이 없습니다. 설정 메뉴에서 영업월을 먼저 추가해 주세요.');return}
     $('ckOk').disabled=true;
     try{await whySave();if(ce&&ce.date>=t){const ne=Object.assign({},ce,{date:d,time:tm||'',updatedAt:Date.now()});
         if(np===cpid){await R(`cal/${cpid}/${cid}`).update({date:d,time:tm||'',updatedAt:ne.updatedAt});S.cal[cpid][cid]=ne}
@@ -5635,7 +5642,7 @@ async function saveCol(pid,id,e,d,ci){
     const pp=`cal/${ci.opid}/${ci.oid}/cs/`;if(oc.amount)u[pp+'paid']=paid||null;u[pp+'result']=res;u[pp+'baseResult']=base;}
   // 다음 회수 줄 (COD 유지일 때만)
   const lid=id+'_col',want=!!(d.nextCol&&d.collect==='COD유지'&&d.colDate);
-  if(want){const np=periodOf(d.colDate);if(!np)throw new Error('다음 회수일정 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');
+  if(want){const np=periodOf(d.colDate);if(!np)throw new Error('다음 회수일정 날짜가 든 영업월이 없습니다. 설정 메뉴에서 영업월을 먼저 추가해 주세요.');
     putLinked(u,np,lid,{date:d.colDate,time:ct||'',type:'회수',name:e.name,memo:e.memo||'회수',owner:e.owner,link:ci?ci.oid:e.link,linkPid:ci?ci.opid:(e.linkPid||null),phone:e.phone||(ci&&ci.o.phone)||null,updatedAt:Date.now()},old.colPid)}
   else if(old.colPid)dropLinked(u,old.colPid,lid);
   const cs={collect:d.collect||null,got:newGot||null,left:d.collect==='COD유지'&&due!=null?due:null,colDate:want?d.colDate:null,colTime:want?ct||null:null,colPid:want?periodOf(d.colDate):null,ok:old.ok||null,okAt:old.okAt||null};
@@ -5715,7 +5722,7 @@ async function saveCs(pid,id,e,d){
     want.push(['rec',{date:cs.recDate,time:cs.recTime||'',type:'재상담',name:e.name,memo:'재컨택 (팀장 지정)'+(e.memo?' · '+e.memo:''),owner:e.owner,link:id}]);
   for(const k of ['col','rec']){
     const lid=id+'_'+k,oldPid=old[k+'Pid'],w=want.find(x=>x[0]===k);
-    if(w){const np=periodOf(w[1].date);if(!np)throw new Error((k==='col'?'회수일정':'재컨택')+' 날짜가 든 영업월이 없습니다. 관리 메뉴에서 영업월을 먼저 추가해 주세요.');
+    if(w){const np=periodOf(w[1].date);if(!np)throw new Error((k==='col'?'회수일정':'재컨택')+' 날짜가 든 영업월이 없습니다. 설정 메뉴에서 영업월을 먼저 추가해 주세요.');
       w[1].updatedAt=Date.now();putLinked(u,np,lid,w[1],oldPid);cs[k+'Pid']=np;}
     else{if(oldPid)dropLinked(u,oldPid,lid);cs[k+'Pid']=null}
   }
