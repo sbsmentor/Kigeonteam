@@ -2054,6 +2054,22 @@ function cfmList(t,id){const n=new Date(),nm=n.getHours()*60+n.getMinutes(),tm=a
   [t,tm].forEach(d=>{const pid=periodOf(d);if(!pid)return;ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([eid,e])=>{if(!e||e.date!==d||e.owner!==id||!(e.type==='상담'||e.type==='재상담')||e.cfm||e.rmd||(e.cs||{}).visit)return;   // 캘린더 카톡 리마인드(rmd)로 보낸 것도 보낸 걸로
     if(d===t){if(!e.time)return;const [h,mi]=e.time.split(':').map(Number);if(h*60+mi<=nm+30)return}else if(n.getHours()<12)return;out.push([pid,eid,e])})});
   return out.sort((a,b)=>(a[2].date+a[2].time)<(b[2].date+b[2].time)?-1:1)}
+// 확인 연락을 보냈는데 '확인' 답장을 아직 못 받은 오늘·내일 상담 (rmdOk = 답장 받은 시각)
+function rplList(t,id){const n=new Date(),nm=n.getHours()*60+n.getMinutes(),out=[];
+  [t,addD(t,1)].forEach(d=>{const pid=periodOf(d);if(!pid)return;ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([eid,e])=>{if(!e||e.date!==d||e.owner!==id||!(e.type==='상담'||e.type==='재상담')||e.done||!(e.cfm||e.rmd)||e.rmdOk||(e.cs||{}).visit)return;
+    if(d===t&&e.time){const [h,mi]=e.time.split(':').map(Number);if(h*60+mi<nm)return}out.push([pid,eid,e])})});
+  return out.sort((a,b)=>(a[2].date+(a[2].time||'99'))<(b[2].date+(b[2].time||'99'))?-1:1)}
+function rplCard(t){const L=rplList(t,me);if(!L.length)return '';
+  return `<div class="card cfm"><h3>확인 답장 기다리는 상담 <span class="muted">${L.length}건 · '확인' 답장이 오면 [답장 옴] · 안 오면 전화로 확인</span></h3>${L.map(([pid,eid,e])=>{const ph=String(e.phone||'').replace(/\D/g,'');
+    return `<div class="cq-r"><span class="cq-g ${e.date===t?'g3':'g2'}">${e.date===t?'오늘':'내일'} ${esc(e.time||'')}</span><b>${esc(e.name||'')}</b><span class="muted">${esc(String(e.memo||'').replace('학과','').slice(0,14))}${ph?'':' · 번호 없음'}</span>
+      <span class="fu-a">${ph?`<a class="btn ghost sm" href="tel:${ph}">📞 전화</a>`:''}<button class="btn sm" data-rplok="${eid}" data-pid="${pid}">답장 옴</button></span></div>`}).join('')}</div>`}
+function rplBind(v){v.querySelectorAll('[data-rplok]').forEach(b=>b.onclick=async()=>{const pid=b.dataset.pid,id=b.dataset.rplok,e=(S.cal[pid]||{})[id];if(!e)return;const at=Date.now();try{await R(`cal/${pid}/${id}/rmdOk`).set(at);e.rmdOk=at;toast('답장 받음으로 표시했습니다.');rerender()}catch(er){toast('저장하지 못했습니다: '+er.message)}})}
+// 상담 3시간 전까지 답장이 없으면 담당자에게 알림 (팀장 PC, 5분마다)
+async function rplPush(){if(!amAdmin()||KGR()||!db||ROOT!=='team5')return;const n=new Date(),nm=n.getHours()*60+n.getMinutes(),t=todayStr();if(nm<9*60+30||nm>=22*60)return;
+  for(const [id] of membersOn(t)){for(const [pid,eid,e] of rplList(t,id)){if(e.date!==t||!e.time)continue;const [h,mi]=e.time.split(':').map(Number),l=h*60+mi-nm;if(l>185||l<60)continue;
+    try{const r=await R(`rplPush/${t}/${eid}`).transaction(v=>v?undefined:Date.now());if(!r.committed)continue}catch(_){continue}
+    pushTeam('상담 확인 답장 없음',`${e.time}${PRIV?'':' '+(e.name||'')} 상담 — 답장이 없습니다. 전화로 확인해 주세요`,{to:[id],hash:'home'})}}}
+setInterval(rplPush,5*60000);
 function cfmCard(t){const L=cfmList(t,me);if(!L.length)return '';
   return `<div class="card cfm"><h3>상담 확인 문자 <span class="muted">${L.length}건 · 노쇼 줄이기 — [문자]나 [복사]를 누르면 보낸 걸로 체크됩니다</span></h3>${L.map(([pid,eid,e])=>{const ph=String(e.phone||'').replace(/\D/g,''),tx=cfmText(e);
     return `<div class="cq-r"><span class="cq-g ${e.date===t?'g3':'g2'}">${e.date===t?'오늘':'내일'} ${esc(e.time||'')}</span><b>${esc(e.name||'')}</b><span class="muted">${esc(String(e.memo||'').replace('학과','').slice(0,14))}${ph?'':' · 번호 없음'}</span>
@@ -2217,6 +2233,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
     ${(()=>{let n=0;Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.owner===me&&evLate(e))n++}));return n?`<div class="hm-late" data-go="consult">⚠ 결과 안 넣은 일정 <b>${n}</b>건<span>매출 리스트에서 넣기 ›</span></div>`:''})()}
     ${eduHomeCard()}
     ${cfmCard(t)}
+    ${rplCard(t)}
     ${callCard(t,ev,savedHm,due)}
     ${recCard(t)}
     <details class="hm-more" id="hmMore"${HM_MORE?' open':''}><summary>더 보기 <span class="muted">마감 카운트다운 · 개강 임박 · ${lead?'팀원 전화 순서 · 팀원 현황 · ':''}지난주 요약 · 개인DB · 업계 뉴스</span></summary>
@@ -2246,7 +2263,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   newsBind();newsLoad();
   {const hl=v.querySelector('.hm-late');if(hl)hl.addEventListener('click',()=>{try{csView='period'}catch(_){}},true)}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
-  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);cfmBind(v);asBind(v);recSync();
+  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);cfmBind(v);rplBind(v);asBind(v);recSync();
 };
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
 
