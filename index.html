@@ -2048,14 +2048,14 @@ setInterval(phSync,15*60000);setTimeout(phSync,25000);
 function cfmText(e){const m=(S.members[e.owner]||{}).name||'',d=new Date(e.date+'T00:00:00'),w='일월화수목금토'[d.getDay()];
   return `안녕하세요, SBS아카데미게임학원 강남점 ${m}입니다. ${d.getMonth()+1}월 ${d.getDate()}일(${w}) ${e.time||''} 상담 예약 확인차 연락드립니다. 신논현역 7번 출구 도보 3분, 강남역 10번 출구 도보 7분 거리 케이아이타워 9층 인포데스크에서 성함 말씀해 주시면 됩니다. 일정 변동 있으시면 편하게 연락 주세요!`.replace(/\s+/g,' ').trim()}
 function cfmList(t,id){const n=new Date(),nm=n.getHours()*60+n.getMinutes(),tm=addD(t,1),out=[];
-  [t,tm].forEach(d=>{const pid=periodOf(d);if(!pid)return;ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([eid,e])=>{if(!e||e.date!==d||e.owner!==id||!(e.type==='상담'||e.type==='재상담')||e.cfm||(e.cs||{}).visit)return;
+  [t,tm].forEach(d=>{const pid=periodOf(d);if(!pid)return;ensureCal(pid);Object.entries(S.cal[pid]||{}).forEach(([eid,e])=>{if(!e||e.date!==d||e.owner!==id||!(e.type==='상담'||e.type==='재상담')||e.cfm||e.rmd||(e.cs||{}).visit)return;   // 캘린더 카톡 리마인드(rmd)로 보낸 것도 보낸 걸로
     if(d===t){if(!e.time)return;const [h,mi]=e.time.split(':').map(Number);if(h*60+mi<=nm+30)return}else if(n.getHours()<12)return;out.push([pid,eid,e])})});
   return out.sort((a,b)=>(a[2].date+a[2].time)<(b[2].date+b[2].time)?-1:1)}
 function cfmCard(t){const L=cfmList(t,me);if(!L.length)return '';
   return `<div class="card cfm"><h3>상담 확인 문자 <span class="muted">${L.length}건 · 노쇼 줄이기 — [문자]나 [복사]를 누르면 보낸 걸로 체크됩니다</span></h3>${L.map(([pid,eid,e])=>{const ph=String(e.phone||'').replace(/\D/g,''),tx=cfmText(e);
     return `<div class="cq-r"><span class="cq-g ${e.date===t?'g3':'g2'}">${e.date===t?'오늘':'내일'} ${esc(e.time||'')}</span><b>${esc(e.name||'')}</b><span class="muted">${esc(String(e.memo||'').replace('학과','').slice(0,14))}${ph?'':' · 번호 없음'}</span>
       <span class="fu-a">${ph?`<a class="btn sm" href="sms:${ph}?&body=${encodeURIComponent(tx)}" data-cfmsms="${eid}" data-pid="${pid}">문자</a>`:''}<button class="btn ghost sm" data-cfmcp="${eid}" data-pid="${pid}">복사</button></span></div>`}).join('')}</div>`}
-// [문자]·[복사]를 누르면 바로 '보냄' 체크 (예전엔 보내고 [보냄]을 따로 눌러야 해서 12/11~15 37건 중 1건만 체크됨)
+// [문자]·[복사]를 누르면 바로 '보냄' 체크 · 캘린더 카톡 리마인드(rmd)와 서로 연동
 function cfmMark(pid,id){const e=(S.cal[pid]||{})[id];if(!e||e.cfm)return;const at=Date.now();e.cfm=at;R(`cal/${pid}/${id}/cfm`).set(at).catch(er=>toast('보냄 체크를 저장하지 못했습니다: '+er.message));setTimeout(rerender,1500)}
 function cfmBind(v){v.querySelectorAll('[data-cfmcp]').forEach(b=>b.onclick=()=>{const e=(S.cal[b.dataset.pid]||{})[b.dataset.cfmcp];if(!e)return;try{navigator.clipboard.writeText(cfmText(e));toast('확인 문자를 복사했습니다. 보낸 걸로 체크했습니다.')}catch(_){}cfmMark(b.dataset.pid,b.dataset.cfmcp)});
   v.querySelectorAll('[data-cfmsms]').forEach(b=>b.addEventListener('click',()=>cfmMark(b.dataset.pid,b.dataset.cfmsms)))}
@@ -2740,7 +2740,7 @@ function stepPeriod(dir){const ps=sortedPeriods().map(x=>x[0]);const i=ps.indexO
 // ── 상담 카톡 리마인드: 내 상담·재상담 중 내일 것(하루 종일)과 오늘 아직 안 한 것 → 확인 카톡 문구, 복사하면 완료 ──
 let rmdOpen=null;
 function rmdList(){const t=todayStr(),tm=addD(t,1),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  return evList('me',t,tm).filter(([,e])=>/상담/.test(e.type||'')&&!e.done&&!e.rmd&&(e.date===tm||!e.time||e.time>hm))}
+  return evList('me',t,tm).filter(([,e])=>/상담/.test(e.type||'')&&!e.done&&!e.rmd&&!e.cfm&&(e.date===tm||!e.time||e.time>hm))}
 function rmdMsg(e){const t=todayStr(),m=S.members[me]||{},x=miOf(m),lead=/팀장/.test(m.role||''),ph=(x.ext||PHONES[m.name]||'').split(/\s+/)[0];
   const dd=new Date(e.date+'T00:00'),rel=e.date===t?'오늘':e.date===addD(t,1)?'내일':'';
   const tm=e.time?(()=>{const[h,mi]=e.time.split(':').map(Number);return `${h<12?'오전':'오후'} ${h%12||12}시${mi?' '+mi+'분':''}`})():'';
