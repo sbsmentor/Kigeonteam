@@ -2366,7 +2366,7 @@ function autoDone(o){o=o||{};const x=o.done||{},r=o.rec,pp=o.recP,g=o.genA;retur
 // ── 팀장 코칭 카드: 팀원별 최근 실적을 그전 3개 영업월과 비교해서 떨어진 것만 빨간색 ──
 //  영업월 4일째부터는 '이번 달 지금까지'를 그전 3개월의 같은 날수(시작일부터 N일)와 비교, 그 전에는 '지난 영업월' 전체를 그전 3개월과 비교
 //  상담 = 상담·재상담 일정 수 · 내방률 = 방문 ÷ (방문+취소) · 등록률 = (완납+COD) ÷ 방문 · 통화·생성 = 기록 있는 날 하루 평균 (통화는 내선 발신 + 개인폰 통화 건수)
-function coachCard(pid){if(!amAdmin())return '';const t=todayStr(),ps=sortedPeriods().filter(([,x])=>x.start<=t),i=ps.findIndex(([k])=>k===pid);if(i<0)return '';
+function leadCoachCard(pid){if(!amAdmin())return '';const t=todayStr(),ps=sortedPeriods().filter(([,x])=>x.start<=t),i=ps.findIndex(([k])=>k===pid);if(i<0)return '';
   const P=ps[i][1],N=Math.round((new Date(t)-new Date(P.start))/864e5),useCur=N>=3,ci=useCur?i:i-1;if(ci<3)return '';
   const win=j=>{const x=ps[j][1];return useCur?[x.start,addD(x.start,N-1)<x.end?addD(x.start,N-1):x.end]:[x.start,x.end]};
   const cur=win(ci),base=[ci-1,ci-2,ci-3].map(win);[ci,ci-1,ci-2,ci-3].forEach(j=>ensureCal(ps[j][0]));
@@ -2693,7 +2693,7 @@ RENDER.dashboard=function(v){
   </div>
   ${dashFcst(pid,p,rows,teamTarget)}
   ${dashTrend(pid,p,teamTarget)}`}
-  ${dashSub==='rank'?coachCard(pid)+brTeamRankH(pid)+rivalH(pid)+dashFlow(pid,p):''}
+  ${dashSub==='rank'?leadCoachCard(pid)+brTeamRankH(pid)+rivalH(pid)+dashFlow(pid,p):''}
   ${dashSub==='avg'?brTeamAvgRankH()+teamAvgH():''}`;
   v.querySelectorAll('[data-dsub]').forEach(b=>b.onclick=()=>{dashSub=b.dataset.dsub;try{localStorage.setItem('kg_dsub',dashSub)}catch(_){}route()});
   $('pSel').onchange=e=>{dashPid=e.target.value;route()};
