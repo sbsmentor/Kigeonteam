@@ -5235,7 +5235,7 @@ if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)
 const EXT_BASE='2.4';
 const verLow=(v,l)=>{ const a=String(v||'0').split('.').map(Number), b=l.split('.').map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)<(b[i]||0); } return false; };
 function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgwExt) return;   // 확장이 없는 PC는 안내 안 함
-  const EXT_LATEST=(S.members[me]||{}).name==='안소현'?'2.7':amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
+  const EXT_LATEST=(S.members[me]||{}).name==='안소현'?'2.8':amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
   const v=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1':'1.1'), vLab=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1 이하':'1.x'); if(!verLow(v,EXT_LATEST)) return;
   const k='kgwExtSkip_'+EXT_LATEST; try{ if(localStorage.getItem(k)===todayStr()) return; }catch(e){}
   if(!$('modal').classList.contains('hidden')) return setTimeout(extUpdateCheck,5000);
