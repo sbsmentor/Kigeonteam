@@ -684,7 +684,7 @@ $('qImg').onclick=async()=>{
     let cv; try{cv=await html2canvas(p,{scale:2,backgroundColor:'#ffffff'});}finally{p.style.minHeight=mh;}
     return await new Promise(r=>cv.toBlob(r,'image/png'));})();
   try{await navigator.clipboard.write([new ClipboardItem({'image/png':bp})]); m.className='msg ok'; m.textContent='견적서 이미지를 복사했습니다. 카톡에 붙여넣으세요.';}
-  catch(e){try{const bl=await bp; $('outImg').src=URL.createObjectURL(bl); $('imgModal').style.display='flex';}catch(e2){m.className='msg warn'; m.textContent='이미지 생성에 실패했습니다.';}}
+  catch(e){try{const bl=await bp; $('outImg').src=URL.createObjectURL(bl); $('imgModal').style.display='flex';try{if(window.frameElement)parent.scrollTo(0,0)}catch(_){}}catch(e2){m.className='msg warn'; m.textContent='이미지 생성에 실패했습니다.';}}
   finally{b.disabled=false; b.textContent='이미지로 복사';}
 };
 async function makeBlob(){
@@ -747,7 +747,7 @@ $('cImg').onclick=async()=>{
   if(!PICK.length){$('cmsg').className='msg warn';$('cmsg').textContent='비교할 견적서를 먼저 골라 주세요.';return;}
   const b=$('cImg'); b.disabled=true; b.textContent='복사하는 중…'; const bp=makeBlob();
   try{await navigator.clipboard.write([new ClipboardItem({'image/png':bp})]); $('cmsg').className='msg ok'; $('cmsg').textContent='비교표 이미지를 복사했습니다. 카톡에 붙여넣으세요.';}
-  catch(e){try{const bl=await bp; $('outImg').src=URL.createObjectURL(bl); $('imgModal').style.display='flex';}catch(e2){$('cmsg').className='msg warn';$('cmsg').textContent='이미지 생성에 실패했습니다.';}}
+  catch(e){try{const bl=await bp; $('outImg').src=URL.createObjectURL(bl); $('imgModal').style.display='flex';try{if(window.frameElement)parent.scrollTo(0,0)}catch(_){}}catch(e2){$('cmsg').className='msg warn';$('cmsg').textContent='이미지 생성에 실패했습니다.';}}
   finally{b.disabled=false; b.textContent='이미지로 복사';}
 };
 
