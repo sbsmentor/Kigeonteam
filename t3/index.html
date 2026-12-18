@@ -3558,9 +3558,9 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
   if(!team&&kind==='am'){
     L.push(`[3팀 ${nm} 출근보고] ${md(d)}(${w})`);
     if(ps){let n=0;for(const id in (S.cal[ps.pid]||{})){const e=S.cal[ps.pid][id];const c=(e&&e.cs)||{};if(e&&e.owner===who&&(e.type==='상담'||e.type==='재상담')&&e.date>=d&&e.date<=ps.p.end&&c.visit!=='취소'&&!c.result)n++}
-      L.push('🎯 '+psL,`🔥 영업월 남은 상담 ${n}건 (${md(d)}~${md(ps.p.end)})`)}   // 오늘~마감, 결과·취소 안 된 상담·재상담
+      L.push('🎯 '+psL,'',`🔥 영업월 남은 상담 ${n}건 (${md(d)}~${md(ps.p.end)})`,'')}   // 오늘~마감, 결과·취소 안 된 상담·재상담
     L.push('📅 금일 예정');ev.length?ev.forEach(([,e])=>L.push('· '+expLine(e))):L.push('· 없음');
-    L.push(`➡ 총 가망 ${fmtMan(tot)} / 확정 ${fmtMan(fix)}`);
+    L.push(`➡ 총 가망 ${fmtMan(tot)} / 확정 ${fmtMan(fix)}`,'');
     mids.forEach(m=>{const g=(dy[m]||{}).goal||{};L.push(`📞 목표 컨택 ${g.contact||0} · 생성 ${g.gen||0} → 상담확보 ${g.made||0}`)});
     return L.join('\n')}
   if(!team&&kind!=='am'){
