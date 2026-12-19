@@ -64,7 +64,8 @@ async function wsBot(job) {
   const secEl = name => [...d().querySelectorAll('*')].find(e => e.childElementCount < 3 && e.innerText && e.innerText.trim() === name && vis(e));
   const sec = name => { let el = secEl(name), b = null; for (let k = 0; k < 6 && el && !b; k++) { el = el.parentElement; b = el && [...el.querySelectorAll('button')].find(x => x.innerText.trim() === '추가'); } return b; };
   const back = async p => { if (await until(() => path() === p, 12000)) { await sl(600); return true; } return false; };
-  const subRow = name => [...d().querySelectorAll('tr')].find(r => r.querySelectorAll('input[type=checkbox]').length === 2 && [...r.children].some(c => c.innerText.trim() === name));
+  const subRows = name => [...d().querySelectorAll('tr')].filter(r => r.querySelectorAll('input[type=checkbox]').length === 2 && [...r.children].some(c => c.innerText.trim() === name));
+  const subRow = (name, k) => subRows(name)[k || 0];   // 같은 과목을 두 번 담으면(웹툰1 다시) k번째 줄
   try {
     // ① 문의DB
     d().querySelectorAll('button').forEach(b => { if (b.innerText.includes('등록정보 가져오기') && vis(b)) b.click(); });
@@ -127,14 +128,15 @@ async function wsBot(job) {
     const eb = sec('과목수강료'); if (!eb) return fail('과목수강료 [추가] 버튼을 찾지 못했습니다');
     eb.click(); await until(() => path() !== form);
     // 같은 과목(게임원화(3H/격)1~8)은 이름으로 한 번 검색해서 쪽마다 한꺼번에 체크 → 빠름. 못 담은 과목만 하나씩 다시
-    const added = new Set(); let bag = 0;
+    const need = {}, got = {}; job.subs.forEach(s => need[s.no] = (need[s.no] || 0) + 1); let bag = 0;   // 같은 과목을 두 번 넣을 수 있음 (웹툰 13개째부터 웹툰1 다시)
+    const left = no => (need[no] || 0) - (got[no] || 0), added = { has: no => left(no) <= 0 };
     const search = async txt => { const q = await until(() => [...d().querySelectorAll('input')].find(i => i.placeholder === '과목 입력' && vis(i))); if (!q) throw new Error('과목 검색창을 찾지 못했습니다'); setv(q, txt); await sl(250); B('조회').click(); await sl(900); };
-    const putPage = async want => { const hit = rows().filter(r => want.some(s => !added.has(s.no) && cells(r).includes(String(s.no)))); if (!hit.length) return 0;
+    const putPage = async want => { const hit = rows().filter(r => want.some(s => left(s.no) > 0 && cells(r).includes(String(s.no)))); if (!hit.length) return 0;
       const nos = []; for (const r of hit) { const cb = r.querySelector('input[type=checkbox]'); if (!cb.checked) cb.click(); nos.push(want.find(s => cells(r).includes(String(s.no))).no); await sl(60); }
       await sl(200); B('추가').click();
       const md = await until(() => [...d().querySelectorAll('.ant-modal')].find(m => vis(m) && /담았습니다/.test(m.innerText)), 8000); if (!md) throw new Error('과목 담기 확인이 안 됩니다');
       const tot = num((md.innerText.match(/담은 과목 (\d+)개/) || [])[1]);
-      if (tot === bag + nos.length) { nos.forEach(n => added.add(n)); } bag = tot;
+      if (tot === bag + nos.length) { nos.forEach(n => got[n] = (got[n] || 0) + 1); } bag = tot;
       const more = await until(() => B('더 추가'), 3000); if (more) more.click(); await sl(450); return nos.length; };
     const groups = {}; job.subs.forEach(s => { const k = s.name.replace(/\d+$/, ''); (groups[k] = groups[k] || []).push(s); });
     for (const [base, list] of Object.entries(groups)) {
@@ -143,15 +145,16 @@ async function wsBot(job) {
       await search(base); await until(() => rows().length, 8000);
       for (let pg = 1; pg <= 6 && list.some(s => !added.has(s.no)); pg++) {
         if (pg > 1) { const pb = [...d().querySelectorAll('.ant-pagination-item')].find(x => vis(x) && x.innerText.trim() === String(pg)); if (!pb) break; pb.click(); await sl(1100); }
-        await putPage(list);
+        for (let rep = 0; rep < 4 && list.some(s => left(s.no) > 0); rep++) { if (!(await putPage(list))) break; }   // 두 번 넣는 과목은 같은 줄을 한 번 더
       }
       log.push(`담음 ${base} ${list.filter(s => added.has(s.no)).length}/${list.length}`);
     }
-    for (const s of job.subs.filter(x => !added.has(x.no))) {
+    for (const s of job.subs.filter((x, i, A) => left(x.no) > 0 && A.findIndex(y => y.no === x.no) === i)) {
       if (W.__wsGo === false) return fail('취소했습니다 (제출하지 않음)');
       await search(s.name);
       if (!(await until(() => rows().find(r => cells(r).includes(String(s.no))), 12000))) return fail(`과목을 찾지 못했습니다: ${s.name} (${s.no})`);
-      await putPage([s]); if (!added.has(s.no)) return fail('과목 담기 수가 맞지 않습니다: ' + s.name);
+      for (let rep = 0; rep < 4 && left(s.no) > 0; rep++) await putPage([s]);
+      if (left(s.no) > 0) return fail((need[s.no] > 1 ? '같은 과목을 두 번 담지 못했습니다: ' : '과목 담기 수가 맞지 않습니다: ') + s.name);
       log.push('담음 ' + s.name);
     }
     const done = await until(() => [...d().querySelectorAll('button')].find(b => /^완료/.test(b.innerText.trim()) && vis(b)));
@@ -159,8 +162,9 @@ async function wsBot(job) {
     done.click(); if (!(await back(form))) return fail('원서 화면으로 돌아오지 못했습니다');
     if (W.__wsGo === false) return fail('취소했습니다 (제출하지 않음)');
     // ③ 과목별 할인 제외(첫 칸) · 무료(둘째 칸)
-    for (const s of job.subs) {
-      const r = await until(() => subRow(s.name)); if (!r) return fail('과목 줄을 찾지 못했습니다: ' + s.name);
+    const occ = {}, kOf = job.subs.map(s => (occ[s.name] = (occ[s.name] || 0) + 1) - 1);
+    for (const [i, s] of job.subs.entries()) {
+      const r = await until(() => subRow(s.name, kOf[i])); if (!r) return fail('과목 줄을 찾지 못했습니다: ' + s.name);
       const [dc, fc] = r.querySelectorAll('input[type=checkbox]');
       if (s.nodisc && dc.checked) { dc.click(); await sl(300); }
       if (s.free && !fc.checked) { fc.click(); await sl(500); }
@@ -213,7 +217,7 @@ async function wsBot(job) {
     const t = d().body.innerText.replace(/\n\s*\n/g, '\n');
     const sum = { st: 'check', total: num((t.match(/총 견적금액\n([^\n]+)/) || [])[1]), subTotal: num((t.match(/과목 총 수강료: ([\d,]+)/) || [])[1]),
       disc: (t.match(/총 할인금액\/할인율: ([^\n]+)/) || [])[1] || '',
-      subs: job.subs.map(s => { const r = subRow(s.name), c = r ? r.querySelectorAll('input[type=checkbox]') : []; return { name: s.name, disc: !!(c[0] && c[0].checked), free: !!(c[1] && c[1].checked) }; }),
+      subs: job.subs.map((s, i) => { const r = subRow(s.name, kOf[i]), c = r ? r.querySelectorAll('input[type=checkbox]') : []; return { name: s.name, disc: !!(c[0] && c[0].checked), free: !!(c[1] && c[1].checked) }; }),
       discs: [], req: job.req && job.req.text ? job.req.cat : '', kind: job.kind, mentor: (d().getElementById('mentor') || {}).value || '',
       stu: job.kind === 'new' ? { name: (d().getElementById('name') || {}).value || '', birth: birthIn().map(selTxt).join(' '), gender: ([...d().querySelectorAll('input[type=radio]')].find(r => (r.value === '1' || r.value === '2') && r.checked) || {}).value === '2' ? '여' : '남', course: selTxt(d().getElementById('studentCourseNo')), guard: ((d().getElementById('legalGuardian') || {}).value || '') + ((d().getElementById('legalGuardianPhone') || {}).value ? ' ' + d().getElementById('legalGuardianPhone').value : '') } : null };
     if (job.mt && job.mt.n && sum.mentor !== job.mt.n) return fail('담당멘토가 ' + job.mt.n + '이(가) 아닙니다 (' + sum.mentor + ')');

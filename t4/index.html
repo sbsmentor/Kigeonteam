@@ -5249,7 +5249,7 @@ if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)
 const EXT_BASE='2.4';
 const verLow=(v,l)=>{ const a=String(v||'0').split('.').map(Number), b=l.split('.').map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)<(b[i]||0); } return false; };
 function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgwExt) return;   // 확장이 없는 PC는 안내 안 함
-  const EXT_LATEST=(S.members[me]||{}).name==='최인규'?'2.8':amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
+  const EXT_LATEST=(S.members[me]||{}).name==='최인규'?'2.9':amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
   const v=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1':'1.1'), vLab=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1 이하':'1.x'); if(!verLow(v,EXT_LATEST)) return;
   const k='kgwExtSkip_'+EXT_LATEST; try{ if(localStorage.getItem(k)===todayStr()) return; }catch(e){}
   if(!$('modal').classList.contains('hidden')) return setTimeout(extUpdateCheck,5000);
@@ -5377,7 +5377,8 @@ function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔
     $('mCancel').onclick=list;
     document.querySelectorAll('[data-wsst]').forEach(el=>el.oninput=()=>{const nx={};G.forEach((x,i)=>{if(!x.num)return;const k=wsNorm(x.g.name),inp=document.querySelector(`[data-wsst="${i}"]`);if(nx[k]&&i>+el.dataset.wsst)inp.value=nx[k];nx[k]=Math.max(1,+inp.value||1)+x.n})});   // 앞 줄 단계를 바꾸면 같은 과목 뒷줄도 이어서
     $('mSave').onclick=()=>{const subs=[],miss=[];G.forEach((x,i)=>{const st=x.num?Math.max(1,+(document.querySelector(`[data-wsst="${i}"]`)||{}).value||1):0;
-        for(let k=0;k<x.n;k++){const f=x.num?wsFindSub(x.g.name,st+k):(k===0?wsFindSub(x.g.name,0):null);if(!f){if(x.num||k===0)miss.push(x.g.name+(x.num?(st+k):''));continue}if(!subs.some(s=>s.no===f.no))subs.push({no:f.no,name:f.name,free:k>=x.n-x.fr,nodisc:false})}});
+        let mx=0;if(x.num)while(mx<40&&wsFindSub(x.g.name,mx+1))mx++;   // 인트라넷에 있는 마지막 단계 (웹툰은 12)
+        for(let k=0;k<x.n;k++){const sp=x.num&&mx&&st+k>mx?((st+k-1)%mx)+1:st+k,f=x.num?wsFindSub(x.g.name,sp):(k===0?wsFindSub(x.g.name,0):null);if(!f){if(x.num||k===0)miss.push(x.g.name+(x.num?sp:''));continue}if(x.num||!subs.some(s=>s.no===f.no))subs.push({no:f.no,name:f.name,free:k>=x.n-x.fr,nodisc:false})}});
       if(!subs.length)return toast('넣을 수 있는 과목이 없습니다.');WS.subs=subs;
       {const sup=(q.sups||[]).reduce((a,x)=>a+toNum(x.amt),0),fr=subs.filter(x=>x.free).reduce((a,x)=>a+wsFee(x),0);const money=(q.sups||[]).some(x=>toNum(x.amt)&&!/과목\s*지원/.test(String(x.note||'')));WS.damt=fr&&money&&sup>fr?sup:0}
       if(!WS.db&&(q.info||{}).name)WS.q=q.info.name;closeModal();toast(miss.length?'못 찾은 과목: '+miss.join(', '):`과목 ${subs.length}개를 넣었습니다.`)}};
@@ -5388,8 +5389,8 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   const paid=WS.subs.filter(s=>!s.free).reduce((a,s)=>a+wsFee(s),0),free=WS.subs.filter(s=>s.free).reduce((a,s)=>a+wsFee(s),0);
   const segB=(on,t,attr)=>`<button class="btn ${on?'':'ghost'}" ${attr} style="flex:1;border-radius:10px">${t}</button>`;
   const pick=()=>{if(!WS.L||!WS.sq.trim())return '';const k=WS.sq.replace(/\s/g,'').toLowerCase(),L=WS.L.subs.filter(s=>s.name.replace(/\s/g,'').toLowerCase().includes(k)).slice(0,30);WS.chk=WS.chk||{};
-    const n=L.filter(s=>WS.chk[s.no]&&!WS.subs.some(x=>x.no===s.no)).length;
-    return `<div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px">${L.length?L.map(s=>{const had=WS.subs.some(x=>x.no===s.no);return `<label ${had?'':`data-wsadd="${s.no}"`} style="padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:8px;${had?'opacity:.5':''}"><input type="checkbox" ${had?'checked disabled':WS.chk[s.no]?'checked':''} style="width:18px;height:18px;flex:none"><span style="flex:1;min-width:0">${esc(s.name)}${had?' <span class="muted" style="font-size:12px">· 넣음</span>':''}</span><span class="muted" style="white-space:nowrap">${won(s.fee)}원</span></label>`}).join(''):'<div class="muted" style="padding:10px">검색 결과 없음</div>'}</div>${L.length?`<div style="display:flex;gap:6px;margin-top:6px"><button class="btn ghost sm" id="wsAll">전체 선택</button><button class="btn" id="wsAddB" style="flex:1" ${n?'':'disabled'}>선택한 ${n}개 추가</button></div>`:''}`};
+    const n=L.filter(s=>WS.chk[s.no]).length;
+    return `<div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px">${L.length?L.map(s=>{const had=WS.subs.filter(x=>x.no===s.no).length;return `<label data-wsadd="${s.no}" style="padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:8px"><input type="checkbox" ${WS.chk[s.no]?'checked':''} style="width:18px;height:18px;flex:none"><span style="flex:1;min-width:0">${esc(s.name)}${had?` <span class="muted" style="font-size:12px">· ${had>1?had+'번 ':''}넣음 (한 번 더 넣을 수 있음)</span>`:''}</span><span class="muted" style="white-space:nowrap">${won(s.fee)}원</span></label>`}).join(''):'<div class="muted" style="padding:10px">검색 결과 없음</div>'}</div>${L.length?`<div style="display:flex;gap:6px;margin-top:6px"><button class="btn ghost sm" id="wsAll">전체 선택</button><button class="btn" id="wsAddB" style="flex:1" ${n?'':'disabled'}>선택한 ${n}개 추가</button></div>`:''}`};
   v.innerHTML=`<div class="card"><h3>① 원서 종류 · 문의DB</h3><div style="display:flex;gap:8px;margin:6px 0 10px">${segB(WS.kind==='new','신규원서','id="wsKN"')}${segB(WS.kind==='add','추가원서','id="wsKA"')}</div>
     ${WS.kind==='new'?'<div class="muted" style="font-size:12.5px;margin-bottom:6px">신규원서 제출은 아직 실제 건으로 확인 전입니다. 첫 건은 금액 확인 뒤 회사 PC 창을 같이 봐 주세요.</div>':''}
     <div style="font-size:12.5px;color:var(--sub2);margin-bottom:4px">담당멘토 (누구 DB로 쓸지)</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${wsMts(u).map(n=>segB((WS.mt||u.name)===n,n,`data-wsmt="${esc(n)}"`)).join('')}</div>
@@ -5443,7 +5444,7 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
   const wsCnt=()=>{const bx=[...v.querySelectorAll('[data-wsadd] input')],n=bx.filter(x=>x.checked).length,b=$('wsAddB');if(b){b.textContent='선택한 '+n+'개 추가';b.disabled=!n}const a=$('wsAll');if(a)a.textContent=bx.length&&n===bx.length?'전체 해제':'전체 선택'};
   v.querySelectorAll('[data-wsadd]').forEach(el=>{const c=el.querySelector('input');c.onchange=()=>{WS.chk=WS.chk||{};if(c.checked)WS.chk[el.dataset.wsadd]=1;else delete WS.chk[el.dataset.wsadd];wsCnt()}});
   if($('wsAll'))$('wsAll').onclick=()=>{const bx=[...v.querySelectorAll('[data-wsadd]')],on=!bx.every(el=>el.querySelector('input').checked);WS.chk=WS.chk||{};bx.forEach(el=>{el.querySelector('input').checked=on;if(on)WS.chk[el.dataset.wsadd]=1;else delete WS.chk[el.dataset.wsadd]});wsCnt()};
-  if($('wsAddB'))$('wsAddB').onclick=()=>{const ids=[...v.querySelectorAll('[data-wsadd]')].filter(el=>el.querySelector('input').checked).map(el=>+el.dataset.wsadd);let n=0;ids.forEach(no=>{const s=WS.L.subs.find(x=>x.no===no);if(s&&!WS.subs.some(x=>x.no===no)){WS.subs.push({no:s.no,name:s.name,free:false,nodisc:false});n++}});WS.chk={};if(n){toast(n+'개 넣었습니다.');route()}};
+  if($('wsAddB'))$('wsAddB').onclick=()=>{const ids=[...v.querySelectorAll('[data-wsadd]')].filter(el=>el.querySelector('input').checked).map(el=>+el.dataset.wsadd);let n=0;ids.forEach(no=>{const s=WS.L.subs.find(x=>x.no===no);if(s){WS.subs.push({no:s.no,name:s.name,free:false,nodisc:false});n++}});WS.chk={};if(n){toast(n+'개 넣었습니다.');route()}};
   wsCnt();
   v.querySelectorAll('[data-wsrm]').forEach(el=>el.onclick=()=>{WS.subs.splice(+el.dataset.wsrm,1);route()});
   v.querySelectorAll('[data-wsfree]').forEach(el=>el.onchange=()=>{WS.subs[+el.dataset.wsfree].free=el.checked;route()});
