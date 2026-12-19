@@ -5406,7 +5406,7 @@ function wsImport(){if(!WS.L)return toast('과목 목록을 아직 못 불러왔
     document.querySelectorAll('[data-wsst]').forEach(el=>el.oninput=()=>{const nx={};G.forEach((x,i)=>{if(!x.num)return;const k=wsNorm(x.g.name),inp=document.querySelector(`[data-wsst="${i}"]`);if(nx[k]&&i>+el.dataset.wsst)inp.value=nx[k];nx[k]=Math.max(1,+inp.value||1)+x.n})});   // 앞 줄 단계를 바꾸면 같은 과목 뒷줄도 이어서
     $('mSave').onclick=()=>{const subs=[],miss=[];G.forEach((x,i)=>{const st=x.num?Math.max(1,+(document.querySelector(`[data-wsst="${i}"]`)||{}).value||1):0;
         let mx=0;if(x.num)while(mx<40&&wsFindSub(x.g.name,mx+1))mx++;   // 인트라넷에 있는 마지막 단계 (웹툰은 12)
-        for(let k=0;k<x.n;k++){const sp=x.num&&mx&&st+k>mx?((st+k-1)%mx)+1:st+k,f=x.num?wsFindSub(x.g.name,sp):(k===0?wsFindSub(x.g.name,0):null);if(!f){if(x.num||k===0)miss.push(x.g.name+(x.num?sp:''));continue}if(x.num||!subs.some(s=>s.no===f.no))subs.push({no:f.no,name:f.name,free:k>=x.n-x.fr,nodisc:false})}});
+        for(let k=0;k<x.n;k++){const sp=x.num&&mx&&st+k>mx?((st+k-1)%mx)+1:st+k,f=x.num?wsFindSub(x.g.name,sp):wsFindSub(x.g.name,0);if(!f){if(x.num||k===0)miss.push(x.g.name+(x.num?sp:''));continue}subs.push({no:f.no,name:f.name,free:k>=x.n-x.fr,nodisc:false})}});
       if(!subs.length)return toast('넣을 수 있는 과목이 없습니다.');WS.subs=subs;
       {const sup=(q.sups||[]).reduce((a,x)=>a+toNum(x.amt),0),fr=subs.filter(x=>x.free).reduce((a,x)=>a+wsFee(x),0);const money=(q.sups||[]).some(x=>toNum(x.amt)&&!/과목\s*지원/.test(String(x.note||'')));WS.damt=fr&&money&&sup>fr?sup:0}
       if(!WS.db&&(q.info||{}).name)WS.q=q.info.name;closeModal();toast(miss.length?'못 찾은 과목: '+miss.join(', '):`과목 ${subs.length}개를 넣었습니다.`)}};
