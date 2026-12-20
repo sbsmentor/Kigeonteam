@@ -1055,7 +1055,7 @@ async function intraExpired(relay){const K=window.KGW;if(!K||Date.now()-INTRA_EX
   if(!me||!db)return;{const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=22*60||m<9*60+30)return;try{if(recNoWork(todayStr(),me))return}catch(_){}}   // 밤 10시~아침 9시 30분, 휴무·병가·디비X인 날, 주말에 당직표에 이름 없는 날엔 알림 안 보냄
   try{const k='kg_intraExp_'+me,v=+localStorage.getItem(k)||0;if(Date.now()-v<30*60000)return;localStorage.setItem(k,String(Date.now()))}catch(_){}
   pushTeam('인트라넷 로그인 만료','회사 PC 인트라넷에 다시 로그인해 주세요. 로그인 전까지 조회·저장이 안 됩니다.',{to:[me],hash:'home'})}
-function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&$('modal').classList.contains('hidden')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
+function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&($('modal').classList.contains('hidden')||$('modal').dataset.nb==='1')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
 // 원서 작성: 이름·금액 등을 입력하는 중에는 다른 자료가 바뀌어도 화면을 다시 그리지 않음 (다시 그리면 입력 중인 글자·한글 조합이 지워짐)
 function viewTyping(){const a=document.activeElement;return !!(a&&$('view')&&$('view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
@@ -1181,7 +1181,7 @@ function route(){
 setInterval(()=>{try{updateLoginBar()}catch(_){}},60000);
 
 // ── 모달 ──
-function openModal(html,size){$('modalBox').style.maxWidth=size==='wide'?'720px':size==='mid'?'540px':'';$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');histPush('modal');const f=$('modalBox').querySelector('input');if(f&&!IS_MOB)f.focus()}
+function openModal(html,size){$('modal').dataset.nb='';$('modalBox').style.maxWidth=size==='wide'?'720px':size==='mid'?'540px':'';$('modalBox').innerHTML=html;$('modal').classList.remove('hidden');histPush('modal');const f=$('modalBox').querySelector('input');if(f&&!IS_MOB)f.focus()}
 // 확인 창 (삭제 등) → 확인 누르면 true
 function askConfirm(title,msg,okText){return new Promise(res=>{let el=$('cfm');if(!el){el=document.createElement('div');el.id='cfm';document.body.appendChild(el)}
   el.innerHTML=`<div class="cfb" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${msg?`<p>${msg}</p>`:''}<div class="row-actions"><button class="btn ghost" id="cfNo">취소</button><button class="btn danger" id="cfOk">${esc(okText||'삭제')}</button></div></div>`;
@@ -1367,7 +1367,7 @@ async function intraLive(){
   }catch(e){console.warn('intraLive',e)}
   finally{liveBusy=false}}
 window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(intraLive,4000)});
-setInterval(()=>{if(window.KGW&&window.KGW.ready)intraLive()},5*60000);
+setInterval(()=>{if(window.KGW&&window.KGW.ready){intraLive();if(!KGR())brmLoad(ymOf(todayStr()),true)}},5*60000);
 setInterval(intraImpOnce,60000);
 const ymd0=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const intraOf=pid=>{ const a=INTRA[pid], b=(S.intraSales||{})[pid]; if(a&&b) return a.at>=b.at?a:b; return a||b||null; };
@@ -5256,7 +5256,7 @@ function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgw
   openModal(`<h3 style="text-align:center">인트라넷 자동연결 새 버전이 나왔습니다</h3>
     <p style="font-size:14px;line-height:1.7;color:var(--sub2);margin:10px 0;text-align:center">지금 설치된 버전: <b>${esc(vLab)}</b> → 새 버전: <b>${EXT_LATEST}</b></p>
     <ol style="font-size:14px;line-height:1.8;padding-left:20px;margin-bottom:14px"><li>아래 <b>[새 버전 받기]</b>로 zip 파일을 받아 압축을 풉니다.</li><li>지금 확장 폴더의 파일을 새 파일로 <b>모두 바꿉니다</b>.</li><li>크롬 주소창에 <b>chrome://extensions</b> → 이 확장의 <b>새로고침(↻)</b>을 누릅니다.</li><li>이 사이트를 새로고침합니다.</li></ol>
-    <div class="row-actions" style="justify-content:center;gap:10px"><a class="btn" href="kgw-extension.zip?v=${EXT_LATEST}" download="4팀 인트라넷 자동연결 ${EXT_LATEST}.zip" style="text-decoration:none;display:inline-flex;align-items:center">새 버전 받기</a><button class="btn ghost" id="extLater">나중에 (오늘 안 보기)</button></div>`,'kgw');
+    <div class="row-actions" style="justify-content:center;gap:10px"><a class="btn" href="kgw-extension.zip?v=${EXT_LATEST}" download="4팀 인트라넷 자동연결 ${EXT_LATEST}.zip" style="text-decoration:none;display:inline-flex;align-items:center">새 버전 받기</a><button class="btn ghost" id="extLater">나중에 (오늘 안 보기)</button></div>`,'kgw');$('modal').dataset.nb='1';   // 안내 창: 뒤 화면은 계속 새로 그림
   $('extLater').onclick=()=>{ try{ localStorage.setItem(k,todayStr()); }catch(e){} closeModal(); }; }
 setTimeout(()=>{ if(typeof me!=='undefined'&&me) extUpdateCheck(); else setTimeout(extUpdateCheck,4000); },3000);
 // 자동 연결: 확장 프로그램이 있으면 열려 있는 인트라넷 창('kgw')을 찾아 연결하고, 없으면 새로 엶
