@@ -3562,7 +3562,7 @@ function rkRep(kind,who,d,nm,w){const L=[`[4팀 ${nm} ${kind==='am'?'출근보�
   const items=kind==='am'?(days[eduCurDay(who)-1]||[]):rkEduDays(who,d).flatMap(dn=>(days[dn-1]||[]).filter((t,i)=>eduChk(who,dn,i)));
   const T=[...new Set(items.filter(rkKeep).map(rkTidy))];
   L.push('📚 금일 교육');T.length?T.forEach(t=>L.push('· '+t)):L.push('· ');
-  if(kind!=='am')L.push('','✍ 배운 점','· ');
+  if(kind!=='am'){const nd=Math.max(...rkEduDays(who,d))+1,N=[...new Set((days[nd-1]||[]).filter(rkKeep).map(rkTidy))];if(N.length){L.push('','📌 내일 교육');N.forEach(t=>L.push('· '+t))}}
   return L.join('\n')}
 function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='all',nm=team?'4팀':((S.members[who]||{}).name||'');
   const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=callMembers(team?membersOn(d).map(x=>x[0]):[who]);
@@ -3959,7 +3959,7 @@ RENDER.daily=function(v){
       ${am?`<div class="card"><h3>금일 예정 · 가망 <span class="muted">금액은 만원, 확률 100%면 확정</span></h3>
         ${ev.length?ev.map(([id,e,pid])=>{const x=e.exp||{},ok=canEdit(e);return `<div class="exrow"><span class="num">${e.time?esc(e.time):'미정'}</span><span class="ttag" style="background:${(ETYPES[e.type]||ETYPES['교육'])[0]};color:${(ETYPES[e.type]||ETYPES['교육'])[1]}">${esc(e.type)}</span><b>${esc(e.name||'')}</b>${team?`<span class="muted">${esc((S.members[e.owner]||{}).name||'')}</span>`:''}
           ${e.type==='상담'?'<span class="exin"><span class="muted">100만원 · 50% (상담 고정)</span></span>':colDue(e)!=null?`<span class="exin"><span class="muted">잔액 ${fmtMan(colDue(e))}만원</span><input type="hidden" data-exa="${id}" data-pid="${pid}" value=""><input class="inp r" data-exp="${id}" data-pid="${pid}" inputmode="numeric" placeholder="%" value="${x.pct!=null?x.pct:''}"${ok?'':' disabled'} style="width:56px"><span class="muted">%</span></span>`:`<span class="exin"><input class="inp r" data-exa="${id}" data-pid="${pid}" inputmode="numeric" placeholder="가망" value="${x.amt||''}"${ok?'':' disabled'}><span class="muted">만원</span><input class="inp r" data-exp="${id}" data-pid="${pid}" inputmode="numeric" placeholder="%" value="${x.pct!=null?x.pct:''}"${ok?'':' disabled'} style="width:56px"><span class="muted">%</span></span>`}</div>`}).join(''):'<div class="muted">오늘 추가·상담·회수 일정이 없습니다. 영업 캘린더에 쓰면 여기 나옵니다.</div>'}</div>`:''}
-      ${!team&&rkPre(who)?`<div class="card"><h3>📚 교육 보고 <span class="muted">신입교육 ${eduCurDay(who)}일차 · ${EDU_CONTACT_DAY}일차(DB 컨택)부터 목표·매출 보고</span></h3><p class="muted" style="margin:0;font-size:13px">${am?'오늘 배울 교육이 출근보고에 자동으로 들어갑니다.':'오늘 체크한 교육이 퇴근보고에 들어갑니다. <b>교육 내용 (배운 것)</b> 줄마다 어떤 걸 배웠는지 직접 써서 저장하세요.'}</p></div>`:mids.length?`<div class="card"><h3>${am?'목표 (컨택·생성 → 상담확보)':'실적 (컨택·생성 → 상담확보)'}</h3>
+      ${!team&&rkPre(who)?`<div class="card"><h3>📚 교육 보고 <span class="muted">신입교육 ${eduCurDay(who)}일차 · ${EDU_CONTACT_DAY}일차(DB 컨택)부터 목표·매출 보고</span></h3><p class="muted" style="margin:0;font-size:13px">${am?'오늘 배울 교육이 출근보고에 자동으로 들어갑니다.':'오늘 체크한 교육과 내일 교육이 퇴근보고에 들어갑니다.'}</p></div>`:mids.length?`<div class="card"><h3>${am?'목표 (컨택·생성 → 상담확보)':'실적 (컨택·생성 → 상담확보)'}</h3>
         ${mids.map(m=>{const x=(dy[m]||{})[key]||{},ok=canMe(m);return `<div class="callrow">${team?`<b>${esc((S.members[m]||{}).name||'')}</b>`:''}
           <label>컨택<input class="inp r" data-cl="${m}" data-f="contact" inputmode="numeric" value="${x.contact||''}"${ok?'':' disabled'}></label>
           <label>생성<input class="inp r" data-cl="${m}" data-f="gen" inputmode="numeric" value="${x.gen||''}"${ok?'':' disabled'}></label>
@@ -6279,7 +6279,7 @@ function logErr(msg,stack,src){try{msg=String(msg||'');if(!db||!me||!msg||msg===
 window.logErr=logErr;
 window.addEventListener('error',e=>logErr(e.message,e.error&&e.error.stack,(e.filename||'').split('/').pop()+':'+e.lineno));
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('promise: '+(r&&r.message||r),r&&r.stack,'promise')});
-let RT_N=0,RT_T=0;function routeWatch(){const n=Date.now();if(n-RT_T>3000){RT_T=n;RT_N=0}if(++RT_N===150)logErr('화면을 3초에 150번 넘게 다시 그림 (멈춤 의심): '+curPage+(curPage==='dashboard'?' · '+dashTab:''),'','route')}
+let RT_N=0,RT_T=0,RT_W={};function routeWatch(){const n=Date.now();if(n-RT_T>3000){RT_T=n;RT_N=0;RT_W={}}++RT_N;if(RT_N>100){try{const k=((new Error().stack||'').match(/at [\w.$]+/g)||[]).slice(2,6).join('<');RT_W[k]=(RT_W[k]||0)+1}catch(_){}}if(RT_N===150)logErr('화면을 3초에 150번 넘게 다시 그림 (멈춤 의심): '+curPage+(curPage==='dashboard'?' · '+dashTab:''),Object.entries(RT_W).sort((a,b)=>b[1]-a[1]).map(([k,c])=>c+'× '+k).join('\n'),'route')}
 // 앱을 열면 이미 본 알림은 알림창에서 지움 → 휴대폰 아이콘 숫자(안 지운 알림 수)도 0으로
 function clearNotis(){if(document.hidden||window.top!==window)return;try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(_){}
   if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(L=>L.forEach(n=>n.close())).catch(()=>{})}
