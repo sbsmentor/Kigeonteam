@@ -4848,7 +4848,7 @@ function eduListHtml(adm,tr){
   const items=days[eduDay-1];
   h+=`<div class="edu-items">${items.map((t,i)=>{const c=eduChk(id,eduDay,i),k=eduCatOf(t),qz=k&&/교육/.test(t)&&(eduDoc(k).quiz||[]).length&&!eduQuizOk(id,k);
     const lead=/교육/.test(t),qp=k&&lead&&(eduDoc(k).quiz||[]).length&&eduQuizOk(id,k);
-    return `<div class="edu-it${c?' ck':''}${lead&&!adm?' lead':''}"><button class="edu-cb" data-eck="${i}" aria-label="완료"${(lead&&!adm)||(id!==me&&!adm)?' disabled':''}>${c?'✓':''}</button><span class="edu-tx">${esc(t)}${lead?'<span class="edu-ld">팀장 교육</span>':''}${qz?'<span class="edu-qz">퀴즈 미통과</span>':''}${qp?'<span class="edu-qp">퀴즈 통과</span>':''}${eduNoteOn()&&eduNoteOf(id,eduDay,i)?`<span class="edu-nt">${esc(eduNoteOf(id,eduDay,i))}</span>`:''}</span>${k?`<button class="btn sm ghost" data-edoc="${k}">자료</button>`:''}</div>`}).join('')}</div>`;
+    return `<div class="edu-it${c?' ck':''}"><button class="edu-cb" data-eck="${i}" aria-label="완료"${(id!==me&&!adm)?' disabled':''}>${c?'✓':''}</button><span class="edu-tx">${esc(t)}${lead?'<span class="edu-ld">팀장 교육</span>':''}${qz?'<span class="edu-qz">퀴즈 미통과</span>':''}${qp?'<span class="edu-qp">퀴즈 통과</span>':''}${eduNoteOn()&&eduNoteOf(id,eduDay,i)?`<span class="edu-nt">${esc(eduNoteOf(id,eduDay,i))}</span>`:''}</span>${k?`<button class="btn sm ghost" data-edoc="${k}">자료</button>`:''}</div>`}).join('')}</div>`;
   const ok=okD[eduDay];
   if(ok)h+=`<div class="edu-ok"><b>팀장 확인</b> ${new Date(ok.at).toLocaleDateString('ko-KR')}${ok.memo?`<div>${esc(ok.memo)}</div>`:''}${adm?` <a href="#" id="eduOkDel">확인 취소</a>`:''}</div>`;
   else if(adm)h+=`<div class="dadd"><input class="inp" id="eduMemo" placeholder="피드백 (선택)"><button class="btn sm" id="eduOk">${eduDay}일차 확인</button></div>`;
@@ -5031,7 +5031,6 @@ function eduBind(v,adm){
     if(id!==me&&!adm)return;
     const on=!eduChk(id,d,i),path=`edu/prog/${id}/${d}/${i}`;
     const t=eduDays()[d-1][i];
-    if(/교육/.test(t)&&!adm){toast('교육 항목은 팀장님이 체크합니다.');return}
     if(id===me){eduNote(id,d,i,t);return}
     try{await R(path).set(on?{at:Date.now(),by:me}:null)}catch(e){toast('저장하지 못했습니다: '+e.message)}
   });
