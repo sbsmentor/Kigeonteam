@@ -44,6 +44,7 @@ body.tab-q #vC, body.tab-c #vQ{display:none}
 .b2{flex:1;border:0;border-radius:8px;padding:9px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;background:var(--blue);color:#fff}
 .b2.sec{background:#fff;color:var(--navy);border:1px solid #c3cfdd}
 .saved{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.qf{border:1px solid #dfe5ee;border-radius:10px;background:#fff}.qf>summary{cursor:pointer;padding:8px 10px;font-weight:700;font-size:13.5px;color:var(--navy);list-style:none}.qf>summary span{color:var(--sub);font-weight:500;font-size:12px;margin-left:4px}.qf[open]>summary{border-bottom:1px solid #edf0f4}.qf .sv{margin:6px 8px}
 .sv{border:1px solid #e1e7ef;border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fbfcfe}
 .sv.cur{border-color:var(--blue);background:#f2f7ff}
 .sv b{font-size:13.5px;color:var(--navy)}.sv small{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
@@ -411,11 +412,23 @@ document.querySelector('#vQ .panel').addEventListener('click',e=>{
 });
 ['name','course','mentor','phone','cdate','pdate'].forEach(id=>$(id).addEventListener('input',draw));
 
-/* ================= 견적 저장 (이 PC 크롬에 저장) ================= */
+/* ================= 견적 저장 (팀 사이트 안: 팀 저장소 이름별 폴더 / 따로 열면: 이 PC 크롬) ================= */
 function qmsgCnt(t){const m=$('cntmsg'); if(m){m.textContent=t; clearTimeout(qmsgCnt.t); qmsgCnt.t=setTimeout(()=>m.textContent='',4000);}}
 const KEY='sbs_fee_quotes_v1';
-const loadAll=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
-const saveAll=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}};
+const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
+const saveLocal=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}};
+// 팀 사이트 안에서 열면: 견적은 팀 저장소(quotes/멘토/견적)에 저장 → 팀원 모두 이름별 폴더로 봄
+const TQ=(()=>{try{if(!window.frameElement)return null;const P=parent,Rf=P.eval('R'),me=P.eval('me'),S=P.eval('S');if(!Rf||!me||!S)return null;return {R:Rf,me,S,adm:(()=>{try{return !!P.eval('amAdmin()')}catch(_){return false}})()}}catch(e){return null}})();
+let QC={};   // {멘토id:{견적id:견적}}
+const who=mid=>((TQ&&TQ.S.members||{})[mid]||{}).name||'(이름 없음)';
+const loadAll=()=>TQ?Object.entries(QC).flatMap(([mid,o])=>Object.values(o||{}).map(q=>({...q,owner:mid}))).sort((a,b)=>(b.saved||0)-(a.saved||0)):loadLocal();
+const saveAll=a=>saveLocal(a);
+const mineQ=q=>!TQ||q.owner===TQ.me;
+async function putQ(q){if(!TQ){const all=loadLocal(),i=all.findIndex(x=>x.id===q.id);if(i<0)all.push(q);else all[i]=q;return saveLocal(all)}const {owner,...v}=q;try{await TQ.R(`quotes/${TQ.me}/${q.id}`).set(JSON.parse(JSON.stringify(v)));return true}catch(e){return false}}
+async function rmQ(q){if(!TQ)return saveLocal(loadLocal().filter(x=>x.id!==q.id));try{await TQ.R(`quotes/${q.owner}/${q.id}`).remove();return true}catch(e){return false}}
+if(TQ){TQ.R('quotes').on('value',sn=>{QC=sn.val()||{};try{drawSaved();drawCompare()}catch(_){}});
+  // 처음 한 번: 이 PC에 있던 견적을 내 폴더로 올림
+  try{const mk='sbs_fee_quotes_mig_'+TQ.me;if(!localStorage.getItem(mk)){const L=loadLocal();Promise.all(L.map(q=>TQ.R(`quotes/${TQ.me}/${q.id}`).set(JSON.parse(JSON.stringify(q))))).then(()=>{try{localStorage.setItem(mk,'1')}catch(_){}}).catch(()=>{})}}catch(_){}}
 let CUR_ID=null;
 const INFO=['name','course','mentor','phone','cdate','pdate','qkind'];
 function snapshot(title){return {title,info:Object.fromEntries(INFO.map(k=>[k,$(k).value])),subs:JSON.parse(JSON.stringify(state.subs)),sups:JSON.parse(JSON.stringify(state.sups)),books:JSON.parse(JSON.stringify(state.books||[]))};}
@@ -428,23 +441,32 @@ function calc(q){
   const total=rows.reduce((a,r)=>a+r.fee,0)+bookTot, supTot=sups.reduce((a,s)=>a+s.amt,0), fin=total-supTot, cnt=rows.length, free=rows.filter(r=>r.free).length;
   return {groups,books,bookTot,sups,total,supTot,fin,cnt,free,paid:cnt-free,rate:total?supTot/total*100:0,per:cnt?(fin-bookTot)/cnt:0};
 }
+const QOPEN={};
 function drawSaved(){
   const all=loadAll();
-  $('savedList').innerHTML=all.length?all.map(q=>{const c=calc(q);return `<div class="sv${q.id===CUR_ID?' cur':''}"><div><b>${esc(q.title)}</b><small>${esc(q.info.name||'이름 없음')} · ${c.cnt}과목 · 등록금 ${won(c.fin)}원</small></div>
-    <div class="acts"><button data-load="${q.id}">불러오기</button><button class="del" data-rm="${q.id}">삭제</button></div></div>`}).join(''):'<div class="hint">저장된 견적이 없습니다.</div>';
+  const row=q=>{const c=calc(q),can=mineQ(q)||(TQ&&TQ.adm);return `<div class="sv${q.id===CUR_ID?' cur':''}"><div><b>${esc(q.title)}</b><small>${esc(q.info.name||'이름 없음')} · ${c.cnt}과목 · 등록금 ${won(c.fin)}원${q.saved?' · '+new Date(q.saved).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}):''}</small></div>
+    <div class="acts"><button data-load="${q.id}">불러오기</button>${can?`<button class="del" data-rm="${q.id}">삭제</button>`:''}</div></div>`};
+  if(!all.length){$('savedList').innerHTML='<div class="hint">저장된 견적이 없습니다.</div>';drawPick();return}
+  if(!TQ){$('savedList').innerHTML=all.map(row).join('');drawPick();return}
+  // 이름별 폴더 (내 폴더 맨 위)
+  const by={};all.forEach(q=>(by[q.owner]=by[q.owner]||[]).push(q));
+  const ids=Object.keys(by).sort((a,b)=>(a===TQ.me?-1:b===TQ.me?1:who(a).localeCompare(who(b))));
+  $('savedList').innerHTML=ids.map(mid=>{const op=QOPEN[mid]!=null?QOPEN[mid]:mid===TQ.me;return `<details class="qf" data-qf="${mid}"${op?' open':''}><summary>📁 ${esc(who(mid))}${mid===TQ.me?' (나)':''} <span>${by[mid].length}개</span></summary>${by[mid].map(row).join('')}</details>`}).join('');
+  $('savedList').querySelectorAll('[data-qf]').forEach(d=>d.addEventListener('toggle',()=>{QOPEN[d.dataset.qf]=d.open}));
   drawPick();
 }
 $('saveNew').onclick=()=>{
   const t=$('qtitle').value.trim(); if(!t){qmsg('warn','견적 이름을 넣어 주세요. (비교표 카드 제목으로 쓰입니다)');return;}
-  const all=loadAll(); const q={id:'q'+Date.now(),saved:Date.now(),...snapshot(t)}; all.push(q);
-  if(!saveAll(all)){qmsg('warn','저장하지 못했습니다. (브라우저 저장소를 쓸 수 없음)');return;}
-  CUR_ID=q.id; drawSaved(); qmsg('ok',`'${t}' 저장했습니다. 비교표 탭에서 불러올 수 있습니다.`);
+  const q={id:'q'+Date.now(),saved:Date.now(),...snapshot(t)};
+  putQ(q).then(ok=>{if(!ok){qmsg('warn','저장하지 못했습니다.');return;}
+    CUR_ID=q.id; drawSaved(); qmsg('ok',TQ?`'${t}' 내 폴더(${who(TQ.me)})에 저장했습니다. 팀원 모두 볼 수 있습니다.`:`'${t}' 저장했습니다. 비교표 탭에서 불러올 수 있습니다.`);});
 };
 $('saveOver').onclick=()=>{
   const all=loadAll(), i=all.findIndex(q=>q.id===CUR_ID);
   if(i<0){qmsg('warn','먼저 저장된 견적을 불러온 뒤 덮어쓰기 하세요. 처음이면 [저장]을 누르세요.');return;}
-  const t=$('qtitle').value.trim()||all[i].title; all[i]={...all[i],saved:Date.now(),...snapshot(t)};
-  saveAll(all); drawSaved(); qmsg('ok',`'${t}'에 덮어썼습니다.`);
+  if(!mineQ(all[i])){qmsg('warn',`${who(all[i].owner)} 님 견적은 덮어쓸 수 없습니다. [저장]을 누르면 내 폴더에 새로 저장됩니다.`);return;}
+  const t=$('qtitle').value.trim()||all[i].title, q={...all[i],saved:Date.now(),...snapshot(t)};
+  putQ(q).then(ok=>{drawSaved(); qmsg(ok?'ok':'warn',ok?`'${t}'에 덮어썼습니다.`:'저장하지 못했습니다.');});
 };
 $('newQ').onclick=()=>{CUR_ID=null; state.subs=[{key:'',name:'',cnt:1,start:'',day:'',time:'',fee:'',free:0}]; state.sups=[{name:'',note:'',amt:'',until:''}]; state.books=[];
   $('qtitle').value=''; buildPanel(); draw(); drawSaved(); qmsg('ok','빈 견적서입니다. 이름·기본 정보는 그대로 두었습니다.');};
@@ -454,7 +476,7 @@ $('savedList').addEventListener('click',e=>{
     state.subs=JSON.parse(JSON.stringify(q.subs)); state.sups=JSON.parse(JSON.stringify(q.sups)); state.books=JSON.parse(JSON.stringify(q.books||[])); $('qtitle').value=q.title; buildPanel(); draw(); drawSaved(); qmsg('ok',`'${q.title}' 불러왔습니다.`);}
   if(rm){const q=all.find(x=>x.id===rm); if(!q) return;
     if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1'; e.target.textContent='한 번 더'; setTimeout(()=>{e.target.dataset.sure='';e.target.textContent='삭제';},2500); return;}
-    saveAll(all.filter(x=>x.id!==rm)); if(CUR_ID===rm) CUR_ID=null; PICK=PICK.filter(x=>x!==rm); drawSaved(); drawCompare(); qmsg('ok',`'${q.title}' 삭제했습니다.`);}
+    rmQ(q).then(()=>{if(CUR_ID===rm) CUR_ID=null; PICK=PICK.filter(x=>x!==rm); drawSaved(); drawCompare(); qmsg('ok',`'${q.title}' 삭제했습니다.`);});}
 });
 
 /* ================= 탭 ================= */
@@ -557,7 +579,7 @@ let PICK=[];
 function drawPick(){
   const all=loadAll(); PICK=PICK.filter(id=>all.some(q=>q.id===id));
   $('pickList').innerHTML=all.length?all.map(q=>{const c=calc(q),o=PICK.indexOf(q.id);return `<label class="pick${o>=0?' on':''}"><input type="checkbox" data-pick="${q.id}"${o>=0?' checked':''}>
-    <div><b>${esc(q.title)}</b><small>${esc(q.info.name||'')} · ${c.cnt}과목 · 등록금 ${won(c.fin)}원</small></div>${o>=0?`<span class="ord">${o+1}</span>`:''}</label>`}).join('')
+    <div><b>${esc(q.title)}</b><small>${TQ?esc(who(q.owner))+' · ':''}${esc(q.info.name||'')} · ${c.cnt}과목 · 등록금 ${won(c.fin)}원</small></div>${o>=0?`<span class="ord">${o+1}</span>`:''}</label>`}).join('')
     :'<div class="hint">저장된 견적서가 없습니다. ① 견적서 작성 탭에서 견적을 만들고 [저장]을 눌러 주세요.</div>';
 }
 $('pickList').addEventListener('change',e=>{const id=e.target.dataset.pick; if(!id) return;
