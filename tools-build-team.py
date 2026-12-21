@@ -101,7 +101,10 @@ w = w.replace('5팀', f'{N}팀')
 open(f'{R}/{SL}/work.html', 'w', encoding='utf-8').write(w)
 
 # ── 나머지 파일 ──
-for f in ['estimate.html', 'docs.html', 'logo.png', 'a.png', 'b.png', 'kgw-extension.zip']:
+e = open(f'{R}/estimate.html', encoding='utf-8').read()
+e = sub(e, '<input id="mentor" value="이기건"></div><div><label>연락처</label><input id="phone" value="02-6205-1338">', f'<input id="mentor" value="{LEAD}"></div><div><label>연락처</label><input id="phone" value="{C.get("phones", {}).get(LEAD, "")}">')
+open(f'{R}/{SL}/estimate.html', 'w', encoding='utf-8').write(e)
+for f in ['docs.html', 'logo.png', 'a.png', 'b.png', 'kgw-extension.zip']:
     shutil.copy(f'{R}/{f}', f'{R}/{SL}/{f}')
 sw = open(f'{R}/sw.js', encoding='utf-8').read()
 open(f'{R}/{SL}/sw.js', 'w', encoding='utf-8').write(sw.replace('5팀 영업관리', f'{N}팀 영업관리').replace("'kg5-shell-", f"'{SL}-shell-"))
