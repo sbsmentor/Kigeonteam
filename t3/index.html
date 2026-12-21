@@ -1753,9 +1753,9 @@ function newsAgo(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6
 function newsHtml(){const L=NEWS&&Array.isArray(NEWS[newsTab])?NEWS[newsTab]:null;
   return `<div class="nw-h"><h3>${svgI('news',18)} 업계 뉴스</h3><div class="seg nw-seg">${NEWS_TABS.map(([k,n])=>`<button class="${newsTab===k?'on':''}" data-nw="${k}">${n}</button>`).join('')}</div></div>
    ${L&&L.length?`<ol class="nw-l">${L.slice(0,newsAll?L.length:10).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>${L.length>10?`<button class="nw-more" data-nwm>${newsAll?'접기':`더보기 (${L.length-10}개 더)`}</button>`:''}`
-   :`<div class="empty" style="padding:18px;text-align:center;color:#8b95a1">${NEWS&&NEWS.err?esc(NEWS.err):'뉴스 불러오는 중…'}</div>`}`}
+   :`<div class="empty" style="padding:18px;text-align:center;color:#8b95a1">${NEWS&&NEWS.err?esc(NEWS.err):L?'최근 7일 안에 새 뉴스가 없습니다.':'뉴스 불러오는 중…'}</div>`}`}
 function newsBind(){const el=$('hmNews');if(!el)return;el.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;newsAll=false;el.innerHTML=newsHtml();newsBind()});const mb=el.querySelector('[data-nwm]');if(mb)mb.onclick=()=>{newsAll=!newsAll;el.innerHTML=newsHtml();newsBind()}}
-async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS.got&&NEWS.toon&&NEWS.v3&&Date.now()-NEWS.got<20*60000)return;newsIng=true;
+async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS.got&&NEWS.toon&&NEWS.v3&&NEWS.anime&&NEWS.anime.length&&Date.now()-NEWS.got<20*60000)return;newsIng=true;
   try{const r=await fetch(blogApi+'?news=1').then(x=>x.json());if(r&&r.game){NEWS=Object.assign(r,{got:Date.now(),v3:r.game.length>15});try{localStorage.setItem('kg_news',JSON.stringify(NEWS))}catch(e){}}
     else if(!NEWS||!NEWS.game)NEWS={err:'뉴스 기능을 켜려면 블로그 도구(앱스 스크립트)를 새 버전으로 배포해야 합니다.'}}
   catch(e){if(!NEWS||!NEWS.game)NEWS={err:'뉴스를 불러오지 못했습니다.'}}

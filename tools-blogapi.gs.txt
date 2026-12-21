@@ -211,24 +211,37 @@ function test() {
 // ?news=1 → { game:[...], webtoon:[...], novel:[...], at }
 var NEWS_Q = { game: '게임업계 OR 게임사 OR 신작 게임', toon: '웹툰 OR 웹소설', anime: '애니메이션' };
 function newsAll() {
-  var c = CacheService.getScriptCache(), hit = c.get('news_v3');
+  var c = CacheService.getScriptCache(), hit = c.get('news_v4');
   if (hit) return JSON.parse(hit);
   var out = { at: new Date().toISOString() };
   Object.keys(NEWS_Q).forEach(function (k) { try { out[k] = newsOf(NEWS_Q[k]); } catch (e) { out[k] = []; } });
-  try { c.put('news_v3', JSON.stringify(out), 1200); } catch (e) {}
+  try { c.put('news_v4', JSON.stringify(out), 1200); } catch (e) {}
   return out;
 }
 function newsOf(q) {
-  var u = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:3d') + '&hl=ko&gl=KR&ceid=KR:ko';
-  var x = XmlService.parse(UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getContentText('UTF-8'));
-  var items = x.getRootElement().getChild('channel').getChildren('item'), L = [], seen = {};
-  for (var i = 0; i < items.length; i++) {
-    var it = items[i], src = it.getChild('source'), t = it.getChildText('title') || '';
-    var s = src ? src.getText() : '';
-    if (s && t.slice(-(s.length + 3)) === ' - ' + s) t = t.slice(0, -(s.length + 3));   // 제목 끝 '- 언론사' 떼기
-    var k = t.replace(/[^가-힣A-Za-z0-9]/g, '').slice(0, 18); if (seen[k]) continue; seen[k] = 1;   // 같은 기사 중복 제거
-    L.push({ t: t, u: it.getChildText('link'), s: s, d: new Date(it.getChildText('pubDate')).toISOString() });
+  var L = newsFetch_(q + ' when:3d');
+  if (!L.length) L = newsFetch_(q + ' when:7d');   // 3일 안에 없으면 7일
+  return L;
+}
+function newsFetch_(qq) {
+  var u = 'https://news.google.com/rss/search?q=' + encodeURIComponent(qq) + '&hl=ko&gl=KR&ceid=KR:ko';
+  var txt = UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getContentText('UTF-8');
+  var raw = [];
+  try {
+    var items = XmlService.parse(txt).getRootElement().getChild('channel').getChildren('item');
+    for (var i = 0; i < items.length; i++) { var it = items[i], src = it.getChild('source');
+      raw.push({ t: it.getChildText('title') || '', u: it.getChildText('link'), s: src ? src.getText() : '', d: it.getChildText('pubDate') }); }
+  } catch (e) {   // XML에 이상한 글자가 섞이면 파싱이 실패함 → 글자 그대로 잘라 읽기
+    var un = function (x) { return String(x || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim(); };
+    var m = txt.match(/<item>[\s\S]*?<\/item>/g) || [];
+    m.forEach(function (b) { var g = function (tag) { var r = b.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>')); return r ? un(r[1]) : ''; };
+      raw.push({ t: g('title'), u: g('link'), s: g('source'), d: g('pubDate') }); });
   }
+  var L = [], seen = {};
+  raw.forEach(function (r) { var t = r.t, s = r.s;
+    if (s && t.slice(-(s.length + 3)) === ' - ' + s) t = t.slice(0, -(s.length + 3));   // 제목 끝 '- 언론사' 떼기
+    var k = t.replace(/[^가-힣A-Za-z0-9]/g, '').slice(0, 18); if (!t || seen[k]) return; seen[k] = 1;   // 같은 기사 중복 제거
+    var d = new Date(r.d); L.push({ t: t, u: r.u, s: s, d: isNaN(d) ? new Date().toISOString() : d.toISOString() }); });
   L.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });   // 최신순
   return L.slice(0, 40);
 }
