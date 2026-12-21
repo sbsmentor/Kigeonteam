@@ -3674,8 +3674,11 @@ function discoFind(teacher,start,days){ const t=dsNm(teacher), h=String(start||'
 
 /* ---------- 수강계획 = 학습 플랜 (참고 양식: 학습플랜 PDF 4장 — 학습 플랜 · 주요 일정 · 주간 시간표 · 수강료 안내) ---------- */
 const SPK='sbs_fee_quotes_v1', PNK='kn_plan2_v1';
-function spQuotes(){ const L=[]; try{ const w=(ONLY&&window.parent.state)?window.parent:$('estF').contentWindow; if(w&&w.state&&w.state.subs&&w.state.subs.some(x=>x.name)) L.push({id:'__cur',title:'(지금 작성 중인 견적서)',info:{name:(w.document.getElementById('name')||{}).value||'',mentor:(w.document.getElementById('mentor')||{}).value||''},subs:JSON.parse(JSON.stringify(w.state.subs)),sups:JSON.parse(JSON.stringify(w.state.sups||[]))}); }catch(e){}
+function spQuotes(){ const L=[];   // 수강계획은 저장된 견적서만 (팀 사이트 안: 팀 저장소의 모든 폴더)
+  let w=null; try{ w=(ONLY&&window.parent.state)?window.parent:$('estF').contentWindow; }catch(e){}
+  try{ const all=w&&w.eval('loadAll')(), who=w&&w.eval('who'); if(Array.isArray(all)){ all.forEach(q=>L.push(q.owner&&who?{...q,title:who(q.owner)+' · '+(q.title||'')}:q)); return L; } }catch(e){}
   try{ JSON.parse(localStorage.getItem(SPK)||'[]').forEach(q=>L.push(q)); }catch(e){} return L; }
+const spCur=()=>{ try{ const w=(ONLY&&window.parent.state)?window.parent:$('estF').contentWindow; return w.eval('CUR_ID')||''; }catch(e){ return ''; } };
 const spWk=d=>/[월화수목금]/.test(d||'')?'평일':(/[토일]/.test(d||'')?'주말':'평일');
 const spTime=t=>{ const m=String(t||'').match(/(\d{1,2})(?::(\d{2}))?\s*[~\-–]\s*(\d{1,2})(?::(\d{2}))?/); if(!m) return String(t||''); const f=(h,mi)=>`${String(+h).padStart(2,'0')}:${mi||'00'}`; return `${f(m[1],m[2])} ~ ${f(m[3],m[4])}`; };
 let PN=null, PNQ='', PNDRAG=false;
@@ -3698,7 +3701,7 @@ function pnFromQuote(q){ const now=new Date(), F=pnFees(), td=`${now.getFullYear
   return {stu:(q&&q.info&&q.info.name)||'',men:(q&&q.info&&q.info.mentor)||ME().name||'',tel:'02-6205-1338',date:td,rows,sups,ev:[],pg:{a:1,b:1,c:1,d:1},
     addNote:'추가 안내 예정',schNote:'수강계획서 제출 필수 · 환불 불가',note1:'단계별로 앞 단계 종강 후 이어서 개강합니다. (예정) 일정은 학사일정 기준이며 학원 사정에 따라 바뀔 수 있습니다.',note3:'',note2:'세부 날짜는 각 학교의 모집요강 발표 후 다시 안내해 드립니다.'}; }
 function spInit(){ const Q=spQuotes(), cur=$('spQ').value; $('spQ').innerHTML=Q.length?Q.map(q=>`<option value="${esc(q.id)}">${esc((q.info&&q.info.name?q.info.name+' · ':'')+(q.title||''))}</option>`).join(''):'<option value="">저장된 견적서 없음</option>';
-  if(cur&&Q.some(q=>q.id===cur)) $('spQ').value=cur; if(!PN) pnLoad(false); }
+  const cc=spCur(); if(cc&&Q.some(q=>q.id===cc)&&cc!==PNQ){ $('spQ').value=cc; pnLoad(false); return; } if(cur&&Q.some(q=>q.id===cur)) $('spQ').value=cur; if(!PN||!Q.some(q=>q.id===PNQ)) pnLoad(false); }
 function pnLoad(force){ const id=$('spQ').value, q=spQuotes().find(x=>x.id===id); PNQ=id; let A={}; try{ A=JSON.parse(localStorage.getItem(PNK)||'{}'); }catch(e){}
   PN=(!force&&A[id])?A[id]:pnFromQuote(q); pnSave(); pnPanel(); pnDraw(); }
 /* ---- 계산 ---- */

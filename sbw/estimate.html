@@ -423,8 +423,10 @@ let QC={};   // {멘토id:{견적id:견적}}
 const who=mid=>((TQ&&TQ.S.members||{})[mid]||{}).name||'(이름 없음)';
 const loadAll=()=>TQ?Object.entries(QC).flatMap(([mid,o])=>Object.values(o||{}).map(q=>({...q,owner:mid}))).sort((a,b)=>(b.saved||0)-(a.saved||0)):loadLocal();
 const saveAll=a=>saveLocal(a);
-const mineQ=q=>!TQ||q.owner===TQ.me;
-async function putQ(q){if(!TQ){const all=loadLocal(),i=all.findIndex(x=>x.id===q.id);if(i<0)all.push(q);else all[i]=q;return saveLocal(all)}const {owner,...v}=q;try{await TQ.R(`quotes/${TQ.me}/${q.id}`).set(JSON.parse(JSON.stringify(v)));return true}catch(e){return false}}
+const mineQ=q=>!TQ||q.owner===TQ.me||q.by===TQ.me;
+// 저장할 폴더 = 담당자 칸에 적힌 팀원 (팀원이 아니면 내 폴더)
+const folderFor=()=>{if(!TQ)return null;const nm=($('mentor').value||'').replace(/\s+/g,'').replace(/(팀장|멘토|선임|책임|수석)(님)?$/,'');const e=Object.entries(TQ.S.members||{}).find(([k,m])=>(m.name||'')===nm);return e?e[0]:TQ.me};
+async function putQ(q){if(!TQ){const all=loadLocal(),i=all.findIndex(x=>x.id===q.id);if(i<0)all.push(q);else all[i]=q;return saveLocal(all)}const {owner,...v}=q,o=owner||folderFor();if(!v.by)v.by=TQ.me;try{await TQ.R(`quotes/${o}/${q.id}`).set(JSON.parse(JSON.stringify(v)));return true}catch(e){return false}}
 async function rmQ(q){if(!TQ)return saveLocal(loadLocal().filter(x=>x.id!==q.id));try{await TQ.R(`quotes/${q.owner}/${q.id}`).remove();return true}catch(e){return false}}
 if(TQ){TQ.R('quotes').on('value',sn=>{QC=sn.val()||{};try{drawSaved();drawCompare()}catch(_){}});
   // 처음 한 번: 이 PC에 있던 견적을 내 폴더로 올림
@@ -465,9 +467,9 @@ $('saveNew').onclick=()=>{
   const t=$('qtitle').value.trim(); if(!t){qmsg('warn','견적 이름을 넣어 주세요. (비교표 카드 제목으로 쓰입니다)');return;}
   const ed=saveMode();
   if(ed){const q={...ed,title:t,saved:Date.now()};putQ(q).then(ok=>{drawSaved();updSaveBtn();qmsg(ok?'ok':'warn',ok?(ed.title===t?`'${t}' 그대로입니다.`:`'${ed.title}' → '${t}'(으)로 수정했습니다.`):'수정하지 못했습니다.');});return;}
-  const q={id:'q'+Date.now(),saved:Date.now(),...snapshot(t)};
+  const fo=folderFor(), q={id:'q'+Date.now(),saved:Date.now(),...snapshot(t),...(TQ?{owner:fo}:{})};
   putQ(q).then(ok=>{if(!ok){qmsg('warn','저장하지 못했습니다.');return;}
-    CUR_ID=q.id; LOADED_SIG=qSig(); drawSaved(); updSaveBtn(); qmsg('ok',TQ?`'${t}' 내 폴더(${who(TQ.me)})에 저장했습니다. 팀원 모두 볼 수 있습니다.`:`'${t}' 저장했습니다. 비교표 탭에서 불러올 수 있습니다.`);});
+    CUR_ID=q.id; LOADED_SIG=qSig(); if(TQ)QOPEN[fo]=true; drawSaved(); updSaveBtn(); qmsg('ok',TQ?`'${t}' ${who(fo)} 폴더에 저장했습니다. 팀원 모두 볼 수 있습니다.`:`'${t}' 저장했습니다. 비교표 탭에서 불러올 수 있습니다.`);});
 };
 $('saveOver').onclick=()=>{
   const all=loadAll(), i=all.findIndex(q=>q.id===CUR_ID);
