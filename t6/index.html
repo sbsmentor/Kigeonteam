@@ -3555,14 +3555,14 @@ function periodStat(d,who){const pid=periodOf(d);if(!pid)return null;const p=S.p
 const EDU_CONTACT_DAY=16;
 const rkPre=who=>{const m=(S.members||{})[who]||{};return m.role==='신인멘토'&&typeof eduIsTrainee==='function'&&eduIsTrainee(who)&&eduCurDay(who)<EDU_CONTACT_DAY};
 function rkEduDays(who,d){const P=((eduData().prog||{})[who])||{},ds=[];Object.entries(P).forEach(([dn,o])=>{if(Object.values(o||{}).some(x=>x&&x.at&&ymd0(new Date(x.at))===d))ds.push(+dn)});return ds.length?ds.sort((a,b)=>a-b):[eduCurDay(who)]}
-function rkRep(kind,who,d,nm,w){const L=[`[6팀 ${nm} ${kind==='am'?'출근보고':'퇴근보고'}] ${md(d)}(${w})`,''],days=eduDays();
-  if(kind==='am'){const dn=eduCurDay(who);L.push(`📚 금일 교육 (신입교육 ${dn}일차)`);(days[dn-1]||[]).forEach(t=>L.push('· '+t));return L.join('\n')}
-  const ds=rkEduDays(who,d),done=[],left=[];
-  ds.forEach(dn=>(days[dn-1]||[]).forEach((t,i)=>(eduChk(who,dn,i)?done:left).push(t.replace(/\s*\/\s*/g,' · '))));
-  L.push(`📚 오늘 한 것 (신입교육 ${ds.join('·')}일차)`,done.length?done.join(' / '):'없음');
-  if(left.length)L.push(`(못 한 것: ${left.join(' / ')})`);
-  L.push('','✍ 오늘 배운 점','- ','- ','');
-  const nx=Math.min(days.length,Math.max(...ds)+1);if(nx>Math.max(...ds))L.push(`➡ 내일 (${nx}일차)`,(days[nx-1]||[]).map(t=>t.replace(/\s*\/\s*/g,' · ')).join(' / '));
+// 단톡방에 그대로 올리는 글 — 면담·계약·피드백·식사 같은 내부 일정은 빼고 배운 교육만
+const rkKeep=t=>/교육|복습|작성|청취|개설|선별/.test(t)&&!/면담|계약|체크|식사|전달|피드백$|보고서 제출/.test(t);
+const rkTidy=t=>t.replace(/\s*\/\s*/g,' · ').replace(/과정 교육 진행 \((.+)\)/,'$1 과정 교육').replace(/ 진행$/,'');
+function rkRep(kind,who,d,nm,w){const L=[`[6팀 ${nm} ${kind==='am'?'출근보고':'퇴근보고'}]`,''],days=eduDays();
+  const items=kind==='am'?(days[eduCurDay(who)-1]||[]):rkEduDays(who,d).flatMap(dn=>(days[dn-1]||[]).filter((t,i)=>eduChk(who,dn,i)));
+  const T=[...new Set(items.filter(rkKeep).map(rkTidy))];
+  L.push('📚 금일 교육');T.length?T.forEach(t=>L.push('· '+t)):L.push('· ');
+  if(kind!=='am')L.push('','✍ 배운 점','· ');
   return L.join('\n')}
 function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='all',nm=team?'6팀':((S.members[who]||{}).name||'');
   const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=callMembers(team?membersOn(d).map(x=>x[0]):[who]);
