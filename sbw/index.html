@@ -3288,7 +3288,7 @@ function rkEduDays(who,d){const P=((eduData().prog||{})[who])||{},ds=[];Object.e
 // 단톡방에 그대로 올리는 글 — 면담·계약·피드백·식사 같은 내부 일정은 빼고 배운 교육만
 const rkKeep=t=>/교육|복습|작성|청취|개설|선별/.test(t)&&!/면담|계약|체크|식사|전달|피드백$|보고서 제출/.test(t);
 const rkTidy=t=>t.replace(/\s*\/\s*/g,' · ').replace(/과정 교육 진행 \((.+)\)/,'$1 과정 교육').replace(/ 진행$/,'');
-function rkRep(kind,who,d,nm,w){const L=[`[${nm} ${kind==='am'?'출근보고':'퇴근보고'}]`,''],days=eduDays();
+function rkRep(kind,who,d,nm,w){const L=[`[${nm} ${kind==='am'?'출근보고':'퇴근보고'}] ${md(d)}(${w})`,''],days=eduDays();
   const items=kind==='am'?(days[eduCurDay(who)-1]||[]):rkEduDays(who,d).flatMap(dn=>(days[dn-1]||[]).filter((t,i)=>eduChk(who,dn,i)));
   const T=[...new Set(items.filter(rkKeep).map(rkTidy))];
   L.push('📚 금일 교육');T.length?T.forEach(t=>L.push('· '+t)):L.push('· ');
