@@ -878,7 +878,7 @@ document.getElementById('tPrint').onclick=()=>{pdfTitle();window.print();};
   if(m){m.value=nm;m.dispatchEvent(new Event('input',{bubbles:true}))}if(t&&ph){t.value=ph;t.dispatchEvent(new Event('input',{bubbles:true}))}}catch(e){}})();
 
 // 담당자 이름을 치면 연락처 자동 입력 (팀 사이트 멤버 연락처 → 팀 연락처표 → 확인된 번호)
-(function(){const DIR={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174','손병운':'02-6205-1337','이종혁':'02-539-3142','강민석':'02-539-3146'};
+(function(){const DIR={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174','손병운':'02-6205-1337','이종혁':'02-539-3142','강민석':'02-539-3146','정승운':'02-6205-1335','조영승':'02-539-3154','황유진':'02-539-3166','박연우':'02-539-3537','제갈배준':'02-539-3160','강수연':'02-539-3164','안소현':'02-539-3158','이연재':'02-539-3151','최인규':'02-522-0156','윤초롱':'02-539-3163','김나영':'02-539-3173','박무경':'02-539-3156','이소영':'02-539-3150','김규섭':'02-6205-1336'};
   const look=nm=>{nm=(nm||'').replace(/\s+/g,'').replace(/(팀장|멘토|선임|책임|수석)(님)?$/,'');if(!nm)return '';
     try{if(window.frameElement){const P=parent,S=P.eval('S');const m=Object.values((S&&S.members)||{}).find(x=>(x.name||'')===nm);if(m){let x={};try{x=P.eval('miOf')(m)||{}}catch(_){x=m.info||{}}const e=(x.ext||'').split(/\s+/)[0];if(e)return e;if(m.phone)return m.phone}const ph=(P.eval('PHONES')||{})[nm];if(ph)return ph}}catch(_){}
     return DIR[nm]||''};
