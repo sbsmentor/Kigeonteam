@@ -3557,10 +3557,12 @@ const rkPre=who=>{const m=(S.members||{})[who]||{};return m.role==='신인멘토
 function rkEduDays(who,d){const P=((eduData().prog||{})[who])||{},ds=[];Object.entries(P).forEach(([dn,o])=>{if(Object.values(o||{}).some(x=>x&&x.at&&ymd0(new Date(x.at))===d))ds.push(+dn)});return ds.length?ds.sort((a,b)=>a-b):[eduCurDay(who)]}
 function rkRep(kind,who,d,nm,w){const L=[`[4팀 ${nm} ${kind==='am'?'출근보고':'퇴근보고'}] ${md(d)}(${w})`,''],days=eduDays();
   if(kind==='am'){const dn=eduCurDay(who);L.push(`📚 금일 교육 (신입교육 ${dn}일차)`);(days[dn-1]||[]).forEach(t=>L.push('· '+t));return L.join('\n')}
-  const ds=rkEduDays(who,d);
-  ds.forEach(dn=>{L.push(`📚 금일 교육 (신입교육 ${dn}일차)`);(days[dn-1]||[]).forEach((t,i)=>L.push(`${eduChk(who,dn,i)?'✅':'⬜'} ${t}`));L.push('')});
-  L.push('✍ 교육 내용 (배운 것)');ds.forEach(dn=>(days[dn-1]||[]).forEach((t,i)=>{if(eduChk(who,dn,i))L.push(`· ${t}: `)}));
-  if(L[L.length-1]==='✍ 교육 내용 (배운 것)')L.push('· ');
+  const ds=rkEduDays(who,d),done=[],left=[];
+  ds.forEach(dn=>(days[dn-1]||[]).forEach((t,i)=>(eduChk(who,dn,i)?done:left).push(t.replace(/\s*\/\s*/g,' · '))));
+  L.push(`📚 오늘 한 것 (신입교육 ${ds.join('·')}일차)`,done.length?done.join(' / '):'없음');
+  if(left.length)L.push(`(못 한 것: ${left.join(' / ')})`);
+  L.push('','✍ 오늘 배운 점','- ','- ','');
+  const nx=Math.min(days.length,Math.max(...ds)+1);if(nx>Math.max(...ds))L.push(`➡ 내일 (${nx}일차)`,(days[nx-1]||[]).map(t=>t.replace(/\s*\/\s*/g,' · ')).join(' / '));
   return L.join('\n')}
 function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='all',nm=team?'4팀':((S.members[who]||{}).name||'');
   const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=callMembers(team?membersOn(d).map(x=>x[0]):[who]);
