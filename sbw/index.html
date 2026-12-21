@@ -2929,7 +2929,7 @@ async function inqJournals(e,force){
   for(const a of tryA){const r=await K.fetch('/api/st/a02/search/getInqDbDtlInfo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inquiry_no:+no,asis_db_no:+a,site_code:'02',place_no:6})});
     let j=null;try{j=await r.json()}catch(x){}
     if(j&&j.errorCode&&j.errorCode.code==='OK'){const ri=(j.data&&j.data.resultInfo)||{};const L=(ri.result02||[]).slice().sort((x,y)=>(+y.reg_date||0)-(+x.reg_date||0));JL[no]={at:Date.now(),list:L};if(!r.fromSnap)jlSave(no,L);return L}
-    last=(j&&j.errorCode&&j.errorCode.message)||('조회 실패 '+r.status)}
+    last=r.status===401?'인트라넷 로그인이 풀렸습니다 — 회사 PC 인트라넷 창에서 다시 로그인하면 바로 나옵니다':(j&&j.errorCode&&j.errorCode.message)||('조회 실패 '+r.status)}
   throw new Error(last||'조회 실패');
 }
 // 상담일지 저장 (회사 PC에서 불러올 때마다) → 휴대폰·집에서 실시간으로 봄
