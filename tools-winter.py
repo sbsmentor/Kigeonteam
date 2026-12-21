@@ -3,7 +3,8 @@
 import math, os, random, shutil
 from PIL import Image, ImageDraw, ImageFilter
 
-DIRS = ['.', 'sbw', 't3', 't4']
+import sys
+DIRS = sys.argv[1:] or ['.', 'sbw', 't3', 't4', 't6']
 FILES = ['icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'og.jpg']
 
 
