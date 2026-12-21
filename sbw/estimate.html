@@ -262,7 +262,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
   <div class="grp"><h3>지원내역</h3><div id="sups"></div><button class="addb" data-add="sup">+ 지원 추가</button></div>
   <div class="grp"><h3>견적 저장 <span style="font-size:11.5px;color:var(--sub);font-weight:400">비교표에서 불러올 수 있습니다</span></h3>
     <label>견적 이름 (비교표 카드 제목)</label><input id="qtitle">
-    <div class="row3" style="margin-top:8px"><button class="b2 sec" id="newQ">신규 작성</button><button class="b2" id="saveNew">저장</button><button class="b2 sec" id="saveOver">덮어쓰기</button></div>
+    <div class="row3" style="margin-top:8px"><button class="b2 sec" id="newQ">신규 작성</button><button class="b2" id="saveNew">저장</button><button class="b2 sec" id="saveOver" style="display:none">덮어쓰기</button></div>
     <div class="msg" id="qmsg"></div>
     <div class="saved" id="savedList"></div>
   </div>
@@ -455,11 +455,19 @@ function drawSaved(){
   $('savedList').querySelectorAll('[data-qf]').forEach(d=>d.addEventListener('toggle',()=>{QOPEN[d.dataset.qf]=d.open}));
   drawPick();
 }
+// 불러온 견적에서 내용은 그대로이고 이름만 바뀌면 → [수정] (그 견적을 고침), 내용이 바뀌면 → [저장] (새 견적)
+let LOADED_SIG=null;
+const qSig=()=>{const x=snapshot('');delete x.title;return JSON.stringify(x)};
+function saveMode(){const all=loadAll(),q=CUR_ID&&all.find(x=>x.id===CUR_ID);return q&&mineQ(q)&&LOADED_SIG!==null&&qSig()===LOADED_SIG?q:null}
+function updSaveBtn(){const b=$('saveNew');if(!b)return;const q=saveMode();b.textContent=q?'수정':'저장';b.title=q?`'${q.title}' 이름 고치기 (내용은 그대로)`:'새 견적으로 저장'}
+document.addEventListener('input',()=>setTimeout(updSaveBtn,0),true);document.addEventListener('change',()=>setTimeout(updSaveBtn,0),true);document.addEventListener('click',()=>setTimeout(updSaveBtn,0),true);
 $('saveNew').onclick=()=>{
   const t=$('qtitle').value.trim(); if(!t){qmsg('warn','견적 이름을 넣어 주세요. (비교표 카드 제목으로 쓰입니다)');return;}
+  const ed=saveMode();
+  if(ed){const q={...ed,title:t,saved:Date.now()};putQ(q).then(ok=>{drawSaved();updSaveBtn();qmsg(ok?'ok':'warn',ok?(ed.title===t?`'${t}' 그대로입니다.`:`'${ed.title}' → '${t}'(으)로 수정했습니다.`):'수정하지 못했습니다.');});return;}
   const q={id:'q'+Date.now(),saved:Date.now(),...snapshot(t)};
   putQ(q).then(ok=>{if(!ok){qmsg('warn','저장하지 못했습니다.');return;}
-    CUR_ID=q.id; drawSaved(); qmsg('ok',TQ?`'${t}' 내 폴더(${who(TQ.me)})에 저장했습니다. 팀원 모두 볼 수 있습니다.`:`'${t}' 저장했습니다. 비교표 탭에서 불러올 수 있습니다.`);});
+    CUR_ID=q.id; LOADED_SIG=qSig(); drawSaved(); updSaveBtn(); qmsg('ok',TQ?`'${t}' 내 폴더(${who(TQ.me)})에 저장했습니다. 팀원 모두 볼 수 있습니다.`:`'${t}' 저장했습니다. 비교표 탭에서 불러올 수 있습니다.`);});
 };
 $('saveOver').onclick=()=>{
   const all=loadAll(), i=all.findIndex(q=>q.id===CUR_ID);
@@ -468,15 +476,15 @@ $('saveOver').onclick=()=>{
   const t=$('qtitle').value.trim()||all[i].title, q={...all[i],saved:Date.now(),...snapshot(t)};
   putQ(q).then(ok=>{drawSaved(); qmsg(ok?'ok':'warn',ok?`'${t}'에 덮어썼습니다.`:'저장하지 못했습니다.');});
 };
-$('newQ').onclick=()=>{CUR_ID=null; state.subs=[{key:'',name:'',cnt:1,start:'',day:'',time:'',fee:'',free:0}]; state.sups=[{name:'',note:'',amt:'',until:''}]; state.books=[];
+$('newQ').onclick=()=>{CUR_ID=null; LOADED_SIG=null; state.subs=[{key:'',name:'',cnt:1,start:'',day:'',time:'',fee:'',free:0}]; state.sups=[{name:'',note:'',amt:'',until:''}]; state.books=[];
   $('qtitle').value=''; buildPanel(); draw(); drawSaved(); qmsg('ok','빈 견적서입니다. 이름·기본 정보는 그대로 두었습니다.');};
 $('savedList').addEventListener('click',e=>{
   const ld=e.target.dataset.load, rm=e.target.dataset.rm, all=loadAll();
   if(ld){const q=all.find(x=>x.id===ld); if(!q) return; CUR_ID=q.id; INFO.forEach(k=>{$(k).value=q.info[k]||'';});
-    state.subs=JSON.parse(JSON.stringify(q.subs)); state.sups=JSON.parse(JSON.stringify(q.sups)); state.books=JSON.parse(JSON.stringify(q.books||[])); $('qtitle').value=q.title; buildPanel(); draw(); drawSaved(); qmsg('ok',`'${q.title}' 불러왔습니다.`);}
+    state.subs=JSON.parse(JSON.stringify(q.subs)); state.sups=JSON.parse(JSON.stringify(q.sups)); state.books=JSON.parse(JSON.stringify(q.books||[])); $('qtitle').value=q.title; buildPanel(); draw(); LOADED_SIG=qSig(); drawSaved(); updSaveBtn(); qmsg('ok',`'${q.title}' 불러왔습니다. 내용을 바꾸면 [저장](새 견적), 이름만 바꾸면 [수정]입니다.`);}
   if(rm){const q=all.find(x=>x.id===rm); if(!q) return;
     if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1'; e.target.textContent='한 번 더'; setTimeout(()=>{e.target.dataset.sure='';e.target.textContent='삭제';},2500); return;}
-    rmQ(q).then(()=>{if(CUR_ID===rm) CUR_ID=null; PICK=PICK.filter(x=>x!==rm); drawSaved(); drawCompare(); qmsg('ok',`'${q.title}' 삭제했습니다.`);});}
+    rmQ(q).then(()=>{if(CUR_ID===rm){CUR_ID=null;LOADED_SIG=null;} PICK=PICK.filter(x=>x!==rm); drawSaved(); drawCompare(); qmsg('ok',`'${q.title}' 삭제했습니다.`);});}
 });
 
 /* ================= 탭 ================= */
