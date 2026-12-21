@@ -884,6 +884,10 @@ document.getElementById('tPrint').onclick=()=>{pdfTitle();window.print();};
     return DIR[nm]||''};
   const mi=$('mentor'),pi=$('phone');if(!mi||!pi)return;
   const go=()=>{const ph=look(mi.value);if(ph&&pi.value!==ph){pi.value=ph;pi.dispatchEvent(new Event('input',{bubbles:true}))}};
-  mi.addEventListener('input',go);mi.addEventListener('change',go);})();
+  mi.addEventListener('input',go);mi.addEventListener('change',go);
+  // 팀 사이트 안: 들어온 사람을 담당자로 (나중에 로그인돼도 한 번 맞춤)
+  const meNm=()=>{try{if(!window.frameElement)return '';const P=parent,S=P.eval('S'),me=P.eval('me');return ((S&&S.members||{})[me]||{}).name||''}catch(_){return ''}};
+  let tries=0;const setMe=()=>{const nm=meNm();if(!nm){if(window.frameElement&&++tries<30)setTimeout(setMe,1000);return}if(mi.value!==nm&&!mi.dataset.touched){mi.value=nm;mi.dispatchEvent(new Event('input',{bubbles:true}))}go()};
+  mi.addEventListener('keydown',()=>{mi.dataset.touched='1'});setMe();})();
 </script>
 </body></html>
