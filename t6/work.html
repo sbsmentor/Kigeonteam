@@ -1196,7 +1196,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
   <p class="sub">과목을 고르면 수강료가 자동으로 들어가고, 지원금·등록금·과목당 평균이 계산됩니다. 다 넣고 <b>인쇄</b>를 누르세요.</p>
   <div class="grp"><h3>기본 정보</h3>
     <div class="row"><div><label>이름</label><input id="name" placeholder="학생 이름"></div><div><label>과정명</label><input id="course" placeholder="예) 아트웍 과정"></div></div>
-    <div class="row"><div><label>담당자</label><input id="mentor" value="이종혁"></div><div><label>연락처</label><input id="phone" value=""></div></div>
+    <div class="row"><div><label>담당자</label><input id="mentor" value="이종혁"></div><div><label>연락처</label><input id="phone" value="02-539-3142"></div></div>
     <div class="row"><div><label>상담일</label><input id="cdate" type="date"></div><div><label>완납일 (선택)</label><input id="pdate" type="date"></div></div>
   </div>
   <div class="grp"><h3>수강과목 <span style="font-size:11.5px;color:var(--sub);font-weight:400">전체 최대 24과목</span></h3><div id="subs"></div><button class="addb" data-add="sub">+ 과목 추가</button><div class="msg warn" id="cntmsg"></div>
@@ -3159,7 +3159,7 @@ function estShow(t){ const f=$('estF');
   if(!f.dataset.on){ f.dataset.on='1'; f.onload=()=>go(); f.srcdoc=$('estSrc').textContent.replace(/<\\\/script/g,'</script'); } else go(); }
 
 /* ---------- 멘토 이름·번호: 로그인한 사람 이름 자동, 번호는 이름별로 이 PC에 기억 ---------- */
-const PHONES={};   // 기본으로 넣어 둘 멘토 직통번호
+const PHONES={'이종혁': '02-539-3142', '강민석': '02-539-3146'};   // 기본으로 넣어 둘 멘토 직통번호
 const PKEY='kn_mentor_phone_v1';
 const loadPh=()=>{try{return JSON.parse(P.localStorage.getItem(PKEY)||'{}')}catch(e){return {}}};
 const phoneOf=n=>loadPh()[n]||PHONES[n]||'';

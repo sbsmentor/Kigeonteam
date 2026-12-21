@@ -13,7 +13,8 @@ T = {
             rival={'최인규': '안소현', '윤초롱': '조영승', '김나영': '김동혁'}, rmon={'김나영': 3},
             fwd={'최인규': '01064516879', '최인규 ': '01074113444', '윤초롱': '01030953329', '김나영': '01072739486'}),
  't6': dict(num='6', lead='이종혁', mates=['강민석'],
-            rec={}, rival={}, rmon={}, fwd={}),   # 내선(녹취)·착신전환 번호는 아직 모름 → 알게 되면 넣기
+            rec={}, rival={}, rmon={}, fwd={},   # 녹취 내선·착신전환 번호는 아직 모름 → 알게 되면 넣기
+            phones={'이종혁': '02-539-3142', '강민석': '02-539-3146'}),
 }
 SL = sys.argv[1]; C = T[SL]; N = C['num']; LEAD = C['lead']; MATES = C['mates']
 os.makedirs(f'{R}/{SL}', exist_ok=True)
@@ -66,7 +67,7 @@ s = sub(s, "const REC_USER={'이기건':'0358','김기은':'6646','김동혁':'7
 fw = ' · '.join(f"{k} {v[:3]}-{v[3:7]}-{v[7:]}" for k, v in C['fwd'].items())
 s = resub(s, r"const FWD_PH=new Set\(\[[^\]]*\]\);", f"const FWD_PH=new Set({js(list(C['fwd'].values()))});   /* 착신전환: {fw} (인트라넷 담당멘토 연락처) */", 'FWD_PH')
 s = sub(s, "const c={'이기건':'lee-gigeon','김기은':'kim-gieun','김동혁':'kim-donghyeok'}[(S.members[me]||{}).name];", "const c=null;")
-s = sub(s, "const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};", "const PHONES={};")
+s = sub(s, "const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};", f"const PHONES={js(C.get('phones', {}))};")
 s = resub(s, r"const MI_DEF=\{'이기건':\{[^\n]*\n\s*'김기은':\{[^\n]*\n\s*'김동혁':\{[^\n]*\}\};\n", "const MI_DEF={};\n", 'MI_DEF')
 s = sub(s, 'placeholder="이기건"', f'placeholder="{LEAD}"', count=0)
 s = sub(s, '예: <code>14:00 이기건 상담</code>', f'예: <code>14:00 {LEAD} 상담</code>')
@@ -81,7 +82,7 @@ open(f'{R}/{SL}/index.html', 'w', encoding='utf-8').write(s)
 # ── work.html ──
 w = open(f'{R}/work.html', encoding='utf-8').read()
 w = sub(w, '<input id="mentor" class="w1" value="이기건">', f'<input id="mentor" class="w1" value="{LEAD}">')
-w = sub(w, '<input id="mentor" value="이기건"></div><div><label>연락처</label><input id="phone" value="02-6205-1338">', f'<input id="mentor" value="{LEAD}"></div><div><label>연락처</label><input id="phone" value="">')
+w = sub(w, '<input id="mentor" value="이기건"></div><div><label>연락처</label><input id="phone" value="02-6205-1338">', f'<input id="mentor" value="{LEAD}"></div><div><label>연락처</label><input id="phone" value="{C.get("phones", {}).get(LEAD, "")}">')
 w = sub(w, '<input id="sbWho" style="width:120px" value="김동혁">', f'<input id="sbWho" style="width:120px" value="{MATES[0]}">')
 w = sub(w, "return ['김동혁','김기은']; })();", f"return {js(MATES)}; }})();")
 w = resub(w, r"const TMWHO=\{[^;]*\};", "const TMWHO={};", 'TMWHO')
@@ -89,7 +90,7 @@ w = sub(w, "const TMCOL={'이기건':'#191f28','김기은':'#16a974','김동혁'
 w = sub(w, "const MV_LEAD={'이기건':['이기건','김기은','김동혁']};", f"const MV_LEAD={js({LEAD: [LEAD] + MATES})};")
 w = resub(w, r"const PAY_HIST=\{'이기건':[^\n]*?\]\]\]\}\};", "const PAY_HIST={};", 'PAY_HIST')
 w = sub(w, "if(me.name&&me.name!=='이기건') return sbSt('서브멘토 넣기는 이기건 팀장만 쓸 수 있습니다.',1);", f"if(me.name&&me.name!=='{LEAD}') return sbSt('서브멘토 넣기는 {LEAD} 팀장만 쓸 수 있습니다.',1);")
-w = sub(w, "const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};", "const PHONES={};")
+w = sub(w, "const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};", f"const PHONES={js(C.get('phones', {}))};")
 # 이 브라우저에 저장하는 값이 5팀 것과 섞이지 않게
 w = w.replace("localStorage.getItem('kn_", f"localStorage.getItem('{SL}_kn_").replace("localStorage.setItem('kn_", f"localStorage.setItem('{SL}_kn_")
 w = sub(w, "TMDEF='https://docs.google.com/spreadsheets/d/1Ix15H8XYCb1iOlhah5Gdb9y3x3SRryP1Cm6ILZ6N8C4/edit?gid=786422227#gid=786422227'", "TMDEF=''")   # 5팀 구글시트는 안 씀

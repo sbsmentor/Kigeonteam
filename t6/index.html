@@ -5026,7 +5026,7 @@ function eduBind(v,adm){
   const hero=v.querySelector('.hm-hero');if(hero&&hero.nextSibling)hero.parentNode.insertBefore(c,hero.nextSibling);else v.prepend(c);
 }})();
 // 견적서: 업무일지의 '수강료 견적서·비교표' 그대로 (견적서 작성 · 비교표 · 동의서). 다른 화면 갔다 와도 작성 중인 내용 유지
-const PHONES={};
+const PHONES={'이종혁': '02-539-3142', '강민석': '02-539-3146'};
 // ── 업무 (예전 업무일지): 인트라넷 자료는 회사 PC에 열어 둔 인트라넷 창을 거쳐서 가져옴 ──
 RENDER.work=function(){window.KGW.imp();const f=$('workF');
   const go=()=>{try{const b=f.contentDocument.querySelector('.tb[data-tab="'+(curPage==='salesst'?'pgSl':workTab)+'"]');if(b&&!b.classList.contains('on'))b.click()}catch(e){}};

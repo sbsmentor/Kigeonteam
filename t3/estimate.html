@@ -839,5 +839,10 @@ window.addEventListener('afterprint',()=>{ setTimeout(()=>{document.title=PDF_T0
 // 상단 오른쪽: 이미지 복사 · 인쇄 · PDF 저장 (지금 보고 있는 탭 기준)
 document.getElementById('tImg').onclick=()=>{const t=document.body.className.match(/tab-(\w)/);const b=document.getElementById(t&&t[1]==='c'?'cImg':'qImg');if(b)b.click();};
 document.getElementById('tPrint').onclick=()=>{pdfTitle();window.print();};
+
+// 사이트 안에서 열면: 로그인한 멘토 이름·직통번호를 담당자 칸 기본값으로 (팀마다 다름)
+(function(){try{if(!window.frameElement)return;const P=parent;const me=P.eval('me'),S=P.eval('S'),nm=((S&&S.members||{})[me]||{}).name;if(!nm)return;let ph;try{ph=(P.eval('PHONES')||{})[nm]}catch(_){}
+  const m=document.getElementById('mentor'),t=document.getElementById('phone');if(t&&!ph&&m&&m.value!==nm)t.value='';   // 다른 사람 번호가 남지 않게
+  if(m){m.value=nm;m.dispatchEvent(new Event('input',{bubbles:true}))}if(t&&ph){t.value=ph;t.dispatchEvent(new Event('input',{bubbles:true}))}}catch(e){}})();
 </script>
 </body></html>
