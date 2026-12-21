@@ -1376,7 +1376,7 @@ function periodRows(pid){
   const sales=S.sales[pid]||{},tg=(S.targets[pid]||{}).members||{};
   const ps0=(S.periods[pid]||{}).start||'9999';
   const au=autoSales(pid);
-  return sortedMembers(true).filter(([id,m])=>sales[id]||tg[id]||au[id]||(leftOk(m,ps0)&&!(m.joined&&m.joined>ps0))).map(([id,m])=>{const d=sales[id]||{},a=au[id]||{nw:0,ad:0,rf:0};
+  return sortedMembers(true).filter(([id,m])=>sales[id]||tg[id]||au[id]||(leftOk(m,ps0)&&!(m.joined&&m.joined>((S.periods[pid]||{}).end||ps0)))).map(([id,m])=>{const d=sales[id]||{},a=au[id]||{nw:0,ad:0,rf:0};
     const IX=intraOf(pid), I=IX&&IX.by&&IX.by[String(m.name||'').replace(/\d+$/,'').trim()];
     if(IX) return {id,m,c:calc({new:I?I.nw:0,add:I?I.ad:0,refund:I?I.rf:0}),auto:a,target:toNum(tg[id]),d,intra:true};
     return {id,m,c:calc({new:toNum(d.new)+a.nw,add:toNum(d.add)+a.ad,refund:toNum(d.refund)+a.rf}),auto:a,target:toNum(tg[id]),d}});
@@ -2843,7 +2843,7 @@ function openTargets(pid){
   if(!amAdmin())return;
   const tg=S.targets[pid]||{},mt=tg.members||{};
   const ps0=(S.periods[pid]||{}).start||'9999';
-  const ms=sortedMembers(true).filter(([id,m])=>mt[id]||(leftOk(m,ps0)&&!(m.joined&&m.joined>ps0)));
+  const ms=sortedMembers(true).filter(([id,m])=>mt[id]||(leftOk(m,ps0)&&!(m.joined&&m.joined>((S.periods[pid]||{}).end||ps0))));
   openModal(`<h1 style="font-size:17px">목표매출 설정</h1><p class="sub">${esc(S.periods[pid].name)} · 단위: 원</p>
     ${ms.map(([id,m])=>`<div class="mrow"><label>${esc(m.name)} <span class="muted">${esc(m.role||'')}</span></label><input class="inp r money" data-mid="${id}" inputmode="numeric" value="${mt[id]?won(mt[id]):''}"></div>`).join('')}
     <div class="calc"><div><span>팀 목표 (개인 목표 합계)</span><b class="num" id="tSum"></b></div></div>
