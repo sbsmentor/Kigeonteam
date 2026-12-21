@@ -4651,7 +4651,8 @@ let eduTab='list',eduWho=null,eduDay=null;
 const eduData=()=>S.edu||{};
 const eduDays=()=>{const p=eduData().plan||{};return EDU_DAYS.map((d,i)=>Array.isArray(p[i+1])?p[i+1]:d)};
 const eduDoc=k=>{let o=(eduData().docs||{})[k];const df=EDU_DEF[k];if(o&&df&&(df.at||0)>(o.at||0))o=null;return Object.assign({body:'',links:[]},o||df||{},{quiz:[]})};
-const eduTrainees=()=>Object.entries(eduData().trainees||{}).filter(([id])=>S.members[id]).sort((a,b)=>(a[1].start||'')<(b[1].start||'')?-1:1);
+const eduStart=(id,t)=>((S.members[id]||{}).joined)||(t&&t.start)||'';   // 신입교육 시작 = 입사일
+const eduTrainees=()=>Object.entries(eduData().trainees||{}).filter(([id])=>S.members[id]).map(([id,t])=>[id,{...t,start:eduStart(id,t)}]).sort((a,b)=>(a[1].start||'')<(b[1].start||'')?-1:1);
 const eduIsTrainee=id=>!!(eduData().trainees||{})[id];
 const eduChk=(id,d,i)=>!!((((eduData().prog||{})[id]||{})[d]||{})[i]);
 const eduDayDone=(id,d)=>eduDays()[d-1].every((_,i)=>eduChk(id,d,i));
@@ -5007,7 +5008,7 @@ function eduBind(v,adm){
     try{await R(path).set(on?{at:Date.now(),by:me}:null)}catch(e){toast('저장하지 못했습니다: '+e.message)}
   });
   if($('eduAdd'))$('eduAdd').onclick=async()=>{const id=$('eduAddSel').value;if(!id)return;
-    try{await R(`edu/trainees/${id}`).set({start:todayStr(),by:me});eduWho=id;eduDay=null;toast('신입으로 지정했습니다.')}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+    try{await R(`edu/trainees/${id}`).set({start:(S.members[id]||{}).joined||todayStr(),by:me});eduWho=id;eduDay=null;toast('신입으로 지정했습니다.')}catch(e){toast('저장하지 못했습니다: '+e.message)}};
   if($('eduDel'))$('eduDel').onclick=async()=>{const m=S.members[eduWho]||{};if(!confirm(m.name+' 님 신입 지정을 해제할까요? 체크 기록은 남습니다.'))return;
     try{await R(`edu/trainees/${eduWho}`).set(null);eduWho=null;eduDay=null}catch(e){toast('저장하지 못했습니다: '+e.message)}};
   if($('eduOk'))$('eduOk').onclick=async()=>{try{await R(`edu/ok/${eduWho}/${eduDay}`).set({at:Date.now(),by:me,memo:$('eduMemo').value.trim()||null})}catch(e){toast('저장하지 못했습니다: '+e.message)}};
