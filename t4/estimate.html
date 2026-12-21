@@ -874,5 +874,14 @@ document.getElementById('tPrint').onclick=()=>{pdfTitle();window.print();};
 (function(){try{if(!window.frameElement)return;const P=parent;const me=P.eval('me'),S=P.eval('S'),nm=((S&&S.members||{})[me]||{}).name;if(!nm)return;let ph;try{ph=(P.eval('PHONES')||{})[nm]}catch(_){}
   const m=document.getElementById('mentor'),t=document.getElementById('phone');if(t&&!ph&&m&&m.value!==nm)t.value='';   // 다른 사람 번호가 남지 않게
   if(m){m.value=nm;m.dispatchEvent(new Event('input',{bubbles:true}))}if(t&&ph){t.value=ph;t.dispatchEvent(new Event('input',{bubbles:true}))}}catch(e){}})();
+
+// 담당자 이름을 치면 연락처 자동 입력 (팀 사이트 멤버 연락처 → 팀 연락처표 → 확인된 번호)
+(function(){const DIR={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174','손병운':'02-6205-1337','이종혁':'02-539-3142','강민석':'02-539-3146'};
+  const look=nm=>{nm=(nm||'').replace(/\s+/g,'').replace(/(팀장|멘토|선임|책임|수석)(님)?$/,'');if(!nm)return '';
+    try{if(window.frameElement){const P=parent,S=P.eval('S');const m=Object.values((S&&S.members)||{}).find(x=>(x.name||'')===nm);if(m&&m.phone)return m.phone;const ph=(P.eval('PHONES')||{})[nm];if(ph)return ph}}catch(_){}
+    return DIR[nm]||''};
+  const mi=$('mentor'),pi=$('phone');if(!mi||!pi)return;
+  const go=()=>{const ph=look(mi.value);if(ph&&pi.value!==ph){pi.value=ph;pi.dispatchEvent(new Event('input',{bubbles:true}))}};
+  mi.addEventListener('input',go);mi.addEventListener('change',go);})();
 </script>
 </body></html>
