@@ -361,7 +361,9 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .dpop-b{width:min(760px,100%);background:#191f28;color:#fff;border-radius:24px;padding:40px 44px 30px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .dpop-d{font-size:14px;font-weight:700;color:#ffd84d;letter-spacing:.2px}.dpop-b p{font-size:clamp(26px,3.4vw,40px);font-weight:900;line-height:1.4;margin:16px 0 12px;word-break:keep-all}
 .dpop-n{font-size:14px;color:#8b95a1;text-align:right}.dpop-a{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}
-.dpop-a .btn{font-size:15px;padding:12px 22px}.dpop-a .btn.ghost{background:transparent;color:#b0b8c1;border:1px solid #4e5968}
+.dpop-a .btn{font-size:15px;padding:12px 22px}
+.ab-b{max-height:88vh;overflow:auto;padding:30px 34px 24px}.ab-h{font-size:20px;font-weight:900;margin:10px 0 4px;word-break:keep-all}.ab-s{font-size:14px;color:#ffd84d;margin-bottom:14px}.ab-l{display:grid;gap:10px}.ab-p{background:#222a35;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.55}.ab-p>b{display:block;font-size:16px;margin-bottom:4px}.ab-z{color:#8b95a1}.ab-z>b{display:inline;font-size:14px;margin-right:6px;color:#b0b8c1}.ab-r{display:flex;gap:10px;padding:2px 0}.ab-r span{flex:0 0 150px;color:#8b95a1}.ab-r em{font-style:normal;word-break:keep-all}.ab-w{margin-top:12px;font-size:13px;color:#ff8a8a}
+@media(max-width:600px){.ab-b{padding:22px 18px 18px}.ab-r{flex-direction:column;gap:0}.ab-r span{flex:none}}.dpop-a .btn.ghost{background:transparent;color:#b0b8c1;border:1px solid #4e5968}
 .dtog{position:relative;display:grid;grid-template-columns:1fr 1fr;width:240px;background:#e9edf3;border-radius:999px;padding:4px;margin:0 0 14px;user-select:none}
 .dtog i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(25,31,40,.15);transition:transform .2s ease}.dtog.br i{transform:translateX(100%)}
 .dtog button{position:relative;z-index:1;border:0;background:transparent;padding:10px 0;font-weight:800;font-size:14.5px;color:#6b7684;cursor:pointer;border-radius:999px;outline:none}.dtog button[aria-selected="true"]{color:var(--blue)}.dtog button:focus-visible{box-shadow:0 0 0 2px var(--blue)}
@@ -1576,6 +1578,37 @@ let dayPopTry=0;function dayPop(){try{if(!me||!S.members||!S.members[me]||!S.mem
     <div class="dpop-a"><button class="btn" id="dpOk">확인</button></div></div>`;
   document.body.appendChild(el);const close=()=>el.remove();
   $('dpOk').onclick=close;el.onclick=e=>{if(e.target===el)close()};document.addEventListener('keydown',function f(e){if(e.key==='Enter'||e.key==='Escape'){close();document.removeEventListener('keydown',f)}});}catch(e){}}
+// 아침 브리핑 팝업: 평일 9:20 이후 처음 볼 때 하루 한 번 · 팀장(관리자)은 팀 전체, 멘토는 자기 것만
+let AB_ING=false;function amBriefTick(){try{if(ROOT!=='team5'||AB_ING||!me||!S.members||!S.members[me]||$('amBrief')||$('dayPop'))return;
+  const n=new Date(),t=todayStr(),dw=dowOf(t);if(dw===0||dw===6||n.getHours()*60+n.getMinutes()<9*60+20)return;
+  const key='kg_ambrief_'+me;if(store.get(key)===t)return;AB_ING=true;
+  let y=addD(t,-1);while([0,6].includes(dowOf(y)))y=addD(y,-1);ensureDaily(y);ensureDaily(t);try{expLoad()}catch(e){}
+  setTimeout(()=>{try{amBriefShow(t,y);store.set(key,t)}catch(e){console.warn('amBrief',e)}AB_ING=false},6000)}catch(e){AB_ING=false}}
+function amBriefShow(t,y){if($('amBrief'))return;const adm=amAdmin(),t1=addD(t,1);
+  const ids=adm?membersOn(t):membersOn(t).filter(([id])=>id===me);if(!ids.length)return;
+  const ps=periodStat(t,adm?'all':me),tot={ev:0,db:0,rp:0,cf:0,lt:0};
+  const blk=ids.map(([id,m])=>{const ev=hmEvents(t,id).map(([,e])=>`${e.time||'미정'} ${e.name||''} ${e.type||''}`);
+    let lt=0;Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.owner===id&&evLate(e))lt++}));
+    const ex=((EXPD||{})[id]||{}),exL=(ex.L||[]).filter(x=>x.end&&x.end<=t1),ex0=exL.filter(x=>x.end<=t),ex1=exL.filter(x=>x.end>t);
+    let cf=0,rp=[];try{cf=cfmList(t,id).length}catch(e){}try{rp=rplList(t,id).map(([,,e])=>`${e.date===t?'오늘':'내일'} ${e.time||''} ${e.name||''}`)}catch(e){}
+    const rec=(((S.daily||{})[y]||{})[id]||{}),yc=((rec.rec||{}).out||0)+((rec.recP||{}).n||0),ym=Math.round(((rec.rec||{}).sec||0)/60)+((rec.recP||{}).min||0),yg=(rec.genA||{}).n||0;
+    tot.ev+=ev.length;tot.db+=exL.length;tot.rp+=rp.length;tot.cf+=cf;tot.lt+=lt;
+    const dbS=a=>a.map(x=>`${x.n||''}(${x.res||''})`).join(' · ');
+    const L=[];if(ev.length)L.push(['오늘 일정',ev.join(' · ')]);
+    if(ex0.length)L.push([`DB 권한 오늘 끝 ${ex0.length}건`,dbS(ex0)]);if(ex1.length)L.push([`DB 권한 내일 끝 ${ex1.length}건`,dbS(ex1)]);
+    if(rp.length)L.push([`확인 답장 기다림 ${rp.length}건`,rp.join(' · ')]);if(cf)L.push(['안 보낸 확인 문자',cf+'건']);if(lt)L.push(['결과 안 넣은 일정',lt+'건']);
+    if(yc||ym||yg)L.push([`어제(${+y.slice(5,7)}/${+y.slice(8)})`,[yc||ym?`통화 ${yc}건·${ym}분`:'',yg?`생성 ${yg}건`:''].filter(Boolean).join(', ')]);
+    if(!L.length)return adm?`<div class="ab-p ab-z"><b>${esc(m.name)}</b> 오늘 일정·어제 실적 없음</div>`:'<div class="ab-p">오늘 챙길 일이 없습니다.</div>';
+    return `<div class="ab-p">${adm?`<b>${esc(m.name)}</b>`:''}${L.map(([k,v])=>`<div class="ab-r"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('')}</div>`}).join('');
+  const sum=[`일정 ${tot.ev}건`,tot.db?`DB 권한 끝 ${tot.db}건`:'',tot.rp?`답장 없음 ${tot.rp}건`:'',tot.cf?`확인 문자 ${tot.cf}건`:'',tot.lt?`결과 미입력 ${tot.lt}건`:''].filter(Boolean).join(' · ');
+  const hd=ps?`${esc(ps.p.name)} 마감 D-${ps.left} · ${adm?'팀 ':''}총매출 ${fmtMan(man(ps.tot))}만 / 목표 ${fmtMan(man(ps.tg))}만`:'';
+  const el=document.createElement('div');el.id='amBrief';el.className='dpop';
+  el.innerHTML=`<div class="dpop-b ab-b"><div class="dpop-d">${+t.slice(5,7)}/${+t.slice(8)}(${DOWK[dowOf(t)]}) ${adm?'5팀 ':''}아침 브리핑</div>${hd?`<div class="ab-h">${hd}</div>`:''}<div class="ab-s">${esc(sum)}</div>
+    <div class="ab-l">${blk}</div>${window.KGW&&KGW.ready?'':'<div class="ab-w">인트라넷 연결이 끊겨 있어 일부 숫자가 빠졌을 수 있습니다(로그인 확인)</div>'}
+    <div class="dpop-a"><button class="btn" id="abOk">확인</button></div></div>`;
+  document.body.appendChild(el);const close=()=>{el.remove();document.removeEventListener('keydown',kf)},kf=e=>{if(e.key==='Escape'||e.key==='Enter')close()};
+  $('abOk').onclick=close;el.onclick=e=>{if(e.target===el)close()};document.addEventListener('keydown',kf)}
+setInterval(amBriefTick,30000);setTimeout(amBriefTick,8000);
 let HQ=null,HQme=null;function heroQuote(){if(!HQ||HQme!==me){let q;do{q=QUOTES[Math.floor(Math.random()*QUOTES.length)]}while(QUOTES.length>1&&HQ&&q===HQ);HQ=q;HQme=me}return HQ}   // 홈 인사말 문구: 새로고침·다시 로그인할 때마다 바뀜
 function todayQuote(){const d=new Date(),n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);return QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length]}
 // ══ 대시보드 · 지점 탭: 결산기준(그 달 1일~말일) 강남 전체 매출 + 우리 팀 기여도 · 영업기준은 참조 ══
