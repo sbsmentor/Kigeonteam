@@ -2161,7 +2161,7 @@ function addTargets(t){if(!me)return null;if(!ADDS||ADDS.me!==me||(!ADDS.ing&&Da
   const lim=addD(t,60),has=new Set();Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.type==='추가'&&e.date>=t&&e.name)has.add(String(e.name).trim())}));
   return ADDS.L.filter(s=>!['휴학','중퇴','수료'].includes(s.status)&&!hid.has(String(s.no))&&!has.has(String(s.name||'').trim())).map(s=>{const e=CE[String(s.no)];
       if(e&&e.d&&e.d>=addD(t,-7)){const un=Math.max(0,(s.rem||0)-(e.nxt||0)),base=e.last&&e.last>t?e.last:t,exp=addD(base,un*28);return exp<=lim?{s,exp}:null}
-      return (s.rem||0)<=3&&s.status==='재학'?{s,exp:''}:null}).filter(Boolean).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')||((a.s.balance>0)-(b.s.balance>0))||(a.s.rem||0)-(b.s.rem||0)||(a.s.last||0)-(b.s.last||0))}
+      return (s.rem||0)<=3&&s.status==='재학'?{s,exp:''}:null}).filter(Boolean).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')||((a.s.balance>0)-(b.s.balance>0))||(a.s.rem||9)-(b.s.rem||9)||(a.s.last||0)-(b.s.last||0))}
 let ADD_ALL=false;
 function addCard(t){const L=addTargets(t);if(!L||!L.length)return '';const show=ADD_ALL?L:L.slice(0,5),est=L.some(x=>!x.exp);
   return `<div class="card cfm"><h3>추가등록 대상 <span class="muted">${L.length}명 · 예상 종강 60일 안 · 추가 일정 잡으면 빠짐${est?' · 종강일 없는 사람은 남은 과목 3개 이하 기준 (수강생관리 › 담당 수강생 › 재등록 대상을 한 번 열면 배정된 수업 종강일로 정확해짐)':''}</span></h3>${show.map(({s,exp})=>{const ph=String(s.phone||'').replace(/\D/g,'');
