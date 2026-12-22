@@ -3722,7 +3722,8 @@ async function kdDo(d){const ds=document.documentElement.dataset;if(!ds.kgwExt){
 let kdReqOn=false;
 function kdReqWatch(){if(kdReqOn||!me||!db)return;kdReqOn=true;const ds=document.documentElement.dataset;kdStat({st:!ds.kgwExt?'noext':verLow(ds.kgwExtVer||'0','2.4')?'old':'ok'});
   for(let i=0;i<7;i++){const d=addD(todayStr(),-i),k='kdReqDone_'+me+'_'+d;
-    R(`daily/${d}/${me}/kdReq`).on('value',async s=>{const v=s.val();if(!v)return;let done=0;try{done=+localStorage.getItem(k)||0}catch(e){}if(v<=done)return;
+    R(`daily/${d}/${me}/kdReq`).on('value',async s=>{const v=s.val();if(!v)return;for(let i=0;i<20&&!document.documentElement.dataset.kgwExt;i++)await new Promise(r=>setTimeout(r,500));if(!document.documentElement.dataset.kgwExt)return;   // 확장 프로그램 있는 PC(회사 PC)만 처리 — 폰은 요청만 남김
+let done=0;try{done=+localStorage.getItem(k)||0}catch(e){}if(v<=done)return;
       try{localStorage.setItem(k,String(v))}catch(e){}const r=await kdDo(d);
       if(r&&r.state==='sent')toast(`팀장 요청으로 ${md(d)} 바이럴 ${r.sent||0}건을 업무도우미에 올렸습니다.`);else if(r&&r.state==='queued')kdAfter(r)})}}
 setInterval(()=>{if(!kdReqOn)kdReqWatch()},3000);
@@ -3773,7 +3774,7 @@ function renderViral(v,tabH,d){
     if(!has(me)&&!others.length){toast(`${md(d)} 올릴 바이럴이 없습니다. 먼저 불러오기나 작성으로 넣어 주세요.`);return}
     b.disabled=true;b.textContent='올리는 중…';const msg=[];let mine=null;
     if(others.length){const now=Date.now();for(const [id] of others){try{await R(`daily/${d}/${id}/kdReq`).set(now)}catch(e){}}msg.push(`팀원 ${others.map(([,m])=>m.name).join('·')} PC로 업로드 요청을 보냈습니다 (각자 계정으로 올라감)`)}
-    if(has(me)){if(!ds.kgwExt)msg.push('이 PC에 확장 프로그램이 없어 내 것은 못 올렸습니다');else if(verLow(ds.kgwExtVer||'0','2.4')){msg.push('확장 프로그램을 2.4로 바꿔야 내 것이 올라갑니다');extUpdateCheck()}
+    if(has(me)){if(!ds.kgwExt){try{await R(`daily/${d}/${me}/kdReq`).set(Date.now());msg.push('내 것은 회사 PC로 업로드 요청을 보냈습니다 — 회사 PC에 사이트가 열려 있고 업무도우미에 로그인돼 있으면 바로 올라갑니다')}catch(e){msg.push('업로드 요청 실패: '+e.message)}}else if(verLow(ds.kgwExtVer||'0','2.4')){msg.push('확장 프로그램을 2.4로 바꿔야 내 것이 올라갑니다');extUpdateCheck()}
       else{mine=await kdPush(d,me);if(!mine)msg.push('확장 프로그램 응답이 없습니다 (chrome://extensions에서 ↻)');else{kdMsg(mine);
         if(mine.state==='sent')msg.unshift(mine.sent?`내 바이럴 ${mine.sent}건 올림${mine.dup?` (이미 있던 ${mine.dup}건 제외)`:''}`:'내 바이럴은 이미 다 올라가 있음');
         else if(mine.state!=='queued')msg.unshift(kdMsg(mine).replace(/^ · /,''))}}}
