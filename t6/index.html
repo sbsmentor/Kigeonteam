@@ -1676,9 +1676,9 @@ function teamRankH(title,sub,rows,foot,div){if(!BRT||(window.KGW&&window.KGW.rea
 const rowsOf=(X,d)=>X&&X.by?Object.entries(X.by).map(([n,x])=>{const tm=teamAt(n,d);return {n,team:tm?tm[0]:null,cur:tm?tm[1]:null,g:'pay' in x?(x.pay||0):(x.nw||0)+(x.ad||0),rf:('ret' in x?x.ret:x.rf)||0}}):null;
 const atTxt=at=>at?new Date(at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기준':'';
 function brTeamRankH(pid){const p=pid&&S.periods[pid],RI=pid&&intraOf(pid);if(!p)return '';const t0=todayStr(),to=p.start<=t0&&t0<=p.end?t0:p.end;
-  return teamRankH('영업월 팀 순위',`${esc(p.name||'')} · ${fmtDate(p.start)} ~ ${fmtDate(to)} · 총매출(신규+추가)`,rowsOf(RI,null),RI&&atTxt(RI.at))}
+  return teamRankH('영업월 팀 순위',`${esc(p.name||'')} · ${fmtDate(p.start)} ~ ${fmtDate(to)} · 총매출(신규+추가)`,rowsOf(RI,p.start),RI&&atTxt(RI.at))}
 function brTeamRankYmH(ym){const X=brmOf(ym);
-  return teamRankH('결산 팀 순위',`${+ym.slice(0,4)}년 ${+ym.slice(5)}월 결산 · ${X&&X.f?fmtDate(X.f)+' ~ '+fmtDate(X.t):''} · 총매출(수납액)`,rowsOf(X,null),X&&atTxt(X.at))}
+  return teamRankH('결산 팀 순위',`${+ym.slice(0,4)}년 ${+ym.slice(5)}월 결산 · ${X&&X.f?fmtDate(X.f)+' ~ '+fmtDate(X.t):''} · 총매출(수납액)`,rowsOf(X,ymBase(ym)),X&&atTxt(X.at))}
 // 결산월 팀 기준일: 10월까지는 그 달 1일(10월 결산은 1~19일이 예전 팀이라 예전 팀), 그 뒤는 말일
 const ymBase=ym=>ym<='2026-10'?ym+'-01':ymEnd(ym);
 // ── 최근 6개월 평균 (마감된 달만 평균): 우리 팀 = 영업월, 지점 = 결산월 ──
