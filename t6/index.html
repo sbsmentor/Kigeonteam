@@ -4020,7 +4020,7 @@ RENDER.daily=function(v){
         <p class="muted" style="margin:6px 0 0;font-size:12px">입력하면 바로 저장됩니다. 상담확보 = 내방 상담 일정을 잡은 건수</p></div>`:''}
       ${!am&&(ROOT==='team5'||ROOT==='t6')?recCard(d):''}
     </div>
-    <div class="card"><h3>${am?'출근보고':'퇴근보고'} <span class="muted">자동 작성</span>${(()=>{if(team)return '';const r=(((dy[who]||{}).rep)||{})[repTab];return `<span class="rstat${r?' ok':''}">${r?'저장함 '+new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 저장 안 함'}</span>`})()}${!team&&canMe(who)?`<button class="btn sm" id="repSend" style="margin-left:auto">저장</button>`:''}</h3>
+    <div class="card"><h3>${am?'출근보고':'퇴근보고'} <span class="muted">자동 작성</span>${(()=>{if(team)return '';const r=(((dy[who]||{}).rep)||{})[repTab];return `<span class="rstat${r?' ok':''}">${r?'저장함 '+new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 저장 안 함'}</span>`})()}<span style="margin-left:auto;display:inline-flex;gap:6px"><button class="btn ghost sm" id="repCp">복사</button>${!team&&canMe(who)?`<button class="btn sm" id="repSend">저장</button>`:''}</span></h3>
       <textarea class="inp ta" id="repTxt" rows="24" style="font-size:13px;line-height:1.6">${esc(repDraft(repTab))}</textarea>
       <p class="muted" style="margin:6px 0 0;font-size:12px">여기서 고친 글 그대로 저장됩니다.</p></div>
     </div>`;
@@ -4037,6 +4037,10 @@ RENDER.daily=function(v){
   // 출근보고 매출 숫자는 인트라넷 숫자 — 이번 영업월 인트라넷 매출을 아직 못 불러왔으면 한 번 더 눌러야 저장 (12/16 로그인 풀린 채 저장돼 지난 영업월 숫자가 들어간 일 방지)
   const ixMiss=()=>{const pid=periodOf(d);return repTab==='am'&&pid&&!intraOf(pid)};
   if($('repSend')&&ixMiss()){const w=document.createElement('div');w.className='muted';w.style.cssText='color:#e5484d;font-size:12.5px;margin-top:6px';w.textContent='⚠ 이번 영업월 인트라넷 매출을 아직 못 불러왔습니다 (인트라넷 로그인 확인). 지금 저장하면 매출 숫자가 틀릴 수 있습니다.';($('repSend').closest('.card')||$('repSend').parentNode).appendChild(w)}
+  if($('repCp'))$('repCp').onclick=async()=>{const t=$('repTxt').value;if(!t.trim()){toast('보고 내용이 없습니다.');return}
+    let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
+    if(!ok){const ta=$('repTxt');ta.focus();ta.select();ta.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(_){}ta.blur()}
+    toast(ok?'복사했습니다. 카톡에 붙여넣으세요.':'복사가 안 됐습니다. 글을 길게 눌러 복사해 주세요.')};
   if($('repSend'))$('repSend').onclick=async()=>{const t=$('repTxt').value.trim();if(!t){toast('보고 내용이 없습니다.');return}
     if(ixMiss()&&!$('repSend').dataset.force){$('repSend').dataset.force='1';$('repSend').textContent='그래도 저장';toast('인트라넷 매출을 못 불러와 숫자가 틀릴 수 있습니다. 그래도 저장하려면 한 번 더 누르세요.');return}
     try{await R(`daily/${d}/${who}/rep/${repTab}`).set({text:t,at:Date.now()});toast('저장했습니다. 팀장 화면에 바로 보입니다.');
