@@ -5080,6 +5080,7 @@ function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgw
     <div class="row-actions" style="justify-content:center;gap:10px"><a class="btn" href="kgw-extension.zip?v=${EXT_LATEST}" download="인트라넷 자동연결 ${EXT_LATEST}.zip" style="text-decoration:none;display:inline-flex;align-items:center">새 버전 받기</a><button class="btn ghost" id="extLater">나중에 (오늘 안 보기)</button></div>`,'kgw');$('modal').dataset.nb='1';
   $('extLater').onclick=()=>{ try{ localStorage.setItem(k,todayStr()); }catch(e){} closeModal(); }; }
 setTimeout(()=>{ if(typeof me!=='undefined'&&me) extUpdateCheck(); else setTimeout(extUpdateCheck,4000); },3000);
+setInterval(()=>{ try{ if(typeof me!=='undefined'&&me&&$('modal').classList.contains('hidden')) extUpdateCheck(); }catch(e){} },10*60000);   // 켜 둔 창에도 10분마다 새 버전 안내
 // 자동 연결: 확장 프로그램이 있으면 열려 있는 인트라넷 창('kgw')을 찾아 연결하고, 없으면 새로 엶
 // (브라우저가 팝업을 막으면 아무 일도 안 일어남 → 사이트 팝업을 '항상 허용'하면 완전히 자동)
 window.KGW.auto=function(){ const K=this; if(K.x()){ if(!K.ready) kgwxHello(); return; } if(!K.ext()||K.ready||K._autoTried) return; K._autoTried=1;
