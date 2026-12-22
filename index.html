@@ -1855,7 +1855,7 @@ function bindCall(v){const t=todayStr();
 let CALL_DB={};
 const RL_RES=[['재컨텍요망','2'],['전화안받음','3'],['상담예정','11'],['장기가망고객','5'],['관심없음','6'],['재컨텍요망(상담완료)','22']];
 const nextBiz=d=>{let x=addD(d,1);while([0,6].includes(dowOf(x)))x=addD(x,1);return x};
-function relayAliveTxt(){const a=((S.relayAlive||{})[me])||0,m=Math.round((Date.now()-a)/60000);return a&&m<=10?{ok:1,t:`회사 PC 연결됨 (${m<1?'방금':m+'분 전'} 확인)`}:{ok:0,t:a?`회사 PC 마지막 확인 ${m<60?m+'분':Math.round(m/60)+'시간'} 전 — 켜져 있지 않으면 PC를 켤 때 저장됩니다`:'회사 PC가 아직 연결된 적이 없습니다 — 회사 PC에서 사이트를 한 번 열어 두세요'}}
+function relayAliveTxt(){const a=Math.max(((S.relayAlive||{})[me])||0,typeof RLM_A==='number'?RLM_A:0),m=Math.round((Date.now()-a)/60000);return a&&m<=10?{ok:1,t:`회사 PC 연결됨 (${m<1?'방금':m+'분 전'} 확인)`}:{ok:0,t:a?`회사 PC 마지막 확인 ${m<60?m+'분':Math.round(m/60)+'시간'} 전 — 켜져 있지 않으면 PC를 켤 때 저장됩니다`:'회사 PC가 아직 연결된 적이 없습니다 — 회사 PC에서 사이트를 한 번 열어 두세요'}}
 function relayForm(x){if(!x||!x.db)return;const t=todayStr(),al=relayAliveTxt();
   openModal(`<h1 style="font-size:18px">인트라넷 상담메모</h1><p class="sub">${esc(x.n)}${x.s?' · '+esc(x.s):''} · ${esc(x.tag)}</p>
     <div class="rlst ${al.ok?'ok':''}">${esc(al.t)}</div>
@@ -2337,6 +2337,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);cfmBind(v);rplBind(v);addBind(v);asBind(v);recSync();
 };
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
+window.addEventListener('kgw',()=>{try{updateLoginBar()}catch(_){}});   // 연결 상태가 바뀌면 위 경고 띠도 바로 다시 판단
 
 let dashSub='now';try{dashSub=localStorage.getItem('kg_dsub')||'now'}catch(_){}
 let dashTab='team';   // 대시보드 안 탭: team = 우리 팀 · br = 지점
@@ -5196,7 +5197,7 @@ function updateLoginBar(){setTimeout(ifrFit,0);const el=$('loginBar');if(!el)ret
   const phone=KG_MOB()&&!(K&&K.ext());   // 폰(확장 없는 중계 사용자)에서만
   let show=false,msg='';
   if(phone&&me){ relayListen(); const al=relayAliveTxt();
-    if(!al.ok){ show=true; msg='회사 PC와 연결되지 않았습니다 — 회사 PC가 켜져 있고 크롬에 이 사이트 탭이 열려 있는지, <b>인트라넷에 로그인</b>돼 있는지 확인해 주세요. (인트라넷 자료 조회·원서 작성이 안 됩니다)'; } }
+    if(!al.ok&&!(K&&K.ready)){ show=true; msg='회사 PC와 연결되지 않았습니다 — 회사 PC가 켜져 있고 크롬에 이 사이트 탭이 열려 있는지, <b>인트라넷에 로그인</b>돼 있는지 확인해 주세요. (인트라넷 자료 조회·원서 작성이 안 됩니다)'; } }
   el.classList.toggle('hidden',!show);
   if(show)el.innerHTML=`<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>${msg}</span>`;}
 const API_MEM={};

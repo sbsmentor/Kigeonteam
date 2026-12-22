@@ -1608,7 +1608,7 @@ function bindCall(v){const t=todayStr();
 let CALL_DB={};
 const RL_RES=[['재컨텍요망','2'],['전화안받음','3'],['상담예정','11'],['장기가망고객','5'],['관심없음','6'],['재컨텍요망(상담완료)','22']];
 const nextBiz=d=>{let x=addD(d,1);while([0,6].includes(dowOf(x)))x=addD(x,1);return x};
-function relayAliveTxt(){const a=((S.relayAlive||{})[me])||0,m=Math.round((Date.now()-a)/60000);return a&&m<=10?{ok:1,t:`회사 PC 연결됨 (${m<1?'방금':m+'분 전'} 확인)`}:{ok:0,t:a?`회사 PC 마지막 확인 ${m<60?m+'분':Math.round(m/60)+'시간'} 전 — 켜져 있지 않으면 PC를 켤 때 저장됩니다`:'회사 PC가 아직 연결된 적이 없습니다 — 회사 PC에서 사이트를 한 번 열어 두세요'}}
+function relayAliveTxt(){const a=Math.max(((S.relayAlive||{})[me])||0,typeof RLM_A==='number'?RLM_A:0),m=Math.round((Date.now()-a)/60000);return a&&m<=10?{ok:1,t:`회사 PC 연결됨 (${m<1?'방금':m+'분 전'} 확인)`}:{ok:0,t:a?`회사 PC 마지막 확인 ${m<60?m+'분':Math.round(m/60)+'시간'} 전 — 켜져 있지 않으면 PC를 켤 때 저장됩니다`:'회사 PC가 아직 연결된 적이 없습니다 — 회사 PC에서 사이트를 한 번 열어 두세요'}}
 function relayForm(x){if(!x||!x.db)return;const t=todayStr(),al=relayAliveTxt();
   openModal(`<h1 style="font-size:18px">인트라넷 상담메모</h1><p class="sub">${esc(x.n)}${x.s?' · '+esc(x.s):''} · ${esc(x.tag)}</p>
     <div class="rlst ${al.ok?'ok':''}">${esc(al.t)}</div>
