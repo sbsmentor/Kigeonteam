@@ -4301,4 +4301,18 @@ document.querySelector('.tb[data-tab=pgCal]').click();   // 시작 탭: 일정
 (function(){const el=document.getElementById('kgwSt');const d=()=>{const on=KGW&&KGW.ready;el.className='kgwst '+(on?'on':'off');const off=!on&&KWIN.apiOffline&&KWIN.apiOffline();el.textContent=on?(KGW.mode==='r'?'● 회사 PC 통해 실시간 연결 (조회·저장 가능)':'● 인트라넷 연결됨'):off?'○ 저장본 보기 (회사에서 불러온 자료 · 읽기 전용)':'○ 인트라넷 연결 안 됨 · 눌러서 연결';el.onclick=on||off?null:()=>KGW.open()};d();KWIN.addEventListener('kgw',d)})();
 
 if(ONLY){ document.documentElement.classList.add('only'); const b=document.querySelector('.tb[data-tab="'+ONLY+'"]'); if(b) b.click(); const st=document.getElementById('kgwSt'); if(st) st.remove(); window.spInit=spInit; }
-</script></body></html>
+</script><script>
+// 휴대폰에서 영업관리 사이트 안(iframe)에 열렸을 때: 손가락 스크롤이 안 먹는 폰이 있어 — 화면이 안 움직이면 직접 스크롤해 줌
+(function(){ if(window.parent===window||!('ontouchstart' in window)) return;
+  let el=null,y0=0,x0=0,lastY=0,lastT=0,v=0,raf=0;
+  const scroller=t=>{ for(let e=t;e&&e!==document.documentElement;e=e.parentElement){ if(e.nodeType!==1) continue; const s=getComputedStyle(e); if(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+2) return e; } const se=document.scrollingElement; return se&&se.scrollHeight>se.clientHeight+2?se:null; };
+  document.addEventListener('touchstart',e=>{ if(e.touches.length!==1) {el=null;return;} cancelAnimationFrame(raf); const t=e.touches[0]; el=scroller(e.target); y0=lastY=t.clientY; x0=t.clientX; lastT=Date.now(); v=0; },{passive:true});
+  document.addEventListener('touchmove',e=>{ if(!el||e.touches.length!==1) return; const t=e.touches[0],dy=t.clientY-lastY; if(Math.abs(t.clientX-x0)>Math.abs(t.clientY-y0)) return;
+    const before=el.scrollTop,now=Date.now(); v=dy/Math.max(1,now-lastT); lastY=t.clientY; lastT=now;
+    requestAnimationFrame(()=>{ if(el&&el.scrollTop===before&&dy) el.scrollTop=before-dy; }); },{passive:true});
+  document.addEventListener('touchend',()=>{ if(!el) return; const e0=el; let vv=v*16; if(Math.abs(vv)<2) return; const st0=e0.scrollTop;
+    const step=()=>{ const b=e0.scrollTop; e0.scrollTop=b-vv; vv*=0.94; if(Math.abs(vv)>0.6&&e0.scrollTop!==b) raf=requestAnimationFrame(step); };
+    requestAnimationFrame(()=>{ if(e0.scrollTop===st0) raf=requestAnimationFrame(step); }); },{passive:true});
+})();
+</script>
+</body></html>
