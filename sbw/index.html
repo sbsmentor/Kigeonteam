@@ -3372,18 +3372,18 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
   if(!team&&kind!=='am'){
     L.push(`[${nm} 마감보고] ${md(d)}(${w})`);
     const mo=dayMoney(d,who);
-    L.push(`💰 금일 총매출 ${fmtMan(man(mo.nw+mo.ad+mo.col))} (신규 ${fmtMan(man(mo.nw))} · 추가 ${fmtMan(man(mo.ad))} · 회수 ${fmtMan(man(mo.col))}) · 환불 ${fmtMan(man(mo.rf))}`);
-    if(ps)L.push('📈 '+psL);
+    L.push('',`💰 금일 총매출 ${fmtMan(man(mo.nw+mo.ad+mo.col))}`,`    신규 ${fmtMan(man(mo.nw))} · 추가 ${fmtMan(man(mo.ad))} · 회수 ${fmtMan(man(mo.col))} · 환불 ${fmtMan(man(mo.rf))}`);
+    if(ps)L.push('','📈 '+psL);
     const res=e=>{const c=e.cs||{};if(isCol(e))return c.collect==='완납'?`회수 완료 ${fmtMan(man(c.got))}`:c.collect==='COD유지'?`COD 유지${c.left!=null?` (잔액 ${fmtMan(man(c.left))})`:''}${codWhyOf(e)}`:c.collect==='환불'?'환불':'결과 미입력';
       if(c.visit==='취소')return `취소${c.reason?' - '+c.reason:''}`;if(c.result==='완납')return `완납 ${fmtMan(man(c.amount))}`;
       if(c.result==='COD')return `COD ${fmtMan(man(c.paid))} (잔액 ${fmtMan(man((c.amount||0)-(c.paid||0)))})`;if(c.result==='미등록')return `미등록${c.reason?' - '+c.reason:''}`;
       if(c.result==='환불')return '환불';return c.visit==='방문'?'방문 (결과 미입력)':'결과 미입력'};
-    L.push('✅ 결과');ev.length?ev.forEach(([,e])=>L.push(`· ${e.name||''} ${e.type} → ${res(e)}`)):L.push('· 없음');
+    L.push('','✅ 결과');ev.length?ev.forEach(([,e])=>L.push(`· ${e.name||''} ${e.type} → ${res(e).replace(/\s*\(인트라넷\)/g,'')}`)):L.push('· 없음');L.push('');
     {const X=(dy[who]||{}),r=X.rec||null,pp=X.recP||null,m=S.members[who]||{};
       if(REC_USER[m.name]){if(!r&&!pp)L.push('📞 통화 녹취 기록 없음');else{const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(who,m,d,ok,sec/60);
-        L.push(`📞 통화 ${Math.floor(sec/60)}분 (내선 ${Math.floor((r?r.sec:0)/60)} · 개인 ${pp?pp.min:0}) · 연결 ${ok}건 → ${q.off?q.off+' 업무량 없음':q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-sec/60)}분 부족)`}`)}}}
+        L.push(`📞 통화 ${Math.floor(sec/60)}분 (내선 ${Math.floor((r?r.sec:0)/60)} · 개인 ${pp?pp.min:0})`,`    연결 ${ok}건 → ${q.off?q.off+' 업무량 없음':q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-sec/60)}분 부족)`}`)}}}
     const nx=addD(d,1),nev=repEvents(nx,who),[nt,nf]=expSum(nev);
-    L.push(`➡ 내일 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
+    L.push('',`➡ 내일 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
     return L.join('\n')}
   if(kind==='am'){
     L.push(`[${nm} 출근보고]`,`${md(d)}(${w})`,'');
