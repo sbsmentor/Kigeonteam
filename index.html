@@ -5195,7 +5195,7 @@ const apiOffline=()=>{const K=window.KGW;return !!K&&!K.ready&&((KG_MOB()&&!K.ex
 function updateLoginBar(){setTimeout(ifrFit,0);const el=$('loginBar');if(!el)return;const K=window.KGW;
   const phone=KG_MOB()&&!(K&&K.ext());   // 폰(확장 없는 중계 사용자)에서만
   let show=false,msg='';
-  if(phone&&me){ const al=relayAliveTxt();
+  if(phone&&me){ relayListen(); const al=relayAliveTxt();
     if(!al.ok){ show=true; msg='회사 PC와 연결되지 않았습니다 — 회사 PC가 켜져 있고 크롬에 이 사이트 탭이 열려 있는지, <b>인트라넷에 로그인</b>돼 있는지 확인해 주세요. (인트라넷 자료 조회·원서 작성이 안 됩니다)'; } }
   el.classList.toggle('hidden',!show);
   if(show)el.innerHTML=`<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>${msg}</span>`;}
