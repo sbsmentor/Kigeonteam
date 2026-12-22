@@ -2228,6 +2228,7 @@ let ASG=null,ASG_LD=false;function asgLoad(){if(ASG_LD||!db)return;ASG_LD=true;R
 window.asgCan=()=>ROOT==='team5'&&!!me&&amAdmin()&&(S.members[me]||{}).name==='이기건';
 window.asgGet=async()=>{try{if(PRIV){const v=await LDB.get('stuAssign');if(v)return v}return (await R('stuAssign').get()).val()}catch(e){return null}};
 window.asgSave=o=>{if(PRIV){LDB.set('stuAssign',o);const m={};Object.entries((o&&o.m)||{}).forEach(([id,l])=>m[id]=(l||[]).map(y=>({no:y.no,app:y.app||'',st:y.st||'',why:String(y.why||'').replace(/등록 [^·]*· /,'')})));return R('stuAssign').set({at:o.at,by:o.by,m})}return R('stuAssign').set(o)};   // PRIV: 외부엔 원서번호·상태만, 이름·번호는 이 PC에만
+window.capOf=n=>{const m=membersOn(todayStr()).find(([,x])=>x.name===n);return m?cqCap(todayStr(),m[0]):0};
 window.teamNames=()=>membersOn(todayStr()).map(([,m])=>({n:m.name,lead:/팀장/.test(m.role||'')}));   // 업무 화면이 쓰는 지금 팀원 명단
 window.asgMembers=()=>membersOn(todayStr()).filter(([id,m])=>['김기은','김동혁'].includes(m.name)).map(([id,m])=>[id,m.name]);
 let cqWho=null;
@@ -4899,9 +4900,23 @@ let BR={busy:{},auto:{}};
 const brBlogs=()=>sortedMembers().map(([mid,m])=>({mid,name:m.name,ids:String(m.blogs||'').split(/[,\s]+/).filter(x=>x&&!/\./.test(x))})).filter(x=>x.ids.length);   // 순위는 네이버 블로그만 (티스토리 제외)
 async function brLoad(id){if(!blogApi||BR.busy[id])return;BR.busy[id]=1;if(curPage==='blogrank')route();
   try{const r=await fetch(blogApi+'?brecent='+encodeURIComponent(id)).then(x=>x.json());if(r.error)throw new Error(r.error);
+    try{await brDrop(id,brRec(id),r.posts||[])}catch(e){console.warn('brDrop',e)}
     await R('blogRank/recent/'+id.replace(/[.#$\[\]\/]/g,'_')).set({at:Date.now(),v:2,posts:(r.posts||[]).map(p=>({no:p.no,t:String(p.t||'').slice(0,120),kw:p.kw||'',d:p.d||'',r:p.r==null?0:p.r}))})}
   catch(e){toast(id+' 블로그 순위 실패: '+e.message)}delete BR.busy[id];if(curPage==='blogrank')route()}
 const brRec=id=>((((S.blogRank||{}).recent)||{})[id.replace(/[.#$\[\]\/]/g,'_')])||null;
+// 순위 하락: 3위 안이던 글이 10위 밖(또는 안 나옴)으로 빠지면 표시. 한 번은 검색 흔들림일 수 있어 다음 확인 때도 빠져 있어야 '확정' → 3팀 팀장에게만 알림
+async function brDrop(id,old,posts){const key=id.replace(/[.#$\[\]\/]/g,'_'),cur=(((S.blogRank||{}).drop)||{})[key]||{},now={};posts.forEach(p=>now[p.no]=+p.r||0);const u={},fresh=[],bad=r=>!r||r>10;
+  ((old&&old.posts)||[]).forEach(p=>{if(p.r>0&&p.r<=3&&now[p.no]!==undefined&&bad(now[p.no])&&!cur[p.no])u[p.no]={kw:p.kw||'',from:p.r,d:p.d||'',at:Date.now(),n:1}});
+  Object.entries(cur).forEach(([no,x])=>{if(now[no]===undefined){if(Date.now()-x.at>14*864e5)u[no]=null;return}if(!bad(now[no])){u[no]=null;return}if(x.n===1&&Date.now()-x.at>2*3600000){u[no]={...x,n:2,to:now[no]};fresh.push(x)}});
+  if(Object.keys(u).length)await R('blogRank/drop/'+key).update(u);
+  if(fresh.length&&ROOT==='team5'){const b=brBlogs().find(x=>x.ids.includes(id)),to=sortedMembers().filter(([,m])=>/팀장/.test(m.role||'')).map(x=>x[0]);pushTeam(`${b?b.name:''} 블로그 순위 빠짐 ${fresh.length}개`,fresh.slice(0,4).map(x=>`${x.kw} ${x.from}위→밖`).join(', ')+' · 발행 수를 줄일지 확인해 주세요',{to,hash:'blogrank'})}}
+// 팀장 PC가 하루 두 번(10시·15시 이후) 자동 확인
+async function brAuto(){if((ROOT!=='team5'&&ROOT!=='t3')||!amAdmin()||KGR()||!blogApi||!db)return;const h=new Date().getHours();if(h<10||h>=22)return;const slot=todayStr()+(h<15?'_a':'_b');
+  try{const r=await R('blogRank/auto').transaction(v=>v===slot?undefined:slot);if(!r.committed)return}catch(e){return}
+  for(const id of brBlogs().flatMap(b=>b.ids)){await brLoad(id);await new Promise(z=>setTimeout(z,3000))}}
+setInterval(brAuto,10*60000);setTimeout(brAuto,60000);
+function brDropH(){const D=((S.blogRank||{}).drop)||{},L=[];brBlogs().forEach(b=>b.ids.forEach(id=>Object.values(D[id.replace(/[.#$\[\]\/]/g,'_')]||{}).forEach(x=>L.push({...x,nm:b.name,id}))));if(!L.length)return '';L.sort((a,b)=>b.at-a.at);
+  return `<div class="card" style="margin-bottom:14px"><h3>순위 빠진 글 <span class="muted">3위 안이던 글이 10위 밖으로 · 다음 확인 때도 빠져 있으면 확정</span></h3>${L.slice(0,12).map(x=>`<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${x.n===2?'#e5484d':'#8b95a1'}">${x.n===2?'확정':'확인 중'}</b><span>${esc(x.nm)} · ${esc(x.id)}</span><b>${esc(x.kw)}</b><span class="muted">${x.from}위 → 10위 밖 · ${esc(String(x.d).slice(5))} 글</span></div>`).join('')}</div>`}
 RENDER.blogrank=function(v){const B=brBlogs(),t=todayStr();
   if(!blogApi){v.innerHTML='<div class="card"><div class="muted">설정 › 블로그 도구 주소가 없어 순위를 불러올 수 없습니다.</div></div>';return}
   const need=B.flatMap(b=>b.ids).filter(id=>{const r=brRec(id);return (!r||ymd0(new Date(r.at))!==t||r.v!==2)&&!BR.auto[id]});
@@ -4928,7 +4943,7 @@ RENDER.blogrank=function(v){const B=brBlogs(),t=todayStr();
     .brtop b{color:#191f28}
   </style>
   <div class="brtop"><button class="btn sm" id="brAll" style="margin-right:6px"${Object.keys(BR.busy).length?' disabled':''}>${Object.keys(BR.busy).length?`확인 중… (${Object.keys(BR.busy).length}개)`:'전체 다시 확인'}</button><b>네이버 통합검색</b> 기준 · 멘토 블로그 최근 글 20개 · 키워드는 제목의 <b>지역+과목(학원)</b> · 하루 한 번 자동 확인</div>
-  <div class="brw">${B.flatMap(b=>b.ids.map(id=>{const R0=brRec(id),P=(R0&&R0.v===2&&R0.posts)||[],inn=P.filter(p=>p.r).length,top=P.filter(p=>p.r&&p.r<=10).length;
+  ${brDropH()}<div class="brw">${B.flatMap(b=>b.ids.map(id=>{const R0=brRec(id),P=(R0&&R0.v===2&&R0.posts)||[],inn=P.filter(p=>p.r).length,top=P.filter(p=>p.r&&p.r<=10).length;
      return `<div class="brc"><div class="brh"><div class="bra">${esc(b.name.length>2?b.name.slice(-2):b.name)}</div><div class="brn">${esc(b.name)}<a href="https://blog.naver.com/${esc(id)}" target="_blank" rel="noopener">${esc(id)}</a></div>
        <div class="brs"><div>10위 안<b class="${top?'on':''}">${P.length?top:'–'}</b></div><div>30위 안<b>${P.length?inn:'–'}</b></div></div></div>
        <div class="brl">${P.length?P.map(p=>`<a class="brr${p.r?'':' off'}" href="https://blog.naver.com/${esc(id)}/${esc(p.no)}" target="_blank" rel="noopener" title="${esc(p.t)}">${rk(p.r)}<span class="k">${esc(p.kw||'키워드 없음')}</span><span class="d">${p.d?md(p.d):''}</span></a>`).join(''):`<div style="padding:22px 0;text-align:center;color:#b0b8c1;font-size:13px">${BR.busy[id]?'순위 확인 중… (10초쯤)':'아직 확인 전'}</div>`}</div>
@@ -5999,6 +6014,8 @@ function thxText(e,res){const n=String(e.name||'').trim(),m=(S.members[e.owner]|
   if(res==='완납')return `${hi}오늘 바쁘신 와중에 방문해 주셔서 정말 감사합니다 😊\nSBS아카데미게임학원 강남점 ${m}입니다.\n\n오늘 큰 결정 내려 주신 만큼, 수업 시작부터 끝까지 제가 옆에서 꼼꼼하게 챙기겠습니다.\n수업 듣다가 막히는 부분이나 궁금한 점 생기면 언제든 편하게 연락 주세요.\n\n목표하신 결과 꼭 이루실 수 있도록 같이 열심히 해 봐요! 💪\n조심히 들어가세요!`;
   if(res==='COD')return `${hi}오늘 방문해 주셔서 감사합니다 😊\nSBS아카데미게임학원 강남점 ${m}입니다.\n\n오늘 접수해 주신 과정, 남은 절차도 편하게 진행하실 수 있도록 제가 끝까지 도와드리겠습니다.\n시작 전까지 궁금한 점 있으시면 언제든 편하게 연락 주세요.\n\n원하시는 목표 꼭 이루실 수 있도록 옆에서 함께하겠습니다!\n조심히 들어가세요!`;
   return `${hi}오늘 바쁘신 와중에 방문해 주셔서 감사합니다. 상담하시느라 고생 많으셨어요 😊\nSBS아카데미게임학원 강남점 ${m}입니다.\n\n오늘 나눈 이야기 천천히 생각해 보시고, 고민되는 부분이나 궁금한 점 생기면 언제든 편하게 연락 주세요.\n잘 고민하셔서 원하시는 결과 꼭 얻으시길 진심으로 응원하겠습니다!\n\n조심히 들어가세요!`}
+// 취소됐을 때 바로 고를 날짜: 내일·모레·이번(다음) 토요일·일주일 뒤 (상담 당일이 지났으면 오늘 기준)
+function reDays(e){const t=todayStr(),b=e.date>t?e.date:t,L=[['내일',addD(b,1)],['모레',addD(b,2)]];let s=addD(b,1);while(dowOf(s)!==6)s=addD(s,1);L.push(['토요일',s],['일주일 뒤',addD(b,7)]);const seen=new Set();return L.filter(x=>!seen.has(x[1])&&seen.add(x[1])).map(([n,d])=>[`${n} ${md(d)}`,d])}
 function drawCsForm(pid,id){
   const box=$('csForm'),e=(S.cal[pid]||{})[id];if(!box||!e)return;
   const own=csCan(e),mine=canEdit(e),adm=amAdmin(),lk=String(e.intra||'').startsWith('py|')&&!!(e.cs||{}).result,ed=own&&!lk;   // 인트라넷 매출로 자동 입력된 줄: 결과·금액은 고정, 보고·회수날짜만 씀
@@ -6014,7 +6031,9 @@ function drawCsForm(pid,id){
     ${d.visit==='방문'&&d.result?`<div class="frow"><span class="fl">수강료</span><input class="inp r money" id="csAmt" inputmode="numeric" style="max-width:200px" value="${d.amount?won(d.amount):e.exp&&e.exp.amt&&e.type!=='상담'?won(e.exp.amt*10000):''}"${ed?'':' disabled'}><span class="muted">원</span></div>`:''}
     ${d.visit==='방문'&&d.result==='COD'?`<div class="frow"><span class="fl">입금액</span><input class="inp r money" id="csPaid" inputmode="numeric" style="max-width:200px" value="${d.paid?won(d.paid):''}"${ed?'':' disabled'}><span class="muted">원 · 잔액 <b id="csBal">${won(Math.max(0,(d.amount||0)-(d.paid||0)))}</b>원</span></div>`:''}
     ${d.visit==='취소'||d.result==='미등록'?`<div class="frow"><span class="fl">사유</span><input class="inp" id="csReason" value="${esc(d.reason||'')}"${own?'':' disabled'}></div>`:''}
-    ${needCol?`<div class="frow"><span class="fl">회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">저장하면 담당자 캘린더에 "회수" 일정이 생깁니다</span></div>`:''}
+    ${d.visit==='취소'?`<div class="frow"><span class="fl">다시 상담</span>${own?reDays(e).map(([n,dt])=>`<button class="chip${d.colDate===dt?' on':''}" data-re="${dt}">${n}</button>`).join('')+`<button class="chip${d.noRe&&!d.colDate?' on':''}" data-re="">못 잡음</button>`:''}</div>
+      <div class="frow"><span class="fl"></span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">저장하면 캘린더에 "재상담"이 생깁니다 (인트라넷 상담예정은 따로 넣어 주세요)</span></div>`:''}
+    ${needCol&&d.visit!=='취소'?`<div class="frow"><span class="fl">회수일정</span><input class="inp" id="csColD" type="date" style="max-width:170px" value="${esc(d.colDate||'')}"${own?'':' disabled'}><input class="inp" id="csColT" placeholder="시간" style="max-width:90px" inputmode="numeric" maxlength="5" value="${esc(d.colTime||'')}"${own?'':' disabled'}><span class="muted">저장하면 담당자 캘린더에 "회수" 일정이 생깁니다</span></div>`:''}
     ${d.visit==='방문'&&d.result?`<div class="thx"><div class="thx-h"><b>방문 감사 멘트</b> <span class="muted">${d.result==='완납'?'완납':d.result==='COD'?'COD':'상담완료'}용 · 고쳐서 보내도 됩니다</span>${e.thx?` <span class="thx-ok">✓ ${(()=>{const t=new Date(e.thx);return (t.getMonth()+1)+'/'+t.getDate()+' '+t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')})()} 보냄</span>`:''}</div>
       <textarea class="inp ta" id="thxT" rows="8">${esc(thxText(e,d.result))}</textarea>
       <div class="thx-b"><button class="btn sm" id="thxKk">카톡 보내기</button>${String(e.phone||'').replace(/\D/g,'')?`<a class="btn ghost sm" id="thxSms" href="#">문자</a>`:''}<button class="btn ghost sm" id="thxCp">복사</button></div></div>`:''}
@@ -6038,6 +6057,7 @@ function drawCsForm(pid,id){
    if($('thxSms'))$('thxSms').onclick=ev=>{ev.preventDefault();mark();location.href=`sms:${String(e.phone||'').replace(/\D/g,'')}?&body=${encodeURIComponent(tv())}`};}
   const keep=()=>{const g=i=>$(i)?$(i).value:undefined;if(g('csAmt')!==undefined)d.amount=toNum(g('csAmt'));if(g('csDetail')!==undefined)d.detail=g('csDetail');if(g('csDb')!==undefined)d.db=g('csDb');if(g('csRep')!==undefined)d.report=g('csRep');if(g('csPaid')!==undefined)d.paid=toNum(g('csPaid'));if(g('csReason')!==undefined)d.reason=g('csReason');
     if(g('csColD')!==undefined){d.colDate=g('csColD');d.colTime=g('csColT')}};
+  box.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{keep();const v=b.dataset.re;d.colDate=v||null;d.noRe=v?null:true;if(v&&!d.colTime){const h=+String(e.time||'').split(':')[0];d.colTime=h>=12&&h<19?e.time:'16:00'}if(!v)d.colTime=null;drawCsForm(pid,id)});
   box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.k,val=b.dataset.v;d[k]=d[k]===val?null:val;if(k==='visit'&&d.visit!=='방문'){d.result=null}drawCsForm(pid,id)});
   moneyInputs(box);
   const bal=()=>{if($('csBal'))$('csBal').textContent=won(Math.max(0,toNum(($('csAmt')||{}).value)-toNum(($('csPaid')||{}).value)))};
@@ -6057,12 +6077,14 @@ function repText(e,c){const dd=c.colDate?c.colDate.slice(5).replace('-','.'):'';
   return ['[상담 결과 보고]','','상담자 : '+((S.members[e.owner]||{}).name||''),'내담자 : '+(e.name||''),'DB종류 : '+(c.db||''),'결과 : '+resText(c),'견적 : '+(c.detail||''),'납부기한 : '+dd,'체크날짜 : '+dd,'','내용(상황/전략)',(c.report||'').trim()].join('\n').trim()}
 async function saveCs(pid,id,e,d){
   if(d.visit==='방문'&&d.result==='미등록'&&!String(d.reason||'').trim())throw new Error('미등록 사유를 적어 주세요. (사후관리·등록률 분석에 씁니다)');
+  if(d.visit==='취소'&&!d.colDate&&!d.noRe)throw new Error('다시 상담할 날짜를 고르거나 [못 잡음]을 눌러 주세요.');
+  if(d.visit==='취소'&&d.colDate&&d.colDate<todayStr()&&d.colDate!==(e.cs||{}).colDate)throw new Error('다시 상담할 날짜가 지난 날짜입니다.');
   const ct=normTime(d.colTime),rt=normTime(d.recTime);
   if(ct===null||rt===null)throw new Error('시간은 24시간 기준 14:00, 11:30처럼 넣어 주세요.');
   const needCol=d.visit==='취소'||((d.result==='COD'||d.result==='미등록')&&d.visit==='방문');
   const cs={visit:d.visit||null,result:d.visit==='방문'?(d.result||null):null,amount:d.visit==='방문'&&d.result&&d.amount?d.amount:null,
     reason:(d.visit==='취소'||d.result==='미등록')&&d.reason?d.reason.trim():null,
-    colDate:needCol&&d.colDate?d.colDate:null,colTime:needCol&&d.colDate?ct:null,
+    colDate:needCol&&d.colDate?d.colDate:null,colTime:needCol&&d.colDate?ct:null,noRe:d.visit==='취소'&&!d.colDate&&d.noRe?true:null,
     recDate:d.recDate||null,recTime:d.recDate?rt:null,ok:(e.cs||{}).ok||null,okAt:(e.cs||{}).okAt||null,
     detail:d.visit==='방문'&&d.result&&d.detail?d.detail.trim():null,db:d.visit==='방문'&&d.result&&d.db?d.db.trim():null,report:d.visit==='방문'&&d.result&&d.report&&d.report.trim()?d.report:null,paid:d.visit==='방문'&&d.result==='COD'&&d.paid?d.paid:null,baseResult:(e.cs||{}).baseResult||null};
   if(!amAdmin()){cs.recDate=(e.cs||{}).recDate||null;cs.recTime=(e.cs||{}).recTime||null}
@@ -6071,12 +6093,13 @@ async function saveCs(pid,id,e,d){
   const u={},old=e.cs||{};
   // 연결 일정: 회수(id_col) · 재상담(id_rec). 날짜·시간이 같으면 회수 하나만
   const want=[];
-  if(cs.colDate)want.push(['col',{date:cs.colDate,time:cs.colTime||'',type:'회수',name:e.name,memo:'회수'+(e.memo?' · '+e.memo:''),owner:e.owner,link:id,linkPid:pid,phone:e.phone||null}]);
+  if(cs.colDate&&cs.visit==='취소')want.push(['col',{date:cs.colDate,time:cs.colTime||'',type:'재상담',name:e.name,memo:e.memo||'',owner:e.owner,link:id,linkPid:pid,phone:e.phone||null}]);
+  else if(cs.colDate)want.push(['col',{date:cs.colDate,time:cs.colTime||'',type:'회수',name:e.name,memo:'회수'+(e.memo?' · '+e.memo:''),owner:e.owner,link:id,linkPid:pid,phone:e.phone||null}]);
   if(cs.recDate&&!(cs.colDate&&cs.colDate===cs.recDate&&(!cs.colTime||!cs.recTime||cs.colTime===cs.recTime)))   // 회수일정과 겹치면(같은 날, 시간이 같거나 한쪽이 비어 있음) 회수 일정 하나만
     want.push(['rec',{date:cs.recDate,time:cs.recTime||'',type:'재상담',name:e.name,memo:'재컨택 (팀장 지정)'+(e.memo?' · '+e.memo:''),owner:e.owner,link:id}]);
   for(const k of ['col','rec']){
     const lid=id+'_'+k,oldPid=old[k+'Pid'],w=want.find(x=>x[0]===k);
-    if(w){const np=periodOf(w[1].date);if(!np)throw new Error((k==='col'?'회수일정':'재컨택')+' 날짜가 든 영업월이 없습니다. 설정 메뉴에서 영업월을 먼저 추가해 주세요.');
+    if(w){const np=periodOf(w[1].date);if(!np)throw new Error((k==='col'?(cs.visit==='취소'?'다시 상담':'회수일정'):'재컨택')+' 날짜가 든 영업월이 없습니다. 설정 메뉴에서 영업월을 먼저 추가해 주세요.');
       w[1].updatedAt=Date.now();putLinked(u,np,lid,w[1],oldPid);cs[k+'Pid']=np;}
     else{if(oldPid)dropLinked(u,oldPid,lid);cs[k+'Pid']=null}
   }

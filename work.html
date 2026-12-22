@@ -931,6 +931,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
     <div class="mvarr" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12h13m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="mvd to"><label>새 날짜 <small>주말 제외</small></label><input type="date" id="mvTo"></div></div>
   <div class="mvbtns"><button class="b sec" id="mvLoad">조회</button><button class="b" id="mvGo" disabled>일자변경</button></div>
+  <div class="mvbtns" id="mvSpW"><label style="font-size:13px;color:#6b7684;display:flex;align-items:center;gap:6px;margin:0">하루 <input id="mvCap" inputmode="numeric" maxlength="3" style="width:56px;text-align:center"> 건씩</label><button class="b sec" id="mvSp" disabled>며칠로 나누기</button></div>
   <div class="status" id="mvSt">왼쪽 날짜인 <b>내 DB 전부</b>(상담구분 상관없음)를 상담구분은 그대로 · 상담메모 <b>일자변경</b>으로 새 날짜에 다시 등록합니다. 내가 메인이고 서브가 다른 사람인 DB는 넘기지 않습니다.</div>
 </div>
 <div style="padding:14px 18px"><div id="mvList"><div class="empty">날짜를 고르고 조회를 누르세요.</div></div></div>
@@ -2675,10 +2676,34 @@ const MV_LEAD={'이기건':['이기건','김기은','김동혁']};
 const mvTeam=()=>{ const n=ME().name, L=MV_LEAD[n]; if(!L) return null; const T=teamL().map(x=>x.n).filter(x=>x!==n); return T.length?[n,...T]:L; };
 const mvWho=()=>{ const me=ME(), L=mvTeam(); return L&&$('mvWho').value?$('mvWho').value:me.name; };
 function mvWhoInit(){ const L=mvTeam(); if(!L||$('mvWho').options.length) return; $('mvWho').innerHTML=L.map(n=>`<option value="${n}">${n===ME().name?n+' (나)':n}</option>`).join(''); $('mvWhoW').hidden=false;
-  $('mvWho').onchange=()=>{ MV=[]; MVLOADED=false; $('mvGo').disabled=true; $('mvList').innerHTML='<div class="empty">조회를 누르세요.</div>'; $('mvSt').textContent=`${mvWho()} DB · 날짜를 고르고 조회를 누르세요.`; $('mvSt').className='status'; }; }
+  $('mvWho').onchange=()=>{ MV=[]; MVLOADED=false; MVSPLIT=false; $('mvCap').value=''; $('mvSp').disabled=true; $('mvGo').disabled=true; $('mvList').innerHTML='<div class="empty">조회를 누르세요.</div>'; $('mvSt').textContent=`${mvWho()} DB · 날짜를 고르고 조회를 누르세요.`; $('mvSt').className='status'; }; }
 function mvInit(){ mvWhoInit(); if($('mvFrom').value) return; const t=ymd(new Date()); $('mvFrom').value=t; $('mvTo').value=mvNext(t); }
 $('mvFrom').onchange=()=>{ $('mvTo').value=mvNext($('mvFrom').value); MV=[]; mvDraw(); };
-$('mvTo').onchange=()=>{ const v=$('mvTo').value; if(!v) return; const b=mvBiz(v); if(b!==v){ $('mvTo').value=b; $('mvSt').textContent=`주말은 넘길 수 없어서 ${mvLab(b)}로 바꿨습니다.`; } mvDraw(); };
+// ── 몰린 날 나누기: 권한 끝나는 날 안에서 평일로 나눔. 미리보기만 하고, 저장은 [나눈 대로 저장]을 눌러야 됨 ──
+const mvYmd=v=>{ const n=+v; if(!n) return ''; return ymd(new Date(n)); }, mvAdd=(d,n)=>{ const x=new Date(d+'T00:00'); x.setDate(x.getDate()+n); return ymd(x); };
+// 권한 끝나는 날 (게임강남 생성규정, 홈 '권한 직전'과 같은 계산). 생성 대상이 아닌 DB(행사·개인·추천·장기가망 등)는 '' = 제한 없음
+function mvEnd(x){ const mg=dec(x.manager||''), res=dec(x.result_name||''); if(/행사|개인|추천|게임강남/.test(mg)||!/^(재컨텍요망|전화안받음|상담완료)/.test(res)) return '';
+  const last=mvYmd(x.mod_date), asg=String(x.change_mentor_assigned_day||'').slice(0,10)||mvYmd(x.assign_date), cd=String(x.counsel_done_date||'').slice(0,10), reg=mvYmd(x.reg_date);
+  let e=/^재컨텍/.test(res)?(last?mvAdd(last,6):''):/^전화/.test(res)?(asg?mvAdd(asg,6):''):[(cd||last)?mvAdd(cd||last,29):'',last?mvAdd(last,6):''].sort().pop(); if(reg&&e&&e<mvAdd(reg,6)) e=mvAdd(reg,6); return e; }
+$('mvSp').onclick=async()=>{ const from=$('mvFrom').value, cap=Math.max(5,+$('mvCap').value||0); $('mvCap').value=cap; const L=MV.filter(o=>!o.ok); if(!from||!L.length) return; const b=$('mvSp'); b.disabled=true;
+  try{ const today=ymd(new Date()), D=[]; let d=mvBiz(from<today?today:from); while(D.length<10){ D.push(d); d=mvNext(d); }
+    // 이미 그날에 잡혀 있는 DB 수도 셈
+    $('mvSt').textContent='앞으로 잡힌 건수 확인 중…'; const load={}; D.forEach(x=>load[x]=0); const who=mvWho(), ids=new Set(L.map(o=>String(o.x.inquiry_no)));
+    const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:mvAdd(today,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:D[0],endDate02:D[D.length-1],srchMntNo:'',srchMntName:who,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
+    for(let page=1;page<=5;page++){ const r=await post('st/a02/search/getInqDbList',{...base,page,length:500}), l=(r&&r.list)||[]; l.forEach(x=>{ const k=String(x.counsel_datetime||'').slice(0,10); if(k in load&&mvMine(x,who)&&!ids.has(String(x.inquiry_no))) load[k]++; }); if(l.length<500) break; }
+    const age=x=>+x.reg_date?(Date.now()-x.reg_date)/864e5:999, pr=o=>{ const mg=dec(o.x.manager||''); return (/개인|추천/.test(mg)?0:/공식|대표|대문|당직/.test(mg)?1:/단과|예약/.test(mg)?2:/행사|페북/.test(mg)?4:3)+(age(o.x)<=30?0:3); };
+    L.forEach(o=>{ o.end=mvEnd(o.x); o.fix=String(o.x.result)==='11'; });
+    L.filter(o=>o.fix).forEach(o=>{ o.to=null; o.ck=false; load[D[0]]++; });   // 상담예정은 그대로 둠
+    const Q=L.filter(o=>!o.fix), lim=D[D.length-1], ed=o=>o.end&&o.end<=lim?o.end:'9'; Q.sort((a,b)=>pr(a)-pr(b)||age(a.x)-age(b.x));
+    // 권한이 급한 것부터 자리를 잡고, 그 안에서는 문의가 잘 되는 DB·최근 등록 먼저 앞날에
+    const put=(o,ds)=>{ const day=ds.find(x=>load[x]<cap)||ds.slice().sort((a,b)=>load[a]-load[b])[0]; load[day]++; o.to=day===from?null:day; o.ck=!!o.to; };
+    Q.filter(o=>ed(o)!=='9').sort((a,b)=>ed(a)<ed(b)?-1:ed(a)>ed(b)?1:pr(a)-pr(b)).forEach(o=>{ const ds=D.filter(x=>x<=o.end); put(o,ds.length?ds:[D[0]]); });
+    Q.filter(o=>ed(o)==='9').forEach(o=>put(o,D));
+    MVSPLIT=true; const c={}; L.forEach(o=>{ const k=o.to||from; c[k]=(c[k]||0)+1; });
+    $('mvSt').textContent=`나누기 미리보기: ${Object.entries(c).sort().map(([k,n])=>`${mvLab(k)} ${n}건`).join(' · ')} — 아직 저장 안 됨. 표를 확인하고 [나눈 대로 저장]을 누르세요.`; $('mvSt').className='status'; mvDraw();
+  }catch(e){ $('mvSt').textContent='나누기 실패: '+e.message; $('mvSt').className='status err'; } finally{ b.disabled=!MV.length; } };
+let MVSPLIT=false;
+$('mvTo').onchange=()=>{ const v=$('mvTo').value; if(!v) return; MVSPLIT=false; MV.forEach(o=>{ if(o.to||o.fix){ o.to=null; if(!o.ok) o.ck=true; } }); const b=mvBiz(v); if(b!==v){ $('mvTo').value=b; $('mvSt').textContent=`주말은 넘길 수 없어서 ${mvLab(b)}로 바꿨습니다.`; } mvDraw(); };
 function mvDraw(){ const to=$('mvTo').value;
   if(!MV.length){ $('mvList').innerHTML='<div class="empty">'+($('mvFrom').value&&MVLOADED?`${mvLab($('mvFrom').value)} 날짜인 내 DB가 없습니다.`:'날짜를 고르고 조회를 누르세요.')+'</div>'; $('mvGo').disabled=true; return; }
   const T=v=>esc(dec(v==null?'':String(v)));
@@ -2690,10 +2715,10 @@ function mvDraw(){ const to=$('mvTo').value;
   <div class="idbw"><table class="idb"><thead><tr><th style="width:34px"><input type="checkbox" id="mvAll" ${MV.every(o=>o.ck||o.ok)?'checked':''}></th><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>담당</th><th>현재 날짜</th><th>최근 일지</th><th>결과</th></tr></thead><tbody>
   ${MV.map((o,i)=>{const x=o.x; return `<tr class="${o.ok?'ok':''}${o.ck&&!o.ok?' pick':''}" data-ci="${i}"><td><input type="checkbox" data-i="${i}" ${o.ck?'checked':''} ${o.ok?'disabled':''}></td><td class="c">${i+1}</td>
     <td class="nm"><b>${esc(o.name)}</b><small>(${T(x.inquiry_no)})</small></td><td class="c">${T(o.rn)}</td><td class="c">${telA(dec(x.cellphone||''))}</td><td class="sj" title="${T(x.subject||o.dept)}">${T(x.subject||o.dept)}</td>
-    <td class="c">${dDay(x.reg_date||x.request_day)}</td><td class="c">${esc(o.role)}</td><td class="c">${o.cur}</td><td class="jl">${jl1(o)}</td>
+    <td class="c">${dDay(x.reg_date||x.request_day)}</td><td class="c">${esc(o.role)}</td><td class="c">${o.cur}${MVSPLIT&&!o.ok?`<br><b style="color:${o.to?'#3182f6':'#8b95a1'}">${o.to?'→ '+mvLab(o.to):'그대로'}</b>${o.end?`<small class="mut" style="display:block">권한 ~${mvLab(o.end)}</small>`:''}`:''}</td><td class="jl">${jl1(o)}</td>
     <td class="c">${o.ok?`<b class="okt">✔ ${esc(o.okTo)}</b>`:o.err?`<b class="bad">실패: ${esc(o.err)}</b>`:''}</td></tr>`;}).join('')}
   </tbody></table></div>`;
-  const n=MV.filter(o=>o.ck&&!o.ok).length; $('mvGo').disabled=!n||!to; $('mvGo').textContent=n?`일자변경 (${n}건 → ${to?mvLab(to):'?'})`:'일자변경';
+  const n=MV.filter(o=>o.ck&&!o.ok).length; $('mvGo').disabled=!n||!to; $('mvGo').textContent=n?(MVSPLIT?`나눈 대로 저장 (${n}건)`:`일자변경 (${n}건 → ${to?mvLab(to):'?'})`):'일자변경'; $('mvSp').disabled=!MV.some(o=>!o.ok); if(!$('mvCap').value){ let c=0; try{ c=KWIN.capOf?KWIN.capOf(mvWho()):0; }catch(e){} $('mvCap').value=c>=15?c:40; }
   $('mvAll').onchange=e=>{ MV.forEach(o=>{ if(!o.ok) o.ck=e.target.checked; }); mvDraw(); };
   $('mvList').querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{ MV[+c.dataset.i].ck=c.checked; mvDraw(); });
   $('mvList').querySelectorAll('.mvjm').forEach(e=>{ if(e.scrollHeight>e.clientHeight+2) e.classList.add('long'); e.onclick=()=>e.classList.toggle('open'); });
@@ -2717,26 +2742,26 @@ async function mvFetch(day){ const me={...ME(),name:mvWho()}, t=new Date();
   const on=L.filter(x=>{ const d=String(x.counsel_datetime||'').slice(0,10); return d===day||(d.slice(5)===day.slice(5)&&d<day); });
   return {mine:on.filter(x=>mvMine(x,me.name)), skip:on.filter(x=>!mvMine(x,me.name)&&mvNm(x.mentor_name1)===me.name)}; }
 $('mvLoad').onclick=async()=>{ const day=$('mvFrom').value; if(!day) return; const b=$('mvLoad'); b.disabled=true; STOP=false; STOP_WHY=''; $('mvSt').textContent=`${mvWho()} 문의DB 불러오는 중…`; $('mvSt').className='status';
-  try{ const me={...ME(),name:mvWho()}; const R=await mvFetch(day); MVLOADED=true;
+  try{ const me={...ME(),name:mvWho()}; const R=await mvFetch(day); MVLOADED=true; MVSPLIT=false;
     MV=R.mine.map(x=>({x,ck:true,name:dec(x.name||''),role:mvNm(x.mentor_name2)===me.name?(mvNm(x.mentor_name1)===me.name?'메인·서브':'서브'):'메인',rn:dec(x.result_name||''),cur:String(x.counsel_datetime||'').slice(0,16)+(String(x.counsel_datetime||'').slice(0,4)<day.slice(0,4)?' <b style="color:#d63b2f">(지난 해)</b>':''),dept:dec(x.desired_department||'')}));
     $('mvSt').textContent=`${mvLab(day)} ${mvWho()===ME().name?'내':mvWho()} DB ${MV.length}건${R.skip.length?` · 서브가 다른 사람이라 제외 ${R.skip.length}건`:''} · 일지는 한 건씩 불러오는 중이고, 그동안에도 넘기기 가능`; mvDraw(); mvJournals(++MVTOK);
   }catch(e){ $('mvSt').textContent='불러오기 실패: '+e.message; $('mvSt').className='status err'; }
   finally{ b.disabled=false; } };
-$('mvGo').onclick=async()=>{ const to=$('mvTo').value, me=ME(), sel=MV.filter(o=>o.ck&&!o.ok); if(!to||!sel.length||!me.no) return;
+$('mvGo').onclick=async()=>{ const to=$('mvTo').value, me=ME(), sel=MV.filter(o=>o.ck&&!o.ok&&(!MVSPLIT||o.to)), toOf=o=>MVSPLIT?o.to:to, spTx=()=>{ const c={}; sel.forEach(o=>{ c[o.to]=(c[o.to]||0)+1; }); return Object.entries(c).sort().map(([k,n])=>`${mvLab(k)} ${n}건`).join(' · '); }; if(!to||!sel.length||!me.no) return;
   if(mvBiz(to)!==to){ $('mvSt').textContent='주말로는 넘길 수 없습니다.'; return; }
-  if(!P.confirm(`${mvWho()===ME().name?'':mvWho()+' DB '}${sel.length}건을 ${mvLab(to)}로 넘깁니다.\n(상담구분은 그대로 · 상담메모 '일자변경'으로 인트라넷에 저장 — 되돌릴 수 없습니다)`)) return;
+  if(!P.confirm(`${mvWho()===ME().name?'':mvWho()+' DB '}${sel.length}건을 ${MVSPLIT?'나눠서 넘깁니다.\n'+spTx():mvLab(to)+'로 넘깁니다.'}\n(상담구분은 그대로 · 상담메모 '일자변경'으로 인트라넷에 저장 — 되돌릴 수 없습니다)`)) return;
   const b=$('mvGo'); b.disabled=true; $('mvLoad').disabled=true; STOP=false; STOP_WHY=''; let ok=0, k=0;
   for(const o of sel){ k++; $('mvSt').textContent=`넘기는 중… ${k}/${sel.length}`; const x=o.x; o.err='';
     // 인트라넷 '상담메모 등록'(상담만 저장)과 같은 형식
     // 상담예정(11)은 시간을 그대로 유지 (인트라넷과 같은 형식: 결과메모 HH:mm, 상담시간 HHmm)
     const r=String(x.result), tm=r==='11'?(String(x.counsel_datetime||'').slice(11,16)||''):'';
-    const body={inquiry_no:x.inquiry_no,asis_db_no:x.asis_db_no,site_code:x.site_code,place_no:x.place_no,counsel_result:r,result_memo:tm,reservation_datetime:to+' '+(tm?tm+':00':'00:00:00'),memo_write_datetime:to,counsel_hour_minute:tm?tm.replace(':',''):null,counsel_content:'',counsel_memo:'일자변경',mentor_no:me.no,reg_emp_no:me.no,mod_emp_no:me.no};
-    try{ const d=await post('st/a02/save/setInqDbConsOnlyInfo',body); if(d&&d.status&&d.status!=='OK') throw new Error(d.msg||'저장 실패'); o.ok=true; o.okTo=mvLab(to); ok++; }
+    const body={inquiry_no:x.inquiry_no,asis_db_no:x.asis_db_no,site_code:x.site_code,place_no:x.place_no,counsel_result:r,result_memo:tm,reservation_datetime:toOf(o)+' '+(tm?tm+':00':'00:00:00'),memo_write_datetime:toOf(o),counsel_hour_minute:tm?tm.replace(':',''):null,counsel_content:'',counsel_memo:'일자변경',mentor_no:me.no,reg_emp_no:me.no,mod_emp_no:me.no};
+    try{ const d=await post('st/a02/save/setInqDbConsOnlyInfo',body); if(d&&d.status&&d.status!=='OK') throw new Error(d.msg||'저장 실패'); o.ok=true; o.okTo=mvLab(toOf(o)); ok++; }
     catch(e){ o.err=e.message; if(STOP) break; }
     mvDraw(); }
   // 저장 후 인트라넷에서 다시 확인
   let left=null; try{ $('mvSt').textContent='인트라넷에서 결과 확인 중…'; const L=(await mvFetch($('mvFrom').value)).mine; left=L.filter(x=>sel.some(o=>o.ok&&o.x.inquiry_no===x.inquiry_no)).length; }catch(e){}
-  $('mvSt').textContent=`${ok}건 ${mvLab(to)}로 넘김${sel.length-ok?` · 실패 ${sel.length-ok}건`:''}${left===null?'':left?` · ⚠ ${left}건은 인트라넷에 아직 원래 날짜로 남아 있습니다`:' · 인트라넷 확인 완료'}`;
+  $('mvSt').textContent=`${ok}건 ${MVSPLIT?'나눠서':mvLab(to)+'로'} 넘김${sel.length-ok?` · 실패 ${sel.length-ok}건`:''}${left===null?'':left?` · ⚠ ${left}건은 인트라넷에 아직 원래 날짜로 남아 있습니다`:' · 인트라넷 확인 완료'}`;
   $('mvLoad').disabled=false; mvDraw(); };
 document.querySelector('.tb[data-tab=pgMv]').addEventListener('click',()=>{ mvInit(); if(KGW.ready&&!MVLOADED&&!$('mvLoad').disabled&&$('mvFrom').value===ymd(new Date())) setTimeout(()=>{ if(!MVLOADED&&!$('mvLoad').disabled) $('mvLoad').click(); },300); });   // 연결돼 있으면 오늘 다음컨택 자동 조회
 
