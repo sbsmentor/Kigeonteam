@@ -2662,7 +2662,7 @@ async function ln3(stage){let T;try{T=await t3()}catch(e){return}
     bm.forEach((m,i)=>m.emissiveIntensity=spinning?((Math.floor(t/80)+i)%3===0?4:.3):((Math.floor(t/520)+i)%2?2.4:.5));
     machine.rotation.y=Math.sin(t/2300)*.07-.04;
     const a=cam.aspect,k=a<.85?.85/a:1;cam.position.set(CP[0]*k,CP[1]*k,CP[2]*k);cam.lookAt(.15,.35,0)})}
-// ── 멘토 › 사업부: 자리배치도 · DB 배정 짬순 · 입사일·경력전환일 ──
+// ── 멘토 › 사업부: 자리배치도 · DB 배정순번 · 입사일·경력전환일 ──
 // 처음 값: 게임강남 통합시트 '게임강남' 탭(사무실 배치도), '[운영] 12월' 탭(순번·경력전환일), 규정집 '[DB] 배정규정' DB순번 — 2026-12-16 확인 (퇴사자 이민희·유지환 제외)
 // 팀장(관리자)이 화면에서 고치면 org/seats · org/ord · org/hire 에 저장되고 모두에게 그대로 보임
 const BIZ_AT='2026-12-16';
@@ -2705,13 +2705,14 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
       <button class="btn sm" id="bzOk">적용</button><button class="btn ghost sm" id="bzDel" style="color:var(--red)">자리 삭제</button><button class="btn ghost sm" id="bzX">닫기</button>
       <datalist id="bzGl">${[...new Set(['1팀','2팀','3팀','4팀','4팀','6팀','7팀','원장팀','임원','운영부 (국비)','운영부 (총무)','운영부 (취업)','운영부 (마케팅)','운영부 (인사)','운영부 (회계)','대외협력부','교육부',...SE.map(s=>s.g).filter(Boolean)])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>`:'';
   const O=BIZ.ord;
-  const ordRows=O.map((o,i)=>{const h=(BIZ.hire||{})[o.n]||'',mine=o.n===myN,nOrd=O.slice(0,i+1).filter(x=>x.p!=='신인').length;
-    return `<tr${mine?' class="bz-meRow"':''}><td class="num"><b>${o.p==='신인'?'신인':nOrd}</b></td><td><span class="bz-dot" style="background:${bizTc(o.t)}"></span><b>${esc(o.n)}</b></td><td>${adm?`<input class="sel bz-i" data-oi="${i}" data-of="t" value="${esc(o.t||'')}" list="bzGl2" style="width:80px">`:esc(o.t||'')}</td>
-      <td>${adm?`<input class="sel bz-i" data-oi="${i}" data-of="p" value="${esc(o.p||'')}" style="width:70px">`:esc(o.p||'')}</td>
-      <td>${adm?`<input type="date" class="sel bz-h" data-hn="${esc(o.n)}" value="${esc(h)}">`:(h?esc(h):'<span class="muted">—</span>')}</td>
-      <td>${adm?`<input type="date" class="sel bz-i" data-oi="${i}" data-of="c" value="${esc(o.c||'')}">`:(o.c?esc(o.c):'<span class="muted">—</span>')}</td>
-      <td>${o.c?bizMonths(o.c,t):'<span class="muted">—</span>'}</td>
-      ${adm?`<td class="bz-mv"><button class="btn ghost sm" data-up="${i}" ${i?'':'disabled'}>▲</button><button class="btn ghost sm" data-dn="${i}" ${i<O.length-1?'':'disabled'}>▼</button><button class="btn ghost sm" data-rm="${i}" title="빼기">✕</button></td>`:''}</tr>`}).join('');
+  const ordRows=O.map((o,i)=>{const h=(BIZ.hire||{})[o.n]||'',mine=o.n===myN,nOrd=O.slice(0,i+1).filter(x=>x.p!=='신인').length,rk=o.p==='신인';
+    const fld=(of,val,ph,w)=>adm?`<input class="bo-in bz-i" data-oi="${i}" data-of="${of}" value="${esc(val||'')}" placeholder="${ph}"${of==='t'?' list="bzGl2"':''} style="width:${w}px">`:(val?esc(val):`<span class="bo-na">${ph}</span>`);
+    const dt=(cls,attr,val)=>adm?`<input type="date" class="bo-in bo-dt ${cls}" ${attr} value="${esc(val||'')}">`:(val?esc(val.replace(/-/g,'.')):'<span class="bo-na">—</span>');
+    return `<div class="bo-r${mine?' me':''}${rk?' rk':''}"><div class="bo-n">${rk?'신인':nOrd}</div>
+      <div class="bo-who"><b>${esc(o.n)}</b><span class="bo-tag" style="--tc:${bizTc(o.t)}">${fld('t',o.t,'팀',62)}</span><span class="bo-pos">${fld('p',o.p,'직급',52)}</span></div>
+      <div class="bo-dates"><div><i>입사</i>${dt('bz-h',`data-hn="${esc(o.n)}"`,h)}</div><div><i>경력 전환</i>${dt('bz-i',`data-oi="${i}" data-of="c"`,o.c)}</div></div>
+      <div class="bo-yr">${o.c?bizMonths(o.c,t):'<span class="bo-na">—</span>'}</div>
+      ${adm?`<div class="bo-mv"><button data-up="${i}" ${i?'':'disabled'} title="위로">▲</button><button data-dn="${i}" ${i<O.length-1?'':'disabled'} title="아래로">▼</button><button data-rm="${i}" title="빼기">✕</button></div>`:''}</div>`}).join('');
   v.innerHTML=`<style>
     .bz-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--sub2)}.bz-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
     .bz-floor{margin-top:12px;padding:14px 16px 18px;border-radius:16px;background:var(--bg,#f2f4f6);overflow-x:auto}
@@ -2728,13 +2729,29 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     .bz-ed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px;border-radius:12px;background:var(--card,#fff);box-shadow:0 0 0 1px var(--line,#e5e8eb)}.bz-ed label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub2)}.bz-ed input{height:32px;border:1px solid var(--line,#e5e8eb);border-radius:8px;padding:0 8px;width:120px;background:transparent;color:inherit}
     .bz-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}.bz-meRow{background:color-mix(in srgb,var(--blue,#3182f6) 7%,transparent)}.bz-mv{white-space:nowrap}.bz-mv .btn{padding:0 7px;min-width:0}
     .bz-i,.bz-h{height:30px;font-size:13px}
+    .bo-list{display:flex;flex-direction:column;margin-top:4px}
+    .bo-r{display:flex;align-items:center;gap:14px;padding:10px 8px;border-bottom:1px solid var(--line,#f2f4f6);border-radius:10px}
+    .bo-r:last-child{border-bottom:0}.bo-r:hover{background:var(--bg,#f9fafb)}
+    .bo-r.me{background:color-mix(in srgb,var(--blue,#3182f6) 7%,transparent)}
+    .bo-n{flex:none;width:32px;height:32px;border-radius:10px;background:var(--bg,#f2f4f6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--text,#191f28)}
+    .bo-r:nth-child(-n+3) .bo-n{background:#3182f6;color:#fff}.bo-r.rk .bo-n{font-size:11px;color:var(--sub2,#8b95a1);background:transparent;box-shadow:inset 0 0 0 1px var(--line,#e5e8eb)}
+    .bo-who{flex:1;min-width:150px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bo-who b{font-size:14.5px;font-weight:800}
+    .bo-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent);border-radius:999px;padding:2px 9px}
+    .bo-pos{font-size:12px;color:var(--sub2,#6b7684);background:var(--bg,#f2f4f6);border-radius:999px;padding:2px 9px}
+    .bo-dates{display:flex;gap:18px;font-size:12.5px;color:var(--text,#333d4b)}.bo-dates div{display:flex;flex-direction:column;gap:1px}.bo-dates i{font-style:normal;font-size:11px;color:var(--sub2,#8b95a1)}
+    .bo-yr{flex:none;width:72px;text-align:right;font-weight:700;font-size:13px}
+    .bo-na{color:var(--sub2,#b0b8c1);font-weight:500}
+    .bo-in{border:0;background:transparent;color:inherit;font:inherit;padding:0;height:auto;outline:none;border-radius:4px}.bo-in:hover,.bo-in:focus{background:var(--card,#fff);box-shadow:0 0 0 1px var(--line,#d1d6db)}
+    .bo-tag .bo-in{color:var(--tc);font-weight:700}.bo-dt{width:118px;font-size:12.5px}
+    .bo-mv{flex:none;display:flex;gap:2px;opacity:.35}.bo-r:hover .bo-mv{opacity:1}.bo-mv button{border:0;background:none;cursor:pointer;color:var(--sub2,#8b95a1);font-size:11px;padding:4px 6px;border-radius:6px}.bo-mv button:hover:not(:disabled){background:var(--bg,#f2f4f6);color:var(--text,#191f28)}.bo-mv button:disabled{opacity:.3;cursor:default}
+    @media (max-width:720px){.bo-r{flex-wrap:wrap;gap:8px 12px}.bo-dates{width:100%;padding-left:46px}.bo-yr{width:auto}}
   </style>
   <div class="card"><h3>자리배치도 <span class="muted">게임강남 사무실${BIZ_EDIT?' · 편집 중: 자리를 끌어서 옮기거나(다른 자리에 놓으면 서로 바뀜) 눌러서 이름·소속 수정(빈 자리도 눌러서 채움), 빈 칸 ＋로 자리 추가':''}</span>
       ${adm?`<span style="margin-left:auto;display:flex;gap:6px">${BIZ_EDIT?'<button class="btn ghost sm" id="bzReset">처음 배치로</button>':''}<button class="btn ${BIZ_EDIT?'':'ghost '}sm" id="bzEdit">${BIZ_EDIT?'편집 끝':'자리 편집'}</button></span>`:''}</h3>
     <div class="bz-legend">${Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ko',{numeric:true})).map(([g,n])=>`<span><i style="background:${bizTc(g)}"></i>${esc(g)} ${n}명</span>`).join('')}</div>
     <div class="bz-floor"><div class="bz-map" style="height:${34+rows*RH}px">${cells}</div></div>${editor}</div>
-  <div class="card"><h3>DB 배정 짬순 · 입사일 · 경력 <span class="muted">부장 → 팀장(팀 순번) → 수석 > 책임 > 선임 > 경력 전환 순${adm?' · 칸을 고치면 바로 저장, ▲▼로 순번 변경':''}</span></h3>
-    <div class="tbl-wrap"><table class="t"><thead><tr><th style="width:52px">순번</th><th>이름</th><th>팀</th><th>직급</th><th>입사일</th><th>경력전환일</th><th>경력</th>${adm?'<th></th>':''}</tr></thead><tbody>${ordRows}</tbody></table></div>
+  <div class="card"><h3>DB 배정순번 <span class="muted">부장 → 팀장(팀 순번) → 수석 · 책임 · 선임 → 경력 전환 순${adm?' · 칸을 눌러 고치면 바로 저장 · ▲▼로 순번 변경':''}</span></h3>
+    <div class="bo-list">${ordRows}</div>
     ${adm?`<div style="display:flex;gap:6px;margin-top:10px;align-items:center"><input class="sel" id="bzNewN" placeholder="이름" style="width:110px;height:32px"><input class="sel" id="bzNewT" placeholder="팀" list="bzGl2" style="width:80px;height:32px"><input class="sel" id="bzNewP" placeholder="직급" style="width:80px;height:32px"><button class="btn sm" id="bzAdd">맨 아래에 추가</button></div><datalist id="bzGl2">${['1팀','2팀','3팀','4팀','4팀','6팀','7팀','원장팀','임원','운영부','대외협력부','교육부'].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`:''}
     <div class="muted" style="font-size:12px;margin-top:8px">처음 값은 통합시트 '[운영] 12월' 탭·규정집 DB순번(${BIZ_AT} 확인, 퇴사자 제외). 경력은 경력전환일부터 오늘까지. 입사일은 시트에 없어 팀장이 넣은 것만 보입니다.</div></div>`;
   if(!adm)return;
@@ -2758,7 +2775,7 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
   const mv=(i,j)=>{[O[i],O[j]]=[O[j],O[i]];bizSave('ord');rerender()};
   v.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,+b.dataset.up-1));
   v.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
-  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const o=O[+b.dataset.rm];if(!o||!confirm(`${o.n}을(를) 짬순 표에서 뺄까요?`))return;O.splice(+b.dataset.rm,1);bizSave('ord');rerender()});
+  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const o=O[+b.dataset.rm];if(!o||!confirm(`${o.n}을(를) 배정순번에서 뺄까요?`))return;O.splice(+b.dataset.rm,1);bizSave('ord');rerender()});
   const ad=v.querySelector('#bzAdd');if(ad)ad.onclick=()=>{const n=v.querySelector('#bzNewN').value.trim();if(!n)return;O.push({n,t:v.querySelector('#bzNewT').value.trim(),p:v.querySelector('#bzNewP').value.trim(),c:''});bizSave('ord');rerender()}};
 RENDER.game=function(v){gx3Stop();
   if(!RR)RR=rrNew(gmDefNames().length>=2?gmDefNames():['참가자1','참가자2']);
