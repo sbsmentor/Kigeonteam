@@ -3174,7 +3174,7 @@ function estShow(t){ const f=$('estF');
 const PHONES={'이기건':'02-6205-1338','김기은':'02-525-5269','김동혁':'02-539-3174'};   // 기본으로 넣어 둘 멘토 직통번호
 const PKEY='kn_mentor_phone_v1';
 const loadPh=()=>{try{return JSON.parse(P.localStorage.getItem(PKEY)||'{}')}catch(e){return {}}};
-const phoneOf=n=>loadPh()[n]||PHONES[n]||'';
+const phoneOf=n=>loadPh()[n]||(KWIN.memPhone&&KWIN.memPhone(n))||PHONES[n]||'';
 (function(){
   let me=''; try{me=(JSON.parse(P.localStorage.getItem('user')||'{}').name||'').trim();}catch(e){}
   if(me){ $('mentor').value=me; $('mentor').readOnly=true; $('mentor').title='인트라넷에 로그인한 멘토 기준'; }

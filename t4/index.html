@@ -993,7 +993,7 @@ function subscribe(){
     let first=true;
     R('members').on('value',s=>{
       clearTimeout(t);
-      S.members=s.val()||{};
+      S.members=s.val()||{};miSync();
       if(me&&(!S.members[me]||S.members[me].active===false)){logout();return}
       if(me&&!first){$('meName').textContent=S.members[me].name+' '+(S.members[me].role||'');buildMenu();rerender()}
       if(first){first=false;res()}
@@ -1965,6 +1965,12 @@ function mvpOf(t){const W=weekStats(t),rows=W.mem.map(([id,m])=>({id,nm:m.name,.
 function mvpReady(W){for(const pid in S.periods){const p=S.periods[pid];if(p&&p.start<=W.sun&&W.mon<=p.end&&S.cal[pid]==null)return false}let d=W.mon;for(let i=0;i<7;i++,d=addD(d,1))if(!(S.daily||{})[d])return false;return true}
 // ══ 오늘 통화: 녹취 사이트(통화이력, 내선) → 팀장 회사 PC(확장 2.5)에서 10분마다 읽어 저장 · 개인휴대폰은 각자 직접 입력 ══
 const REC_USER={'최인규': '2630', '윤초롱': '7879', '김나영': '7887'};   // 녹취 사이트 내선번호로 조회
+// '나의 팀 › 정보 수정'에 넣은 녹취 내선·직통번호·착신전환 번호를 씀 (비우면 위 기본값) — 새 팀원은 화면에서 넣으면 바로 적용
+const REC_DEF={...REC_USER};let PH_DEF=null,FWD_DEF=null;
+function miSync(){try{if(!PH_DEF){PH_DEF={...PHONES};FWD_DEF=[...FWD_PH]}const one=v=>String(v||'').split(/\s+/)[0];
+  Object.keys(REC_USER).forEach(k=>delete REC_USER[k]);Object.assign(REC_USER,REC_DEF);Object.keys(PHONES).forEach(k=>delete PHONES[k]);Object.assign(PHONES,PH_DEF);FWD_PH.clear();FWD_DEF.forEach(x=>FWD_PH.add(x));
+  Object.values(S.members||{}).forEach(m=>{const f=(m&&m.info)||{},r=String(f.rec||'').replace(/\D/g,''),w=String(f.fwd||'').replace(/\D/g,'');if(r)REC_USER[m.name]=r;if(one(f.ext))PHONES[m.name]=one(f.ext);if(w.length>=10)FWD_PH.add(w)})}catch(e){console.warn('miSync',e)}}
+window.memPhone=n=>PHONES[n]||'';
 let RECP={},RECSEQ=0,REC_LAST=0,REC_ERR='',REC_ING=false;
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};if(d.t!=='kgwx-rec-res')return;const p=RECP[d.id];if(p){delete RECP[d.id];p(d)}});
 const recExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.5')};
@@ -5323,10 +5329,12 @@ async function inqSync(){const K=window.KGW;if(KGR()||inqBusy||!K.ready||!me)ret
       const n={...e,date:w.date,time:w.time,owner:w.owner,it:sig,updatedAt:now};if(e.date!==w.date||(e.time||'')!==w.time)n.moved={from:fromTxt,at:now};if(np!==h.pid){u[`cal/${h.pid}/${h.id}`]=null;u[`cal/${np}/${h.id}`]=n}else u[`cal/${np}/${h.id}`]=n;upd++});
     // 상담예정이 풀린 DB: 지우지 않고 인트라넷 문의DB의 지금 결과를 확인해서 남김 (재컨텍요망·전화안받음 등 → 취소 + 사유, 완납·COD 등 → 결과 표시만)
     const gone=Object.entries(have).filter(([no,h])=>!want[no]&&(amAdmin()||h.e.owner===me));
-    if(gone.length){const rows={};
-      for(const own of [...new Set(gone.map(([,h])=>h.e.owner))]){const nm=(S.members[own]||{}).name;if(!nm)continue;
-        for(let page=1;page<=20;page++){const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...base,startDate:'2015-01-01',result:'',srchMntName:nm,mentorOption:'3',page,length:500})});const j=await r.json();
-          if(!j||!j.errorCode||j.errorCode.code!=='OK')break;const x=(j.data&&j.data.list)||[];x.forEach(z=>rows[String(z.inquiry_no)]=z);if(x.length<500)break}}
+    if(gone.length){const rows={};   // 그 DB만 상세 조회 (예전엔 멘토별로 2015년부터 전부 받았음). 담당이 바뀐 DB는 예전처럼 건드리지 않음
+      for(const [no,h] of gone){const nm=(S.members[h.e.owner]||{}).name;if(!nm)continue;
+        try{const d=await intraPost('st/a02/search/getInqDbDtlInfo',{inquiry_no:+no,asis_db_no:+(h.e.inqA||1)}),r1=((d&&d.resultInfo)||{}).result01,x=Array.isArray(r1)?r1[0]:r1;
+          if(!x||String(x.inquiry_no)!==no||![inqNm(x.mentor_name1),inqNm(x.mentor_name2)].includes(nm))continue;
+          const full=inqDec(x.result_name||''),dt=(full.match(/\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?/)||[''])[0];
+          rows[no]={result:x.result,result_name:full.replace(/\(.*$/,'').trim(),counsel_datetime:x.counsel_datetime||dt}}catch(_){}}
       gone.forEach(([no,h])=>{const z=rows[no];if(!z)return;const rn=inqDec(z.result_name||''),e=h.e,P=`cal/${h.pid}/${h.id}`;
         if(String(z.result)==='11'){const dt=String(z.counsel_datetime||''),nd=dt.slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(nd)&&nd!==e.date){u[P+'/inqSt']=`상담예정 ${+nd.slice(5,7)}/${+nd.slice(8)}${dt.slice(11,16)?' '+dt.slice(11,16):''}`;del++}return}
         if(/완납|COD|국비|상담완료|세미나/.test(rn)){if(e.inqSt!==rn){u[P+'/inqSt']=rn;del++}return}
@@ -6126,7 +6134,7 @@ function openContact(pid,id){
 
 // ══════════ 관리 (이기건 전용) ══════════
 // ── 멘토: 지금 팀에 있는 사람만, 순서대로 (팀장 → 멘토) · 팀 시트 Mentor 탭 정보 ──
-const MI_F=[['ext','내선번호'],['phone','개인번호'],['blog','블로그'],['insta','인스타'],['kinName','지식인'],['game','게임URL'],['webtoon','웹툰URL'],['ipsi','입시URL'],['cpc','CPC URL'],['mbti','MBTI'],['birth','생일']];
+const MI_F=[['ext','직통번호'],['rec','녹취 내선 (4자리)'],['fwd','착신전환 휴대폰'],['phone','개인번호'],['blog','블로그'],['insta','인스타'],['kinName','지식인'],['game','게임URL'],['webtoon','웹툰URL'],['ipsi','입시URL'],['cpc','CPC URL'],['mbti','MBTI'],['birth','생일']];
 const MI_LINK=['blog','insta','game','webtoon','ipsi','cpc'];   // 여러 개 가능 (줄바꿈으로 구분)
 // 처음 값 = 2-3팀 영업리스트 Mentor 탭 (화면에서 고치면 그 값이 우선)
 const MI_DEF={};
