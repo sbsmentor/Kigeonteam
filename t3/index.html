@@ -1722,8 +1722,8 @@ function avgTblH(title,sub,R,foot,eok){const D=R.filter(x=>!x.live&&x.ok),av=k=>
     <tr class="avg"><td><b>평균</b> <small class="muted">마감 ${D.length}개월</small></td><td class="num"><b>${W(av('t'))}</b></td><td class="num neg"><b>${W(av('rf'))}</b></td><td class="num"><b>${W(av('n'))}</b></td><td class="num"><b>${pct(av('rf'),av('t'))}</b></td></tr>
     </tbody></table></div></div>`}
 function teamAvgH(){avgFill();const t=todayStr();
-  const R=sortedPeriods().filter(([,p])=>p.start<=t).slice(-6).map(([id,p])=>{const T=periodRows(id).reduce((a,r)=>{a.t+=r.c.total;a.rf+=r.c.rf;a.n+=r.c.net;return a},{t:0,rf:0,n:0});return {kind:'영업월',nm:p.name,sub:`${fmtDate(p.start)}~${fmtDate(p.end)}`,live:p.end>=t,ok:true,...T}});
-  return avgTblH('우리 팀 최근 6개월','영업월 기준 · 총매출·환불·순매출',R,'우리 팀 개인별 매출 합계 (위 표와 같은 계산) · 평균은 마감된 영업월만')}
+  const R=sortedPeriods().filter(([,p])=>p.start>=AVG_FROM&&p.start<=t).slice(-3).map(([id,p])=>{const T=periodRows(id).reduce((a,r)=>{a.t+=r.c.total;a.rf+=r.c.rf;a.n+=r.c.net;return a},{t:0,rf:0,n:0});return {kind:'영업월',nm:p.name,sub:`${fmtDate(p.start)}~${fmtDate(p.end)}`,live:p.end>=t,ok:true,...T}});
+  return avgTblH(`우리 팀 ${R.length}개월`,'10월 영업월부터 · 총매출·환불·순매출',R,'우리 팀 개인별 매출 합계 (위 표와 같은 계산) · 평균은 마감된 영업월만')}
 function brAvgH(){avgFill();
   const R=avgYms6().map(ym=>{const X=brmOf(ym),ok=!!(X&&('pay' in X));return {kind:'결산월',nm:`${+ym.slice(0,4)}년 ${+ym.slice(5)}월`,live:false,ok,t:ok?X.pay:0,rf:ok?X.ret:0,n:ok?X.pay-X.ret:0}});
   return avgTblH('지점 결산 최근 6개월','결산월(1일~말일) 기준 · 강남 전체',R,'인트라넷 매출관리(개인매출기준) 강남 전체 · 억 단위(소수 둘째 자리) · 총매출 = 수납액 합, 순매출 = 총매출 − 환불 · 이번 달은 위 카드에 있어 제외',1)}
@@ -2822,7 +2822,7 @@ RENDER.dashboard=function(v){
       ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}
     </div>
   </div>
-  <div class="seg dsub" style="margin:0 0 14px">${[['now','이번 달'],['rank','순위 · 비교'],['avg','6개월']].map(([k,n])=>`<button class="${dashSub===k?'on':''}" data-dsub="${k}">${n}</button>`).join('')}</div>
+  <div class="seg dsub" style="margin:0 0 14px">${[['now','이번 달'],['rank','순위 · 비교'],['avg','3개월']].map(([k,n])=>`<button class="${dashSub===k?'on':''}" data-dsub="${k}">${n}</button>`).join('')}</div>
   ${dashSub!=='now'?'':`<div class="kpis k5">
     <div class="kpi"><div class="k">팀 목표매출</div><div class="v num">${teamTarget?won(teamTarget):'—'}</div><div class="s">개인 목표 합계</div></div>
     <div class="kpi best"><div class="k">팀 순매출 · 달성률</div><div class="v num">${won(T.net)}</div><div class="s">${teamTarget?'달성 '+rate.toFixed(1)+'%':'팀 목표 미설정'}</div><div class="prog"><i class="${rate>=100?'done':''}" style="width:${Math.min(rate,100)}%"></i></div></div>
