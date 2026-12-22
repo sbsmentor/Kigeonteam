@@ -1765,13 +1765,13 @@ async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(
     const F=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}),n=F.length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
     const nl=F.slice(0,60).map(x=>({no:String(x.inquiry_no),a:String(x.asis_db_no||1),sc:String(x.site_code||'02'),pl:String(x.place_no||6),n:inqDec(x.name||'').trim(),p:x.cellphone||'',s:inqDec(x.desired_department||'').replace(/학과$/,''),r:inqDec(x.result_name||''),tm:String(x.counsel_datetime||'').slice(11,16)}));
     HM.nct={d:t,n,L:nl,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update(PRIV?{nct:n,nctL:null,nctAt:Date.now()}:{nct:n,nctL:nl,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
-  catch(e){HM.nct=HM.nct||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
+  catch(e){HM.nct=(HM.nct&&HM.nct.d===t&&!HM.nct.err)?{...HM.nct,at:Date.now()}:{d:t,err:1,at:Date.now()}}finally{delete HM.ing.nct;if(curPage==='home')rerender()}}
 async function hmPdb(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.pdb||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.pdb&&HM.pdb.d===t&&Date.now()-HM.pdb.at<10*60000)return;HM.ing.pdb=1;
   try{const g=await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02',placeNo:'',domainGrpNo:'',domainGubun:'',url:''});const D=new Map();((g&&g.list)||[]).forEach(x=>{if(hmNm(x.user_name)===nm&&!D.has(x.domain_no))D.set(x.domain_no,x.url)});
     const seen=new Set(),from=t.slice(0,8)+'01';
     for(const [no,url] of D){const d=await intraPost('st/a02/search/getInqDbList',{siteCode:'02',placeNo:'',dateType:'01',startDate:from+' 00:00:00',endDate:t+' 23:59:59',domainGrpNo:'',domainGubun:'',domainNo:no,domain:url,dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,excludeLongProspect:null,userSiteCode:'02',ownSiteCrossPlace:'',page:1,length:500,skipCount:'Y'});((d&&d.list)||[]).forEach(r=>seen.add(r.inquiry_no+'_'+r.asis_db_no))}
     HM.pdb={d:t,n:seen.size,at:Date.now()}}
-  catch(e){HM.pdb=HM.pdb||{d:t,err:1,at:Date.now()}}finally{delete HM.ing.pdb;if(curPage==='home')rerender()}}
+  catch(e){HM.pdb=(HM.pdb&&HM.pdb.d===t&&!HM.pdb.err)?{...HM.pdb,at:Date.now()}:{d:t,err:1,at:Date.now()}}finally{delete HM.ing.pdb;if(curPage==='home')rerender()}}
 // 오늘 연락할 수강생: 수강생관리 계산값(업무 화면 저장 키는 'kgw_{me}_' 접두어) → 없으면 수강생관리 저장본(snap/{me}/stu_me)으로 오늘 기준 다시 계산
 let HDS=null;
 function hmDue(t){try{for(const k of ['kgw_'+me+'_kn_home_due','kn_home_due']){const x=JSON.parse(localStorage.getItem(k)||'null');if(x&&x.d===t&&x.who===(S.members[me]||{}).name)return x}}catch(e){}
