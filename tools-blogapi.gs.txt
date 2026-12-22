@@ -13,6 +13,7 @@ function doGet(e) {
     else if (p.clipdbg) out = clipDbg(p.clipdbg);
     else if (p.kin) out = kinDay(p.kin);
     else if (p.news) out = newsAll();
+    else if (p.rank) out = blogRank(p.rank, p.where);
     else if (p.pushq) { if (p.pushq === 'sbw') { FB = 'https://kigeonteam-default-rtdb.firebaseio.com/sbw'; SITE = 'https://sbsmentor.github.io/Kigeonteam/sbw/'; } else if (p.pushq === 't3' || p.pushq === 't4' || p.pushq === 't6') { FB = 'https://kigeonteam-default-rtdb.firebaseio.com/' + p.pushq; SITE = 'https://sbsmentor.github.io/Kigeonteam/' + p.pushq + '/'; } out = { r: pushQ_() }; }
     else out = { error: 'url 또는 blog 를 넣어 주세요' };
   } catch (err) { out = { error: String(err) }; }
@@ -436,4 +437,27 @@ function setupBackupTrigger() {
   var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'backupDaily'; });
   if (!has) ScriptApp.newTrigger('backupDaily').timeBased().atHour(3).everyDays(1).inTimezone('Asia/Seoul').create();
   return backupDaily();
+}
+
+
+// ── 블로그 순위: ?rank=키워드 → 네이버 블로그 탭(where=blog) · 통합검색(where=all) 검색 결과에 나온 블로그 글 순서 ──
+function blogRank(q, where) {
+  var c = CacheService.getScriptCache(), ck = 'rk2_' + (where || 'blog') + '_' + Utilities.base64EncodeWebSafe(q).slice(0, 200), hit = c.get(ck);
+  if (hit) return JSON.parse(hit);
+  var urls = where === 'all'
+    ? ['https://search.naver.com/search.naver?where=nexearch&sm=top_hty&fbm=0&ie=utf8&query=' + encodeURIComponent(q)]
+    : ['https://search.naver.com/search.naver?ssc=tab.blog.all&sm=tab_jum&query=' + encodeURIComponent(q),
+       'https://search.naver.com/search.naver?ssc=tab.blog.all&sm=tab_pge&start=31&query=' + encodeURIComponent(q)];
+  var L = [], seen = {}, len = [];
+  urls.forEach(function (u) {
+    var h = getHtml(u); len.push(h.length);
+    var re = /https?:\/\/(?:m\.)?blog\.naver\.com\/([A-Za-z0-9_-]+)\/(\d{6,})/g, m;
+    while ((m = re.exec(h))) { var k = m[1] + '/' + m[2]; if (seen[k]) continue; seen[k] = 1;
+      var tail = h.slice(m.index, m.index + 1500), t = '';
+      var are = new RegExp('<a[^>]+' + m[1] + '/' + m[2] + '[^>]*>([\\s\\S]{0,600}?)</a>', 'g'), am, win = h.slice(Math.max(0, m.index - 3000), m.index + 4000); while ((am = are.exec(win))) { var x = clean(am[1]).replace(/\s+/g, ' ').trim(); if (x.length > t.length && x.length <= 150 && !/Keep|저장|공유|신고|이웃추가|^https?:/.test(x)) t = x; }
+      L.push({ r: L.length + 1, id: m[1], no: m[2], t: t }); }
+  });
+  var out = { q: q, where: where || 'blog', at: new Date().toISOString(), list: L.slice(0, 60), len: len };
+  try { c.put(ck, JSON.stringify(out), 600); } catch (e) {}
+  return out;
 }
