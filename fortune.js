@@ -117,7 +117,7 @@ function yearView(P,g,b){const y=yearOf(),yp=pillars(y,6,15,720).y,r=read(P,g,yp
    <h2 class="ft-h">1부 · 타고난 사주</h2>
    <div class="ft-c sm"><h3>내 사주 <small>${P.ani}띠 · 나를 뜻하는 글자 ${ST[dm]}${EL[se(dm)]}(${STH[dm]})</small></h3>${chart(P)}</div>
    ${sec('🌱 성격',DMT[dm],DML[dm][0],DML[dm][1])}
-   ${sec('⚖️ 기운의 균형',`${ELN[mx]} ${c[mx]}개로 가장 많음 · ${ELN[r.need]} ${c[r.need]}개로 가장 적음`,STR[pw],ELM[mx],ELL[r.need])}
+   ${sec('⚖️ 기운의 균형',`가장 많음 ${ELN.filter((_,i)=>c[i]===c[mx]).join('·')} ${c[mx]}개 · 가장 적음 ${ELN.filter((_,i)=>c[i]===c[r.need]).join('·')} ${c[r.need]}개`,STR[pw],c.filter(v=>v===c[mx]).length>1?'한쪽으로 크게 쏠리지 않고 '+ELN.filter((_,i)=>c[i]===c[mx]).join(', ')+' 기운이 나란히 힘을 냅니다.':ELM[mx],ELL[r.need])}
    ${sec('🎯 재능과 직업',`${G5L[top]} 기운이 가장 강함`,G5[top][0],lowG.length?`반대로 ${lowG.join(', ')} 기운은 겉으로 드러나 있지 않습니다. 이 부분은 혼자 채우려 하기보다 그것을 잘하는 사람과 함께할 때 결과가 좋습니다.`:'다섯 가지 역할의 기운이 모두 들어 있어, 맡은 자리에 따라 여러 모습을 꺼내 쓸 수 있습니다.')}
    ${sec('💰 돈을 버는 방식','',G5[top][1])}
    ${sec('💕 연애와 짝',`태어난 날 자리 ${BR[P.d[1]]}(${BRH[P.d[1]]})`,SPO[sp])}
@@ -125,7 +125,7 @@ function yearView(P,g,b){const y=yearOf(),yp=pillars(y,6,15,720).y,r=read(P,g,yp
    <div class="ft-c sm"><h3>🛤️ 10년마다 바뀌는 큰 흐름 (대운) <small>${du.st}세부터 시작 · 세는나이${P.h?'':' · 태어난 시각을 몰라 1년쯤 다를 수 있음'}</small></h3><div class="ft-du">${du.L.map(x=>`<div class="${x===cur?'on':''}"><small>${x.age}세~</small><b>${gz(x.p)}</b></div>`).join('')}</div>
     ${cur?`<p><b>지금(${y}년 ${age}세)은 ${w(cur.p)} 대운입니다.</b> ${DW[ten(dm,cur.p[0])]}</p>`:`<p>아직 첫 대운이 시작되기 전입니다.</p>`}${(()=>{const n=du.L.find(x=>x.age>age);return n?`<p><b>다음은 ${n.age}세부터 ${w(n.p)} 대운입니다.</b> ${DW[ten(dm,n.p[0])]}</p>`:''})()}</div>
    <h2 class="ft-h">2부 · ${y}년 운세</h2>
-   ${sec('📅 한 해의 흐름',`하늘 기운 ${TG[r.t]} · 땅 기운 ${TG[t2]}`,'<b>상반기</b> '+Y.all[r.t],'<b>하반기</b> '+H2[t2])}
+   ${sec('📅 한 해의 흐름',`하늘 기운 ${TG[r.t]} · 땅 기운 ${TG[t2]}`,'<b>상반기</b> '+Y.all[r.t],'<b>하반기</b> '+H2[t2].replace('하반기에는 ',''))}
    ${sec('🧭 자리별 변화','올해의 글자가 내 사주 네 자리와 만나는 모습',...PL.filter(([k])=>P[k]).map(([k,n,T])=>`<b>${n}</b> ${T[rel(P[k][1],yp[1])]}`))}
    ${CAT.map(([k,n])=>sec(`${EMO[k]} ${y}년 ${n}운`,`${r[k]}점 · ${grade(r[k])}`,Y[k][r.t],T[k][t2],k==='love'?SPO[sp].split('. ')[0].replace(/\.?$/,'.')+' 올해도 이런 사람에게 마음이 가기 쉽습니다.':k==='money'?`돈이 잘 도는 달은 ${ms.slice().sort((a,b)=>b[1].money-a[1].money).slice(0,3).map(x=>x[0]).join(', ')}, 지출을 살펴볼 달은 ${ms.slice().sort((a,b)=>a[1].money-b[1].money).slice(0,2).map(x=>x[0]).join(', ')}입니다.`:k==='study'?`집중이 잘 되는 달은 ${ms.slice().sort((a,b)=>b[1].study-a[1].study).slice(0,3).map(x=>x[0]).join(', ')}입니다. 시험이나 자격증 계획은 이때에 맞춰 보세요.`:`몸을 아껴야 할 달은 ${ms.slice().sort((a,b)=>a[1].health-b[1].health).slice(0,2).map(x=>x[0]).join(', ')}입니다. 이때는 일정을 덜 잡으세요.`)).join('')}
    ${sec('📞 일과 상담','',T.work[r.t],T.work[t2]===T.work[r.t]?'':T.work[t2])}
