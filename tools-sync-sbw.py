@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """5팀 사이트(index·work·estimate·docs)에서 바뀐 부분만 손병운 사이트(sbw/)에 자동으로 옮김.
 손병운 전용으로 바꾼 줄은 그대로 두고, 겹치는 곳은 손병운 것을 남기고 '겹침'으로 알려 줌 (그 줄만 직접 확인).
-5팀 파일을 고친 뒤(커밋 전) `python3 tools-sync-sbw.py` 실행. 확인만: --dry / 지금을 기준점으로: --init"""
+5팀 파일을 고친 뒤(커밋 전) `python3 tools-sync-sbw.py` 실행. 확인만: --dry / 이번 변경은 안 옮기기: --skip / 지금을 기준점으로: --init"""
 import subprocess, sys, os, json, tempfile, difflib, re
 R = os.path.dirname(os.path.abspath(__file__)); B = f'{R}/tools-sbw-base.json'
 F = ['index.html', 'work.html', 'estimate.html', 'docs.html']
@@ -38,6 +38,8 @@ def resolve(t):
         elif st: P[st].append(l)
         else: R_.append(l)
     return '\n'.join(R_), miss
+if '--skip' in sys.argv:   # 이번 변경은 손병운 사이트에 넣지 않고 기준점만 옮김
+    json.dump({f: blob(f) for f in F}, open(B, 'w'), indent=1); print('이번 변경은 건너뜀'); sys.exit()
 base = json.load(open(B)); dry = '--dry' in sys.argv; bad = 0; out = {}
 for f in F:
     new = blob(f)
