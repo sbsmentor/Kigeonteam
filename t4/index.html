@@ -941,6 +941,7 @@ const PAGES=[
   {id:'biz',icon:'users',title:'멘토 · 사업부',sub:true},
   {id:'pay',icon:'users',title:'멘토 · 급여계산기',sub:true},
   {id:'game',icon:'users',title:'멘토 · 게임',sub:true},
+  {id:'fortune',icon:'users',title:'멘토 · 운세',sub:true},
   {id:'edu',icon:'book',title:'신입교육'},
   {id:'blogrank',icon:'chart',title:'블로그 순위'},
   {id:'guide',icon:'book',title:'가이드북'},
@@ -1060,7 +1061,7 @@ async function intraExpired(relay){const K=window.KGW;if(!K||Date.now()-INTRA_EX
   if(!me||!db)return;{const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=22*60||m<9*60+30)return;try{if(recNoWork(todayStr(),me))return}catch(_){}}   // 밤 10시~아침 9시 30분, 휴무·병가·디비X인 날, 주말에 당직표에 이름 없는 날엔 알림 안 보냄
   try{const k='kg_intraExp_'+me,v=+localStorage.getItem(k)||0;if(Date.now()-v<30*60000)return;localStorage.setItem(k,String(Date.now()))}catch(_){}
   pushTeam('인트라넷 로그인 만료','회사 PC 인트라넷에 다시 로그인해 주세요. 로그인 전까지 조회·저장이 안 됩니다.',{to:[me],hash:'home'})}
-function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&($('modal').classList.contains('hidden')||$('modal').dataset.nb==='1')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
+function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&curPage!=='fortune'&&($('modal').classList.contains('hidden')||$('modal').dataset.nb==='1')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
 // 원서 작성: 이름·금액 등을 입력하는 중에는 다른 자료가 바뀌어도 화면을 다시 그리지 않음 (다시 그리면 입력 중인 글자·한글 조합이 지워짐)
 function viewTyping(){const a=document.activeElement;return !!(a&&$('view')&&$('view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
@@ -1107,7 +1108,7 @@ const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['peri
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서'],['wonseo','원서 작성']];
-const MT_TABS=[['mentor','나의 팀'],['biz','사업부'],['pay','급여계산기'],['game','게임']];let mtOpen=false;
+const MT_TABS=[['mentor','나의 팀'],['biz','사업부'],['pay','급여계산기'],['game','게임'],['fortune','운세']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 const REC_URL='https://claude.ai/artifact/Wt17vNZjtVU5Pb3XDNszyn';   // 녹취정리: claude.ai 페이지(여는 사람 Claude 로그인으로 정리)를 새 창으로
 const MG_TABS=[['pgCall','담당 수강생'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내'],['pgDoc','서류 발급']];   // 서류 발급: 재원증명서·출석부·참여확인서 (docs.html)
@@ -2134,6 +2135,23 @@ async function rplPush(){if(!amAdmin()||KGR()||!db||(ROOT!=='team5'&&ROOT!=='t4'
     try{const r=await R(`rplPush/${t}/${eid}`).transaction(v=>v?undefined:Date.now());if(!r.committed)continue}catch(_){continue}
     pushTeam('상담 확인 답장 없음',`${e.time}${PRIV?'':' '+(e.name||'')} 상담 — 답장이 없습니다. 전화로 확인해 주세요`,{to:[id],hash:'home'})}}}
 setInterval(rplPush,5*60000);
+// ── 받을 돈: COD 잔액이 남았는데 회수일이 없거나 지난 학생 (잔액 큰 순) · 날짜를 누르면 회수 일정이 바로 생김
+let RCV_ALL=false,RCV_AT=0;
+function rcvRows(t){sortedPeriods().filter(([,p])=>p.start<=addD(t,31)).forEach(([k])=>ensureCal(k));codBalLoad();if(!CODB)return null;const col={};
+  Object.values(S.cal||{}).forEach(P=>Object.values(P||{}).forEach(e=>{if(e&&isCol(e)&&!e.done&&!(e.cs||{}).collect&&(!col[e.link]||e.date>col[e.link]))col[e.link]=e.date}));
+  const all=codRowsAll().filter(r=>amAdmin()||r.e.owner===me);
+  if(window.KGW&&window.KGW.ready&&!KGR()&&Date.now()-RCV_AT>600000){RCV_AT=Date.now();setTimeout(()=>codRefresh(all).then(()=>{if(curPage==='home')rerender()}),4000)}
+  return all.map(r=>{const c=CODB[codKey(r.e)],ok=c&&c.bal!=null;return {...r,ok,left:ok?c.bal:r.e.cs.amount-(r.e.cs.paid||0),next:col[r.id]||''}}).filter(r=>r.left>0&&(!r.next||r.next<t)).sort((a,b)=>b.left-a.left)}
+function rcvDays(t){const wd=d=>{while([0,6].includes(dowOf(d))||window.isHol(d))d=addD(d,1);return d},y=+t.slice(0,4),m=+t.slice(5,7),end=ymdOf(new Date(y,m,0));let e2=end;while([0,6].includes(dowOf(e2))||window.isHol(e2))e2=addD(e2,-1);return [...new Set([wd(addD(t,1)),wd(addD(t,7)),e2])].filter(d=>d>t).sort()}
+function rcvCard(t){const L=rcvRows(t);if(!L||!L.length)return '';const sum=L.reduce((a,r)=>a+r.left,0),show=RCV_ALL?L:L.slice(0,5),D=rcvDays(t),est=L.filter(r=>!r.ok).length;
+  return `<div class="card cfm"><h3>받을 돈 <span class="muted">${L.length}명 · ${won(sum)}원 · 회수일이 없거나 지난 학생${est?` · ${est}명은 인트라넷 잔액 확인 전 (캘린더 계산)`:''}</span></h3>${show.map(r=>{const e=r.e,ph=String(e.phone||'').replace(/\D/g,''),m=S.members[e.owner]||{};
+    return `<div class="cq-r"><span class="cq-g ${r.next?'g0':'g2'}">${r.next?md(r.next)+' 지남':'회수일 없음'}</span><b>${esc(e.name||'')}</b><span class="muted"><b style="color:var(--red)">${won(r.left)}원</b>${e.owner!==me?' · '+esc(m.name||''):''} · ${md(e.date)} 등록${(e.codWhy||{}).tx?' · '+esc(e.codWhy.tx):''}</span>
+      <span class="fu-a">${ph?`<a class="btn ghost sm" href="tel:${ph}">전화</a>`:''}${canEdit(e)?(r.next?'':D.map(d=>`<button class="btn ghost sm" data-rcvd="${d}" data-oid="${r.id}" data-opid="${r.pid}">${md(d)}</button>`).join(''))+`<button class="btn sm" data-rcvk="${r.id}" data-opid="${r.pid}">${r.next?'다시 잡기':'날짜 직접'}</button>`:''}</span></div>`}).join('')}${L.length>5?`<button class="btn ghost sm" id="rcvMore" style="margin-top:8px">${RCV_ALL?'접기':'전체 '+L.length+'명 보기'}</button>`:''}</div>`}
+function rcvBind(v){const mo=v.querySelector('#rcvMore');if(mo)mo.onclick=()=>{RCV_ALL=!RCV_ALL;rerender()};
+  v.querySelectorAll('[data-rcvk]').forEach(b=>b.onclick=()=>{const o=(S.cal[b.dataset.opid]||{})[b.dataset.rcvk];if(o)codKeep(b.dataset.opid,b.dataset.rcvk,o)});
+  v.querySelectorAll('[data-rcvd]').forEach(b=>b.onclick=async()=>{const {rcvd:d,oid,opid}=b.dataset,o=(S.cal[opid]||{})[oid],np=periodOf(d);if(!o)return;if(!np){toast('그 날짜가 든 영업월이 없습니다. 설정에서 영업월을 먼저 추가해 주세요.');return}
+    b.closest('.fu-a').querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{const id=R('cal/'+np).push().key,ne={date:d,time:'',type:'회수',name:o.name||'',memo:o.memo||'',owner:o.owner,link:oid,linkPid:opid,updatedAt:Date.now()};if(o.phone)ne.phone=o.phone;await R(`cal/${np}/${id}`).set(ne);ensureCal(np);S.cal[np]=S.cal[np]||{};S.cal[np][id]=ne;toast(`${o.name||''} · ${md(d)} 회수로 잡았습니다.`)}catch(er){toast('저장하지 못했습니다: '+er.message)}rerender()})}
 // ── 추가등록 대상: 수강생관리 '재등록 대상'과 같은 기준 (배정된 수업 종강일 + 남은 과목×28일 = 예상 종강, 60일 안) · 이미 잡힌 추가 일정이 있으면 뺌
 let ADDS=null;
 function addTargets(t){if(!me)return null;if(!ADDS||ADDS.me!==me||(!ADDS.ing&&Date.now()-ADDS.got>600000)){ADDS={me,ing:1,got:Date.now()};
@@ -2143,11 +2161,11 @@ function addTargets(t){if(!me)return null;if(!ADDS||ADDS.me!==me||(!ADDS.ing&&Da
   const lim=addD(t,60),has=new Set();Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.type==='추가'&&e.date>=t&&e.name)has.add(String(e.name).trim())}));
   return ADDS.L.filter(s=>!['휴학','중퇴','수료'].includes(s.status)&&!hid.has(String(s.no))&&!has.has(String(s.name||'').trim())).map(s=>{const e=CE[String(s.no)];
       if(e&&e.d&&e.d>=addD(t,-7)){const un=Math.max(0,(s.rem||0)-(e.nxt||0)),base=e.last&&e.last>t?e.last:t,exp=addD(base,un*28);return exp<=lim?{s,exp}:null}
-      return (s.rem||0)<=3&&s.status==='재학'?{s,exp:''}:null}).filter(Boolean).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9'))}
+      return (s.rem||0)<=3&&s.status==='재학'?{s,exp:''}:null}).filter(Boolean).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')||((a.s.balance>0)-(b.s.balance>0))||(a.s.rem||0)-(b.s.rem||0)||(a.s.last||0)-(b.s.last||0))}
 let ADD_ALL=false;
 function addCard(t){const L=addTargets(t);if(!L||!L.length)return '';const show=ADD_ALL?L:L.slice(0,5),est=L.some(x=>!x.exp);
   return `<div class="card cfm"><h3>추가등록 대상 <span class="muted">${L.length}명 · 예상 종강 60일 안 · 추가 일정 잡으면 빠짐${est?' · 종강일 없는 사람은 남은 과목 3개 이하 기준 (수강생관리 › 담당 수강생 › 재등록 대상을 한 번 열면 배정된 수업 종강일로 정확해짐)':''}</span></h3>${show.map(({s,exp})=>{const ph=String(s.phone||'').replace(/\D/g,'');
-    return `<div class="cq-r"><span class="cq-g g5">${exp?'종강 '+md(exp):'남은 '+(s.rem||0)+'과목'}</span><b>${esc(s.name||'')}</b><span class="muted">${esc(s.course||s.dept||'')}${s.remNames?' · '+esc(String(s.remNames).split(',').pop().trim()):''}</span>
+    return `<div class="cq-r"><span class="cq-g g5">${exp?'종강 '+md(exp):'남은 '+(s.rem||0)+'과목'}</span><b>${esc(s.name||'')}</b><span class="muted">${esc(s.course||s.dept||'')}${s.remNames?' · '+esc(String(s.remNames).split(',').pop().trim()):''} · ${s.last?(n=>n>0?'연락 '+n+'일 전':'오늘 연락함')(Math.round((new Date(t)-new Date(ymdOf(new Date(s.last))))/864e5)):'연락 기록 없음'}${s.balance>0?` · <b style="color:var(--red)">잔액 ${fmtMan(man(s.balance))}만</b>`:''}</span>
       <span class="fu-a">${ph?`<a class="btn ghost sm" href="tel:${ph}">전화</a>`:''}<button class="btn sm" data-addre="${esc(String(s.no))}">추가 상담 잡기</button></span></div>`}).join('')}${L.length>5?`<button class="btn ghost sm" id="addMore" style="margin-top:8px">${ADD_ALL?'접기':'전체 '+L.length+'명 보기'}</button>`:''}</div>`}
 function addBind(v){const m=v.querySelector('#addMore');if(m)m.onclick=()=>{ADD_ALL=!ADD_ALL;rerender()};
   v.querySelectorAll('[data-addre]').forEach(b=>b.onclick=()=>{const x=(ADDS&&ADDS.L||[]).find(s=>String(s.no)===b.dataset.addre);if(!x)return;openQuick(addD(todayStr(),1));
@@ -2397,6 +2415,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
     ${cfmCard(t)}
     ${rplCard(t)}
     ${recCard(t)}
+    ${rcvCard(t)}
     ${addCard(t)}
     ${(ROOT==='team5'||ROOT==='t4')?cqCard(t):''}
     <details class="hm-more" id="hmMore"${HM_MORE?' open':''}><summary>더 보기 <span class="muted">마감 카운트다운 · 개강 임박 · ${lead?'팀원 현황 · ':''}지난주 요약 · 개인DB · 업계 뉴스</span></summary>
@@ -2426,7 +2445,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   newsBind();newsLoad();
   {const hl=v.querySelector('.hm-late');if(hl)hl.addEventListener('click',()=>{try{csView='period'}catch(_){}},true)}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
-  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);cfmBind(v);rplBind(v);addBind(v);asBind(v);recSync();
+  v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);cfmBind(v);rplBind(v);addBind(v);rcvBind(v);asBind(v);recSync();
 };
 window.addEventListener('kgw',()=>{if(window.KGW&&window.KGW.ready&&curPage==='home')rerender()});
 window.addEventListener('kgw',()=>{try{updateLoginBar()}catch(_){}});   // 연결 상태가 바뀌면 위 경고 띠도 바로 다시 판단
@@ -2873,6 +2892,9 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
   v.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
   v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const o=O[+b.dataset.rm];if(!o||!confirm(`${o.n}을(를) 배정순번에서 뺄까요?`))return;O.splice(+b.dataset.rm,1);bizSave('ord');rerender()});
   const ad=v.querySelector('#bzAdd');if(ad)ad.onclick=()=>{const n=v.querySelector('#bzNewN').value.trim();if(!n)return;O.push({n,t:v.querySelector('#bzNewT').value.trim(),p:v.querySelector('#bzNewP').value.trim(),c:''});bizSave('ord');rerender()}};
+// 운세 (fortune.js): 생년월일시는 이 기기에만 저장
+RENDER.fortune=function(v){const m=S.members[me]||{},b=String((m.info||{}).birth||'').match(/(\d{1,2})\D+(\d{1,2})\D*$/),go=()=>{if(curPage==='fortune')FORTUNE(v,{name:m.name||'',bm:b?+b[1]:1,bd:b?+b[2]:1})};
+  if(window.FORTUNE)return go();v.innerHTML='<div class="empty" style="padding:30px">불러오는 중…</div>';const sc=document.createElement('script');sc.src='/Kigeonteam/fortune.js?v=1';sc.onload=go;sc.onerror=()=>{sc.remove();if(curPage==='fortune')v.innerHTML='<div class="empty" style="padding:30px">운세를 불러오지 못했습니다. 새로고침해 주세요.</div>'};document.head.appendChild(sc)};
 RENDER.game=function(v){gx3Stop();
   if(!RR)RR=rrNew(gmDefNames().length>=2?gmDefNames():['참가자1','참가자2']);
   v.innerHTML=`<div class="gx"><div class="gx-tabs"><button class="${gmTab==='rr'?'on':''}" data-gmt="rr">🔫 러시안룰렛</button><button class="${gmTab==='lunch'?'on':''}" data-gmt="lunch">🍚 점심 뽑기</button></div>
@@ -5936,7 +5958,7 @@ function visBoard(){const ps=sortedPeriods().map(x=>x[0]).filter(pid=>(S.periods
 // B1 COD 회수 현황: 잔액은 인트라넷 수강생 잔액(이름·번호 뒤 4자리·담당으로 찾음, 6시간마다 다시 확인) · 아직 못 찾은 건만 캘린더 계산(수강료 − 입금액)
 let CODB=null,CODB_ING=0;
 const codKey=e=>String(e.name||'').replace(/\s+/g,'')+'|'+String(e.phone||'').replace(/\D/g,'').slice(-4);
-async function codBalLoad(){if(CODB)return;CODB={};try{const v=await snapLoad('codBal');if(v&&v.data)CODB=v.data}catch(_){}if(curPage==='consult')rerender()}
+async function codBalLoad(){if(CODB)return;CODB={};try{const v=await snapLoad('codBal');if(v&&v.data)CODB=v.data}catch(_){}if(curPage==='consult'||curPage==='home')rerender()}
 async function codRefresh(rows){const K=window.KGW;if(CODB_ING||!K||!K.ready||!CODB)return;const now=Date.now(),need=rows.filter(r=>{const c=CODB[codKey(r.e)];return !c||now-c.at>3600e3});if(!need.length)return;CODB_ING=1;
   try{let n=0;for(const r of need){const e=r.e,nm=String(e.name||'').replace(/\s+/g,''),p4=String(e.phone||'').replace(/\D/g,'').slice(-4),own=((S.members[e.owner]||{}).name||'');
       try{const x=await K.fetch(`/api/sv/c01/student-search?siteCode=02&placeNo=6&scopeViewId=C010101Page&startDate=2007-01-01&endDate=${todayStr()}&searchType=STU&searchString=${encodeURIComponent(nm)}&mineOnlyYn=N&pageNo=1&pageSize=30`,{method:'GET'});if(x.fromSnap)break;const j=await x.json();
