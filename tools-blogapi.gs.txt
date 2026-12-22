@@ -471,7 +471,7 @@ function srchList_(h) {
 }
 function blogRecentRank(blog, n) {
   n = Math.min(+n || 20, 20);
-  var c = CacheService.getScriptCache(), ck = 'brr6_' + blog + '_' + n, hit = c.get(ck);
+  var c = CacheService.getScriptCache(), ck = 'brr7_' + blog + '_' + n, hit = c.get(ck);
   if (hit) return JSON.parse(hit);
   var xml = getHtml('https://rss.blog.naver.com/' + encodeURIComponent(blog) + '.xml'), posts = [];
   xml.split('<item>').slice(1).forEach(function (it) {
@@ -485,7 +485,7 @@ function blogRecentRank(blog, n) {
   var bodies = UrlFetchApp.fetchAll(posts.map(function (p) { return { url: postViewUrl_(p.id), muteHttpExceptions: true, followRedirects: true, headers: UA_ }; }));
   posts.forEach(function (p, i) { try { var r = parsePost_(p.id, bodies[i].getContentText('UTF-8')); p.kw = rkKw_(r.title || p.title) || r.keyword || ''; if (r.title) p.title = r.title; } catch (e) { p.kw = ''; } });
   var q = posts.filter(function (p) { return p.kw; });
-  var res = q.length ? UrlFetchApp.fetchAll(q.map(function (p) { return { url: 'https://search.naver.com/search.naver?ssc=tab.blog.all&sm=tab_jum&query=' + encodeURIComponent(p.kw), muteHttpExceptions: true, followRedirects: true, headers: UA_ }; })) : [];
+  var res = q.length ? UrlFetchApp.fetchAll(q.map(function (p) { return { url: 'https://search.naver.com/search.naver?where=nexearch&sm=top_hty&fbm=0&ie=utf8&query=' + encodeURIComponent(p.kw), muteHttpExceptions: true, followRedirects: true, headers: UA_ }; })) : [];
   q.forEach(function (p, i) { try { var L = srchList_(res[i].getContentText('UTF-8')); p.rank = null; p.n = L.length;
     for (var j = 0; j < L.length; j++) if (L[j].id.toLowerCase() === String(blog).toLowerCase() && L[j].no === p.no) { p.rank = j + 1; break; } } catch (e) { p.rank = null; } });
   var out = { blog: blog, at: new Date().toISOString(), posts: posts.map(function (p) { return { no: p.no, t: p.title, kw: p.kw, d: p.d, r: p.rank == null ? null : p.rank, n: p.n || 0 }; }) };

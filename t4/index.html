@@ -4833,24 +4833,45 @@ function eduGuideHtml(){const im=(f,cap)=>`<figure class="gd-im"><img src="${GUI
 function eduGuideBind(v){v.querySelectorAll('[data-gd]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('gd-'+a.dataset.gd);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
   v.querySelectorAll('.gd-im img').forEach(i=>i.onclick=()=>window.open(i.src,'_blank'))}
 // 가이드북(사이트 사용법): 신입교육 밖, 메뉴 맨 아래 따로
-// ══ 블로그 순위: 멘토마다 블로그 최근 글 20개 → 글 제목의 'OO학원' 키워드로 네이버 블로그 탭을 검색해 그 글이 몇 위인지 (30위까지) — 블로그 도구 ?brecent= ══
+// ══ 블로그 순위: 멘토마다 블로그 최근 글 20개 → 글 제목의 '지역+과목(학원)' 키워드로 네이버 통합검색을 검색해 그 글이 몇 위인지 (30위까지) — 블로그 도구 ?brecent= ══
 let BR={busy:{},auto:{}};
 const brBlogs=()=>sortedMembers().map(([mid,m])=>({mid,name:m.name,ids:String(m.blogs||'').split(/[,\s]+/).filter(Boolean)})).filter(x=>x.ids.length);
 async function brLoad(id){if(!blogApi||BR.busy[id])return;BR.busy[id]=1;if(curPage==='blogrank')route();
   try{const r=await fetch(blogApi+'?brecent='+encodeURIComponent(id)).then(x=>x.json());if(r.error)throw new Error(r.error);
-    await R('blogRank/recent/'+id.replace(/[.#$\[\]\/]/g,'_')).set({at:Date.now(),posts:(r.posts||[]).map(p=>({no:p.no,t:String(p.t||'').slice(0,120),kw:p.kw||'',d:p.d||'',r:p.r==null?0:p.r}))})}
+    await R('blogRank/recent/'+id.replace(/[.#$\[\]\/]/g,'_')).set({at:Date.now(),v:2,posts:(r.posts||[]).map(p=>({no:p.no,t:String(p.t||'').slice(0,120),kw:p.kw||'',d:p.d||'',r:p.r==null?0:p.r}))})}
   catch(e){toast(id+' 블로그 순위 실패: '+e.message)}delete BR.busy[id];if(curPage==='blogrank')route()}
 const brRec=id=>((((S.blogRank||{}).recent)||{})[id.replace(/[.#$\[\]\/]/g,'_')])||null;
 RENDER.blogrank=function(v){const B=brBlogs(),t=todayStr();
   if(!blogApi){v.innerHTML='<div class="card"><div class="muted">설정 › 블로그 도구 주소가 없어 순위를 불러올 수 없습니다.</div></div>';return}
-  // 오늘 아직 안 불러온 블로그는 한 번에 하나씩 자동으로
-  const need=B.flatMap(b=>b.ids).filter(id=>{const r=brRec(id);return (!r||ymd0(new Date(r.at))!==t)&&!BR.auto[id]});
+  const need=B.flatMap(b=>b.ids).filter(id=>{const r=brRec(id);return (!r||ymd0(new Date(r.at))!==t||r.v!==2)&&!BR.auto[id]});
   if(need.length&&!Object.keys(BR.busy).length){BR.auto[need[0]]=1;setTimeout(()=>brLoad(need[0]),50)}
-  const badge=r=>r?`<b style="display:inline-block;min-width:42px;text-align:center;padding:2px 8px;border-radius:999px;font-size:12.5px;background:${r<=5?'#03c75a':r<=10?'#3182f6':'#e8f3ff'};color:${r<=10?'#fff':'#1b64da'}">${r}위</b>`:'<span style="display:inline-block;min-width:42px;text-align:center;color:#b0b8c1;font-size:12.5px">—</span>';
-  v.innerHTML=`<div class="muted" style="margin:0 2px 10px;font-size:13px">멘토 블로그 최근 글 20개 · 글 제목의 학원 키워드로 네이버 <b>블로그 탭</b>을 검색해 그 글이 몇 위인지 (30위 밖은 —) · 하루 한 번 자동으로 새로 봄</div>
-   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px">${B.flatMap(b=>b.ids.map(id=>{const R0=brRec(id),P=(R0&&R0.posts)||[],inn=P.filter(p=>p.r).length,top=P.filter(p=>p.r&&p.r<=10).length;
-     return `<div class="card" style="margin:0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:15px">${esc(b.name)}</b><a class="muted" href="https://blog.naver.com/${esc(id)}" target="_blank" rel="noopener" style="font-size:12.5px">${esc(id)}</a><span style="margin-left:auto;font-size:12.5px">${R0?`30위 안 <b>${inn}</b> · 10위 안 <b>${top}</b>`:''}</span><button class="btn sm sec" data-brl="${esc(id)}" title="${R0?'마지막 확인 '+new Date(R0.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}">${BR.busy[id]?'확인 중…':'새로'}</button></div>
-       ${P.length?`<div style="display:flex;flex-direction:column;gap:2px">${P.map(p=>`<a href="https://blog.naver.com/${esc(id)}/${esc(p.no)}" target="_blank" rel="noopener" title="${esc(p.t)}" style="display:flex;align-items:center;gap:8px;padding:4px 2px;color:inherit;font-size:13px;border-bottom:1px solid #f2f4f6">${badge(p.r)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.kw||'(키워드 없음)')}</span><span class="muted" style="font-size:11.5px">${p.d?md(p.d):''}</span></a>`).join('')}</div>`:`<div class="muted" style="font-size:13px">${BR.busy[id]?'불러오는 중… (블로그 하나에 10초쯤)':'아직 불러오지 않았습니다.'}</div>`}</div>`})).join('')||'<div class="card"><div class="muted">나의 팀에 블로그 아이디가 있는 멘토가 없습니다.</div></div>'}</div>`;
+  const rk=r=>r?`<span class="brk ${r<=3?'g':r<=10?'b':'n'}">${r}</span>`:'<span class="brk x">–</span>';
+  const tm=at=>new Date(at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+  v.innerHTML=`<style>
+    .brw{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+    .brc{background:#fff;border:1px solid #eef0f3;border-radius:18px;padding:18px 18px 10px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+    .brh{display:flex;align-items:center;gap:10px}
+    .bra{width:38px;height:38px;border-radius:50%;background:#e8f3ff;color:#3182f6;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:12.5px;flex:none;letter-spacing:-.3px}
+    .brn{font-weight:800;font-size:15.5px;color:#191f28;line-height:1.2}.brn a{display:block;font-weight:500;font-size:12px;color:#8b95a1;text-decoration:none}
+    .brs{margin-left:auto;display:flex;gap:14px;text-align:right}.brs div{font-size:11px;color:#8b95a1}.brs b{display:block;font-size:18px;color:#191f28;line-height:1.1}.brs b.on{color:#3182f6}
+    .brl{margin-top:14px;border-top:1px solid #f2f4f6}
+    .brr{display:flex;align-items:center;gap:10px;padding:7px 2px;text-decoration:none;border-bottom:1px solid #f7f8fa}
+    .brr:hover{background:#f9fafb}
+    .brk{flex:none;min-width:30px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800}
+    .brk.g{background:#3182f6;color:#fff}.brk.b{background:#e8f3ff;color:#1b64da}.brk.n{background:#f2f4f6;color:#4e5968}.brk.x{color:#d1d6db;font-weight:500}
+    .brr .k{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:#333d4b}.brr.off .k{color:#8b95a1}
+    .brr .d{font-size:11.5px;color:#b0b8c1}
+    .brf{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 0;font-size:11.5px;color:#b0b8c1}
+    .brf button{border:0;background:none;color:#3182f6;font-weight:700;font-size:12px;cursor:pointer;padding:4px 0}
+    .brtop{display:flex;align-items:center;gap:8px;margin:2px 2px 14px;font-size:13px;color:#6b7684}
+    .brtop b{color:#191f28}
+  </style>
+  <div class="brtop"><b>네이버 통합검색</b> 기준 · 멘토 블로그 최근 글 20개 · 키워드는 제목의 <b>지역+과목(학원)</b> · 하루 한 번 자동 확인</div>
+  <div class="brw">${B.flatMap(b=>b.ids.map(id=>{const R0=brRec(id),P=(R0&&R0.v===2&&R0.posts)||[],inn=P.filter(p=>p.r).length,top=P.filter(p=>p.r&&p.r<=10).length;
+     return `<div class="brc"><div class="brh"><div class="bra">${esc(b.name.length>2?b.name.slice(-2):b.name)}</div><div class="brn">${esc(b.name)}<a href="https://blog.naver.com/${esc(id)}" target="_blank" rel="noopener">${esc(id)}</a></div>
+       <div class="brs"><div>10위 안<b class="${top?'on':''}">${P.length?top:'–'}</b></div><div>30위 안<b>${P.length?inn:'–'}</b></div></div></div>
+       <div class="brl">${P.length?P.map(p=>`<a class="brr${p.r?'':' off'}" href="https://blog.naver.com/${esc(id)}/${esc(p.no)}" target="_blank" rel="noopener" title="${esc(p.t)}">${rk(p.r)}<span class="k">${esc(p.kw||'키워드 없음')}</span><span class="d">${p.d?md(p.d):''}</span></a>`).join(''):`<div style="padding:22px 0;text-align:center;color:#b0b8c1;font-size:13px">${BR.busy[id]?'순위 확인 중… (10초쯤)':'아직 확인 전'}</div>`}</div>
+       <div class="brf"><span>${R0&&R0.v===2?tm(R0.at)+' 확인':''}</span><button data-brl="${esc(id)}">${BR.busy[id]?'확인 중…':'다시 확인'}</button></div></div>`})).join('')||'<div class="card"><div class="muted">나의 팀에 블로그 아이디가 있는 멘토가 없습니다.</div></div>'}</div>`;
   v.querySelectorAll('[data-brl]').forEach(b=>b.onclick=()=>brLoad(b.dataset.brl));
 };
 RENDER.guide=function(v){v.innerHTML=eduGuideHtml();eduGuideBind(v)};
