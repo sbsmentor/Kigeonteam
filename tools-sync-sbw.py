@@ -2,7 +2,7 @@
 """5팀 사이트(index·work·estimate·docs)에서 바뀐 부분만 손병운 사이트(sbw/)에 자동으로 옮김.
 손병운 전용으로 바꾼 줄은 그대로 두고, 겹치는 곳은 손병운 것을 남기고 '겹침'으로 알려 줌 (그 줄만 직접 확인).
 5팀 파일을 고친 뒤(커밋 전) `python3 tools-sync-sbw.py` 실행. 확인만: --dry / 지금을 기준점으로: --init"""
-import subprocess, sys, os, json, tempfile
+import subprocess, sys, os, json, tempfile, difflib
 R = os.path.dirname(os.path.abspath(__file__)); B = f'{R}/tools-sbw-base.json'
 F = ['index.html', 'work.html', 'estimate.html', 'docs.html']
 git = lambda *a, **k: subprocess.run(['git', '-C', R, *a], capture_output=True, **k)
@@ -25,7 +25,15 @@ def resolve(t):
                     else:
                         R_.append(x)
                         if z != y: bad.append(z)
-            else: R_ += o; bad = [z for z in h if z not in b] or ['(5팀에서 줄이 빠짐)']
+            else:   # 줄 수가 다르면: 5팀이 바꾼 묶음의 원래 줄이 손병운 쪽에 그대로 한 번 있을 때만 그 자리에서 바꿈
+                o = list(o)
+                for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, b, h, autojunk=False).get_opcodes():
+                    if tag == 'equal': continue
+                    old, k = b[i1:i2], i2 - i1
+                    at = [n for n in range(len(o) - k + 1) if o[n:n + k] == old] if k else []
+                    if len(at) == 1: o[at[0]:at[0] + k] = h[j1:j2]
+                    else: bad += h[j1:j2] or ['(5팀에서 줄이 빠짐)']
+                R_ += o
             if bad: miss.append(bad)
         elif st: P[st].append(l)
         else: R_.append(l)

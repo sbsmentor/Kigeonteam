@@ -2271,7 +2271,8 @@ function weekCard(t){const W=weekStats(t),adm=amAdmin(),rows=W.mem.filter(([id])
 let HM_MORE=false;try{HM_MORE=localStorage.getItem('kg_hmMore')==='1'}catch(_){}
 RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   const t=todayStr(),pid=periodOf(t),p=pid&&S.periods[pid],m=S.members[me]||{};ensureDaily(t);ensureDaily(addD(t,-1));if(pid){ensureCal(pid);intraLoad(pid)}hmNct(t);hmPdb(t);
-  const due=hmDue(t);if(due){const H0=((((S.daily||{})[t]||{})[me]||{}).hm||{});if(H0.due!==due.n||(due.L&&JSON.stringify(H0.dueL||[])!==JSON.stringify(due.L)))try{R(`daily/${t}/${me}/hm`).update({due:due.n,dueL:PRIV?null:(due.L||null)}).catch(()=>{})}catch(_){}}
+  // 이 창이 계산한 값이 바뀔 때만 한 번 저장 (기기마다 값이 다르면 서로 덮어쓰며 화면이 끝없이 다시 그려지던 것 방지)
+  const due=hmDue(t);if(due){const H0=((((S.daily||{})[t]||{})[me]||{}).hm||{});const dk=t+'|'+me+'|'+due.n+(PRIV?'':'|'+JSON.stringify(due.L||[]));if(HM.dueW!==dk&&(H0.due!==due.n||(!PRIV&&due.L&&JSON.stringify(H0.dueL||[])!==JSON.stringify(due.L))))try{HM.dueW=dk;R(`daily/${t}/${me}/hm`).update({due:due.n,dueL:PRIV?null:(due.L||null)}).catch(()=>{})}catch(_){}}
   const ev=hmEvents(t,me),left=ev.filter(([,e])=>!e.done).length,rep=hmRep(t,me);
   const row=pid?(periodRows(pid).find(r=>r.id===me)):null,net=row?row.c.net:0,tg=row?row.target:0,rate=tg>0?net/tg*100:0;
   const dleft=p?Math.round((new Date(p.end)-new Date(t))/864e5):null;
