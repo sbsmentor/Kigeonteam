@@ -3346,7 +3346,7 @@ function prepSum(L){const F={},W=[],seen=new Set();(L||[]).slice().reverse().for
 function prepSumH(L){const {F,W}=prepSum(L),any=Object.keys(F).length;if(!any&&!W.length)return '';const miss=PSF.filter(f=>f[2]&&!F[f[0]]).map(f=>f[0]);
   return `<div class="prs">${W.length?`<div class="prs-w"><b>걱정·결정에 걸리는 말</b>${W.slice(-4).map(x=>`<p>${esc(x.slice(0,140))}</p>`).join('')}</div>`:''}
     <div class="prs-g">${[...PSF,['적어 둔 말']].filter(f=>F[f[0]]).map(f=>`<div><small>${f[0]}</small>${F[f[0]].slice(f[0]==='적어 둔 말'?-5:-3).map(x=>esc(x.slice(0,160))).join('<br>')}</div>`).join('')}</div>
-    ${miss.length?`<div class="prs-m"><b>아직 모르는 것</b> ${miss.join(' · ')} <span class="muted">상담에서 먼저 물어보세요</span></div>`:''}</div>`}
+    ${miss.length?`<div class="prs-m"><b>양식에 안 적힌 것</b> ${miss.join(' · ')} <span class="muted">일지에 없으면 상담에서 먼저 물어보세요</span></div>`:''}</div>`}
 function openPrep(pid,id){const e=(S.cal[pid]||{})[id];if(!e)return;if(!PREP_T[e.type])return openEvent(id,null,pid);
   const who=(S.members[e.owner]||{}).name||'',t=todayStr(),ph=String(e.phone||'').replace(/\D/g,'');
   let left='';if(e.date===t&&e.time){const [h,m]=e.time.split(':').map(Number),n=new Date(),l=h*60+m-(n.getHours()*60+n.getMinutes());left=l>0?(l>=60?`${Math.floor(l/60)}시간 ${l%60}분 후`:`${l}분 후`):l>-90?'진행 중':''}
