@@ -2455,7 +2455,7 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
       <datalist id="bzGl">${[...new Set(['1팀','2팀','3팀','4팀','5팀','6팀','7팀','원장팀','임원','운영부 (국비)','운영부 (총무)','운영부 (취업)','운영부 (마케팅)','운영부 (인사)','운영부 (회계)','대외협력부','교육부',...SE.map(s=>s.g).filter(Boolean)])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>`:'';
   const O=BIZ.ord;
   const ordRows=O.map((o,i)=>{const h=(BIZ.hire||{})[o.n]||'',mine=o.n===myN,nOrd=O.slice(0,i+1).filter(x=>x.p!=='신인').length,rk=o.p==='신인';
-    const fld=(of,val,ph,w)=>adm?`<input class="bo-in bz-i" data-oi="${i}" data-of="${of}" value="${esc(val||'')}" placeholder="${ph}"${of==='t'?' list="bzGl2"':''} style="width:${w}px">`:(val?esc(val):`<span class="bo-na">${ph}</span>`);
+    const fld=(of,val,ph,w)=>adm?`<input class="bo-in bz-i" data-oi="${i}" data-of="${of}" value="${esc(val||'')}" placeholder="${ph}"${of==='t'?' list="bzGl2"':''} style="width:${(String(val||ph).length*1.05+.5).toFixed(2)}em" oninput="this.style.width=((this.value||this.placeholder).length*1.05+.5)+'em'">`:(val?esc(val):`<span class="bo-na">${ph}</span>`);
     const dt=(cls,attr,val)=>adm?`<input type="date" class="bo-in bo-dt ${cls}" ${attr} value="${esc(val||'')}">`:(val?esc(val.replace(/-/g,'.')):'<span class="bo-na">—</span>');
     return `<div class="bo-r${mine?' me':''}${rk?' rk':''}"><div class="bo-n">${rk?'신인':nOrd}</div>
       <div class="bo-who"><b>${esc(o.n)}</b><span class="bo-tag" style="--tc:${bizTc(o.t)}">${fld('t',o.t,'팀',62)}</span><span class="bo-pos">${fld('p',o.p,'직급',52)}</span></div>
@@ -2484,16 +2484,16 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     .bo-r.me{background:color-mix(in srgb,var(--blue,#3182f6) 7%,transparent)}
     .bo-n{flex:none;width:32px;height:32px;border-radius:10px;background:var(--bg,#f2f4f6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--text,#191f28)}
     .bo-r:nth-child(-n+3) .bo-n{background:#3182f6;color:#fff}.bo-r.rk .bo-n{font-size:11px;color:var(--sub2,#8b95a1);background:transparent;box-shadow:inset 0 0 0 1px var(--line,#e5e8eb)}
-    .bo-who{flex:1;min-width:150px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bo-who b{font-size:14.5px;font-weight:800}
+    .bo-who{flex:0 0 300px;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bo-who b{font-size:14.5px;font-weight:800}
     .bo-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent);border-radius:999px;padding:2px 9px}
     .bo-pos{font-size:12px;color:var(--sub2,#6b7684);background:var(--bg,#f2f4f6);border-radius:999px;padding:2px 9px}
-    .bo-dates{display:flex;gap:18px;font-size:12.5px;color:var(--text,#333d4b)}.bo-dates div{display:flex;flex-direction:column;gap:1px}.bo-dates i{font-style:normal;font-size:11px;color:var(--sub2,#8b95a1)}
+    .bo-dates{flex:1;display:flex;gap:28px;font-size:12.5px;color:var(--text,#333d4b)}.bo-dates div{display:flex;flex-direction:column;gap:1px}.bo-dates i{font-style:normal;font-size:11px;color:var(--sub2,#8b95a1)}
     .bo-yr{flex:none;width:72px;text-align:right;font-weight:700;font-size:13px}
     .bo-na{color:var(--sub2,#b0b8c1);font-weight:500}
     .bo-in{border:0;background:transparent;color:inherit;font:inherit;padding:0;height:auto;outline:none;border-radius:4px}.bo-in:hover,.bo-in:focus{background:var(--card,#fff);box-shadow:0 0 0 1px var(--line,#d1d6db)}
     .bo-tag .bo-in{color:var(--tc);font-weight:700}.bo-dt{width:118px;font-size:12.5px}
     .bo-mv{flex:none;display:flex;gap:2px;opacity:.35}.bo-r:hover .bo-mv{opacity:1}.bo-mv button{border:0;background:none;cursor:pointer;color:var(--sub2,#8b95a1);font-size:11px;padding:4px 6px;border-radius:6px}.bo-mv button:hover:not(:disabled){background:var(--bg,#f2f4f6);color:var(--text,#191f28)}.bo-mv button:disabled{opacity:.3;cursor:default}
-    @media (max-width:720px){.bo-r{flex-wrap:wrap;gap:8px 12px}.bo-dates{width:100%;padding-left:46px}.bo-yr{width:auto}}
+    @media (max-width:720px){.bo-r{flex-wrap:wrap;gap:8px 12px}.bo-who{flex:1 1 auto}.bo-dates{width:100%;padding-left:46px}.bo-yr{width:auto}}
   </style>
   <div class="card"><h3>자리배치도 <span class="muted">게임강남 사무실${BIZ_EDIT?' · 편집 중: 자리를 끌어서 옮기거나(다른 자리에 놓으면 서로 바뀜) 눌러서 이름·소속 수정(빈 자리도 눌러서 채움), 빈 칸 ＋로 자리 추가':''}</span>
       ${adm?`<span style="margin-left:auto;display:flex;gap:6px">${BIZ_EDIT?'<button class="btn ghost sm" id="bzReset">처음 배치로</button>':''}<button class="btn ${BIZ_EDIT?'':'ghost '}sm" id="bzEdit">${BIZ_EDIT?'편집 끝':'자리 편집'}</button></span>`:''}</h3>
