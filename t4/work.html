@@ -1817,7 +1817,7 @@ const KWIN=ONLY?window.top:window.parent;
 // 이 화면의 저장값은 사이트에 로그인한 사람별로 따로 (같은 PC를 써도 섞이지 않게)
 const LSP=()=>'kgw_'+KGW.me()+'_';
 const P={
-  fetch:(url,opt)=>KGW.fetch(url,opt),
+  fetch:(url,opt)=>KGW.fetch(url,new URLSearchParams(location.search).get('bg')==='1'?opt:{...opt,hi:1}),   // 보고 있는 화면 조회를 먼저
   localStorage:{
     getItem:k=>k==='accessToken'?'relay':k==='user'?KGW.user():localStorage.getItem(LSP()+k),
     setItem:(k,v)=>{if(k!=='accessToken'&&k!=='user')localStorage.setItem(LSP()+k,v)},
@@ -2522,10 +2522,10 @@ async function slInit(){ if(!CPERS.length){ try{ STOP=false; const d=await post(
   slDraw(); }
 // 지난 영업월: 인트라넷 매출관리(개인매출기준)의 신규수납액·추가수납액으로 표시
 const SLX={};
-async function slIntra(p,prog){ const k=p.s+'|'+p.e; if(SLX[k]&&p.e<ymd(new Date())) return SLX[k]; const me=ME();   // 진행 중인 영업월은 매번 새로 불러옴
+async function slIntra(p,prog,part){ const k=p.s+'|'+p.e; if(SLX[k]&&p.e<ymd(new Date())) return SLX[k]; const me=ME();   // 진행 중인 영업월은 매번 새로 불러옴
   STOP=false; const d=await post('op/sl/sl0a03/person/list',{siteCode:'02',placeSeq:6,fromDate:p.s,toDate:p.e,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null});
   const r=((d&&d.rows)||[]).find(x=>String(x.sales_man_seq)===me.no); if(!r){ SLX[k]={none:1}; return SLX[k]; }
-  const x={nw:+r.new_current_amount||0,ad:+r.add_current_amount||0,pay:+r.payed_amount||0,ret:+r.return_amount_all||0,real:+r.real_amount||0,nwL:[],adL:[],retL:[]};
+  const x={nw:+r.new_current_amount||0,ad:+r.add_current_amount||0,pay:+r.payed_amount||0,ret:+r.return_amount_all||0,real:+r.real_amount||0,nwL:[],adL:[],retL:[]}; if(part) part(x);
   // 학생별: 수강생기준조회(날짜·이름·환불) + 그 날짜의 일별 상세(add_no 1 = 신규, 2 이상 = 추가 · 개인매출기준 신규/추가수납액과 합계 일치 확인)
   const sl=await post('op/sl/sl0a03/student/list',{siteCode:'02',placeSeq:6,fromDate:p.s,toDate:p.e,selManKind:'1',partSeq:null,deptSeq:null,employeeSeq:null,placeAdd:null});
   const my=((sl&&sl.rows)||[]).filter(y=>String(y.sales_man_seq)===me.no);
@@ -2535,7 +2535,9 @@ async function slIntra(p,prog){ const k=p.s+'|'+p.e; if(SLX[k]&&p.e<ymd(new Date
     const dd=await post('op/sl/sl0a03/dailydetail/day',{siteCode:'02',placeSeq:6,selManKind:'1',date:day});
     for(const y of ((dd&&dd.payments&&dd.payments.rows)||[]).filter(z=>String(z.sales_man_seq)===me.no&&+z.payed_amount>0)){
       const o={d:day,n:dec(y.student_name||''),a:+y.payed_amount,s:dec(y.student_lesson_name||'')}; (+y.add_no<=1?x.nwL:x.adL).push(o); } }
-  SLX[k]=x; return x; }
+  SLX[k]=x; try{P.localStorage.setItem('t4_kn_sl_last_v1',JSON.stringify({k,no:me.no,at:Date.now(),x}))}catch(e){} return x; }
+// 마지막으로 다 불러온 매출 — 새로 불러오는 동안 먼저 보여 줌
+const slLast=p=>{try{const o=JSON.parse(P.localStorage.getItem('t4_kn_sl_last_v1')||'null');return o&&o.k===p.s+'|'+p.e&&o.no===ME().no?o:null}catch(e){return null}};
 // 인트라넷 금액은 반올림·단위 변환 없이 원 단위 그대로
 const man=w=>(+w||0).toLocaleString('ko-KR',{maximumFractionDigits:10});
 // 같은 영업월(목록에 없으면 같은 달) + 같은 이름이면 한 줄로 합침 — 금액은 그대로 더함, 날짜는 모두 표시
@@ -2549,19 +2551,23 @@ function slP(){ const v=$('sPer').value; if(v==='c') return SCUS; return SPERS[+
 function slDraw(){ $('sCus').style.display=$('sPer').value==='c'?'flex':'none'; const p=slP(); if(!p){ if($('sPer').value==='c'){ $('sCards').innerHTML='<div class="slc"><small>시작일·종료일을 고르고 조회를 누르세요</small></div>'; ['sNew','sAdd','sPot'].forEach(i=>$(i).innerHTML=''); } return; }
   const past=true;   // 이번 영업월도 인트라넷 매출관리 기준
   if(past){ $('sCards').innerHTML='<div class="slc"><small>인트라넷 매출관리 불러오는 중…</small></div>'; ['sNew','sAdd','sPot'].forEach(i=>$(i).innerHTML='<div class="empty" style="padding:10px 0">불러오는 중…</div>');
-    slIntra(p,(a,b)=>{ if(slP()===p) $('sCards').innerHTML=`<div class="slc"><small>학생별 내역 불러오는 중… ${a}/${b}일</small></div>`; }).then(x=>{ if(slP()!==p&&!(slP()&&slP().s===p.s&&slP().e===p.e)) return;
+    const same=()=>slP()===p||(slP()&&slP().s===p.s&&slP().e===p.e), note=t=>{ let n=$('slNote'); if(!n){ n=document.createElement('div'); n.id='slNote'; n.style.cssText='font-size:12.5px;color:#8b95a1;margin:0 0 8px'; $('sCards').before(n); } n.textContent=t; n.hidden=!t; };
+    const show=(x,only)=>{ if(!same()) return;
       $('sCards').innerHTML=x.none?'<div class="slc"><small>인트라넷 매출관리에 이 영업월 매출이 없습니다</small></div>':
         `<div class="slc tot"><small>총매출 (인트라넷)</small><b>${man(x.nw+x.ad)}</b><span>원</span></div><div class="slc"><small>신규수납액</small><b>${man(x.nw)}</b><span>원</span></div><div class="slc"><small>추가수납액</small><b>${man(x.ad)}</b><span>원</span></div>
          <div class="slc"><small>환불액</small><b>${man(x.ret)}</b><span>원</span></div><div class="slc"><small>실매출액 (수납 − 환불)</small><b>${man(x.real)}</b><span>원</span></div>`;
-      if(x.none) return; const yy=p.s.slice(0,4)!==p.e.slice(0,4), md=d=>`${yy?d.slice(2,4)+'.':''}${+d.slice(5,7)}/${+d.slice(8)}`;
+      if(x.none||only) return; const yy=p.s.slice(0,4)!==p.e.slice(0,4), md=d=>`${yy?d.slice(2,4)+'.':''}${+d.slice(5,7)}/${+d.slice(8)}`;
       const tb=(L,cols,tot,n)=>L.length?`<table class="slt"><tr>${cols.map(c=>`<th${c[2]?' class="r"':''}>${c[0]}</th>`).join('')}</tr>${L.map(e=>`<tr>${cols.map(c=>`<td${c[2]?' class="r"':''}>${c[1](e)}</td>`).join('')}</tr>`).join('')}<tfoot><tr><td colspan="${cols.length-1}">합계 ${n??L.length}건</td><td class="r">${man(tot)}원</td></tr></tfoot></table>`:'<div class="empty" style="padding:10px 0">없습니다.</div>';
       const S=L=>L.reduce((a,e)=>a+e.a,0);
       $('sNewH').innerHTML='신규 매출 <small>(인트라넷 · 첫 등록)</small>'; $('sAddH').innerHTML='추가 매출 <small>(인트라넷 · 재등록)</small>'; $('sPotH').innerHTML='환불 <small>(인트라넷)</small>';
       const mdL=e=>e.ds.map(md).join(', ')+(e.cnt>1?` <small style="color:#8b95a1">(${e.cnt}건 합침)</small>`:'');
       $('sNew').innerHTML=tb(slMerge(x.nwL,'d','n','a'),[['날짜',mdL],['이름',e=>esc(e.n)],['금액',e=>man(e.a)+'원',1]],S(x.nwL),x.nwL.length);
       $('sAdd').innerHTML=tb(slMerge(x.adL,'d','n','a','s'),[['날짜',mdL],['이름',e=>esc(e.n)+(e.s?` <small style="color:#8b95a1">${esc(e.s)}</small>`:'')],['금액',e=>man(e.a)+'원',1]],S(x.adL),x.adL.length);
-      $('sPot').innerHTML=tb(slMerge(x.retL,'d','n','a','t'),[['날짜',mdL],['이름',e=>esc(e.n)],['구분',e=>esc(e.t)],['금액',e=>man(e.a)+'원',1]],S(x.retL),x.retL.length); })
-    .catch(e=>{ $('sCards').innerHTML=`<div class="slc"><small>인트라넷 매출관리 불러오기 실패: ${esc(e.message)}</small></div>`; }); }
+      $('sPot').innerHTML=tb(slMerge(x.retL,'d','n','a','t'),[['날짜',mdL],['이름',e=>esc(e.n)],['구분',e=>esc(e.t)],['금액',e=>man(e.a)+'원',1]],S(x.retL),x.retL.length); };
+    const o=slLast(p), hm=o?new Date(o.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+    if(o){ show(o.x); note(`${hm} 기준 · 새로 불러오는 중…`); } else note('');
+    slIntra(p,(a,b)=>{ if(same()) note(`학생별 내역 불러오는 중… ${a}/${b}일`+(o?` (아래 학생 목록은 ${hm} 기준)`:'')); },x=>show(x,1)).then(x=>{ if(!same()) return; note(''); show(x); })
+    .catch(e=>{ if(!same()) return; if(o){ show(o.x); note(`새로 불러오지 못했습니다: ${e.message} — ${hm} 기준으로 보여 드립니다`); return; } note(''); $('sCards').innerHTML=`<div class="slc"><small>인트라넷 매출관리 불러오기 실패: ${esc(e.message)}</small></div>`; ['sNew','sAdd','sPot'].forEach(i=>$(i).innerHTML=''); }); }
   const ev=cAll().filter(e=>!e.sub2&&e.date>=p.s&&e.date<=p.e&&e.amt!=null&&(e.type==='상담'||(e.type==='면담'&&e.sub==='추가'))).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   const isNew=e=>e.type==='상담', nw=ev.filter(e=>e.done&&isNew(e)), ad=ev.filter(e=>e.done&&!isNew(e)), pot=ev.filter(e=>!e.done), sum=a=>a.reduce((x,e)=>x+(+e.amt||0),0);
   const potFix=pot.filter(e=>(+e.pct||0)>=100), potW=pot.reduce((x,e)=>x+(+e.amt||0)*(+e.pct||0)/100,0);

@@ -1881,11 +1881,12 @@ async function relayFetch(url,opt){if(PRIV_F)throw new Error('휴대폰 중계�
   if(tag(opt.body)==='[object FormData]'){o.fd=[];for(const [k,v] of opt.body.entries()){if(v&&typeof v==='object'&&typeof v.text==='function')o.fd.push({k,blob:1,text:await v.text(),type:v.type||'',name:v.name||'file'});else o.fd.push({k,v:String(v)})}}
   else if(opt.body!=null)o.b=String(opt.body);
   const ref=RQ('kgq').push(),rr=RQ('kgr/'+ref.key);
-  return new Promise((res,rej)=>{let done=0;const fin=()=>{done=1;clearTimeout(to);rr.off()};
+  return new Promise((res,rej)=>{let done=0;const fin=()=>{done=1;clearTimeout(to);clearInterval(pl);rr.off()};
+    const pl=setInterval(()=>{if(!done)rr.get().then(got).catch(()=>{})},4000);   // 답 알림을 놓쳐도 4초마다 직접 확인 (하나를 놓치면 뒤 조회가 90초 막히던 것)
     const to=setTimeout(()=>{if(done)return;fin();ref.remove().catch(()=>{});rej(new Error('회사 PC가 응답하지 않습니다 (PC가 꺼졌거나 인트라넷 창이 닫혔을 수 있음)'))},90000);
-    rr.on('value',sn=>{const v=sn.val();if(!v||done)return;fin();rr.remove().catch(()=>{});
+    const got=sn=>{const v=sn.val();if(!v||done)return;fin();rr.remove().catch(()=>{});
       if(!v.status)return rej(new Error('인트라넷 요청 실패: '+(v.err||'알 수 없음')));
-      res({status:v.status,ok:v.status>=200&&v.status<300,text:async()=>v.body||'',json:async()=>JSON.parse(v.body||'null')})});
+      res({status:v.status,ok:v.status>=200&&v.status<300,text:async()=>v.body||'',json:async()=>JSON.parse(v.body||'null')})};rr.on('value',got);
     ref.set({at:Date.now(),url:String(url),o}).catch(e=>{if(done)return;fin();rej(new Error('회사 PC로 보내지 못했습니다: '+e.message))})})}
 let KQ_ON=null;
 function kqListen(){if(PRIV_F)return;const K=window.KGW;if(!me||!K||!K.ready||KGR()||KQ_ON===me)return;if(!relayMeOk().ok)return;KQ_ON=me;
@@ -1897,7 +1898,7 @@ function kqListen(){if(PRIV_F)return;const K=window.KGW;if(!me||!K||!K.ready||KG
       if(q.o.fd){const fd=new FormData();q.o.fd.forEach(x=>x.blob?fd.append(x.k,new Blob([x.text||''],{type:x.type||''}),x.name||'file'):fd.append(x.k,x.v==null?'':x.v));o.body=fd}else if(q.o.b!=null)o.body=q.o.b;
       const r=await K._fetch(q.url,o),t=await r.text();out={status:r.status||0,body:t.length>9e6?'':t,at:Date.now()};if(!out.status)out.err='응답 없음';if(out.status===401&&/TOKEN_(EXPIRED|MISMATCH|NOT_FOUND)|Expired Token|Token string mismatch|Token not found/i.test(t))setTimeout(()=>intraExpired(false),0)}
     catch(e){out={status:0,err:String(e.message||e).slice(0,200),at:Date.now()}}
-    try{await RQ(`kgr/${k}`).set(out)}catch(_){}RQ(`kgq/${k}`).remove().catch(()=>{})})}
+    try{await RQ(`kgr/${k}`).set(out);setTimeout(()=>RQ(`kgr/${k}`).remove().catch(()=>{}),180000)}catch(_){}   /* 안 가져간 답은 3분 뒤 지움 */RQ(`kgq/${k}`).remove().catch(()=>{})})}
 // 휴대폰·집: 회사 PC가 2분 안에 살아 있다고 했으면 '실시간 연결' 상태로 (끊기면 저장본으로 돌아감)
 let RLM_ON=null,RLM_A=0,RLM_U='',RLM_D='',RLM_DL=0;
 function rlModeTick(){const K=window.KGW;if(!me||!K)return;if(PRIV_F){if(K.mode==='r'){K.ready=false;K.mode=null;K.emit()}return}
@@ -5175,8 +5176,10 @@ function updateLoginBar(){setTimeout(ifrFit,0);const el=$('loginBar');if(!el)ret
   if(show)el.innerHTML=`<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>${msg}</span>`;}
 const API_MEM={};
 // 인트라넷 차단 방지: 사이트 전체(업무 화면·뒤에서 저장하는 화면)에서 요청이 동시에 몰리지 않게 한 줄로, 최소 0.3초 간격
-let API_Q=Promise.resolve(),API_LAST=0;
-function apiQueue(fn){const run=async()=>{const w=API_LAST+300-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));API_LAST=Date.now();return fn()};const p=API_Q.then(run,run);API_Q=p.catch(()=>{});return p}
+// hi: 지금 보고 있는 업무 화면의 조회는 뒤에서 도는 조회(홈 숫자·미리 저장)보다 먼저
+let API_W=[],API_BUSY=0,API_LAST=0;
+function apiQueue(fn,hi){return new Promise((res,rej)=>{const j={fn,res,rej,hi:!!hi},i=hi?API_W.findIndex(x=>!x.hi):-1;if(i<0)API_W.push(j);else API_W.splice(i,0,j);apiPump()})}
+async function apiPump(){if(API_BUSY)return;API_BUSY=1;try{while(API_W.length){const w=API_LAST+300-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));const j=API_W.shift();API_LAST=Date.now();try{j.res(await j.fn())}catch(e){j.rej(e)}}}finally{API_BUSY=0}}
 // 회사 PC에 사이트가 열려 있으면 1시간마다 뒤에서 업무 화면 자료를 미리 불러와 저장 (휴대폰에서 바로 보이게)
 // 내 DB·DB생성은 최근 3개월. 조회만 하고 저장·수정 버튼은 누르지 않음
 function bgPrefetch(){try{const K=window.KGW;if(KGR()||!K||!K.ready||!me||document.getElementById('bgWork'))return;
@@ -5232,7 +5235,7 @@ window.KGW={win:null,ready:false,_user:null,seq:0,pend:{},q:[],
       if(sv){window.__apiSnapAt=sv.at;return {status:200,ok:true,fromSnap:sv.at,text:async()=>sv.b,json:async()=>JSON.parse(sv.b)}}
       (window.__apiMiss=window.__apiMiss||[]).push(meth+' '+url+' '+String(bd).slice(0,300));
       throw new Error('저장된 자료가 없습니다. 회사 PC에서 이 화면을 한 번 열면 저장됩니다.');}
-    const r=await apiQueue(()=>this._fetch(url,opt));
+    const r=await apiQueue(()=>this._fetch(url,opt),opt.hi);
     if(r&&r.status===200)INTRA_OK=Date.now();
     if(r&&r.status===401){try{const tx=r.clone?await r.clone().text():await r.text();if(/TOKEN_(EXPIRED|MISMATCH|NOT_FOUND)|Expired Token|Token string mismatch|Token not found/i.test(tx))intraExpired(this.mode==='r')}catch(_){}}
     if(ok&&r&&r.status===200){const t=await r.text();apiPut(k1,k2,url,t,bd);return {status:r.status,ok:true,text:async()=>t,json:async()=>JSON.parse(t)}}
