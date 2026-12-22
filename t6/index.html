@@ -1660,7 +1660,8 @@ const TEAM_OLD_TO='2026-10-19',TEAM_OLD={'1-2팀':{cur:'2팀',M:['제갈배준',
   '2-2팀':{cur:'3팀',M:['안소현','이은채','이연재']},'2-3팀':{cur:'6팀',M:['이기건','김기은','이서경','김동혁']},'1-1팀':{cur:'1팀',M:['정승운','조영승','황유진','박연우']},'원장팀':{cur:'원장팀',M:['박무경']}};
 const TEAM_OLD_OF={};Object.entries(TEAM_OLD).forEach(([t,o])=>o.M.forEach(n=>TEAM_OLD_OF[n]=t));
 // 그날(d) 기준 팀: [표시 이름, 지금 팀]
-const teamAt=(n,d)=>{if(d&&d<=TEAM_OLD_TO){const t=TEAM_OLD_OF[n];return t?[t,TEAM_OLD[t].cur]:null}const t=(BRT&&BRT.map&&BRT.map[n])||TEAM_LEFT[n];return t?[t,t]:null};
+const teamAt=(n,d)=>{const now=BRT&&BRT.map&&BRT.map[n];if(!now&&TEAM_LEFT[n]&&d&&d<=TEAM_OLD_TO){const t=TEAM_OLD_OF[n];return t?[t,TEAM_OLD[t].cur]:null}   // 퇴사자(이안심)는 10/19까지 그때 팀(원장팀), 10월 영업월부터 1팀
+  const t=now||TEAM_LEFT[n];return t?[t,t]:null};
 // 10/20 개편 뒤 퇴사해 인트라넷 부서에 없는 사람의 팀
 const TEAM_LEFT={'이안심':'1팀'};
 // rows: [{n, team, g, rf}] → 팀별 합계 순위 (div: 팀별 나눌 값 — 평균일 때 그 팀이 있던 달 수)
@@ -1702,8 +1703,8 @@ function rivalH(pid){const t=todayStr(),L0=sortedPeriods().filter(([,p])=>p.star
   if(!rows)return '';const p=S.periods[pid]||{};
   return `<div class="card rvc"><h3>멘토 라이벌 <span class="muted">평균 총매출이 가장 가까운 지점 멘토 · 큰 숫자는 ${esc(p.name||'')} 영업월 총매출</span></h3>${rows}</div>`}
 function brTeamAvgRankH(){const t=todayStr(),L=sortedPeriods().filter(([,p])=>p.start>=INTRA_FROM&&p.end<t).slice(-6);if(!L.length)return '';
-  return avgByH('영업월 팀 순위 · 6개월 평균매출',`${L[0][1].name} ~ ${L[L.length-1][1].name} · 월평균 총매출(신규+추가)`,L.map(([id])=>[intraOf(id),null]))}
-function brTeamAvgRankYmH(){const Y=avgYms();return avgByH('결산 팀 순위 · 6개월 평균매출',`${+Y[0].slice(5)}월 ~ ${+Y[5].slice(5)}월 결산 · 월평균 총매출(수납액)`,Y.map(ym=>[brmOf(ym),null]))}
+  return avgByH('영업월 팀 순위 · 6개월 평균매출',`${L[0][1].name} ~ ${L[L.length-1][1].name} · 월평균 총매출(신규+추가)`,L.map(([id])=>[intraOf(id),(S.periods[id]||{}).start||null]))}
+function brTeamAvgRankYmH(){const Y=avgYms();return avgByH('결산 팀 순위 · 6개월 평균매출',`${+Y[0].slice(5)}월 ~ ${+Y[5].slice(5)}월 결산 · 월평균 총매출(수납액)`,Y.map(ym=>[brmOf(ym),ymBase(ym)]))}
 const avgYms=()=>{const c=ymOf(todayStr());return [-6,-5,-4,-3,-2,-1].map(n=>ymAdd(c,n))};
 let AVG_ING=false,AVG_AT=0;
 async function avgFill(){const K=window.KGW;if(AVG_ING||KGR()||!K||!K.ready||Date.now()-AVG_AT<3600000)return;AVG_ING=true;const gap=()=>new Promise(r=>setTimeout(r,1600));
