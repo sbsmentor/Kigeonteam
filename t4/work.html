@@ -2703,7 +2703,7 @@ $('mvSp').onclick=async()=>{ const from=$('mvFrom').value, cap=Math.max(5,+$('mv
     $('mvSt').textContent=`나누기 미리보기: ${Object.entries(c).sort().map(([k,n])=>`${mvLab(k)} ${n}건`).join(' · ')} — 아직 저장 안 됨. 표를 확인하고 [나눈 대로 저장]을 누르세요.`; $('mvSt').className='status'; mvDraw();
   }catch(e){ $('mvSt').textContent='나누기 실패: '+e.message; $('mvSt').className='status err'; } finally{ b.disabled=!MV.length; } };
 let MVSPLIT=false;
-$('mvTo').onchange=()=>{ const v=$('mvTo').value; if(!v) return; MVSPLIT=false; MV.forEach(o=>{ if(o.to||o.fix){ o.to=null; if(!o.ok) o.ck=true; } }); const b=mvBiz(v); if(b!==v){ $('mvTo').value=b; $('mvSt').textContent=`주말은 넘길 수 없어서 ${mvLab(b)}로 바꿨습니다.`; } mvDraw(); };
+$('mvTo').onchange=()=>{ const v=$('mvTo').value; if(!v) return; if(MVSPLIT){ MVSPLIT=false; MV.forEach(o=>{ o.to=null; if(!o.ok) o.ck=true; }); }   // 새 날짜를 직접 고르면 나누기는 취소 const b=mvBiz(v); if(b!==v){ $('mvTo').value=b; $('mvSt').textContent=`주말은 넘길 수 없어서 ${mvLab(b)}로 바꿨습니다.`; } mvDraw(); };
 function mvDraw(){ const to=$('mvTo').value;
   if(!MV.length){ $('mvList').innerHTML='<div class="empty">'+($('mvFrom').value&&MVLOADED?`${mvLab($('mvFrom').value)} 날짜인 내 DB가 없습니다.`:'날짜를 고르고 조회를 누르세요.')+'</div>'; $('mvGo').disabled=true; return; }
   const T=v=>esc(dec(v==null?'':String(v)));
