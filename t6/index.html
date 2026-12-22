@@ -1710,9 +1710,9 @@ function brTeamAvgRankYmH(){const Y=avgYms();return avgByH(`결산 팀 순위 ·
 const avgYms6=()=>{const c=ymOf(todayStr());return [-6,-5,-4,-3,-2,-1].map(n=>ymAdd(c,n))};   // 지점 결산 6개월 표
 const avgYms=()=>{const c=ymOf(todayStr()),L=[];for(let y='2026-10';y<=c&&L.length<3;y=ymAdd(y,1))L.push(y);return L.slice(-3)};
 let AVG_ING=false,AVG_AT=0;
-async function avgFill(){const K=window.KGW;if(AVG_ING||KGR()||!K||!K.ready||Date.now()-AVG_AT<3600000)return;AVG_ING=true;const gap=()=>new Promise(r=>setTimeout(r,1600));
+async function avgFill(){const K=window.KGW;if(AVG_ING||KGR()||!K||!K.ready||Date.now()-AVG_AT<3600000)return;AVG_ING=true;const gap=()=>new Promise(r=>setTimeout(r,300));   // 요청 간격은 apiQueue가 0.3초로 지킴
   try{const t=todayStr();
-    for(const [id,p] of sortedPeriods().filter(([,p])=>p.start>=INTRA_FROM&&p.end<t).slice(-6)){const x=intraOf(id);if(x&&(x.at||0)>=dayAfter(p.end))continue;await intraLoad(id,true);await gap()}
+    for(const [id,p] of sortedPeriods().filter(([,p])=>p.start>=AVG_FROM&&p.end<t)){const x=intraOf(id);if(x&&(x.at||0)>=dayAfter(p.end))continue;await intraLoad(id,true);await gap()}
     for(const ym of avgYms6()){const x=brmOf(ym);if(x&&('pay' in x)&&(x.at||0)>=dayAfter(ymEnd(ym)))continue;await brmLoad(ym,true);await gap()}}
   catch(e){console.warn('avgFill',e)}finally{AVG_ING=false;AVG_AT=Date.now();if(curPage==='dashboard')rerender()}}
 function avgTblH(title,sub,R,foot,eok){const D=R.filter(x=>!x.live&&x.ok),av=k=>D.length?D.reduce((a,x)=>a+x[k],0)/D.length:0,W=v=>eok?`${(v/1e8).toFixed(2)}억`:`<span class="fw">${won(v)}</span><span class="fm">${fmtMan(Math.round(v/10000))}만</span>`;
