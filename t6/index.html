@@ -2228,6 +2228,7 @@ let ASG=null,ASG_LD=false;function asgLoad(){if(ASG_LD||!db)return;ASG_LD=true;R
 window.asgCan=()=>ROOT==='team5'&&!!me&&amAdmin()&&(S.members[me]||{}).name==='이기건';
 window.asgGet=async()=>{try{if(PRIV){const v=await LDB.get('stuAssign');if(v)return v}return (await R('stuAssign').get()).val()}catch(e){return null}};
 window.asgSave=o=>{if(PRIV){LDB.set('stuAssign',o);const m={};Object.entries((o&&o.m)||{}).forEach(([id,l])=>m[id]=(l||[]).map(y=>({no:y.no,app:y.app||'',st:y.st||'',why:String(y.why||'').replace(/등록 [^·]*· /,'')})));return R('stuAssign').set({at:o.at,by:o.by,m})}return R('stuAssign').set(o)};   // PRIV: 외부엔 원서번호·상태만, 이름·번호는 이 PC에만
+window.isHol=d=>!!((S.hol||{})[d]);
 window.capOf=n=>{const m=membersOn(todayStr()).find(([,x])=>x.name===n);return m?cqCap(todayStr(),m[0]):0};
 window.teamNames=()=>membersOn(todayStr()).map(([,m])=>({n:m.name,lead:/팀장/.test(m.role||'')}));   // 업무 화면이 쓰는 지금 팀원 명단
 window.asgMembers=()=>membersOn(todayStr()).filter(([id,m])=>['김기은','김동혁'].includes(m.name)).map(([id,m])=>[id,m.name]);

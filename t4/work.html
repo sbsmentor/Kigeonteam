@@ -2686,7 +2686,7 @@ function mvEnd(x){ const mg=dec(x.manager||''), res=dec(x.result_name||''); if(/
   const last=mvYmd(x.mod_date), asg=String(x.change_mentor_assigned_day||'').slice(0,10)||mvYmd(x.assign_date), cd=String(x.counsel_done_date||'').slice(0,10), reg=mvYmd(x.reg_date);
   let e=/^재컨텍/.test(res)?(last?mvAdd(last,6):''):/^전화/.test(res)?(asg?mvAdd(asg,6):''):[(cd||last)?mvAdd(cd||last,29):'',last?mvAdd(last,6):''].sort().pop(); if(reg&&e&&e<mvAdd(reg,6)) e=mvAdd(reg,6); return e; }
 $('mvSp').onclick=async()=>{ const from=$('mvFrom').value, cap=Math.max(5,+$('mvCap').value||0); $('mvCap').value=cap; const L=MV.filter(o=>!o.ok); if(!from||!L.length) return; const b=$('mvSp'); b.disabled=true;
-  try{ const today=ymd(new Date()), D=[]; let d=mvBiz(from<today?today:from); while(D.length<10){ D.push(d); d=mvNext(d); }
+  try{ const today=ymd(new Date()), D=[]; let d=mvBiz(from<today?today:from); const hol=x=>{ try{ return KWIN.isHol?KWIN.isHol(x):false; }catch(e){ return false; } }; while(D.length<10){ if(!hol(d)||d===from) D.push(d); d=mvNext(d); }   // 주말·공휴일은 건너뜀
     // 이미 그날에 잡혀 있는 DB 수도 셈
     $('mvSt').textContent='앞으로 잡힌 건수 확인 중…'; const load={}; D.forEach(x=>load[x]=0); const who=mvWho(), ids=new Set(L.map(o=>String(o.x.inquiry_no)));
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:mvAdd(today,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:D[0],endDate02:D[D.length-1],srchMntNo:'',srchMntName:who,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
