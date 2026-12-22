@@ -3337,15 +3337,15 @@ function prepWin(e,id){const sj=fcSubj(evSubj(e)||e.memo||'');if(!sj)return '';c
   return `<h3 class="prep-s">같은 과목(${esc(sj)}) 팀 등록 사례 ${Math.min(3,L.length)}건</h3><div class="prep-win">${L.slice(0,3).map(x=>{const c=x.cs||{};return `<div><b>${esc((S.members[x.owner]||{}).name||'')}</b> <span class="muted">${md(x.date)} · ${esc(c.result)}${c.amount?' '+fmtMan(Math.round(c.amount/10000))+'만':''}</span>${c.detail?`<p><small>견적</small> ${esc(String(c.detail).slice(0,80))}</p>`:''}${c.report?`<p><small>상황/전략</small> ${esc(String(c.report).replace(/\s+/g,' ').slice(0,220))}</p>`:''}</div>`}).join('')}</div>`}
 // 상담일지 [정보파악] 양식에서 핵심만 뽑음 (적힌 말 그대로, 지어내지 않음). 안 적힌 항목은 '상담에서 물어볼 것'으로
 const PSF=[['왜 배우나',/계기|수강\s*목적/,1],['관심 과목',/관심\s*과정|희망\s*과정/,0],['경험',/경험/,1],['지금 상황',/^(현재\s*)?직(장|업)$|나이|현재\s*상황/,1],['사는 곳',/거주지/,1],['가능 시간',/희망\s*타임|가용|시간대/,1],['시작 시기',/개강\s*시기|수강\s*시기|배우고\s*싶은\s*시기/,1],['예산·결제',/예산|결제권자/,1],['같이 오는 분',/같이\s*방문|같이\s*수강|지인/,1],['상담 명분',/상담\s*명분/,0],['그 밖에',/이외\s*상담|특이사항/,0]];
-const PS_WORRY=/고민|걱정|부담|비싸|비용|금액|수강료|부모|어머|아버|다른\s*학원|비교|멀어|거리가|시간이\s*(없|안)|자신(이)?\s*없|재능/;
+const PS_WORRY=/고민|걱정|부담|비싸|비용|금액|수강료|부모|어머|아버|다른\s*학원|비교|멀(어|기|다|고|어서)|거리가|생각해|상의|망설|취소|시간이\s*(없|안)|자신(이)?\s*없|재능/;
 function prepSum(L){const F={},W=[],seen=new Set();(L||[]).slice().reverse().forEach(j=>{const tx=[j.counsel_memo,j.counsel_content].map(jlBr).filter(Boolean).join('\n');let cur=null;tx.split('\n').forEach(l0=>{const l=l0.trim();if(!l)return;const m=l.match(/^[\s\-*·•▶■□◆●\[(<\d.)]*([가-힣A-Za-z\/·,&\s]{2,18}?)\s*[\])>]?\s*[:：]\s*(.*)$/);let v=l;
-      if(m){const k=m[1].replace(/\s+/g,' ').trim(),h=PSF.find(f=>f[1].test(k));cur=h?h[0]:null;v=m[2].trim();if(!h)v=''}else if(/^[\[<【■▶]/.test(l)){cur=null;return}
+      if(m){const k=m[1].replace(/\s+/g,' ').trim(),h=PSF.find(f=>f[1].test(k));cur=h?h[0]:null;v=m[2].trim();if(!h&&(/^(컨[텍택]자|상담자|내담자|담당|통화|본인확인|DB종류|납부기한|체크날짜|일정|내선|번호)/.test(k)||!PS_WORRY.test(v)))v=''}else if(/^[\[<【■▶]/.test(l)){cur=null;return}
       v=v.replace(/^[*·\-•\s]+/,'').trim();if(v.length<2||/^(x|없음|미파악|-+|\.+|o)$/i.test(v))return;
-      if(cur){(F[cur]=F[cur]||[]);if(!F[cur].includes(v))F[cur].push(v)}
+      const k2=cur||(v.length>=6&&!/^(개인\s*연결|부재|카톡|문자|일자변경|방문)/.test(v)&&!PS_WORRY.test(v)?'적어 둔 말':null);if(k2){(F[k2]=F[k2]||[]);if(!F[k2].includes(v))F[k2].push(v)}
       if(PS_WORRY.test(v)&&!seen.has(v)){seen.add(v);W.push(v)}})});return {F,W}}
 function prepSumH(L){const {F,W}=prepSum(L),any=Object.keys(F).length;if(!any&&!W.length)return '';const miss=PSF.filter(f=>f[2]&&!F[f[0]]).map(f=>f[0]);
   return `<div class="prs">${W.length?`<div class="prs-w"><b>걱정·결정에 걸리는 말</b>${W.slice(-4).map(x=>`<p>${esc(x.slice(0,140))}</p>`).join('')}</div>`:''}
-    <div class="prs-g">${PSF.filter(f=>F[f[0]]).map(f=>`<div><small>${f[0]}</small>${F[f[0]].slice(-3).map(x=>esc(x.slice(0,160))).join('<br>')}</div>`).join('')}</div>
+    <div class="prs-g">${[...PSF,['적어 둔 말']].filter(f=>F[f[0]]).map(f=>`<div><small>${f[0]}</small>${F[f[0]].slice(f[0]==='적어 둔 말'?-5:-3).map(x=>esc(x.slice(0,160))).join('<br>')}</div>`).join('')}</div>
     ${miss.length?`<div class="prs-m"><b>아직 모르는 것</b> ${miss.join(' · ')} <span class="muted">상담에서 먼저 물어보세요</span></div>`:''}</div>`}
 function openPrep(pid,id){const e=(S.cal[pid]||{})[id];if(!e)return;if(!PREP_T[e.type])return openEvent(id,null,pid);
   const who=(S.members[e.owner]||{}).name||'',t=todayStr(),ph=String(e.phone||'').replace(/\D/g,'');
