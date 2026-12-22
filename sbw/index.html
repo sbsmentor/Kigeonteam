@@ -1055,13 +1055,13 @@ function buildMenu(){
   updateBadges();
   if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'&&a.id!=='mDash'&&a.id!=='mMg'&&a.id!=='mMt'));
 }
-function ifrFit(){const on=document.documentElement.classList.contains('ifr')&&window.innerWidth<=820;let grow=false;['estF','workF','docF'].forEach(id=>{const f=document.getElementById(id);if(!f)return;
-  if(!on||!f.offsetParent){f.style.removeProperty('height');return}const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,bn=document.getElementById('bnav'),bh=bn&&getComputedStyle(bn).display!=='none'?bn.offsetHeight:0;
+function ifrFit(){const on=document.documentElement.classList.contains('ifr')&&window.innerWidth<=820;let grow=false,vis=false;['estF','workF','docF'].forEach(id=>{const f=document.getElementById(id);if(!f)return;
+  if(!on||!f.offsetParent){f.style.removeProperty('height');return}vis=true;const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,bn=document.getElementById('bnav'),bh=bn&&getComputedStyle(bn).display!=='none'?bn.offsetHeight:0;
   const avail=Math.max(300,Math.floor(vh-f.getBoundingClientRect().top-window.scrollY-bh));
   // 휴대폰: 견적서·서류 발급은 iframe을 내용 높이만큼 늘리고 바깥 화면이 스크롤 (iframe 안 터치 스크롤이 안 먹는 폰이 있음)
   if(id!=='workF'){let ch=0;try{const d=f.contentDocument;if(d&&d.body&&d.readyState==='complete'&&!/^about:/.test(d.URL)){if(f._roB!==d.body){f._roB=d.body;try{new ResizeObserver(()=>ifrFit()).observe(d.body)}catch(e){}}ch=Math.max(d.body.scrollHeight,d.documentElement.scrollHeight)}}catch(e){}
     if(ch){grow=true;f.style.setProperty('height',Math.max(avail,ch)+'px','important');return}}
-  f.style.setProperty('height',avail+'px','important')});document.documentElement.classList.toggle('ifrgrow',grow)}
+  f.style.setProperty('height',avail+'px','important')});document.documentElement.classList.toggle('ifrgrow',grow||(on&&!vis))}   // 보이는 iframe이 없으면(수강생관리 다른 탭 등) 화면 잠그지 않음
 addEventListener('resize',ifrFit);if(window.visualViewport)visualViewport.addEventListener('resize',ifrFit);setInterval(()=>{if(document.documentElement.classList.contains('ifr'))ifrFit()},2000);
 function route(){
   try{routeWatch()}catch(_){}

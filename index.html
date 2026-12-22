@@ -1045,13 +1045,13 @@ function darkFix(){if(!document.documentElement.classList.contains('dark'))retur
   document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;
     const b=document.getElementById(dashTab==='br'?(dx>0?'bmPrev':'bmNext'):(dx>0?'dpPrev':'dpNext'));if(b&&!b.disabled){b.click();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:true})}
 // 휴대폰: 견적서·업무 화면(iframe)은 바깥 페이지를 고정하고 iframe을 보이는 화면 높이에 딱 맞춤 → 손가락으로 밀면 iframe 안이 바로 움직임
-function ifrFit(){const on=document.documentElement.classList.contains('ifr')&&window.innerWidth<=820;let grow=false;['estF','workF','docF'].forEach(id=>{const f=document.getElementById(id);if(!f)return;
-  if(!on||!f.offsetParent){f.style.removeProperty('height');return}const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,bn=document.getElementById('bnav'),bh=bn&&getComputedStyle(bn).display!=='none'?bn.offsetHeight:0;
+function ifrFit(){const on=document.documentElement.classList.contains('ifr')&&window.innerWidth<=820;let grow=false,vis=false;['estF','workF','docF'].forEach(id=>{const f=document.getElementById(id);if(!f)return;
+  if(!on||!f.offsetParent){f.style.removeProperty('height');return}vis=true;const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,bn=document.getElementById('bnav'),bh=bn&&getComputedStyle(bn).display!=='none'?bn.offsetHeight:0;
   const avail=Math.max(300,Math.floor(vh-f.getBoundingClientRect().top-window.scrollY-bh));
   // 휴대폰: 견적서·서류 발급은 iframe을 내용 높이만큼 늘리고 바깥 화면이 스크롤 (iframe 안 터치 스크롤이 안 먹는 폰이 있음)
   if(id!=='workF'){let ch=0;try{const d=f.contentDocument;if(d&&d.body&&d.readyState==='complete'&&!/^about:/.test(d.URL)){if(f._roB!==d.body){f._roB=d.body;try{new ResizeObserver(()=>ifrFit()).observe(d.body)}catch(e){}}ch=Math.max(d.body.scrollHeight,d.documentElement.scrollHeight)}}catch(e){}
     if(ch){grow=true;f.style.setProperty('height',Math.max(avail,ch)+'px','important');return}}
-  f.style.setProperty('height',avail+'px','important')});document.documentElement.classList.toggle('ifrgrow',grow)}
+  f.style.setProperty('height',avail+'px','important')});document.documentElement.classList.toggle('ifrgrow',grow||(on&&!vis))}   // 보이는 iframe이 없으면(수강생관리 다른 탭 등) 화면 잠그지 않음
 addEventListener('resize',ifrFit);if(window.visualViewport)visualViewport.addEventListener('resize',ifrFit);setInterval(()=>{if(document.documentElement.classList.contains('ifr'))ifrFit()},2000);
 // 인트라넷 로그인 만료(TOKEN_EXPIRED): 이 창을 '연결 끊김'으로 바꾸고 내 휴대폰으로 알림 (30분에 한 번)
 let INTRA_EXP=0,INTRA_OK=0;   // 만료를 본 시각 / 마지막으로 정상 응답을 받은 시각 — 만료 뒤 정상 응답이 올 때까지 휴대폰에 '연결됨'을 안 보냄
