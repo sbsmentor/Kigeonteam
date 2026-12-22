@@ -40,7 +40,7 @@ async function call(m, st) {
   return { status: r.status, body: await r.text() };
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
-  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec' || m.t === 'gwchat' || m.t === 'ws' || m.t === 'ws-go' || m.t === 'ext-reload')) return false;   // 업무도우미·녹취 요청은 따로 처리
+  if (m && (/^kd-/.test(m.t || '') || m.t === 'rec' || m.t === 'gwchat' || m.t === 'gwsend' || m.t === 'ws' || m.t === 'ws-go' || m.t === 'ext-reload')) return false;   // 업무도우미·녹취 요청은 따로 처리
   (async () => {
     let st = await chrome.storage.local.get(['token', 'user', 'store', 'at']);
     if (!st.token) { await refreshToken(); st = await chrome.storage.local.get(['token', 'user', 'store', 'at']); }
@@ -141,6 +141,28 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     if (!/^\d+$/.test(String(m.room || '')) || !/^[\w%=&.\-+:]*$/.test(m.q || '')) { reply({ status: 0, err: '허용되지 않은 조회' }); return; }
     try { const r = await fetch(GW + '/api/chat/' + m.room + '/search?' + m.q, { credentials: 'include', headers: { Accept: 'application/json' } }); reply({ status: r.status, body: await r.text() }); }
     catch (e) { reply({ status: 0, err: String(e) }); }
+  })();
+  return true;
+});
+
+// ══ 3.0 다우메신저 글 올리기: 정해진 방(요청메모·DB생성)에만, 그룹웨어에 로그인한 본인 이름으로 ══
+const GW_ROOMS = { 1358: '요청메모', 1683: 'DB생성', 158138: '나만 있는 방(시험)' };
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (!m || m.t !== 'gwsend') return false;
+  (async () => {
+    const room = +m.room, text = String(m.text || '').trim();
+    if (!GW_ROOMS[room] || !text || text.length > 1000) { reply({ ok: 0, err: '허용되지 않은 방이거나 글이 비었습니다' }); return; }
+    try {
+      const ss = await fetch(GW + '/api/user/session', { credentials: 'include', headers: { Accept: 'application/json' } });
+      if (ss.status !== 200) { reply({ ok: 0, err: '그룹웨어(다우) 로그인이 필요합니다', status: ss.status }); return; }
+      const sj = await ss.json(), uid = sj && sj.data && (sj.data.id || sj.data.userSeq), name = sj && sj.data && sj.data.name;
+      if (!uid) { reply({ ok: 0, err: '그룹웨어(다우) 로그인이 필요합니다' }); return; }
+      if (m.who && name && String(m.who).trim() !== String(name).trim()) { reply({ ok: 0, err: `이 PC 그룹웨어엔 ${name}님이 로그인돼 있습니다`, who: name }); return; }
+      const body = new URLSearchParams({ message: text, userSeq: String(uid), tempMessageId: String(Date.now()) });
+      const r = await fetch(GW + '/api/chat/rooms/' + room + '?userSeq=' + uid, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', Accept: 'application/json' }, body: body.toString() });
+      const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
+      reply(r.status === 200 && j && j.data && j.data.messageId ? { ok: 1, messageId: j.data.messageId, who: name } : { ok: 0, status: r.status, err: '보내기 실패 (' + r.status + ')', body: t.slice(0, 300) });
+    } catch (e) { reply({ ok: 0, err: String(e && e.message || e) }); }
   })();
   return true;
 });

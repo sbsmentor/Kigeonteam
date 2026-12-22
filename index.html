@@ -5383,10 +5383,10 @@ setInterval(()=>{if(window.KGW.ready)inqSync()},10*60000);
 if(window.opener)window.KGW.hello(window.opener);
 if(KG_FRAMED){const kh=()=>{if(!window.KGW.ready)window.KGW.hello(window.parent)};setTimeout(kh,200);setTimeout(kh,1200);setInterval(kh,4000);document.documentElement.classList.add('kgframed')}
 // 인트라넷 자동연결 확장 프로그램: 설치된 버전이 낮으면 새 버전 받으라고 안내 (나중에 → 오늘 하루 안 보임)
-const EXT_BASE='2.4';
+const EXT_BASE='3.0';   // 3.0: 다우메신저 글 올리기 (요청메모·DB생성)
 const verLow=(v,l)=>{ const a=String(v||'0').split('.').map(Number), b=l.split('.').map(Number); for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)<(b[i]||0); } return false; };
 function extUpdateCheck(){ const ds=document.documentElement.dataset; if(!ds.kgwExt) return;   // 확장이 없는 PC는 안내 안 함
-  const EXT_LATEST=(S.members[me]||{}).name==='이기건'?'2.9':amAdmin()?'2.6':EXT_BASE;   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
+  const EXT_LATEST='3.0';   // 2.5(녹취 통화 집계)는 팀장 PC만 필요
   const v=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1':'1.1'), vLab=ds.kgwExtVer||(ds.kgwExt==='2'?'2.1 이하':'1.x'); if(!verLow(v,EXT_LATEST)) return;
   const k='kgwExtSkip_'+EXT_LATEST; try{ if(localStorage.getItem(k)===todayStr()) return; }catch(e){}
   if(!$('modal').classList.contains('hidden')) return setTimeout(extUpdateCheck,5000);
@@ -5479,7 +5479,7 @@ function wsJobsDraw(){const el=$('wsJobs');if(!el)return;const L=Object.entries(
       <div style="font-size:18px;font-weight:800;margin:6px 0 10px">총 견적금액 ${won(sm.total)}원</div>
       <div style="display:flex;gap:8px"><button class="btn ghost" data-wsno="${k}" style="flex:1">취소</button><button class="btn" data-wsgo="${k}" style="flex:2">확정 · 제출</button></div>
       <div class="muted" style="font-size:12px;margin-top:6px">12분 안에 확정하지 않으면 제출하지 않습니다.</div></div>`:''}
-    ${j.st==='done'?`<div style="font-size:13px;margin-top:4px">원서번호 <b>${esc(r.appNo||'')}</b> (${esc(r.round||'')}차) · ${won(r.total)}원 · 서명 ${r.sign==='done'?'완료':r.sign==='done-unchecked'?'완료 (인트라넷에서 확인 권장)':esc(r.sign||'')}${j.tcSt==='wait'||j.tcSt==='run'?' · 팀장확인 진행 중':r.tc?' · 팀장확인 '+(r.tc==='done'?'완료':'<span style="color:#e5484d">'+esc(r.tc)+'</span>'):''}</div>`:''}
+    ${j.st==='done'?`<div style="font-size:13px;margin-top:4px">${j.dw==='sent'?'<span style="color:var(--green);font-weight:700">요청메모방 올림 ✓</span> · ':j.dw==='queued'?'<span class="muted">요청메모방 올리기 대기</span> · ':String(j.dw||'').startsWith('err')?'<span style="color:var(--red)">요청메모방 못 올림 ('+esc(String(j.dw).slice(4))+')</span> · ':''}원서번호 <b>${esc(r.appNo||'')}</b> (${esc(r.round||'')}차) · ${won(r.total)}원 · 서명 ${r.sign==='done'?'완료':r.sign==='done-unchecked'?'완료 (인트라넷에서 확인 권장)':esc(r.sign||'')}${j.tcSt==='wait'||j.tcSt==='run'?' · 팀장확인 진행 중':r.tc?' · 팀장확인 '+(r.tc==='done'?'완료':'<span style="color:#e5484d">'+esc(r.tc)+'</span>'):''}</div>`:''}
     ${j.st==='err'?`<div style="font-size:13px;margin-top:4px;color:#e5484d">${esc(r.err||'')}</div>`:''}
     ${j.st==='wait'?`<button class="btn ghost sm" data-wsdel="${k}" style="margin-top:6px">보내기 취소</button>`:''}${j.st==='run'?`<button class="btn ghost sm" data-wsstop="${k}" style="margin-top:6px">작성 취소</button>`:''}${j.st==='go'?`<button class="btn ghost sm" data-wsstop2="${k}" style="margin-top:6px">중단</button>`:''}${j.st==='done'&&j.job.kind==='new'&&r.appNo&&r.tc!=='done'&&j.tcSt!=='wait'&&j.tcSt!=='run'?`<button class="btn sm" data-wstc="${k}" style="margin-top:6px;margin-right:6px">팀장확인</button>`:''}${j.st==='done'&&r.hasImg?`<button class="btn ghost sm" data-wsimg="${k}" style="margin-top:6px">원서 보기</button>`:''}${j.st==='err'||j.st==='done'||(j.st==='go'&&Date.now()-j.at>15*60000)||(j.st==='run'&&Date.now()-(j.runAt||j.at)>15*60000)?`<button class="btn ghost sm" data-wsrmj="${k}" style="margin-top:6px;margin-left:6px">목록에서 삭제</button>`:''}</div>`}).join(''):'<div class="muted">보낸 원서가 없습니다.</div>';
   el.querySelectorAll('[data-wsdel]').forEach(b=>b.onclick=async()=>{const k=b.dataset.wsdel;const tr=await WQ('wsJob/'+k+'/st').transaction(v=>v==='wait'?'err':undefined);if(tr.committed){await WQ('wsJob/'+k+'/res').set({err:'보내기 취소'});toast('취소했습니다.')}else toast('이미 회사 PC가 작성 중입니다.')});
@@ -5612,6 +5612,24 @@ RENDER.wonseo=function(v){if(!wsMine()){v.innerHTML='<div class="card">원서 �
     if(!WS.sig.length)return er('수강생 서명을 받아 주세요.');if(WS.gOn&&!WS.gsig.length)return er('법정대리인 서명을 받거나 체크를 풀어 주세요.');
     const job={kind:WS.kind,mt:WS.mt&&WS.mt!==u.name?{n:WS.mt,no:WS.db.mtNo||''}:null,nw:WS.kind==='new'?{by:String(+WS.nw.by),bm:String(+WS.nw.bm),bd:String(+WS.nw.bd),gender:WS.nw.gender,email:WS.nw.email,addr:WS.nw.addr,course:WS.nw.course,guard:WS.nw.guard,guardPh:WS.nw.guardPh,rel:WS.nw.rel||'',school:WS.nw.school||''}:null,consent:WS.kind==='new'?WS.consent.map(Boolean):null,db:{n:WS.db.n,ph4:String(WS.db.ph).slice(-4),dt:WS.db.dt,ph:WS.db.ph},subs:WS.subs.map(({no,name,free,nodisc})=>({no,name,free:!!free,nodisc:!!nodisc})),discs:WS.discs.map(({no,name})=>({no,name})),damt:WS.damt>free?WS.damt:0,cut:!!WS.cut,memo:WS.memo.trim(),req:WS.rtx.trim()?{cat:WS.rcat,text:WS.rtx.trim()}:null,rule:!!WS.rule,sig:WS.sig,gsig:WS.gOn?WS.gsig:[]};
     try{await WQ('wsJob').push({at:Date.now(),st:'wait',job});Object.assign(WS,{db:null,dbs:null,q:'',subs:[],discs:[],damt:0,cut:false,memo:'',rcat:'',rtx:'',nw:{by:'',bm:'',bd:'',gender:'',email:'',addr:'',course:'',guard:'',guardPh:'',rel:'',school:''},consent:[false,false,false,false,false],sig:[],gsig:[],gOn:false,sq:''});toast('회사 PC로 보냈습니다. 1~2분 뒤 금액 확인이 뜹니다.');route()}catch(ex){er('보내지 못했습니다: '+ex.message)}}};
+
+// ══ 다우메신저 글 올리기 (확장 3.0): 요청메모방·DB생성방 — 그룹웨어에 로그인한 본인 이름으로 ══
+// 확장 3.0이 있는 PC는 바로 보내고, 폰·확장 없는 PC는 '내 PC로 보내기' 요청을 남김 → 내 회사 PC가 받아서 보냄
+const DW_ROOM={req:1358,gen:1683};
+function dwDirect(room,text){return new Promise(res=>{const id='dw'+Date.now()+Math.random().toString(36).slice(2,6);const on=e=>{if(e.source!==window||!e.data||e.data.t!=='kgwx-gwsend-res'||e.data.id!==id)return;removeEventListener('message',on);clearTimeout(tm);res(e.data)};
+  addEventListener('message',on);const tm=setTimeout(()=>{removeEventListener('message',on);res({ok:0,err:'확장 프로그램 응답 없음'})},20000);window.postMessage({t:'kgwx-gwsend',id,room,text,who:((S.members||{})[me]||{}).name||''},location.origin)})}
+const dwExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','3.0')};
+async function dwSend(room,text){if(!me||!text)return {ok:0,err:'보낼 글이 없습니다'};
+  if(dwExtOk()){const r=await dwDirect(room,text);if(r.ok||!/로그인/.test(r.err||''))return r}
+  try{await R(`dwq/${me}`).push({room,text:String(text).slice(0,1000),at:Date.now()});return {ok:1,queued:1}}catch(e){return {ok:0,err:e.message}}}
+window.dwSend=dwSend;
+let dwqOn=false,dwqBusy=false;
+function dwqWatch(){if(dwqOn||!me||!db||!dwExtOk())return;dwqOn=true;
+  R(`dwq/${me}`).on('value',async s=>{if(dwqBusy)return;const L=Object.entries(s.val()||{}).filter(([,q])=>q&&!q.st&&Date.now()-(q.at||0)<12*3600000).sort((a,b)=>a[1].at-b[1].at);if(!L.length)return;dwqBusy=true;
+    for(const [k,q] of L){const tr=await R(`dwq/${me}/${k}/st`).transaction(v=>v?undefined:'run');if(!tr.committed)continue;const r=await dwDirect(q.room,q.text);
+      try{if(r.ok)await R(`dwq/${me}/${k}`).remove();else await R(`dwq/${me}/${k}`).update({st:'err',err:String(r.err||'실패').slice(0,120),errAt:Date.now()})}catch(_){}}
+    dwqBusy=false})}
+setInterval(()=>{if(!dwqOn)dwqWatch()},5000);
 // 회사 PC 쪽: 확장 2.7 + 본인 인트라넷 로그인이면 쌓인 원서를 하나씩 인트라넷 전자원서로 채움
 let WSR_ON=null,WSR_BUSY=0,WSR_K=null;const WSP={};
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};
@@ -5636,6 +5654,7 @@ async function wsNext(){if(WSR_BUSY)return;const K=window.KGW;if(!K||!K.ready||K
   goRef.off('value',onGo);
   const wImg=r&&r.img;const res=JSON.parse(JSON.stringify(Object.assign({},r,{t:undefined,id:undefined,img:undefined})));if(wImg){res.hasImg=1;try{await WQ('wsImg/'+k).set(wImg)}catch(_){res.hasImg=0}}
   try{if((await WQ('wsJob/'+k).get()).exists())await WQ('wsJob/'+k).update({st:r.ok?'done':'err',res,doneAt:Date.now()})}catch(_){}
+  if(r.ok&&r.appNo&&j.job&&j.job.db&&j.job.db.n){const t=`${String(j.job.db.n).trim()}(${r.appNo}) 요청메모 확인`;dwSend(DW_ROOM.req,t).then(x=>{try{WQ('wsJob/'+k).update({dw:x.ok?(x.queued?'queued':'sent'):'err:'+String(x.err||'').slice(0,80)})}catch(_){}})}   // 원서 끝 → 요청메모방
   if(!r.ok&&!/확정 안 함/.test(r.err||''))logErr('원서 자동 작성 실패: '+(r.err||''),PRIV?'':JSON.stringify(res).slice(0,1500),'ws');
   WSR_BUSY=0;WSR_K=null;setTimeout(wsNext,2000)}
 setInterval(wsRunner,20000);setTimeout(wsRunner,6000);

@@ -3967,7 +3967,7 @@ async function openGen(o,mode){
       <textarea id="gMemo" placeholder="통화 내용을 적어 주세요."></textarea>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="b ok" id="gSave">상담일지 저장</button><span class="msg" id="gMsg"></span></div></div>
     <div class="box"><h3>다우 생성방 공유 문구</h3><textarea id="gDaou" style="height:78px"></textarea><div class="hint" style="font-size:12px;color:#8b95a1">과목은 문의과목에서 찾은 과목명(웹툰·게임원화 등)입니다. 필요하면 고친 뒤 복사하세요.</div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="b" id="gDaouCp">공유 문구 복사</button><span class="msg" id="gDaouMsg"></span></div></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="b" id="gDaouSend" style="background:#3182f6;color:#fff;border-color:#3182f6">다우 생성방에 올리기</button><button class="b" id="gDaouCp">공유 문구 복사</button><span class="msg" id="gDaouMsg"></span></div></div>
     <div class="box"><h3>상담일지</h3><div id="gMemos"><div class="empty" style="padding:10px">불러오는 중…</div></div></div></div>`;
   $('gSave').onclick=()=>gAsk(o);
   // [내선]/[개인] 부재 문구 넣기 — 이미 쓴 내용이 있으면 다음 줄에 이어서
@@ -3979,6 +3979,11 @@ async function openGen(o,mode){
   const subj1=shortSubj(o.subj,o.dept);
   // 기존담당: 서브멘토가 있으면 서브멘토, 없으면 메인 (2026-11-17 확인)
   $('gDaou').value=`DB생성\n${String((o.sub&&o.sub.replace(/\d+$/,'')!==ME().name)?o.sub:(o.m1||'')).replace(/\d+$/,'')} > ${ME().name}\n${o.name} ${subj1} ${o.phone||''}`.trim();
+  $('gDaouSend').onclick=async()=>{ const t=$('gDaou').value.trim(), m=$('gDaouMsg'); if(!t){ m.className='msg warn'; m.textContent='공유 문구가 비었습니다.'; return; }
+    let f=null; try{ f=window.parent&&window.parent!==window&&window.parent.dwSend; }catch(e){}
+    if(!f){ m.className='msg warn'; m.textContent='영업관리 사이트 안에서 열어야 올릴 수 있습니다. [공유 문구 복사]를 써 주세요.'; return; }
+    const b=$('gDaouSend'); b.disabled=true; b.textContent='올리는 중…'; const r=await f(1683,t); b.disabled=false; b.textContent='다우 생성방에 올리기';
+    m.className='msg '+(r.ok?'ok':'warn'); m.textContent=r.ok?(r.queued?'회사 PC로 올리기 요청을 보냈습니다. 회사 PC에 사이트가 열려 있고 그룹웨어에 로그인돼 있으면 바로 올라갑니다.':'다우 생성방에 올렸습니다.'):('못 올렸습니다: '+(r.err||'')+' — [공유 문구 복사]로 붙여넣어 주세요.'); };
   $('gDaouCp').onclick=async()=>{ try{ await navigator.clipboard.writeText($('gDaou').value); $('gDaouMsg').className='msg ok'; $('gDaouMsg').textContent='복사했습니다. 다우 생성방에 붙여넣으세요.'; }
     catch(e){ $('gDaou').select(); document.execCommand('copy'); $('gDaouMsg').className='msg ok'; $('gDaouMsg').textContent='복사했습니다. 다우 생성방에 붙여넣으세요.'; } };
   try{ const _f=await gDetailFull(o.x); o.memos=_f.memos; o.seenSub=_f.db?dec(_f.db.mentor_name2||'').trim():''; if(_f.db){ o.sub=o.seenSub; if(GSEL===o&&$('gDaou')){ const v=$('gDaou').value.split('\n'); if(v.length>=2){ v[1]=`${String((o.sub&&o.sub.replace(/\d+$/,'')!==ME().name)?o.sub:(o.m1||'')).replace(/\d+$/,'')} > ${ME().name}`; $('gDaou').value=v.join('\n'); } } } o.seenTop=o.memos.length?Math.max(...o.memos.map(m=>+m.reg_date||0)):0; if(GSEL!==o) return;
