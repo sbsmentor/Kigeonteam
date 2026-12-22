@@ -14,6 +14,7 @@ function doGet(e) {
     else if (p.kin) out = kinDay(p.kin);
     else if (p.news) out = newsAll();
     else if (p.rank) out = blogRank(p.rank, p.where);
+    else if (p.brecent) out = blogRecentRank(p.brecent, p.n);
     else if (p.pushq) { if (p.pushq === 'sbw') { FB = 'https://kigeonteam-default-rtdb.firebaseio.com/sbw'; SITE = 'https://sbsmentor.github.io/Kigeonteam/sbw/'; } else if (p.pushq === 't3' || p.pushq === 't4' || p.pushq === 't6') { FB = 'https://kigeonteam-default-rtdb.firebaseio.com/' + p.pushq; SITE = 'https://sbsmentor.github.io/Kigeonteam/' + p.pushq + '/'; } out = { r: pushQ_() }; }
     else out = { error: 'url 또는 blog 를 넣어 주세요' };
   } catch (err) { out = { error: String(err) }; }
@@ -460,4 +461,41 @@ function blogRank(q, where) {
   var out = { q: q, where: where || 'blog', at: new Date().toISOString(), list: L.slice(0, 60), len: len };
   try { c.put(ck, JSON.stringify(out), 600); } catch (e) {}
   return out;
+}
+
+// ── 멘토 블로그 최근 글 순위: ?brecent=블로그아이디 → 최근 글 20개, 글마다 메인 키워드로 네이버 블로그 탭을 검색해 그 글이 몇 위인지 ──
+function srchList_(h) {
+  var re = /https?:\/\/(?:m\.)?blog\.naver\.com\/([A-Za-z0-9_-]+)\/(\d{6,})/g, m, L = [], seen = {};
+  while ((m = re.exec(h))) { var k = m[1] + '/' + m[2]; if (seen[k]) continue; seen[k] = 1; L.push({ id: m[1], no: m[2] }); }
+  return L;
+}
+function blogRecentRank(blog, n) {
+  n = Math.min(+n || 20, 20);
+  var c = CacheService.getScriptCache(), ck = 'brr3_' + blog + '_' + n, hit = c.get(ck);
+  if (hit) return JSON.parse(hit);
+  var xml = getHtml('https://rss.blog.naver.com/' + encodeURIComponent(blog) + '.xml'), posts = [];
+  xml.split('<item>').slice(1).forEach(function (it) {
+    if (posts.length >= n) return;
+    var link = (it.match(/<link>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/) || [])[1] || '', pub = (it.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || '';
+    var id; try { id = idsOf(link.split('?')[0].trim()); } catch (e) { return; }
+    var tt = (it.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/) || [])[1] || '';
+    posts.push({ id: id, no: id[1], title: clean(tt).trim(), d: pub ? dayOf(new Date(pub)) : '' });
+  });
+  if (!posts.length) return { blog: blog, posts: [], at: new Date().toISOString() };
+  var bodies = UrlFetchApp.fetchAll(posts.map(function (p) { return { url: postViewUrl_(p.id), muteHttpExceptions: true, followRedirects: true, headers: UA_ }; }));
+  posts.forEach(function (p, i) { try { var r = parsePost_(p.id, bodies[i].getContentText('UTF-8')); p.kw = rkKw_(r.title || p.title) || r.keyword || ''; if (r.title) p.title = r.title; } catch (e) { p.kw = ''; } });
+  var q = posts.filter(function (p) { return p.kw; });
+  var res = q.length ? UrlFetchApp.fetchAll(q.map(function (p) { return { url: 'https://search.naver.com/search.naver?ssc=tab.blog.all&sm=tab_jum&query=' + encodeURIComponent(p.kw), muteHttpExceptions: true, followRedirects: true, headers: UA_ }; })) : [];
+  q.forEach(function (p, i) { try { var L = srchList_(res[i].getContentText('UTF-8')); p.rank = null; p.n = L.length;
+    for (var j = 0; j < L.length; j++) if (L[j].id.toLowerCase() === String(blog).toLowerCase() && L[j].no === p.no) { p.rank = j + 1; break; } } catch (e) { p.rank = null; } });
+  var out = { blog: blog, at: new Date().toISOString(), posts: posts.map(function (p) { return { no: p.no, t: p.title, kw: p.kw, d: p.d, r: p.rank == null ? null : p.rank, n: p.n || 0 }; }) };
+  try { c.put(ck, JSON.stringify(out), 1800); } catch (e) {}
+  return out;
+}
+// 순위용 키워드: 제목의 'OO학원' 앞에 붙은 지역까지 ('남부터미널 게임기획입시학원'), 이미 붙어 있으면 그대로 ('반포3D캐릭터학원')
+function rkKw_(t) {
+  var m = String(t || '').match(/(?:^|[\s,|:—-])([가-힣A-Za-z0-9]{1,8})\s+([가-힣A-Za-z0-9·]{1,14}학원)/);
+  if (m && !/학원$|이라면$|다면$|에서$|하는$|위한$|[는은을를의]$/.test(m[1])) return m[1] + ' ' + m[2];
+  var w = String(t || '').match(/([가-힣A-Za-z0-9·]{3,20}학원)/);
+  return w ? w[1] : '';
 }

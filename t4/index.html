@@ -4833,38 +4833,25 @@ function eduGuideHtml(){const im=(f,cap)=>`<figure class="gd-im"><img src="${GUI
 function eduGuideBind(v){v.querySelectorAll('[data-gd]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('gd-'+a.dataset.gd);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
   v.querySelectorAll('.gd-im img').forEach(i=>i.onclick=()=>window.open(i.src,'_blank'))}
 // 가이드북(사이트 사용법): 신입교육 밖, 메뉴 맨 아래 따로
-// ══ 블로그 순위: 키워드를 네이버에서 검색해 우리 팀 블로그가 몇 위인지 (블로그 탭 · 통합검색) — 블로그 도구(앱스 스크립트) ?rank= ══
-let BR={busy:{},res:{},q:'',open:null};
-const brIds=()=>{const M={};Object.values(S.members||{}).forEach(m=>String(m.blogs||'').split(/[,\s]+/).filter(Boolean).forEach(id=>M[id.toLowerCase()]=m.name));Object.entries(((S.blogRank||{}).ids)||{}).forEach(([k,v])=>{if(v&&v.id)M[String(v.id).toLowerCase()]=v.n||v.id});return M};
-const brKeys=()=>Object.entries(((S.blogRank||{}).keys)||{}).filter(([,k])=>k&&k.q).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
-async function brFetch(q,where){const r=await fetch(blogApi+'?rank='+encodeURIComponent(q)+(where==='all'?'&where=all':'')).then(x=>x.json());if(r.error)throw new Error(r.error);return r}
-function brMine(list){const M=brIds();return (list||[]).filter(x=>M[String(x.id).toLowerCase()]).map(x=>({r:x.r,id:x.id,n:M[String(x.id).toLowerCase()],no:x.no,t:x.t}))}
-async function brCheck(kid,q){if(!blogApi){toast('설정 › 블로그 도구 주소가 없습니다');return}BR.busy[kid]=1;route();
-  try{const [b,a]=await Promise.all([brFetch(q,'blog'),brFetch(q,'all')]);BR.res[kid]={b,a};
-    if(kid!=='_q'){const t=todayStr(),mb=brMine(b.list),ma=brMine(a.list);await R(`blogRank/hist/${kid}/${t}`).set({b:mb.map(x=>({r:x.r,id:x.id,no:x.no})),a:ma.map(x=>({r:x.r,id:x.id,no:x.no})),at:Date.now(),by:me})}}
-  catch(e){toast('순위 확인 실패: '+e.message)}delete BR.busy[kid];route()}
-function brBest(L){return L&&L.length?Math.min(...L.map(x=>x.r)):null}
-function brCell(L,prevL){const b=brBest(L),p=brBest(prevL);if(b==null)return '<span class="muted">30위 밖</span>';
-  const d=p==null?'':p>b?` <span style="color:var(--green)">▲${p-b}</span>`:p<b?` <span style="color:var(--red)">▼${b-p}</span>`:'';return `<b>${b}위</b>${d}`}
-function brList(list){const M=brIds();return `<ol style="margin:6px 0 0;padding-left:0;list-style:none;font-size:13px">${(list||[]).slice(0,30).map(x=>{const n=M[String(x.id).toLowerCase()];return `<li style="display:flex;gap:8px;padding:5px 6px;border-radius:8px;${n?'background:#e8f7ee;font-weight:700':''}"><span style="width:26px;color:var(--sub2)">${x.r}</span><a href="https://blog.naver.com/${esc(x.id)}/${esc(x.no)}" target="_blank" rel="noopener" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit">${esc(String(x.t||'').replace(/\s*새 창 열림$/,'')||'(제목 없음)')}</a><span class="muted" style="white-space:nowrap">${n?esc(n)+' · ':''}${esc(x.id)}</span></li>`}).join('')}</ol>`}
-function brResHtml(kid){const R0=BR.res[kid];if(!R0)return '';
-  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px"><div><b>블로그 탭</b> <span class="muted">${R0.b.list.length}개 중</span>${brList(R0.b.list)}</div><div><b>통합검색</b> <span class="muted">나온 순서</span>${brList(R0.a.list)}</div></div>`}
-RENDER.blogrank=function(v){const keys=brKeys(),H=((S.blogRank||{}).hist)||{},t=todayStr(),M=brIds();
-  const lastOf=kid=>{const ds=Object.keys(H[kid]||{}).sort();return {c:ds.length?H[kid][ds[ds.length-1]]:null,cd:ds[ds.length-1]||'',p:ds.length>1?H[kid][ds[ds.length-2]]:null}};
-  v.innerHTML=`<div class="card"><h3>블로그 순위 <span class="muted">키워드를 네이버에서 검색해 우리 블로그가 몇 위인지 · 블로그 탭 30위까지 · 통합검색 나온 순서</span></h3>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="brQ" placeholder="키워드 (예: 강남게임학원)" value="${esc(BR.q)}" style="flex:1;min-width:200px"><button class="btn" id="brGo">${BR.busy._q?'확인 중…':'순위 확인'}</button><button class="btn sec" id="brAdd">키워드 저장</button></div>
-    <div class="muted" style="font-size:12px;margin-top:6px">우리 블로그: ${Object.entries(M).map(([id,n])=>esc(n)+' '+esc(id)).join(' · ')||'없음 — 나의 팀에서 블로그 아이디를 넣어 주세요'}</div>
-    ${BR.res._q?`<div style="margin-top:8px"><b>"${esc(BR.res._q.b.q)}"</b> · 블로그 탭 ${brCell(brMine(BR.res._q.b.list))} · 통합 ${brCell(brMine(BR.res._q.a.list))}</div>${brResHtml('_q')}`:''}</div>
-   <div class="card"><h3>저장한 키워드 <span class="muted">${keys.length}개 · 확인할 때마다 그날 순위가 남고, 전에 확인한 날과 비교 (▲ 오름 ▼ 내림)</span>${keys.length?` <button class="btn sm" id="brAll" style="float:right">${Object.keys(BR.busy).length?'확인 중…':'전체 확인'}</button>`:''}</h3>
-    ${keys.length?`<table class="tbl" style="width:100%"><thead><tr><th style="text-align:left">키워드</th><th>블로그 탭</th><th>통합검색</th><th style="text-align:left">우리 블로그</th><th>확인한 날</th><th></th></tr></thead><tbody>${keys.map(([kid,k])=>{const L=lastOf(kid),c=L.c||{},p=L.p||{},who=[...new Set([...(c.b||[]),...(c.a||[])].map(x=>M[String(x.id).toLowerCase()]||x.id))];
-      return `<tr><td style="text-align:left"><a href="#" data-brv="${kid}"><b>${esc(k.q)}</b></a></td><td>${L.c?brCell(c.b,p.b):'<span class="muted">—</span>'}</td><td>${L.c?brCell(c.a,p.a):'<span class="muted">—</span>'}</td><td style="text-align:left">${esc(who.join(', '))}</td><td class="muted">${L.cd?md(L.cd):''}</td><td style="white-space:nowrap"><button class="btn sm" data-brc="${kid}">${BR.busy[kid]?'…':'확인'}</button> <button class="btn sm sec" data-brd="${kid}">삭제</button></td></tr>${BR.open===kid&&BR.res[kid]?`<tr><td colspan="6">${brResHtml(kid)}</td></tr>`:''}`}).join('')}</tbody></table>`:'<div class="muted">자주 보는 키워드를 저장해 두면 한 번에 확인하고 날마다 순위 변화를 볼 수 있습니다.</div>'}</div>`;
-  const q=$('brQ');q.oninput=()=>{BR.q=q.value};q.onkeydown=e=>{if(e.key==='Enter')$('brGo').click()};
-  $('brGo').onclick=()=>{const s=q.value.trim();if(!s)return toast('키워드를 넣어 주세요');BR.q=s;brCheck('_q',s)};
-  $('brAdd').onclick=async()=>{const s=q.value.trim();if(!s)return toast('키워드를 넣어 주세요');if(keys.some(([,k])=>k.q===s))return toast('이미 저장된 키워드입니다');const r=R('blogRank/keys').push();await r.set({q:s,by:me,at:Date.now()});toast('저장했습니다');brCheck(r.key,s)};
-  const all=$('brAll');if(all)all.onclick=async()=>{for(const [kid,k] of keys){await brCheck(kid,k.q)}toast('전체 확인 끝')};
-  v.querySelectorAll('[data-brc]').forEach(b=>b.onclick=()=>{const kid=b.dataset.brc;BR.open=kid;brCheck(kid,(S.blogRank.keys[kid]||{}).q)});
-  v.querySelectorAll('[data-brv]').forEach(a=>a.onclick=e=>{e.preventDefault();const kid=a.dataset.brv;if(BR.open===kid){BR.open=null;route();return}BR.open=kid;if(!BR.res[kid])brCheck(kid,(S.blogRank.keys[kid]||{}).q);else route()});
-  v.querySelectorAll('[data-brd]').forEach(b=>b.onclick=async()=>{const kid=b.dataset.brd,k=(S.blogRank.keys||{})[kid]||{};if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='한 번 더';setTimeout(()=>{b.dataset.ok='';b.textContent='삭제'},3000);return}await R('blogRank/keys/'+kid).remove();await R('blogRank/hist/'+kid).remove();toast(`'${k.q}' 삭제했습니다`)});
+// ══ 블로그 순위: 멘토마다 블로그 최근 글 20개 → 글 제목의 'OO학원' 키워드로 네이버 블로그 탭을 검색해 그 글이 몇 위인지 (30위까지) — 블로그 도구 ?brecent= ══
+let BR={busy:{},auto:{}};
+const brBlogs=()=>sortedMembers().map(([mid,m])=>({mid,name:m.name,ids:String(m.blogs||'').split(/[,\s]+/).filter(Boolean)})).filter(x=>x.ids.length);
+async function brLoad(id){if(!blogApi||BR.busy[id])return;BR.busy[id]=1;if(curPage==='blogrank')route();
+  try{const r=await fetch(blogApi+'?brecent='+encodeURIComponent(id)).then(x=>x.json());if(r.error)throw new Error(r.error);
+    await R('blogRank/recent/'+id.replace(/[.#$\[\]\/]/g,'_')).set({at:Date.now(),posts:(r.posts||[]).map(p=>({no:p.no,t:String(p.t||'').slice(0,120),kw:p.kw||'',d:p.d||'',r:p.r==null?0:p.r}))})}
+  catch(e){toast(id+' 블로그 순위 실패: '+e.message)}delete BR.busy[id];if(curPage==='blogrank')route()}
+const brRec=id=>((((S.blogRank||{}).recent)||{})[id.replace(/[.#$\[\]\/]/g,'_')])||null;
+RENDER.blogrank=function(v){const B=brBlogs(),t=todayStr();
+  if(!blogApi){v.innerHTML='<div class="card"><div class="muted">설정 › 블로그 도구 주소가 없어 순위를 불러올 수 없습니다.</div></div>';return}
+  // 오늘 아직 안 불러온 블로그는 한 번에 하나씩 자동으로
+  const need=B.flatMap(b=>b.ids).filter(id=>{const r=brRec(id);return (!r||ymd0(new Date(r.at))!==t)&&!BR.auto[id]});
+  if(need.length&&!Object.keys(BR.busy).length){BR.auto[need[0]]=1;setTimeout(()=>brLoad(need[0]),50)}
+  const badge=r=>r?`<b style="display:inline-block;min-width:42px;text-align:center;padding:2px 8px;border-radius:999px;font-size:12.5px;background:${r<=5?'#03c75a':r<=10?'#3182f6':'#e8f3ff'};color:${r<=10?'#fff':'#1b64da'}">${r}위</b>`:'<span style="display:inline-block;min-width:42px;text-align:center;color:#b0b8c1;font-size:12.5px">—</span>';
+  v.innerHTML=`<div class="muted" style="margin:0 2px 10px;font-size:13px">멘토 블로그 최근 글 20개 · 글 제목의 학원 키워드로 네이버 <b>블로그 탭</b>을 검색해 그 글이 몇 위인지 (30위 밖은 —) · 하루 한 번 자동으로 새로 봄</div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px">${B.flatMap(b=>b.ids.map(id=>{const R0=brRec(id),P=(R0&&R0.posts)||[],inn=P.filter(p=>p.r).length,top=P.filter(p=>p.r&&p.r<=10).length;
+     return `<div class="card" style="margin:0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:15px">${esc(b.name)}</b><a class="muted" href="https://blog.naver.com/${esc(id)}" target="_blank" rel="noopener" style="font-size:12.5px">${esc(id)}</a><span style="margin-left:auto;font-size:12.5px">${R0?`30위 안 <b>${inn}</b> · 10위 안 <b>${top}</b>`:''}</span><button class="btn sm sec" data-brl="${esc(id)}" title="${R0?'마지막 확인 '+new Date(R0.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}">${BR.busy[id]?'확인 중…':'새로'}</button></div>
+       ${P.length?`<div style="display:flex;flex-direction:column;gap:2px">${P.map(p=>`<a href="https://blog.naver.com/${esc(id)}/${esc(p.no)}" target="_blank" rel="noopener" title="${esc(p.t)}" style="display:flex;align-items:center;gap:8px;padding:4px 2px;color:inherit;font-size:13px;border-bottom:1px solid #f2f4f6">${badge(p.r)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.kw||'(키워드 없음)')}</span><span class="muted" style="font-size:11.5px">${p.d?md(p.d):''}</span></a>`).join('')}</div>`:`<div class="muted" style="font-size:13px">${BR.busy[id]?'불러오는 중… (블로그 하나에 10초쯤)':'아직 불러오지 않았습니다.'}</div>`}</div>`})).join('')||'<div class="card"><div class="muted">나의 팀에 블로그 아이디가 있는 멘토가 없습니다.</div></div>'}</div>`;
+  v.querySelectorAll('[data-brl]').forEach(b=>b.onclick=()=>brLoad(b.dataset.brl));
 };
 RENDER.guide=function(v){v.innerHTML=eduGuideHtml();eduGuideBind(v)};
 RENDER.edu=function(v){
