@@ -1656,11 +1656,11 @@ async function brTeamsLoad(){if(BRT_ING)return;BRT_ING=true;
   catch(e){console.warn('brTeams',e)}finally{BRT_ING=false}if(curPage==='dashboard'&&dashTab==='br')rerender()}
 // by: {이름:{g:총매출, rf:환불}} → 팀별 합계 순위 카드
 // 10/19까지(6~9월 영업월·결산)는 그때 팀으로: 팀장이 이어지는 지금 팀(cur)으로 6개월 평균을 냄
-const TEAM_OLD_TO='2026-10-19',TEAM_OLD={'1-2팀':{cur:'2팀',M:['제갈배준','이종혁','김진희']},'2-1팀':{cur:'원장팀',M:['손병운','이민희','이안심','유최선','강민석']},'1-3팀':{cur:'4팀',M:['최인규','윤초롱','박지용','김나영']},
-  '2-2팀':{cur:'3팀',M:['안소현','이은채','이연재']},'2-3팀':{cur:'5팀',M:['이기건','김기은','이서경','김동혁']},'1-1팀':{cur:'1팀',M:['정승운','조영승','황유진','박연우']},'원장팀':{cur:'원장팀',M:['박무경']}};
+const TEAM_OLD_TO='2026-10-19',TEAM_OLD={'1-1팀':{cur:'1팀',M:['정승운','조영승','황유진','박연우']},'1-2팀':{cur:'2팀',M:['제갈배준','이종혁']},'1-3팀':{cur:'4팀',M:['최인규','윤초롱','김나영','박지용']},
+  '2-1팀':{cur:'2-1팀',M:['손병운','이민희','이안심','유최선','강민석']},'2-2팀':{cur:'3팀',M:['안소현','이은채','이연재']},'2-3팀':{cur:'5팀',M:['이기건','김기은','이서경','김동혁']},'원장팀':{cur:'원장팀',M:['박무경']}};   // 6월 ~ 10/19 (10월 영업월 시작 전) 팀 — 2-1팀은 이어지는 팀이 없어 원장팀에 넣지 않음
 const TEAM_OLD_OF={};Object.entries(TEAM_OLD).forEach(([t,o])=>o.M.forEach(n=>TEAM_OLD_OF[n]=t));
 // 그날(d) 기준 팀: [표시 이름, 지금 팀]
-const teamAt=(n,d)=>{const now=BRT&&BRT.map&&BRT.map[n];if(!now&&TEAM_LEFT[n]&&d&&d<=TEAM_OLD_TO){const t=TEAM_OLD_OF[n];return t?[t,TEAM_OLD[t].cur]:null}   // 퇴사자(이안심)는 10/19까지 그때 팀(원장팀), 10월 영업월부터 1팀
+const teamAt=(n,d)=>{const now=BRT&&BRT.map&&BRT.map[n];if(!now&&TEAM_LEFT[n]&&d&&d<=TEAM_OLD_TO){const t=TEAM_OLD_OF[n];return t?[t,TEAM_OLD[t].cur]:null}   // 퇴사자(이안심)는 10/19까지 그때 팀(2-1팀), 10월 영업월부터 1팀
   const t=now||TEAM_LEFT[n];return t?[t,t]:null};
 // 10/20 개편 뒤 퇴사해 인트라넷 부서에 없는 사람의 팀
 const TEAM_LEFT={'이안심':'1팀'};
@@ -1687,7 +1687,7 @@ const dayAfter=d=>new Date(d+'T00:00:00').getTime()+864e5;
 // Xs: [[자료, 기준일]] → 달마다 그때 팀으로 묶고, 팀장이 이어지는 지금 팀으로 합쳐 그 팀이 있던 달 수로 나눔
 function avgByH(title,sub,Xs){const D=Xs.filter(([x])=>x&&x.by);if(!D.length)return teamRankH(title,sub,null,'');const rows=[],mon={};
   D.forEach(([X,d])=>{const seen={};rowsOf(X,d).forEach(r=>{if(!r.cur)return;rows.push({n:r.n,team:r.cur,g:r.g,rf:r.rf});seen[r.cur]=1});Object.keys(seen).forEach(t=>mon[t]=(mon[t]||0)+1)});
-  return teamRankH(title,sub+` · 마감 ${D.length}개월`,rows,'평균 = 팀이 있던 달의 월평균 (10/19까지는 그때 팀을 팀장이 같은 지금 팀으로: 2-3→5팀, 1-2→2팀, 2-2→3팀, 1-3→4팀, 1-1→1팀, 2-1·원장팀→원장팀)',mon)}
+  return teamRankH(title,sub+` · 마감 ${D.length}개월`,rows,'평균 = 팀이 있던 달의 월평균 (10/19까지는 그때 팀을 팀장이 같은 지금 팀으로: 2-3→5팀, 1-2→2팀, 2-2→3팀, 1-3→4팀, 1-1→1팀, 2-1팀은 그대로 2-1팀)',mon)}
 // 멘토 라이벌: 마감된 최근 6개 영업월 평균 총매출(신규+추가)이 나와 가장 가까운 지점 멘토 (재직자만, 매출 있던 달 평균)
 const RIVAL_PICK={'김동혁':'김나영'};   // 본인이 직접 고른 라이벌 (없으면 평균이 가장 가까운 멘토)
 const RIVAL_MON={'김동혁':3};   // 평균 내는 기간(마감 영업월 수) — 기본 6개월
