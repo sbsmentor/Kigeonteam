@@ -1646,10 +1646,10 @@ function brGoalH(ym,net,cur,day,days){const g=+((S.brGoal||{})[ym]||0),adm=isAdm
 function brGoalSet(ym){const cur=+((S.brGoal||{})[ym]||0);const v=prompt(`${+ym.slice(5)}월 결산 목표 (만원 단위, 예: 50000 = 5억)\n비우면 목표 삭제`,cur?String(Math.round(cur/10000)):'');if(v===null)return;
   const n=Math.round(Number(String(v).replace(/[^\d.]/g,''))*10000);R('brGoal/'+ym).set(n>0?n:null).catch(e=>alert('저장 실패: '+e.message))}
 // ── 지점 팀 순위 (영업월 · 총매출 = 신규+추가 수납): 팀은 인트라넷 직원 부서(1팀·2팀…) 기준 ──
-let BRT=null,BRT_ING=false;
-async function brTeamsLoad(){if(BRT_ING)return;BRT_ING=true;
+let BRT=null,BRT_ING=false,BRT_TRY=0;   // BRT_TRY: 조회에 실패해도 10분은 쉬었다가 (바로 다시 부르면 화면이 끝없이 다시 그려짐)
+async function brTeamsLoad(){if(BRT_ING||(BRT&&Date.now()-BRT_TRY<600000))return;BRT_ING=true;
   try{if(!BRT){const s=await R('brTeams').once('value').catch(()=>null);BRT=(s&&s.val())||{}}
-    const K=window.KGW;if(K&&K.ready&&!KGR()&&Date.now()-(BRT.at||0)>6*3600000){
+    const K=window.KGW;if(K&&K.ready&&!KGR()&&Date.now()-(BRT.at||0)>6*3600000){BRT_TRY=Date.now();
       const d=await intraPost('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:'',page:1,length:300,searchType:'mentor'});
       const map={};((d&&d.list)||[]).forEach(x=>{const n=decH(x.employee_name||'').replace(/\d+$/,'').trim(),t=decH(x.dept_name||'').trim();if(n&&/^(\d+팀|원장팀)$/.test(t))map[n]=t});
       if(Object.keys(map).length){BRT={at:Date.now(),map};R('brTeams').set(BRT).catch(()=>{})}}}
