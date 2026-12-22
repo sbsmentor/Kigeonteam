@@ -51,7 +51,6 @@ s = s.replace("if(ROOT==='team5'&&$('repSend')", f"if((ROOT==='team5'||ROOT==='{
 # 팀장 전용(원서 작성·신입교육 느낀점·서브멘토·사업부 마감보고)
 s = sub(s, "const wsMine=()=>(S.members[me]||{}).name==='이기건';", f"const wsMine=()=>(S.members[me]||{{}}).name==='{LEAD}';")
 s = sub(s, "원서 작성은 이기건 팀장 전용입니다.", f"원서 작성은 {LEAD} 팀장 전용입니다.")
-s = sub(s, "const EXT_LATEST=(S.members[me]||{}).name==='이기건'?", f"const EXT_LATEST=(S.members[me]||{{}}).name==='{LEAD}'?")
 s = sub(s, "const eduNoteOn=()=>(S.members[me]||{}).name==='이기건';", f"const eduNoteOn=()=>(S.members[me]||{{}}).name==='{LEAD}';")
 s = sub(s, "느낀점은 이기건 팀장님만 볼 수 있습니다.", f"느낀점은 {LEAD} 팀장님만 볼 수 있습니다.")
 s = sub(s, "team5notes", f"{SL}notes", count=0)
