@@ -471,7 +471,7 @@ function srchList_(h) {
 }
 function blogRecentRank(blog, n) {
   n = Math.min(+n || 20, 20);
-  var c = CacheService.getScriptCache(), ck = 'brr3_' + blog + '_' + n, hit = c.get(ck);
+  var c = CacheService.getScriptCache(), ck = 'brr6_' + blog + '_' + n, hit = c.get(ck);
   if (hit) return JSON.parse(hit);
   var xml = getHtml('https://rss.blog.naver.com/' + encodeURIComponent(blog) + '.xml'), posts = [];
   xml.split('<item>').slice(1).forEach(function (it) {
@@ -492,10 +492,28 @@ function blogRecentRank(blog, n) {
   try { c.put(ck, JSON.stringify(out), 1800); } catch (e) {}
   return out;
 }
-// 순위용 키워드: 제목의 'OO학원' 앞에 붙은 지역까지 ('남부터미널 게임기획입시학원'), 이미 붙어 있으면 그대로 ('반포3D캐릭터학원')
+// 순위용 키워드: '지역OOO학원' (제목에 학원 없으면 '지역OOO' — 예: 사당게임원화)
+var RK_REG_ = '강남역 강남 신논현 논현 역삼 선릉 삼성동 삼성 대치 도곡 개포 양재 교대 서초구 서초 반포 방배 내방 사당 이수 총신대입구 남부터미널 고속터미널 신사 압구정 청담 잠실나루 잠실 송파 문정 가락시장 석촌 수서 학여울 일원 천호 대림 신당 아현 동작 광진구 광진 구의동 구의 자양동 자양 건대 성수 왕십리 분당 판교 수원 대구 홍대 신촌 노원 목동 영등포 여의도 구로 강동 강서 마포 용산 종로 을지로 신림 봉천 낙성대 서울대입구 상도 노량진 흑석 관악 금천 가산 부천 인천 일산 성남 용인 안양 평촌 의정부 하남 미사 위례 광교 동탄 강북 성북 중랑 은평 부산 광주 대전 울산 청주 천안 전주'.split(' ');
+var RK_SUB_ = '게임프로그래밍입시 게임기획입시 원화입시 게임입시 게임프로그래밍 게임기획 게임원화 게임그래픽 게임개발 게임QA 게임UIUX 게임취업 게임회사 3D배경모델링 3D애니메이션 3D캐릭터 3D그래픽 캐릭터일러스트 Live2D 웹툰PD 웹툰 웹소설 이모티콘 일러스트 드로잉 유니티 언리얼 만화 그림 원화 그래픽 3D 게임'.split(' ');
 function rkKw_(t) {
-  var m = String(t || '').match(/(?:^|[\s,|:—-])([가-힣A-Za-z0-9]{1,8})\s+([가-힣A-Za-z0-9·]{1,14}학원)/);
-  if (m && !/학원$|이라면$|다면$|에서$|하는$|위한$|[는은을를의]$/.test(m[1])) return m[1] + ' ' + m[2];
-  var w = String(t || '').match(/([가-힣A-Za-z0-9·]{3,20}학원)/);
-  return w ? w[1] : '';
+  t = String(t || '').replace(/&middot;|·/g, '');
+  var stripJ = function (w) { return w.replace(/(에서는|에서|으로|에게|이라면|라면|에|의|은|는|이|가|을|를|로)$/, ''); };
+  var toks = t.split(/[\s,|:—\-?!()\[\]'"]+/).filter(String).map(function (w) { return /학원/.test(w) ? w.replace(/학원.+$/, '학원') : w; }), regOf = function (w) {
+    for (var i = 0; i < RK_REG_.length; i++) if (w.indexOf(RK_REG_[i]) === 0) return RK_REG_[i];
+    var m = w.match(/^([가-힣]{1,4}(?:구|동|역))/); return m ? m[1] : ''; };
+  var stripJ = function (w) { return w.replace(/(에서는|에서|으로|에게|이라면|라면|에|의|은|는|이|가|을|를|로)$/, ''); };
+  // 1) 지역이 붙은 한 단어 (강남게임학원 · 서초게임QA취업)
+  for (var i = 0; i < toks.length; i++) { var r = regOf(toks[i]); if (r && toks[i].length > r.length && /학원$/.test(toks[i])) return toks[i]; }
+  for (var i = 0; i < toks.length; i++) { var w = stripJ(toks[i]), r = regOf(w); if (r && w.length > r.length && w !== r && RK_SUB_.some(function (s) { return w.slice(r.length).indexOf(s) === 0; })) return w; }
+  // 2) 따로 떨어진 지역 + 'OOO학원' / 과목
+  var reg = '', ri = -1;
+  for (var i = 0; i < toks.length && !reg; i++) { var w = stripJ(toks[i]); if (RK_REG_.indexOf(w) >= 0 || (regOf(w) && regOf(w) === w)) { reg = w; ri = i; } }
+  var aw = ''; for (var i = 0; i < toks.length; i++) if (/[가-힣A-Za-z0-9]학원$/.test(toks[i])) { aw = toks[i]; if (i > ri) break; }
+  var sub = ''; var flat = t.replace(/\s+/g, ''); for (var k = 0; k < RK_SUB_.length && !sub; k++) if (flat.indexOf(RK_SUB_[k]) >= 0) sub = RK_SUB_[k];
+  if (!aw && /\s학원/.test(t) && sub) aw = sub + '학원';
+  if (reg) return reg + (aw || sub);
+  // 목록에 없는 지역: 'OOO학원' 바로 앞 단어 (회기 3D캐릭터학원 · 성신여대 원화입시학원)
+  if (aw) { var ai = toks.indexOf(aw); var pw = ai > 0 ? toks[ai - 1].replace(/(에서|에)$/, '') : '';
+    if (/^[가-힣]{2,6}$/.test(pw) && !/^(직장인|국비지원|취미|성인|입시|추천|비전공자|고등학생|초보|온라인|주말|평일|저녁반|무료|대학생|중학생|입문|기초|전문|인기|유명|소수정예|1:1)$/.test(pw)) return pw + aw; }
+  return aw || sub || '';
 }
