@@ -2706,7 +2706,7 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
       <datalist id="bzGl">${[...new Set(['1팀','2팀','3팀','4팀','4팀','6팀','7팀','원장팀','임원','운영부 (국비)','운영부 (총무)','운영부 (취업)','운영부 (마케팅)','운영부 (인사)','운영부 (회계)','대외협력부','교육부',...SE.map(s=>s.g).filter(Boolean)])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>`:'';
   const O=BIZ.ord;
   const ordRows=O.map((o,i)=>{const h=(BIZ.hire||{})[o.n]||'',mine=o.n===myN,nOrd=O.slice(0,i+1).filter(x=>x.p!=='신인').length,rk=o.p==='신인';
-    const fld=(of,val,ph,w)=>adm?`<input class="bo-in bz-i" data-oi="${i}" data-of="${of}" value="${esc(val||'')}" placeholder="${ph}"${of==='t'?' list="bzGl2"':''} style="width:${(String(val||ph).length*1.05+.5).toFixed(2)}em" oninput="this.style.width=((this.value||this.placeholder).length*1.05+.5)+'em'">`:(val?esc(val):`<span class="bo-na">${ph}</span>`);
+    const fld=(of,val,ph,w)=>adm?`<input class="bo-in bz-i" data-oi="${i}" data-of="${of}" value="${esc(val||'')}" placeholder="${ph}"${of==='t'?' list="bzGl2"':''}>`:(val?esc(val):`<span class="bo-na">${ph}</span>`);
     const dt=(cls,attr,val)=>adm?`<input type="date" class="bo-in bo-dt ${cls}" ${attr} value="${esc(val||'')}">`:(val?esc(val.replace(/-/g,'.')):'<span class="bo-na">—</span>');
     return `<div class="bo-r${mine?' me':''}${rk?' rk':''}"><div class="bo-n">${rk?'신인':nOrd}</div>
       <div class="bo-who"><b>${esc(o.n)}</b><span class="bo-tag" style="--tc:${bizTc(o.t)}">${fld('t',o.t,'팀',62)}</span><span class="bo-pos" style="--pc:${({'부장':'#7c3aed','팀장':'#3182f6','수석':'#4f46e5','책임':'#0d9488','선임':'#16a34a','경력':'#ea8a00','신인':'#e5484d'})[String(o.p||'').trim()]||'#8b95a1'}">${fld('p',o.p,'직급',52)}</span></div>
@@ -2735,9 +2735,9 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     .bo-r.me{background:color-mix(in srgb,var(--blue,#3182f6) 7%,transparent)}
     .bo-n{flex:none;width:32px;height:32px;border-radius:10px;background:var(--bg,#f2f4f6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--text,#191f28)}
     .bo-r:nth-child(-n+3) .bo-n{background:#3182f6;color:#fff}.bo-r.rk .bo-n{font-size:11px;color:var(--sub2,#8b95a1);background:transparent;box-shadow:inset 0 0 0 1px var(--line,#e5e8eb)}
-    .bo-who{flex:0 0 300px;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bo-who b{font-size:14.5px;font-weight:800}
-    .bo-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent);border-radius:999px;padding:2px 9px}
-    .bo-pos{font-size:12px;font-weight:700;color:var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent);border-radius:999px;padding:2px 9px}.bo-pos .bo-in{color:var(--pc);font-weight:700}
+    .bo-who{flex:0 0 250px;min-width:0;display:flex;align-items:center;gap:8px}.bo-who b{font-size:14.5px;font-weight:800;width:62px;flex:none;white-space:nowrap}
+    .bo-tag,.bo-pos{display:inline-flex;align-items:center;justify-content:center;height:22px;font-size:12px;font-weight:700;border-radius:999px;padding:0;box-sizing:border-box;flex:none}.bo-tag{width:60px;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent)}.bo-tag .bo-in,.bo-pos .bo-in{width:100%;text-align:center;font-size:12px;line-height:22px}
+    .bo-pos{width:48px;color:var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent)}.bo-pos .bo-in{color:var(--pc);font-weight:700}
     .bo-dates{flex:1;display:flex;gap:28px;font-size:12.5px;color:var(--text,#333d4b)}.bo-dates div{display:flex;flex-direction:column;gap:1px}.bo-dates i{font-style:normal;font-size:11px;color:var(--sub2,#8b95a1)}
     .bo-yr{flex:none;width:72px;text-align:right;font-weight:700;font-size:13px}
     .bo-na{color:var(--sub2,#b0b8c1);font-weight:500}
