@@ -2691,7 +2691,7 @@ $('mvSp').onclick=async()=>{ const from=$('mvFrom').value, cap=Math.max(5,+$('mv
     $('mvSt').textContent='앞으로 잡힌 건수 확인 중…'; const load={}; D.forEach(x=>load[x]=0); const who=mvWho(), ids=new Set(L.map(o=>String(o.x.inquiry_no)));
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:mvAdd(today,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:D[0],endDate02:D[D.length-1],srchMntNo:'',srchMntName:who,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     for(let page=1;page<=5;page++){ const r=await post('st/a02/search/getInqDbList',{...base,page,length:500}), l=(r&&r.list)||[]; l.forEach(x=>{ const k=String(x.counsel_datetime||'').slice(0,10); if(k in load&&mvMine(x,who)&&!ids.has(String(x.inquiry_no))) load[k]++; }); if(l.length<500) break; }
-    const age=x=>+x.reg_date?(Date.now()-x.reg_date)/864e5:999, pr=o=>{ const mg=dec(o.x.manager||''); return (/개인|추천/.test(mg)?0:/공식|대표|대문|당직/.test(mg)?1:/단과|예약/.test(mg)?2:/행사|페북/.test(mg)?4:3)+(age(o.x)<=30?0:3); };
+    const age=x=>+x.reg_date?(Date.now()-x.reg_date)/864e5:999, pr=o=>{ const mg=dec(o.x.manager||''); return (/개인|추천/.test(mg)?0:/공식|대표|대문|당직/.test(mg)?1:/단과|예약/.test(mg)?2:/행사|페북/.test(mg)?4+(/agf/i.test([o.x.source_text,o.x.traffice_source_name].join(' '))?0:/지스타/.test(dec(o.x.source_text||''))?.6:.3):3)+(age(o.x)<=30?0:3); };
     L.forEach(o=>{ o.end=mvEnd(o.x); o.fix=String(o.x.result)==='11'; });
     L.filter(o=>o.fix).forEach(o=>{ o.to=null; o.ck=false; load[D[0]]++; });   // 상담예정은 그대로 둠
     const Q=L.filter(o=>!o.fix), lim=D[D.length-1], ed=o=>o.end&&o.end<=lim?o.end:'9'; Q.sort((a,b)=>pr(a)-pr(b)||age(a.x)-age(b.x));

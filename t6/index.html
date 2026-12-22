@@ -2200,7 +2200,7 @@ async function expSync(force){const adm=amAdmin(),rl=KGR();if(EXP_ING||(ROOT!=='
       if(!rl)try{const P=grCalc(L,m.name,EV);await R('dbGrade/'+id).set({at:Date.now(),P});GRD_AT=0}catch(e){console.warn('dbGrade',e)}
       const A=[],T=[],X=[],N={};let past=0,xOld=0;L.forEach(x=>{const hold=nmz(x.mentor_name2)||nmz(x.mentor_name1);if(hold!==m.name)return;
         const mg=inqDec(x.manager||''),res=inqDec(x.result_name||'').replace(/\(.*$/,''),ph=String(x.cellphone||'').replace(/\D/g,''),reg=ldt(x.reg_date),nd=String(x.counsel_datetime||'').slice(0,10),agf=[x.traffice_source_name,x.traffice_source,x.source_text,x.request_path_name].some(v=>/agf/i.test(v||'')),ai=/^\[게임강남/.test(mg),evt=/행사/.test(mg)&&!agf;
-        const o={no:String(x.inquiry_no),a:String(x.asis_db_no||''),n:inqDec(x.name||'').slice(0,20),ph,s:(inqDec(x.desired_department||'').replace('학과','').trim()||inqDec(x.subject||'')).slice(0,16),res:res.slice(0,10),reg,gi:DBG.findIndex(g=>g[1].test(mg||'?')),nd};
+        const o={no:String(x.inquiry_no),a:String(x.asis_db_no||''),n:inqDec(x.name||'').slice(0,20),ph,s:(inqDec(x.desired_department||'').replace('학과','').trim()||inqDec(x.subject||'')).slice(0,16),res:res.slice(0,10),reg,gi:DBG.findIndex(g=>g[1].test(mg||'?')),nd,ev:agf?0:/지스타/.test([x.source_text,x.traffice_source_name].map(v=>inqDec(v||'')).join(' '))?2:1};
         if(/^01\d{8,9}$/.test(ph)&&(!N[ph]||N[ph].reg<reg))N[ph]={n:o.n,s:o.s,res:o.res,reg};
         if(nd===t&&!PH_SKIP.test(res)&&!ai)T.push(o);
         if(!/^(재컨텍요망|전화안받음|상담완료)/.test(res)||ai)return;
@@ -2233,7 +2233,7 @@ function cqList(t,id){const a=addD(t,-30),DD=ddRange(a,t);if(!DD)return null;stu
   asgLoad();((ASG&&ASG.m&&ASG.m[id])||[]).forEach(x=>{const k='a'+x.no;if(skip[k])return;const ph=nz(x.ph);if(ph&&seen.has(ph))return;seen.add(ph);out.push({g:5,k,ph,nm:x.name||('원서 '+(x.app||x.no)),memo:x.st,why:x.why,sc:0})});   // 팀장 담당 수강생 배분 (남은 과목 0 · 등록자 이기건 아님)
   const ago=r=>r?Math.round((new Date(t+'T00:00')-new Date(r+'T00:00'))/864e5):999,g0=new Set(out.map(x=>x.k));
   // 오늘 다음컨택 DB: 행사·페북 아닌 것과 최근 30일 등록 먼저 / 다음컨택일이 빠진 DB
-  (X1.T||[]).forEach(x=>{const k='t'+x.no+'_'+t.slice(5);if(skip[k]||g0.has('i'+x.no)||(x.ph&&(seen.has(x.ph)||(H[x.ph]||{}).today)))return;if(x.ph)seen.add(x.ph);const n=ago(x.reg),hot=x.gi<5||n<=30;out.push({g:hot?7:8,k,ph:x.ph,nm:x.n,memo:x.s,res:x.res,why:`${DBG[x.gi]?DBG[x.gi][0]:''} · ${n<=0?'오늘':n+'일 전'} 등록`,sc:(n<=30?1000:0)-x.gi*100-Math.min(n,99)})});
+  (X1.T||[]).forEach(x=>{const k='t'+x.no+'_'+t.slice(5);if(skip[k]||g0.has('i'+x.no)||(x.ph&&(seen.has(x.ph)||(H[x.ph]||{}).today)))return;if(x.ph)seen.add(x.ph);const n=ago(x.reg),hot=x.gi<5||n<=30;out.push({g:hot?7:8,k,ph:x.ph,nm:x.n,memo:x.s,res:x.res,why:`${x.gi===5?['AGF','행사·페북','지스타'][x.ev||0]:DBG[x.gi]?DBG[x.gi][0]:''} · ${n<=0?'오늘':n+'일 전'} 등록`,sc:(n<=30?1e6:0)-x.gi*1e4-(x.gi===5?(x.ev||0)*1000:0)-Math.min(n,999)})   /* 행사 DB는 AGF → 페북 → 지스타 (2026-12 상담 잡힌 비율 13%·8%·4%) */});
   (X1.X||[]).forEach(x=>{const k='x'+x.no;if(skip[k]||g0.has('i'+x.no)||(x.ph&&(seen.has(x.ph)||(H[x.ph]||{}).today)))return;if(x.ph)seen.add(x.ph);out.push({g:6,k,ph:x.ph,nm:x.n,memo:x.s,res:x.res,why:`다음컨택일 ${x.nd?md(x.nd)+' 지남':'없음'} · ${ago(x.reg)}일 전 등록 · 다른 팀이 생성 가능`,sc:-ago(x.reg)})});
   {const ip=new Set(out.filter(x=>x.g===0&&x.ph).map(x=>x.ph));for(let i=out.length-1;i>=0;i--)if(out[i].g!==0&&out[i].ph&&ip.has(out[i].ph)&&(out[i].g===1||out[i].g===4))out.splice(i,1)}
   const h=new Date().getHours(),late=h>=14&&h<16||h>=17&&h<19;   // 잘 받는 시간(14~15시·17~18시대, 2026-12 연결률 39~47%)엔 안 받은 번호를 위로
@@ -4989,6 +4989,21 @@ function brDropH(){const D=((S.blogRank||{}).drop)||{},L=[];brBlogs().forEach(b=
   return `<div class="card" style="margin-bottom:14px"><h3>순위 빠진 글 <span class="muted">3위 안이던 글이 10위 밖으로 · 다음 확인 때도 빠져 있으면 확정</span></h3>${L.slice(0,12).map(x=>`<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${x.n===2?'#e5484d':'#8b95a1'}">${x.n===2?'확정':'확인 중'}</b><span>${esc(x.nm)} · ${esc(x.id)}</span><b>${esc(x.kw)}</b><span class="muted">${x.from}위 → 10위 밖 · ${esc(String(x.d).slice(5))} 글</span></div>`).join('')}</div>`}
 // 멘토 블로그 도메인으로 들어온 문의DB (6월 영업월부터, 건수만 저장). 인트라넷에 '어느 글에서 왔는지'는 안 남아서 멘토·과목별까지만 셈
 let BRD_ING=false;
+// ══ 다음에 쓸 키워드 ══ 상담 온 분들이 사는 지역 × 등록이 많은 과목 중, 네이버 통합검색 10위 안에 우리 팀 글이 없는 곳
+// 무게는 2026-06-12~12-23 6팀 DB(행사·페북·생성·더블 제외) 305건: 과목은 등록 수, 지역은 상담일지에 적힌 거주지·직장 수. 분당은 분당점이 따로 있어 낮춤
+const NXA=[['서초',6],['송파',5],['광진구',4],['잠실',2],['하남',2],['관악',2],['강동',1],['성동',1],['양재',1],['분당',.5]],
+ NXS=[['웹툰학원',26,['취미로 시작해 인스타툰까지','직장인 저녁·주말반','애니고·입시 준비']],['게임원화학원',17,['손그림만 그리던 학생이 디지털로 넘어갈 때','부모님이 반대할 때','입시와 취업 중 무엇부터']],['게임기획학원',14,['진로를 아직 못 정한 중고생','다른 일 하다가 기획으로','AI로 게임 만들어 보기']],['게임학원',12,['컴공 전공자의 게임사 취업 준비','퇴근 후 유니티 배우기','처음 배우는 사람이 과목 고르는 법']],['3D그래픽학원',10,['게임 전공 대학생의 방학 준비','포트폴리오에 뭘 넣나']],['웹소설학원',9,['혼자 써 본 사람이 데뷔 준비할 때','취미에서 연재까지']]];
+let NX_ING=null;
+async function brNextMake(){if(NX_ING||!blogApi)return;const Q=[],ours=new Set(brBlogs().flatMap(b=>b.ids).map(x=>x.toLowerCase())),out=[];NXA.forEach(([a,w],ai)=>NXS.forEach(([k,r,an],si)=>Q.push({kw:a+k,w:w*r,an:an[ai%an.length]})));NX_ING={i:0,n:Q.length};route();
+  // 블로그 도구가 글자 수가 같은 한글 키워드를 같은 것으로 저장하는 문제가 있어 뒤에 빈칸 수를 다르게 붙여 부름 (검색 결과에는 영향 없음)
+  const W=Q.map((x,i)=>[x,x.kw+' '.repeat(i+2)]),run=async()=>{while(W.length){const [x,q]=W.shift();try{const r=await fetch(blogApi+'?where=all&rank='+encodeURIComponent(q)).then(z=>z.json()),L=r.list||[];if(L.length){const m=L.filter(z=>ours.has(String(z.id).toLowerCase())).map(z=>z.r);x.r=m.length?Math.min(...m):0;out.push(x)}}catch(e){}NX_ING.i++;if(NX_ING.i%6===0&&curPage==='blogrank')route()}};
+  await Promise.all([run(),run(),run()]);const prev=(((S.blogRank||{}).next)||{}).L||{},L={};out.filter(x=>!x.r||x.r>10).sort((a,b)=>b.w-a.w).slice(0,20).forEach((x,i)=>{L['k'+i]={kw:x.kw,an:x.an,r:x.r||0,who:(Object.values(prev).find(p=>p.kw===x.kw)||{}).who||null}});
+  NX_ING=null;if(out.length>=Q.length*.7){await R('blogRank/next').set({at:Date.now(),n:out.length,L});toast('다음에 쓸 키워드를 새로 뽑았습니다.')}else toast('검색 확인이 많이 실패해 목록을 바꾸지 않았습니다. 잠시 뒤 다시 눌러 주세요.');if(curPage==='blogrank')route()}
+function brNextH(){const N=(S.blogRank||{}).next,adm=amAdmin();if(!N&&!adm)return '';const P=brBlogs().flatMap(b=>b.ids.flatMap(id=>(((brRec(id)||{}).posts)||[]).map(p=>({...p,nm:b.name})))),L=Object.entries((N&&N.L)||{}).sort((a,b)=>+a[0].slice(1)-+b[0].slice(1));
+  return `<div class="card" style="margin-bottom:14px"><h3>다음에 쓸 키워드 <span class="muted">상담 온 분들이 사는 지역 × 등록 많은 과목 중 우리 글이 10위 안에 없는 곳 · 위에서부터</span>${adm?` <button class="btn ghost sm" id="nxGo"${NX_ING?' disabled':''}>${NX_ING?`검색 확인 중 ${NX_ING.i}/${NX_ING.n}`:'다시 뽑기'}</button>`:''}</h3>
+    ${L.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>키워드</th><th style="text-align:left">글 방향</th><th>지금</th><th>쓸 사람</th></tr></thead><tbody>${L.map(([k,x])=>{const p=P.find(y=>y.kw===x.kw&&(!N.at||y.d>=ymd0(new Date(N.at))));return `<tr><td><b>${esc(x.kw)}</b></td><td style="text-align:left">${esc(x.an||'')}</td><td>${p?`<b style="color:var(--green)">발행됨${p.r?' · '+p.r+'위':''}</b>`:x.r?x.r+'위':'없음'}</td><td>${p?esc(p.nm):x.who?`${esc((S.members[x.who]||{}).name||'')}${x.who===me||adm?` <button class="btn ghost sm" data-nxx="${k}">취소</button>`:''}`:`<button class="btn sm" data-nxw="${k}">내가 쓸게요</button>`}</td></tr>`}).join('')}</tbody></table></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">제목은 글마다 다르게 쓰고 키워드는 제목에 한 번만 · 글의 지점은 강남점 · 월 검색량은 확인하지 못한 목록입니다 · ${new Date(N.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})} 확인</div>`:'<div class="muted">[다시 뽑기]를 누르면 약 2분 동안 검색을 확인해 목록을 만듭니다.</div>'}</div>`}
+function brNextBind(v){const g=v.querySelector('#nxGo');if(g)g.onclick=()=>brNextMake();v.querySelectorAll('[data-nxw]').forEach(b=>b.onclick=()=>R('blogRank/next/L/'+b.dataset.nxw+'/who').transaction(x=>x?undefined:me).then(r=>{if(!r.committed)toast('다른 멘토가 먼저 골랐습니다.')}));v.querySelectorAll('[data-nxx]').forEach(b=>b.onclick=()=>R('blogRank/next/L/'+b.dataset.nxx+'/who').set(null))}
 async function brDom(force){if(BRD_ING||!amAdmin()||KGR()||!db||!(window.KGW&&KGW.ready))return;const D=((S.blogRank||{}).dom)||{};if(!force&&Date.now()-(D.at||0)<12*3600000)return;BRD_ING=true;
   try{const g=await intraPost('st/a02/search/getInqDomainGrpList',{siteCode:'02',placeNo:'',domainGrpNo:'',domainGubun:'',url:''}),t=todayStr(),out={at:Date.now()},M=sortedMembers(),got={};
     for(const x of (g&&g.list)||[]){const m=M.find(([,y])=>y.name===hmNm(x.user_name));if(!m||got[x.domain_no])continue;got[x.domain_no]=1;const o=out[m[0]]=out[m[0]]||{n:0,r:0,P:{},S:{},_:{}};
@@ -5028,12 +5043,13 @@ RENDER.blogrank=function(v){const B=brBlogs(),t=todayStr();
     .brtop b{color:#191f28}
   </style>
   <div class="brtop"><button class="btn sm" id="brAll" style="margin-right:6px"${Object.keys(BR.busy).length?' disabled':''}>${Object.keys(BR.busy).length?`확인 중… (${Object.keys(BR.busy).length}개)`:'전체 다시 확인'}</button><b>네이버 통합검색</b> 기준 · 멘토 블로그 최근 글 20개 · 키워드는 제목의 <b>지역+과목(학원)</b> · 하루 한 번 자동 확인</div>
-  ${brDropH()}${brPerfH()}<div class="brw">${B.flatMap(b=>b.ids.map(id=>{const R0=brRec(id),P=(R0&&R0.v===2&&R0.posts)||[],inn=P.filter(p=>p.r).length,top=P.filter(p=>p.r&&p.r<=10).length;
+  ${brDropH()}${brPerfH()}${brNextH()}<div class="brw">${B.flatMap(b=>b.ids.map(id=>{const R0=brRec(id),P=(R0&&R0.v===2&&R0.posts)||[],inn=P.filter(p=>p.r).length,top=P.filter(p=>p.r&&p.r<=10).length;
      return `<div class="brc"><div class="brh"><div class="bra">${esc(b.name.length>2?b.name.slice(-2):b.name)}</div><div class="brn">${esc(b.name)}<a href="https://blog.naver.com/${esc(id)}" target="_blank" rel="noopener">${esc(id)}</a></div>
        <div class="brs"><div>10위 안<b class="${top?'on':''}">${P.length?top:'–'}</b></div><div>30위 안<b>${P.length?inn:'–'}</b></div></div></div>
        <div class="brl">${P.length?P.map(p=>`<a class="brr${p.r?'':' off'}" href="https://blog.naver.com/${esc(id)}/${esc(p.no)}" target="_blank" rel="noopener" title="${esc(p.t)}">${rk(p.r)}<span class="k">${esc(p.kw||'키워드 없음')}</span><span class="d">${p.d?md(p.d):''}</span></a>`).join(''):`<div style="padding:22px 0;text-align:center;color:#b0b8c1;font-size:13px">${BR.busy[id]?'순위 확인 중… (10초쯤)':'아직 확인 전'}</div>`}</div>
        <div class="brf"><span>${R0&&R0.v===2?tm(R0.at)+' 확인':''}</span><button data-brl="${esc(id)}">${BR.busy[id]?'확인 중…':'다시 확인'}</button></div></div>`})).join('')||'<div class="card"><div class="muted">나의 팀에 블로그 아이디가 있는 멘토가 없습니다.</div></div>'}</div>`;
   v.querySelectorAll('[data-brl]').forEach(b=>b.onclick=()=>brLoad(b.dataset.brl));
+  brNextBind(v);
   const ba=$('brAll');if(ba)ba.onclick=()=>{B.flatMap(b=>b.ids).forEach(id=>brLoad(id))};
 };
 RENDER.guide=function(v){v.innerHTML=eduGuideHtml();eduGuideBind(v)};
