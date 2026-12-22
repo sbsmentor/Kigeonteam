@@ -146,6 +146,9 @@ body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:
 .brand b{display:block;font-size:18px;font-weight:800;letter-spacing:-.2px;color:#3182f6;line-height:1.2}.brand span{font-size:12px;opacity:.65}
 .menu{flex:1;padding:10px 8px;overflow-y:auto}
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
+.fv{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 6px 6px;margin-bottom:10px}.fv-h{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:rgba(255,255,255,.55);padding:0 8px 4px;font-weight:700}.fv-h button{border:0;background:none;color:rgba(255,255,255,.55);font:inherit;cursor:pointer;padding:4px}.fv-h button:hover{color:#fff}.menu .fv a{padding:8px 12px;margin:0;font-weight:700}.menu .fv a.on{background:rgba(49,130,246,.35);box-shadow:none}
+.fv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}.fv-g button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:12px;padding:11px 10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left}.fv-g button.on{border-color:#3182f6;color:#3182f6}.fv-g i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3182f6;color:#fff;font-size:11px;margin-right:6px}
+.hm .card[data-cn]{position:relative}.hm-fd{position:absolute;right:14px;bottom:8px;border:0;background:none;color:var(--sub2);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:4px 6px}.hm .card[data-cn]:not(.fd){padding-bottom:36px}.hm .card.fd>*:not(h3):not(.hm-fd){display:none!important}.hm .card.fd h3{margin:0;padding-right:80px}.hm .card.fd h3 .muted{display:none}.hm .card.fd .hm-fd{top:50%;bottom:auto;transform:translateY(-50%)}.us-t tr.z{opacity:.45}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
 .menu a.on{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(49,130,246,.3)}
 .mt1{padding:0}.mt1h{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line)}.mt1h .mph{width:150px;height:200px;border-radius:14px;object-fit:cover;margin:0;flex:none;font-size:28px}.mt1h{gap:22px}.mt1h div b{font-size:24px}.mt1h div small{display:block;font-size:12px;color:#3182f6;font-weight:700}.mt1h div b{font-size:20px}.mt1h .btn{margin-left:auto}
@@ -1104,7 +1107,7 @@ function enterApp(){
 async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash='';location.reload()}
 
 // ── 메뉴·라우팅 ──
-const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴'],['miss','보고 누락'],['err','오류 기록']];
+const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴'],['miss','보고 누락'],['use','사용 현황'],['err','오류 기록']];
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서'],['wonseo','원서 작성']];
@@ -1115,9 +1118,42 @@ const MG_TABS=[['pgCall','담당 수강생'],['pgTt','시간표'],['pgAs','배�
 let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료']];let edOpen=false;
 // 신인멘토에게는 DB·관리 메뉴를 숨김 (팀장·관리자는 제외)
 function rookie(){const m=(S.members||{})[me]||{};return m.role==='신인멘토'&&!amAdmin()}
+// ══ 자주 쓰는 메뉴: 화면을 5초 넘게 본 횟수만 셈 (use/{id}/{yyyymm}/{메뉴}) · 많이 쓴 순으로 메뉴 맨 위 · 직접 고를 수도 있음 (use/{id}/fav)
+const USE_L=()=>[['home','홈'],['dashboard','대시보드'],['calendar','영업 캘린더'],['daily','업무보고'],...SL_TABS,...WORK_TABS.map(([k,t])=>['work:'+k,t]),...MG_TABS.map(([k,t])=>['manage:'+k,t]),...MT_TABS,['edu:list','신입교육 체크리스트'],['edu:docs','교육자료'],['blogrank','블로그 순위'],['guide','가이드북']];
+const USE_1=['home','dashboard','calendar','daily','blogrank','guide'];   // 이미 한 번에 열리는 메뉴 → 자동으로는 안 올림
+const USE_D={'work:pgCt':5,'manage:pgCall':4,consult:4,fee:3,'manage:pgTt':2};   // 기록이 쌓이기 전 기본
+let USE=null,USE_T=null,USE_K='';
+const useKey=()=>curPage==='work'||curPage==='manage'?curPage+':'+workTab:curPage==='edu'?'edu:'+eduTab:curPage;
+const useYm=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(n||0));return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
+function useHit(k){if(!me||!db||/[?&]v=q\d/.test(location.search))return;k=String(k).replace(/[.#$\/\[\]]/g,' ').trim();if(!k)return;const m=useYm();
+  R(`use/${me}/${m}/${k}`).set(firebase.database.ServerValue.increment(1)).catch(()=>{});if(USE&&USE.me===me){USE.c[m]=USE.c[m]||{};USE.c[m][k]=(USE.c[m][k]||0)+1}}
+function useWatch(){const k=useKey();if(k===USE_K)return;USE_K=k;clearTimeout(USE_T);USE_T=setTimeout(()=>{if(useKey()===k&&document.visibilityState==='visible')useHit(k)},5000)}
+function useLoad(){if(!me||!db||(USE&&USE.me===me))return;const id=me;USE={me:id,c:{},fav:null};R('use/'+id).get().then(s=>{const v=s.val()||{};if(me!==id)return;const {fav,...c}=v;USE={me:id,c,fav:Array.isArray(fav)?fav:null};buildMenu()}).catch(()=>{})}
+function useOk(k){if(rookie()&&/^(work|manage):/.test(k))return false;if(k==='wonseo'&&!wsMine())return false;if(k==='work:pgSub'&&!wsMine())return false;return true}
+function useFav(){useLoad();const L=USE_L().filter(([k])=>useOk(k)),nm=Object.fromEntries(L);if(USE&&USE.fav)return USE.fav.filter(k=>nm[k]).map(k=>[k,nm[k]]);
+  const c=(USE&&USE.c)||{},a=c[useYm()]||{},b=c[useYm(1)]||{},sc=k=>(a[k]||0)+(b[k]||0)*.5+(USE_D[k]||0);return L.filter(([k])=>!USE_1.includes(k)&&sc(k)>0).sort((x,y)=>sc(y[0])-sc(x[0])).slice(0,5)}
+function useGo(k){const [pg,tb]=k.split(':');if(tb){if(pg==='edu')eduTab=tb;else workTab=tb}$('nav').classList.remove('open');if(location.hash!=='#'+pg)location.hash=pg;else route()}
+function useEdit(){const L=USE_L().filter(([k])=>useOk(k)),nm=Object.fromEntries(L);let P=useFav().map(x=>x[0]);
+  const draw=()=>{openModal(`<h1 style="font-size:18px">자주 쓰는 메뉴 고르기</h1><div class="muted" style="margin:4px 0 12px">누른 순서대로 메뉴 맨 위에 나옵니다. 8개까지 고를 수 있습니다.</div><div class="fv-g">${L.map(([k,t])=>{const i=P.indexOf(k);return `<button data-fv="${k}" class="${i>=0?'on':''}">${i>=0?`<i>${i+1}</i>`:''}${esc(t)}</button>`}).join('')}</div>
+    <div class="row-actions"><button class="btn ghost" id="fvA">많이 쓴 순서로 자동</button><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="fvS">저장</button></div>`,'mid');
+    $('mCancel').onclick=closeModal;$('modalBox').querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{const k=b.dataset.fv;if(P.includes(k))P=P.filter(x=>x!==k);else if(P.length>=8){toast('8개까지 고를 수 있습니다.');return}else P.push(k);draw()});
+    const sv=async v=>{try{await R(`use/${me}/fav`).set(v);useLoad();USE.fav=v;closeModal();buildMenu();toast(v?'자주 쓰는 메뉴를 저장했습니다.':'많이 쓴 순서로 자동으로 나옵니다.')}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+    $('fvS').onclick=()=>{if(!P.length){toast('하나 이상 골라 주세요.');return}sv(P)};$('fvA').onclick=()=>sv(null)};draw()}
+// 홈 카드 접기: 제목 옆 ▾ (이 기기에 기억) · 카드 안 버튼을 누른 횟수도 셈
+const foldK=()=>'kg_hmFold_'+me,cardNm=c=>{const h=c.querySelector('h3');if(!h)return '';const n=[...h.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());return n?n.textContent.trim():''};
+function foldBind(v){let F=[];try{F=JSON.parse(localStorage.getItem(foldK())||'[]')}catch(_){}
+  v.querySelectorAll('.hm>.card,.hm-more>.card').forEach(c=>{const n=cardNm(c),h=c.querySelector('h3');if(!n||h.parentElement!==c)return;c.dataset.cn=n;const b=document.createElement('button');b.className='hm-fd';b.type='button';const set=on=>{c.classList.toggle('fd',on);b.textContent=on?'펼치기 ▾':'접기 ▴'};set(F.includes(n));
+    b.onclick=e=>{e.stopPropagation();const on=!c.classList.contains('fd');F=F.filter(x=>x!==n);if(on)F.push(n);try{localStorage.setItem(foldK(),JSON.stringify(F))}catch(_){}set(on)};c.appendChild(b)});
+  if(!v.dataset.uc){v.dataset.uc=1;v.addEventListener('click',e=>{if(curPage!=='home')return;const c=e.target.closest('[data-cn]');if(c&&!e.target.closest('.hm-fd')&&(e.target.closest('a,button')||c.dataset.go))useHit('card '+c.dataset.cn)},true)}}
+// 설정 › 사용 현황 (팀장): 메뉴·홈 카드별로 이번 달 + 지난달 몇 번 썼는지
+function renderUse(v){v.innerHTML='<div class="card"><div class="empty">불러오는 중…</div></div>';R('use').get().then(s=>{if(curPage!=='admin'||adminTab!=='use')return;const D=s.val()||{},M=sortedMembers(),get=(id,k)=>[useYm(),useYm(1)].reduce((a,m)=>a+((((D[id]||{})[m])||{})[k]||0),0);
+    const tb=(T,L)=>`<div class="card"><h3>${T}</h3><div style="overflow-x:auto"><table class="wk-t us-t"><tr><th>이름</th>${M.map(([,m])=>`<th>${esc(m.name)}</th>`).join('')}<th>합계</th></tr>${L.map(([k,t])=>[t,M.map(([id])=>get(id,k))]).map(([t,a])=>[t,a,a.reduce((x,y)=>x+y,0)]).sort((a,b)=>b[2]-a[2]).map(([t,a,n])=>`<tr class="${n?'':'z'}"><td><b>${esc(t)}</b></td>${a.map(x=>`<td>${x||'·'}</td>`).join('')}<td><b>${n}</b></td></tr>`).join('')}</table></div></div>`;
+    const C=new Set();Object.values(D).forEach(u=>Object.values(u||{}).forEach(m=>{if(m&&!Array.isArray(m))Object.keys(m).forEach(k=>{if(k.startsWith('card '))C.add(k)})}));
+    v.innerHTML=`<div class="muted" style="margin:0 2px 12px">2026년 12월 23일부터 셉니다 · 이번 달과 지난달 합계 · 메뉴는 5초 넘게 본 것만, 홈 카드는 안에 있는 버튼을 누른 것만 · 흐린 줄은 아무도 안 쓴 것</div>`+tb('메뉴',USE_L())+(C.size?tb('홈 카드',[...C].map(k=>[k,k.slice(5)])):'')}).catch(e=>{v.innerHTML=`<div class="card"><div class="empty">불러오지 못했습니다: ${esc(e.message)}</div></div>`})}
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${svgI(p.icon)} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
-  let h='';
+  let h='';const fv=me?useFav():[],uk=curPage?useKey():'';
+  if(fv.length)h+=`<div class="fv"><div class="fv-h">자주 쓰는 메뉴<button id="fvE" type="button">고치기</button></div>${fv.map(([k,t])=>`<a data-fvgo="${k}" class="${k===uk?'on':''}">${esc(t)}</a>`).join('')}</div>`;
   vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
     if(rookie()&&(p.id==='work'||p.id==='manage'))return;
     if(p.id==='consult'){const op=slOpen||SL_TABS.some(x=>x[0]===curPage);
@@ -1153,6 +1189,7 @@ function buildMenu(){
   // 마우스를 올려도 브라우저 아래에 주소(https://…#daily)가 뜨지 않게 href를 빼고 클릭으로 이동
   $('menu').querySelectorAll('a[href]').forEach(x=>{const h=x.getAttribute('href');x.removeAttribute('href');x.style.cursor='pointer';
     if(!x.onclick)x.onclick=e=>{e.preventDefault();$('nav').classList.remove('open');if(location.hash!==h)location.hash=h;else route()}});
+  $('menu').querySelectorAll('[data-fvgo]').forEach(a=>a.onclick=()=>useGo(a.dataset.fvgo));if($('fvE'))$('fvE').onclick=e=>{e.stopPropagation();$('nav').classList.remove('open');useEdit()};
   updateBadges();
   if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'&&a.id!=='mDash'&&a.id!=='mMg'&&a.id!=='mMt'));
 }
@@ -1171,7 +1208,7 @@ function route(){
   if(page.id==='manage'&&!MG_TABS.some(t=>t[0]===workTab))workTab='pgCall';
   if(['home','dashboard','consult','salesst','plan'].includes(page.id)&&window.KGW&&window.KGW.auto) window.KGW.auto();
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
-  buildMenu();
+  buildMenu();try{useWatch()}catch(_){}
   setTimeout(()=>{try{bnavMark()}catch(e){}},0);
   $('pageTitle').innerHTML=svgI(page.icon,20)+' '+esc(page.title+(page.id==='admin'?' · '+((ADM_TABS.find(t=>t[0]===adminTab)||[])[1]||''):page.id==='work'?' · '+((WORK_TABS.find(t=>t[0]===workTab)||[])[1]||''):page.id==='manage'?' · '+((MG_TABS.find(t=>t[0]===workTab)||[])[1]||''):''));
   document.title=page.title+' | 4팀 영업관리';
@@ -2443,7 +2480,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
     </details>
   </div>`;
   {const hm=v.querySelector('#hmMore');if(hm)hm.addEventListener('toggle',()=>{HM_MORE=hm.open;try{localStorage.setItem('kg_hmMore',HM_MORE?'1':'0')}catch(_){}})}
-  newsBind();newsLoad();
+  newsBind();newsLoad();try{foldBind(v)}catch(_){}
   {const hl=v.querySelector('.hm-late');if(hl)hl.addEventListener('click',()=>{try{csView='period'}catch(_){}},true)}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
   v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);cfmBind(v);rplBind(v);addBind(v);rcvBind(v);asBind(v);recSync();
@@ -6372,6 +6409,7 @@ RENDER.admin=function(v){
   const bindTabs=()=>v.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.atab;route()});
   if(adminTab==='duty'){renderDutyAdmin(v,tabs);bindTabs();return}
   if(adminTab==='miss'){renderMissAdmin(v);return}
+  if(adminTab==='use'){renderUse(v);return}
   if(adminTab==='err'){v.innerHTML='<div class="card"><div class="empty">불러오는 중…</div></div>';
     R('errLog').orderByKey().limitToLast(7).once('value').then(s=>{const D=s.val()||{},rows=[];Object.keys(D).sort().reverse().forEach(d=>Object.values(D[d]||{}).sort((a,b)=>b.at-a.at).forEach(x=>rows.push(x)));
       const bk=S.backup,bt=bk&&new Date(bk.at);
