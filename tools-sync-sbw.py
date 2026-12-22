@@ -10,6 +10,26 @@ def blob(f): return git('hash-object', '-w', f, check=True).stdout.decode().stri
 if '--init' in sys.argv:
     src = {f: git('rev-parse', f'HEAD:{f}', check=True).stdout.decode().strip() for f in F}
     json.dump(src, open(B, 'w'), indent=1); print('기준점 저장'); sys.exit()
+def resolve(t):
+    # 겹친 덩어리도 줄 수가 같으면 줄마다 따로 합침 (바로 옆줄만 손병운용으로 바뀐 경우). 같은 줄을 양쪽이 바꾼 곳만 손병운 것을 남김
+    R_, miss, st, P = [], [], None, None
+    for l in t.split('\n'):
+        if st is None and l.startswith('<<<<<<< '): st, P = 'o', {'o': [], 'b': [], 't': []}
+        elif st == 'o' and l.startswith('||||||| '): st = 'b'
+        elif st == 'b' and l == '=======': st = 't'
+        elif st == 't' and l.startswith('>>>>>>> '):
+            st = None; o, b, h = P['o'], P['b'], P['t']; bad = []
+            if len(o) == len(b) == len(h):
+                for x, y, z in zip(o, b, h):
+                    if x == y or x == z: R_.append(z)
+                    else:
+                        R_.append(x)
+                        if z != y: bad.append(z)
+            else: R_ += o; bad = [z for z in h if z not in b] or ['(5팀에서 줄이 빠짐)']
+            if bad: miss.append(bad)
+        elif st: P[st].append(l)
+        else: R_.append(l)
+    return '\n'.join(R_), miss
 base = json.load(open(B)); dry = '--dry' in sys.argv; bad = 0; out = {}
 for f in F:
     new = blob(f)
@@ -18,26 +38,14 @@ for f in F:
         r = git('cat-file', 'blob', base[f])
         if r.returncode: sys.exit(f'{f}: 기준점 파일을 git에서 찾지 못함')
         open(d + '/base', 'wb').write(r.stdout)
-        m = lambda *o: subprocess.run(['git', 'merge-file', '-p', *o, f'{R}/sbw/{f}', d + '/base', f'{R}/{f}'], capture_output=True)
-        c = m('--diff3'); n = c.returncode
-        if n > 127: sys.exit(f'{f}: 합치기 실패 {c.stderr.decode()}')
-        res = m('--ours').stdout if n else c.stdout
-        if not res.rstrip().endswith(b'</html>') and open(f'{R}/{f}', 'rb').read().rstrip().endswith(b'</html>'): sys.exit(f'{f}: 결과가 이상함')
-        out[f] = res; print(f, f'반영 · 겹침 {n}곳' if n else '반영'); bad += n
-        if n:   # 겹친 곳에서 5팀이 실제로 바꾼 줄만 보여 줌
-            st, old, th = None, [], []
-            for l in c.stdout.decode().split('\n'):
-                if l.startswith('<<<<<<< '): st, old, th = 'o', [], []
-                elif st and l.startswith('||||||| '): st = 'b'
-                elif st and l == '=======': st = 't'
-                elif st and l.startswith('>>>>>>> '):
-                    st = None
-                    for x in th:
-                        if x not in old: print('   5팀에서 바뀐 줄:', x.strip()[:170])
-                elif st == 'b': old.append(l)
-                elif st == 't': th.append(l)
+        c = subprocess.run(['git', 'merge-file', '-p', '--diff3', f'{R}/sbw/{f}', d + '/base', f'{R}/{f}'], capture_output=True)
+        if c.returncode > 127: sys.exit(f'{f}: 합치기 실패 {c.stderr.decode()}')
+        res, miss = resolve(c.stdout.decode())
+        out[f] = res; print(f, f'반영 · 겹침 {len(miss)}곳' if miss else '반영'); bad += len(miss)
+        for L in miss:
+            for x in L: print('   5팀에서 바뀐 줄:', x.strip()[:170])
     base[f] = new
 if not dry:
-    for f, res in out.items(): open(f'{R}/sbw/{f}', 'wb').write(res)
+    for f, res in out.items(): open(f'{R}/sbw/{f}', 'w', encoding='utf-8', newline='').write(res)
     json.dump(base, open(B, 'w'), indent=1)
 print(f'겹침 {bad}곳은 손병운 것을 그대로 둠' if bad else '겹침 없음')
