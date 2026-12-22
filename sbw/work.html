@@ -2253,6 +2253,7 @@ async function cInit(){ if(CPERS.length){ cDraw(); return cSyncDb(); }
   CWK=cur>=0?monOf(new Date()):monOf(new Date(CPER.s+'T00:00')); cDraw(); cSyncDb(); }
 // 문의DB 결과가 '상담예정'(코드 11)인 내 DB(메인·서브 담당) → 상담일시로 일정에 자동 등록 · 인트라넷 기준으로 맞춤
 const KTEAM=(()=>{ try{ const v=JSON.parse(P.localStorage.getItem('sbw_kn_team_members_v1')||'null'); if(Array.isArray(v)) return v; }catch(e){} return ['김동혁','김기은']; })();   // 팀원 (메인 상담예정 같이 표시)
+const teamL=()=>[], kteam=()=>KTEAM;   // 손병운 사이트: 팀원 명단은 위 기본값 그대로
 // ---- 팀 일정표: 구글시트 '영업 캘린더'를 실시간으로 읽음 (시간이 적힌 일정만) ----
 const TMKEY='sbw_kn_team_sheet_v1', TMDEF='https://docs.google.com/spreadsheets/d/1Ix15H8XYCb1iOlhah5Gdb9y3x3SRryP1Cm6ILZ6N8C4/edit?gid=786422227#gid=786422227';
 const TMWHO={dh:['김동혁','#e2621f'],ke:['김기은','#16a974'],kg:['이기건','#191f28'],'ㅇㅗ':['김동혁','#e2621f'],'ㅏㄷ':['김기은','#16a974'],'ㅏㅎ':['이기건','#191f28']};
