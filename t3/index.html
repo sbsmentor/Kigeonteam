@@ -1264,7 +1264,7 @@ window.addEventListener('kgw',()=>{ if(window.KGW&&window.KGW.ready&&(curPage===
 //  가져온 건은 e.intra 표시 → 대시보드 합산에는 안 들어감(이전 영업월은 직접 입력값, 11/18~는 인트라넷 숫자 사용)
 const IMP_FROM='2026-06-12';
 const decH=x=>{const t=document.createElement('textarea');t.innerHTML=x||'';return t.value};
-async function intraPost(path,body){const r=await window.KGW.fetch('/api/'+path,{exact:/^op\/sl\//.test(path)?1:0,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function intraPost(path,body,op){const r=await window.KGW.fetch('/api/'+path,{exact:(op&&op.exact)||/^op\/sl\//.test(path)?1:0,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'조회 실패');return j.data}
 async function importIntraSales(prog){
   const K=window.KGW;if(!K)throw new Error('인트라넷 연결 기능이 없습니다');if(!K.ready&&!apiOffline()){K.auto&&K.auto();await K.wait()}
@@ -1760,8 +1760,9 @@ function renderBranch(v){const t=todayStr();if(!brMonth)brMonth=ymOf(t);const ym
 const HM={nct:null,pdb:null,ing:{}};
 const hmNm=n=>String(n||'').replace(/\d+$/,'').trim();
 async function hmNct(t){const nm=(S.members[me]||{}).name;if(!nm||HM.ing.nct||!(window.KGW&&(window.KGW.ready||apiOffline())))return;if(HM.nct&&HM.nct.d===t&&Date.now()-HM.nct.at<5*60000)return;HM.ing.nct=1;
-  try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
-    const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
+  // startDate02·endDate02 = 다음컨택일 조건: 2015년부터 전부 받지 않고 오늘 것만 (2026-12-22 팀원 5명×5일 비교, 결과 같음)
+  try{const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:t,endDate02:t,srchMntNo:'',srchMntName:nm,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
+    const L=[];for(let page=1;page<=20;page++){const d=await intraPost('st/a02/search/getInqDbList',{...base,page,length:500},{exact:1});const x=(d&&d.list)||[];L.push(...x);if(x.length<500)break}
     const F=L.filter(x=>{if(String(x.counsel_datetime||'').slice(0,10)!==t)return false;const m1=hmNm(x.mentor_name1),m2=hmNm(x.mentor_name2);return m2===nm||(m1===nm&&!m2)}),n=F.length;   // 내 권한: 서브가 나 / 메인이 나이고 서브 없음
     const nl=F.slice(0,60).map(x=>({no:String(x.inquiry_no),a:String(x.asis_db_no||1),sc:String(x.site_code||'02'),pl:String(x.place_no||6),n:inqDec(x.name||'').trim(),p:x.cellphone||'',s:inqDec(x.desired_department||'').replace(/학과$/,''),r:inqDec(x.result_name||''),tm:String(x.counsel_datetime||'').slice(11,16)}));
     HM.nct={d:t,n,L:nl,at:Date.now()};if(window.KGW.ready)try{R(`daily/${t}/${me}/hm`).update(PRIV?{nct:n,nctL:null,nctAt:Date.now()}:{nct:n,nctL:nl,nctAt:Date.now()}).catch(()=>{})}catch(_){}}
@@ -2197,6 +2198,7 @@ let ASG=null,ASG_LD=false;function asgLoad(){if(ASG_LD||!db)return;ASG_LD=true;R
 window.asgCan=()=>ROOT==='team5'&&!!me&&amAdmin()&&(S.members[me]||{}).name==='이기건';
 window.asgGet=async()=>{try{if(PRIV){const v=await LDB.get('stuAssign');if(v)return v}return (await R('stuAssign').get()).val()}catch(e){return null}};
 window.asgSave=o=>{if(PRIV){LDB.set('stuAssign',o);const m={};Object.entries((o&&o.m)||{}).forEach(([id,l])=>m[id]=(l||[]).map(y=>({no:y.no,app:y.app||'',st:y.st||'',why:String(y.why||'').replace(/등록 [^·]*· /,'')})));return R('stuAssign').set({at:o.at,by:o.by,m})}return R('stuAssign').set(o)};   // PRIV: 외부엔 원서번호·상태만, 이름·번호는 이 PC에만
+window.teamNames=()=>membersOn(todayStr()).map(([,m])=>({n:m.name,lead:/팀장/.test(m.role||'')}));   // 업무 화면이 쓰는 지금 팀원 명단
 window.asgMembers=()=>membersOn(todayStr()).filter(([id,m])=>['김기은','김동혁'].includes(m.name)).map(([id,m])=>[id,m.name]);
 let cqWho=null;
 // ── 개강 임박 미배정 (배정 탭 조회 저장본) · 휴대폰에서 [배정] 누르면 회사 PC가 처리 ──

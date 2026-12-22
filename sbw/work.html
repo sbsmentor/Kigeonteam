@@ -2283,8 +2283,9 @@ async function tmLoad(quiet){ if(TMBUSY) return; TMBUSY=true; if(!quiet){ $('cSt
   finally{ TMBUSY=false; } }
 // 팀 일정표 = 문의DB 상담예정(나·팀원) + 시트의 시간 있는 일정 · 시트에 같은 이름이 있으면 DB 상담만 표시
 const TMCOL={'이기건':'#191f28','김기은':'#16a974','김동혁':'#e2621f'};
+const tmCol=n=>{ if(TMCOL[n]) return TMCOL[n]; const i=kteam().filter(x=>!TMCOL[x]).indexOf(n); return i<0?'#8b5cf6':['#7048e8','#0c8599','#c2255c','#5c940d'][i%4]; };
 const tmName=t=>String(t||'').trim().split(/\s+/)[0];
-function tmMerge(mine){ const me=ME().name, db=mine.filter(e=>e.dbNo).map(e=>{ const who=e.sub2||me; return {id:'tmdb'+e.dbNo,date:e.date,start:e.start,dur:e.dur||60,type:'상담',text:`${e.name||''} ${e.remote?'비대면 ':''}상담`,who,wc:TMCOL[who]||'#8b5cf6',db:1}; });
+function tmMerge(mine){ const me=ME().name, db=mine.filter(e=>e.dbNo).map(e=>{ const who=e.sub2||me; return {id:'tmdb'+e.dbNo,date:e.date,start:e.start,dur:e.dur||60,type:'상담',text:`${e.name||''} ${e.remote?'비대면 ':''}상담`,who,wc:tmCol(who),db:1}; });
   const names=new Set(db.map(e=>tmName(e.text)).filter(Boolean));
   return [...db,...TMEV.filter(e=>!names.has(tmName(e.text))).map((e,i)=>({...e,id:'tm'+i}))]; }
 function cSetView(v){ CVIEW=v; document.querySelectorAll('.cvw button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $('cSync').hidden=v==='team'; $('cRep').hidden=v==='team'; $('cTmSet').hidden=v!=='team';
@@ -2298,7 +2299,7 @@ async function cSyncDb(){ if(CSYNC) return; CSYNC=true; const me=ME(); $('cSync'
     const L=[]; for(let page=1;page<=10;page++){ const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); if(x.length<500) break; }
     // 내 상담예정 = 서브가 나 / 메인이 나 (서브가 다른 사람(팀원)이면 '○○ 서브' 표시를 붙여서 같이 넣음 — 팀장이라 같이 봄)
     const nm=n=>dec(n||'').replace(/\d+$/,'').trim();
-    const mine=L.filter(x=>String(x.result)==='11'&&/^\d{4}-\d{2}-\d{2}/.test(x.counsel_datetime||'')&&(nm(x.mentor_name2)===me.name||nm(x.mentor_name1)===me.name||KTEAM.includes(nm(x.mentor_name1))));   // 팀원(김동혁·김기은)이 메인인 상담예정도 같이 봄
+    const KT=kteam(), mine=L.filter(x=>String(x.result)==='11'&&/^\d{4}-\d{2}-\d{2}/.test(x.counsel_datetime||'')&&(nm(x.mentor_name2)===me.name||nm(x.mentor_name1)===me.name||KT.includes(nm(x.mentor_name1))));   // 팀원(김동혁·김기은)이 메인인 상담예정도 같이 봄
     const all=cAll(), today=ymd(new Date()), seen=new Set(), hid=cHid(); let add=0, upd=0, del=0;
     for(const x of mine){ const no=String(x.inquiry_no); seen.add(no); const date=x.counsel_datetime.slice(0,10), start=(x.counsel_datetime.slice(11,16)||'09:00');
       const dept=dec(x.desired_department||''), subj=dec(x.subject||''); const o=all.find(e=>e.dbNo===no);
@@ -2326,7 +2327,7 @@ function cDraw(){ const ws=CWK, days=[...Array(7)].map((_,i)=>{const d=new Date(
   $('cStat').innerHTML=`<span>이번 주 ${st(inW).map(([k,n])=>`${k} <b>${n}</b>`).join(' · ')}</span><span>영업월 ${st(inP).map(([k,n])=>`${k} <b>${n}</b>`).join(' · ')}</span>`;
   const NS=(CH1-CH0)*60/CSL, TH=NS*CPX;
   let h=`<div class="cg"><div class="hd"></div>`+days.map(d=>{ const ds=ymd(d), n=all.filter(e=>e.date===ds).length, off=CPER&&(ds<CPER.s||ds>CPER.e);
-    return `<div class="hd${ds===today?' today':''}${d.getDay()===6?' sat':''}${d.getDay()===0?' sun':''}${off?' off':''}">${DOW[d.getDay()]}${n?`<span class="n">${n}</span>`:''}<small>${d.getMonth()+1}/${d.getDate()}</small>${TEAM&&TMDUTY[ds]?`<span class="duty${/이기건|김기은|김동혁/.test(TMDUTY[ds])?' my':''}" title="당직 ${esc(TMDUTY[ds])}">당직 ${esc(TMDUTY[ds])}</span>`:''}</div>`; }).join('');
+    return `<div class="hd${ds===today?' today':''}${d.getDay()===6?' sat':''}${d.getDay()===0?' sun':''}${off?' off':''}">${DOW[d.getDay()]}${n?`<span class="n">${n}</span>`:''}<small>${d.getMonth()+1}/${d.getDate()}</small>${TEAM&&TMDUTY[ds]?`<span class="duty${(teamL().length?teamL().map(x=>x.n):['이기건','김기은','김동혁']).some(n=>TMDUTY[ds].includes(n))?' my':''}" title="당직 ${esc(TMDUTY[ds])}">당직 ${esc(TMDUTY[ds])}</span>`:''}</div>`; }).join('');
   h+=`<div class="cax" style="height:${TH}px;position:sticky">${[...Array(CH1-CH0)].map((_,i)=>`<span style="top:${i*2*CPX}px">${String(CH0+i).padStart(2,'0')}:00</span>`).join('')}</div>`;
   for(const d of days){ const ds=ymd(d), off=CPER&&(ds<CPER.s||ds>CPER.e);
     h+=`<div class="cday${ds===today?' today':''}${off?' off':''}" style="height:${TH}px" data-d="${ds}">`+[...Array(NS)].map((_,i)=>`<div class="cslot${i%2===0?' h':''}" style="top:${i*CPX}px;height:${CPX}px" data-t="${tstr(CH0*60+i*CSL)}"></div>`).join('');
@@ -2655,7 +2656,7 @@ async function mvJournals(tok){ for(const o of MV){ if(tok!==MVTOK) return; if(o
 const mvNm=n=>dec(n||'').replace(/\d+$/,'').trim();
 const mvMine=(x,me)=>{ const m1=mvNm(x.mentor_name1), m2=mvNm(x.mentor_name2); return m2===me||(m1===me&&!m2); };
 async function mvFetch(day){ const me=ME(), t=new Date();
-  const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:ymd(new Date(t.getTime()+86400000)),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:me.name,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
+  const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:ymd(new Date(t.getTime()+86400000)),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'2015-01-01',endDate02:day,srchMntNo:'',srchMntName:me.name,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
   const L=[]; for(let page=1;page<=20;page++){ const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); if(x.length<500) break; }
   // 인트라넷 목록은 다음컨택일을 월-일(11-20)로만 보여줌 → 지난 해의 같은 월-일 DB도 같이 넘김
   const on=L.filter(x=>{ const d=String(x.counsel_datetime||'').slice(0,10); return d===day||(d.slice(5)===day.slice(5)&&d<day); });
@@ -3053,12 +3054,13 @@ function sbDraw(){ const n=SB.filter(o=>o.ck&&!o.ok).length; $('sbRun').disabled
 $('sbList').addEventListener('change',e=>{ const i=e.target.dataset.i; if(i==null) return; SB[+i].ck=e.target.checked; sbDraw(); });
 async function sbFindWho(name){ const d=await post('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:name,page:1,length:10,searchType:'mentor'});
   const L=((d&&d.list)||[]).filter(x=>x.employee_name===name); if(L.length!==1) throw new Error(L.length?`'${name}' 멘토가 ${L.length}명 검색됩니다.`:`'${name}' 멘토를 찾지 못했습니다.`); return {no:L[0].employee_no,name:L[0].employee_name,dept:L[0].dept_name||''}; }
+{ const dl=document.createElement('datalist'); dl.id='sbTeam'; $('sbWho').after(dl); $('sbWho').setAttribute('list','sbTeam'); $('sbWho').addEventListener('focus',()=>{ dl.innerHTML=kteam().map(n=>`<option value="${esc(n)}">`).join(''); }); }   // 팀원 이름 고르기
 $('sbGo').onclick=async()=>{ const day=$('sbDay').value, who=$('sbWho').value.trim(), me=ME();
   if(me.name&&me.name!=='이기건') return sbSt('서브멘토 넣기는 이기건 팀장만 쓸 수 있습니다.',1);
   if(!day) return sbSt('다음컨택일을 골라 주세요.',1); if(!who) return sbSt('서브로 넣을 멘토 이름을 넣어 주세요.',1); if(!me.no) return sbSt('인트라넷 로그인 정보를 읽지 못했습니다. 인트라넷에 다시 로그인해 주세요.',1);
   const b=$('sbGo'); b.disabled=true; STOP=false; STOP_WHY=''; SB=[]; SBWHO=null; sbDraw();
   try{ sbSt(`${who} 멘토 확인 중…`); SBWHO=await sbFindWho(who);
-    const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:ymd(new Date(Date.now()+864e5)),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:me.name,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
+    const base={siteCode:'02',placeNo:6,dateType:'01',startDate:'2015-01-01',endDate:ymd(new Date(Date.now()+864e5)),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:day,endDate02:day,srchMntNo:'',srchMntName:me.name,mentorOption:'3',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
     const L=[]; for(let page=1;page<=20;page++){ sbSt(`내 문의DB 불러오는 중… ${L.length}건`); const d=await post('st/a02/search/getInqDbList',{...base,page,length:500}); const x=(d&&d.list)||[]; L.push(...x); if(x.length<500) break; }
     SB=L.filter(x=>String(x.counsel_datetime||'').slice(0,10)===day&&(sbNm(x.mentor_name1)===me.name||sbNm(x.mentor_name2)===me.name))
       .map(x=>{ const sub=sbNm(x.mentor_name2); return {x,name:dec(x.name||''),sub,ck:(!sub||sub===me.name)&&sub!==SBWHO.name,ok:sub===SBWHO.name}; });
