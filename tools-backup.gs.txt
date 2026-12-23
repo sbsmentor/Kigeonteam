@@ -1,0 +1,53 @@
+// 5팀 영업관리 사이트 매일 백업: 파이어베이스를 나눠 읽어 압축해서 이 계정 구글 드라이브에 저장, 최근 30일치만 남김
+// 드라이브 권한은 drive.file — 이 스크립트가 만든 파일만 보고 쓸 수 있음
+// 뺀 것: 다시 받아 올 수 있는 임시 자료 (/rq = PC·휴대폰 주고받기, /팀/snap/사람/api = 인트라넷 조회 저장본)
+// 파일 형식: 한 줄에 {"path":"/위치","data":값} (gzip). 복구할 때는 path 위치에 data를 그대로 넣으면 됨
+var BK_DB = 'https://kigeonteam-default-rtdb.firebaseio.com', PRE = 'kigeonteam-backup-';
+function backupDaily() {
+  var tk = ScriptApp.getOAuthToken(), now = new Date(), day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd_HHmm'), H = { Authorization: 'Bearer ' + tk };
+  var buf = [], len = 0, total = 0, n = 0, skip = 0, parts = [];
+  function get(p, q) {
+    for (var i = 0; i < 3; i++) { var r = UrlFetchApp.fetch(BK_DB + p + '.json?access_token=' + tk + (q || ''), { muteHttpExceptions: true }); if (r.getResponseCode() < 500) return r; Utilities.sleep(1500); }
+    return r;
+  }
+  function flush() {
+    if (!len) return;
+    var name = PRE + day + '_p' + (parts.length + 1) + '.json.gz', gz = Utilities.gzip(Utilities.newBlob(buf.join(''), 'application/json', 'x.json'), name);
+    buf = []; len = 0;
+    var up = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=media&fields=id', { method: 'post', contentType: 'application/gzip', headers: H, payload: gz.getBytes(), muteHttpExceptions: true });
+    if (up.getResponseCode() !== 200) throw new Error('드라이브 저장 실패 ' + up.getResponseCode() + ' ' + up.getContentText().slice(0, 200));
+    var id = JSON.parse(up.getContentText()).id;
+    var rn = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '?fields=id,name,size', { method: 'patch', contentType: 'application/json', headers: H, payload: JSON.stringify({ name: name }), muteHttpExceptions: true });
+    if (rn.getResponseCode() !== 200) throw new Error('이름 저장 실패 ' + rn.getResponseCode());
+    parts.push(JSON.parse(rn.getContentText()));
+  }
+  function walk(raw, enc) {
+    if (raw === '/rq' || /^\/[^\/]+\/snap\/[^\/]+\/api$/.test(raw)) { skip++; return; }
+    if (!/^\/([^\/]+(\/snap(\/[^\/]+)?)?)?$/.test(raw)) {   // 맨 위 · 팀 · snap · 사람은 항상 나눠 읽고, 나머지는 통째로
+      var r = get(enc), c = r.getResponseCode();
+      if (c === 200) {
+        var t = r.getContentText('UTF-8'), ok = true; if (t === 'null') return;
+        try { JSON.parse(t); } catch (e) { ok = false; }   // 50MB에서 잘린 응답이면 더 잘게 나눔
+        if (ok) { buf.push('{"path":' + JSON.stringify(raw) + ',"data":' + t + '}\n'); len += t.length; total += t.length; n++; if (len > 12000000) flush(); return; }
+      } else if (c !== 413) throw new Error('파이어베이스 읽기 실패 ' + c + ' ' + raw);
+    }
+    var s = get(enc, '&shallow=true'); if (s.getResponseCode() !== 200) throw new Error('목록 읽기 실패 ' + s.getResponseCode() + ' ' + raw);
+    var o = JSON.parse(s.getContentText('UTF-8')); if (o === null) return;
+    if (typeof o !== 'object') { buf.push('{"path":' + JSON.stringify(raw) + ',"data":' + JSON.stringify(o) + '}\n'); len += 100; n++; return; }
+    Object.keys(o).forEach(function (k) { walk((raw === '/' ? '' : raw) + '/' + k, (enc === '/' ? '' : enc) + '/' + encodeURIComponent(k)); });
+  }
+  walk('/', '/'); flush();
+  if (total < 100000) throw new Error('자료가 너무 작음: ' + total);
+  // 30일치 넘으면 오래된 날부터 지움 (이 스크립트가 만든 백업 파일만)
+  var ls = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files?pageSize=1000&orderBy=createdTime%20desc&fields=files(id,name)&q=' + encodeURIComponent("name contains '" + PRE + "' and trashed=false"), { headers: H, muteHttpExceptions: true });
+  var files = (JSON.parse(ls.getContentText() || '{}').files) || [], days = [];
+  files.forEach(function (x) { var d = x.name.slice(PRE.length, PRE.length + 10); if (days.indexOf(d) < 0) days.push(d); if (days.indexOf(d) >= 30) UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + x.id, { method: 'delete', headers: H, muteHttpExceptions: true }); });
+  var size = parts.reduce(function (a, x) { return a + (+x.size || 0); }, 0);
+  UrlFetchApp.fetch(BK_DB + '/team5/config.json?access_token=' + tk, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ backup: { at: now.getTime(), name: PRE + day + ' (' + parts.length + '개)', size: size, id: parts[0].id, kept: Math.min(days.length, 30) } }), muteHttpExceptions: true });
+  console.log('완료: ' + n + '곳 · 원본 ' + (total / 1048576).toFixed(1) + 'MB → 압축 ' + Math.round(size / 1024) + 'KB · 파일 ' + parts.length + '개 · 임시 자료 ' + skip + '곳 뺌 · ' + Math.round((new Date() - now) / 1000) + '초');
+}
+// 처음 한 번만 실행: 매일 새벽 3시 등록 + 바로 한 번 백업
+function setupBackupTrigger() {
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'backupDaily'; })) ScriptApp.newTrigger('backupDaily').timeBased().atHour(3).everyDays(1).inTimezone('Asia/Seoul').create();
+  backupDaily();
+}
