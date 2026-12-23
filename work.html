@@ -383,7 +383,7 @@ html.dark .rms h3{background:#22262d!important;color:#e9ecef!important}html.dark
 .ptag{font-size:11px;color:#8a97a8;font-weight:700;margin-left:4px}
 .d.on small{display:block;font-size:10px;margin-top:2px;font-weight:700;white-space:nowrap;letter-spacing:-.3px}
 .d.on.multi{background:none;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:2px}
-.d.on.multi .seg{border-radius:4px;padding:3px 0;box-shadow:0 2px 6px rgba(31,58,95,.15)}
+.d.on.multi .seg{display:block;text-align:center;border-radius:4px;padding:3px 0;box-shadow:0 2px 6px rgba(31,58,95,.15)}
 .d.on.multi .seg:first-child{border-radius:9px 9px 4px 4px;padding-top:5px}
 .d.on.multi .seg:last-child{border-radius:4px 4px 9px 9px}
 .d.on.multi .n{display:block}
@@ -1918,6 +1918,8 @@ async function opNotify(){ try{ if(!KGW.ready||KGW.mode==='r'||!KWIN.pushMe||!KW
   KWIN.pushMe(`개강안내 미발송 ${L.length}명`,L.slice(0,4).map(s=>`${KWIN.PRIV?'':s.name+' '}${+s.first.slice(5,7)}/${+s.first.slice(8)}(D-${dd(s.first)})`).join(', ')+(L.length>4?` 외 ${L.length-4}명`:''),'#manage:pgOpen');
 }catch(_){} }
 // 개강일지 중 면담결과 '개강안내'가 있고, 내용에 이번 개강일(예: 11.17 / 11/17)이 들어 있으면 작성 완료로 봄
+// 개강일만 남김: 종강일(~ 뒤)과 수업일 목록의 둘째 날부터는 지움 (지난 수업의 수업일이 이번 개강일과 같아도 완료로 보지 않게)
+const noteStarts=t=>dec(t||'').replace(/~\s*(\d{4}\s*[.\-/년]\s*)?\d{1,2}\s*[./월\-]\s*\d{1,2}/g,'~').replace(/,\s*\d{1,2}\s*[./월]\s*\d{1,2}\s*일?\s*(\([월화수목금토일]\))?/g,'');
 async function checkNote(st){
   try{
     const d=await post('cm09/search/getStudentNoteList01',{siteCode:'02',studentNo:st.no,extInfo1:'4'});
@@ -1925,7 +1927,7 @@ async function checkNote(st){
     const starts=[...new Set(st.items.filter(i=>!i.prev).map(i=>i.startDate))];
     const first=toD(starts.sort()[0]); const lim=new Date(first.getFullYear(),first.getMonth(),first.getDate()-60).getTime();
     const res=starts.map(x=>{const [,m,dd]=x.split('-').map(Number);return new RegExp(`(^|[^0-9])0?${m}\\s*[./월]\\s*0?${dd}(?![0-9])`);});
-    const hit=notes.find(n=>n.reg_date>=lim&&res.some(r=>r.test(dec(n.content||''))));
+    const hit=notes.find(n=>n.reg_date>=lim&&res.every(r=>notes.some(z=>z.reg_date>=lim&&r.test(noteStarts(z.content))))&&res.some(r=>r.test(noteStarts(n.content))));
     st.note=hit?'done':'todo'; st.noteDate=hit?new Date(hit.reg_date):null;
   }catch(e){ if(STOP) throw e; st.note='err'; }
 }
@@ -2199,12 +2201,12 @@ function ttDraw(){ const [ws,we]=ttRange(); const today=ymd(new Date()), T=TERMS
       order.map(g=>`<tr class="ttgh"><td colspan="6"><span class="sw" style="background:${ttCat(grp[g][0]&&ttName(grp[g][0])).c}"></span>${g} (${grp[g].length})</td></tr>`+grp[g].sort((a,b)=>key(a).localeCompare(key(b))).map(c=>{const cp=ttCap(c); return `<tr data-n="${c.class_time_no}"><td><b>${esc(ttName(c))}</b>${c.start_date>=ymd(ws)&&c.start_date<=ymd(we)?'<em class="nw">개강</em>':''}</td><td>${c.weekend_yn==='Y'?'주말 ':''}${ttPat(c)} · ${c.start_time}~${c.end_time}</td><td>${esc(ttRoom(c))}</td><td>${esc(ttTeacher(c))}</td><td>${c.start_date.slice(5).replace('-','/')} ~ ${c.end_date.slice(5).replace('-','/')}</td><td><b style="color:${cp.cls==='open'?'#16a974':cp.cls==='over'?'#d63b2f':'#7a8899'}">${cp.txt}</b></td></tr>`;}).join('')).join('')+'</tbody></table>';
   } }
 /* 명단: 내 학생의 개강안내(개강일지) 여부 → 이름 옆 파란 체크. 개강안내 탭과 같은 기준 (개강일지 중 '개강안내' + 내용에 이 반 개강일) */
-const OKK='kn_opennote_v1';
+const OKK='kn_opennote_v2';
 async function ttNoteMarks(c,mine){ let cache={}; try{cache=JSON.parse(P.localStorage.getItem(OKK)||'{}')}catch(e){}
   for(const s of mine){ const sd=s.start_date||c.start_date, key=s.student_no+'|'+sd; let ok=cache[key];
     if(!ok){ try{ STOP=false; const d=await post('cm09/search/getStudentNoteList01',{siteCode:'02',studentNo:s.student_no,extInfo1:'4'});
         const notes=((d&&d.list)||[]).filter(n=>n.counsel_result==='개강안내'); const [,m,dd]=sd.split('-').map(Number); const re=new RegExp(`(^|[^0-9])0?${m}\\s*[./월]\\s*0?${dd}(?![0-9])`);
-        const lim=new Date(sd+'T00:00').getTime()-60*86400000; ok=notes.some(n=>n.reg_date>=lim&&re.test(dec(n.content||'')))?1:0;
+        const lim=new Date(sd+'T00:00').getTime()-60*86400000; ok=notes.some(n=>n.reg_date>=lim&&re.test(noteStarts(n.content)))?1:0;
         if(ok){ cache[key]=1; try{P.localStorage.setItem(OKK,JSON.stringify(cache))}catch(e){} } }catch(e){ continue; } }
     if(TT_SEL!==c.class_time_no) return; const el=document.querySelector(`#ttStu [data-ok="${s.student_no}"]`); if(el){ el.textContent=ok?'✔':''; el.title=ok?'개강안내 완료':''; } } }
 async function ttOpen(no){ const c=(TT_RAW||[]).find(x=>x.class_time_no==no); if(!c) return; TT_SEL=c.class_time_no;
@@ -3705,7 +3707,7 @@ const DISCO=[["이상민", "13", "일", "게임QA(주말)", "https://discord.gg/
 const dsNm=n=>String(n||'').replace(/[0-9\s]/g,'').replace(/강사님?$/,'');
 // 강사 + 시작 시각으로 찾고, 여러 개면 요일이 가장 비슷한 줄 (요일은 '화목/화목금' 같은 글자 집합으로 비교)
 function discoFind(teacher,start,days){ const t=dsNm(teacher), h=String(start||'').slice(0,2), D=new Set(String(days||'').replace(/[^월화수목금토일]/g,''));
-  const L=DISCO.filter(r=>dsNm(r[0])===t&&(r[1]===h||(!r[1]&&D.size))); if(!L.length) return null;
+  const L=DISCO.filter(r=>dsNm(r[0])===t&&(r[1]===h||(!r[1]&&D.size))&&(!r[2]||!D.size||[...String(r[2])].some(c=>D.has(c)))); if(!L.length) return null;   // 요일이 하나도 안 겹치는 반(예: 평일 특강 ↔ 일요일 반)의 링크는 안 붙임
   const sc=r=>{ const R=new Set(r[2]); let a=0; R.forEach(c=>{ if(D.has(c)) a++; }); D.forEach(c=>{ if(!R.has(c)) a-=.5; }); return a-(r[1]?0:5); };
   return L.sort((a,b)=>sc(b)-sc(a))[0]; }
 
