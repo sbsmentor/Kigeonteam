@@ -3852,6 +3852,8 @@ function gJudge(x,me){
   if(m1.replace(/\d+$/,'')===me&&!s2) return {why:'내 권한 · 메인',grp:'내권한',mine:true};
   if(m1.replace(/\d+$/,'')===me) return null;   // 내가 메인인데 다른 사람이 서브 → 그 사람 권한
   if(!x.reg_date||ago(x.reg_date)<7) return null;   // 생성은 DB 등록일(당일포함) 7일 이후부터
+  // 오늘 배정된 DB는 아직 다음컨택일을 넣기 전이라 뺌
+  const asgT=x.assign_date&&ago(x.assign_date)<=0, chgD=dd0(x.change_mentor_assigned_day); if(asgT||(chgD!=null&&chgD>=TODAY0)) return null;
   const nx=dd0(x.counsel_datetime);
   if(nx==null) return {why:'다음컨택일 미지정',grp:'날짜'};
   if(nx<TODAY0) return {why:`다음컨택일 지남 (${md(nx)})`,grp:'날짜'};
