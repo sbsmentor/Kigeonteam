@@ -3327,15 +3327,17 @@ const fmtMan=n=>(Number(n)||0).toLocaleString('ko-KR');
 const callMembers=ids=>ids.filter(m=>(S.members[m]||{}).role!=='팀장');   // 팀장은 컨택·생성 목표 없음
 const REP_TYPES={'추가':1,'상담':1,'재상담':1,'회수':1};
 const codWhyOf=e=>{try{const o=colOrigin(e),w=o&&o[2]&&o[2].codWhy;return w&&w.tx?` - 사유: ${w.tx}`:''}catch(_){return ''}};   // 미회수 사유 (COD 유지 때 입력)
-function repEvents(d,who){const out=[];for(const k in S.cal)for(const id in (S.cal[k]||{})){const e=S.cal[k][id];if(e.date===d&&REP_TYPES[e.type]&&(who==='all'||e.owner===who)&&!(isCol(e)&&!e.time))out.push([id,e,k])}   // 시간 미정 회수(지난 미회수 정리분)는 보고에 안 넣음
+function repEvents(d,who){const out=[];for(const k in S.cal)for(const id in (S.cal[k]||{})){const e=S.cal[k][id];if(e.date===d&&REP_TYPES[e.type]&&(who==='all'||e.owner===who)&&!(isCol(e)&&!e.time&&e.date<'2026-12-23'))out.push([id,e,k])}   // 시간 없는 회수도 '시간미정'으로 넣음 (12/22까지의 지난 미회수 정리분만 뺌)
   return out.sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1)}
+// 앞으로의 예정(출근보고·내일 예정·팀장방 보고)에는 취소된 상담을 뺌 — 퇴근보고 '오늘 결과'에는 취소로 그대로 나옴
+const evCxl=e=>((e||{}).cs||{}).visit==='취소',repPlan=(d,who)=>repEvents(d,who).filter(([,e])=>!evCxl(e));
 const hhmm=t=>t?(t.endsWith(':00')?(+t.slice(0,2))+'시':(+t.slice(0,2))+'시'+t.slice(3)):'시간미정';
 const colDue=e=>{if(!isCol(e))return null;const ci=colInfo(e);return ci&&ci.due!=null?man(ci.due):null};   // 회수: 원래 상담의 COD 잔액(만원)
 const EXPT={'추가':1,'재상담':1,'회수':1};   // 캘린더 일정 창에서 예상금액·확률을 넣는 종류 (상담은 100만원·50% 고정)
 const expOf=e=>{if(e.type==='상담')return {amt:100,pct:50};   // 상담은 항상 가망 100만원 · 50%
   const cd=colDue(e);if(cd!=null)return {amt:cd,pct:(e.exp||{}).pct};return e.exp||{}};
 function expLine(e){const x=expOf(e),m=S.members[e.owner]||{};return [hhmm(e.time),e.name||'',x.amt?fmtMan(x.amt):'',m.name||'',e.type,x.pct!=null&&x.pct!==''?x.pct+'%':''].filter(Boolean).join(' ')}
-function expSum(list){let tot=0,fix=0;list.forEach(([,e])=>{const x=expOf(e);tot+=+x.amt||0;if(+x.pct>=100)fix+=+x.amt||0});return [tot,fix]}
+function expSum(list){let tot=0,fix=0;list.forEach(([,e])=>{if(evCxl(e))return;const x=expOf(e);tot+=+x.amt||0;if(+x.pct>=100)fix+=+x.amt||0});return [tot,fix]}
 // 그날 들어온 돈 (대시보드 자동 합산과 같은 기준)
 function dayMoney(d,who){const r={nw:0,ad:0,col:0,rf:0};
   const all=[];for(const k in S.cal)for(const id in (S.cal[k]||{}))all.push([id,S.cal[k][id]]);
@@ -3366,7 +3368,7 @@ function rkRep(kind,who,d,nm,w){const L=[`[${nm} ${kind==='am'?'출근보고':'�
   return L.join('\n')}
 function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='all',nm=team?'손병운':((S.members[who]||{}).name||'');
   const L=[],ps=periodStat(d,who),dy=(S.daily||{})[d]||{},mids=callMembers(team?membersOn(d).map(x=>x[0]):[who]);
-  const ev=repEvents(d,who),[tot,fix]=expSum(ev);
+  const ev=kind==='am'?repPlan(d,who):repEvents(d,who),[tot,fix]=expSum(ev);
   // 개인 보고 = 한눈형(A, 총매출 기준) · 팀 전체(팀장방) 보고는 아래 기존 양식 그대로
   if(!team&&rkPre(who))return rkRep(kind,who,d,nm,w);
   const psL=ps?`영업월 총매출 ${fmtMan(man(ps.tot))} / 목표 ${fmtMan(man(ps.tg))} (${ps.tg?(ps.tot/ps.tg*100).toFixed(1):'0'}%) · D-${ps.left}`:'';
@@ -3391,7 +3393,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
     {const X=(dy[who]||{}),r=X.rec||null,pp=X.recP||null,m=S.members[who]||{};
       if(REC_USER[m.name]){if(!r&&!pp)L.push('📞 통화 녹취 기록 없음');else{const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(who,m,d,ok,sec/60);
         L.push(`📞 통화 ${Math.floor(sec/60)}분 (내선 ${Math.floor((r?r.sec:0)/60)} · 개인 ${pp?pp.min:0})`,`    연결 ${ok}건 → ${q.off?q.off+' 업무량 없음':q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-sec/60)}분 부족)`}`)}}}
-    const nx=addD(d,1),nev=repEvents(nx,who),[nt,nf]=expSum(nev);
+    const nx=addD(d,1),nev=repPlan(nx,who),[nt,nf]=expSum(nev);
     L.push('',`➡ 내일 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
     return L.join('\n')}
   if(kind==='am'){
@@ -3419,7 +3421,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
       L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${c} · 생성 ${x.gen||0} → 상담확보 ${x.made||0}${g.made?` (목표 ${g.made})`:''}`)});
       if(team&&mids.length>1)L.push(`팀 합계 컨택 ${ct} · 생성 ${gt} → 상담확보 ${mt}`);L.push('')}
     {const rl=(team?membersOn(d).map(x=>x[0]):[who]).map(id=>[id,recRepLine(id,d)]).filter(x=>x[1]);if(rl.length){L.push('■ 통화량 (내선 + 개인폰)');rl.forEach(([id,x])=>L.push(`${team?(S.members[id]||{}).name+' ':''}${x}`));L.push('')}}
-    const nx=addD(d,1),nev=repEvents(nx,who),[nt,nf]=expSum(nev);
+    const nx=addD(d,1),nev=repPlan(nx,who),[nt,nf]=expSum(nev);
     L.push(`■ 내일 예정 (${md(nx)})`);nev.length?nev.forEach(([,e])=>L.push(expLine(e))):L.push('없음');L.push(`총 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
   }
   return L.join('\n')}
@@ -3652,7 +3654,7 @@ async function bzPaint(d){const el=$('bzSt');if(!el)return;const K=window.KGW;
     $('bzGo').onclick=async()=>{const v=toNum($('bzDue').value);$('bzGo').disabled=true;try{const x=await bzSubmit(d,v*10000);toast(`인트라넷 영업일지에 입력했습니다 (금일 입금예정 ${fmtMan(v)}만)`)}catch(er){toast('입력 실패: '+er.message)}BZ.at=0;bzPaint(d)}}
   catch(er){if(el.isConnected)el.innerHTML=`<b>인트라넷 영업일지</b> <span class="no">· ${esc(er.message)}</span>`}}
 // 팀장방에 올릴 5팀 출근 보고 (상담·회수·추가 일정만)
-function teamAmText(d){const ev=repEvents(d,'all').sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1),[tot,fix]=expSum(ev);
+function teamAmText(d){const ev=repPlan(d,'all').sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:1),[tot,fix]=expSum(ev);
   return ['[손병운 출근 보고]','','■금일 예정',...(ev.length?ev.map(([,e])=>expLine(e)):['없음']),'',`총 가망 : ${fmtMan(tot)} / 확정 : ${fmtMan(fix)}`].join('\n')}
 function renderInbox(v,tabH,d){
   if(!inboxKind)inboxKind=new Date().getHours()<15?'am':'pm';   // 15시 전엔 출근보고, 이후엔 퇴근보고부터
@@ -3719,7 +3721,7 @@ RENDER.daily=function(v){
   if(repTab==='close'){renderClose(v,tabH,d);return}
   if(repTab==='inbox'){renderInbox(v,tabH,d);return}
   const who=repWho,team=who==='all',mids=callMembers(team?sortedMembers().map(x=>x[0]):[who]),dy=(S.daily||{})[d]||{};
-  const ev=repEvents(d,who),am=repTab==='am',key=am?'goal':'done';
+  const am=repTab==='am',ev=am?repPlan(d,who):repEvents(d,who),key=am?'goal':'done';
   const whoBtns=amAdmin()?membersOn(d).map(([id,m])=>[id,m.name]):[[me,(S.members[me]||{}).name||'']];
   const canMe=m=>m===me||amAdmin();
   v.innerHTML=tabH+`<div class="calbar"><div class="l">
