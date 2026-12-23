@@ -303,7 +303,7 @@ html.dark .rms h3{background:#22262d!important;color:#e9ecef!important}html.dark
 /* 수강생관리: 인트라넷 수강생목록 같은 표 + 오른쪽 상세 */
 .ctab{position:relative}
 .ctop .cdr{display:flex;gap:6px;align-items:center}.ctop .cdr input[type=date]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}.ctop .cdr .psel{min-width:0}
-@media(max-width:760px){#pgOpen .pv .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pgOpen .pv .acts .b{white-space:nowrap;padding:12px 6px;font-size:14px}#pgOpen .pv .acts .msg{grid-column:1/-1}#pgCall .cdr #cTy{flex:0 0 92px;min-width:92px}}
+@media(max-width:760px){#pgOpen .pv .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pgOpen .pv .acts .b{white-space:nowrap;padding:12px 6px;font-size:14px}#pgOpen .pv .acts .msg{grid-column:1/-1}#pgCall .cdr:has(#cTy){display:grid;grid-template-columns:92px minmax(0,1fr) auto auto}#pgCall .cdr #cTy{min-width:0;width:100%}#pgCall .cdr:has(#cTy) input{width:100%;min-width:0}#pgCall .cdr:has(#cTy) button{padding-left:11px;padding-right:11px;white-space:nowrap}}
 .cwho{display:flex;gap:4px}.cwho button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;color:#333d4b;cursor:pointer}.cwho button.on{background:var(--brown);border-color:var(--brown);color:#fff}
 .ctab .list{width:auto;flex:1;border-right:0;background:#fff;padding:12px 14px}
 .itb{border-collapse:collapse;width:100%;min-width:1180px;font-size:12.5px;color:#333}
