@@ -1627,7 +1627,7 @@ let AB_ING=false;function amBriefTick(){try{if((ROOT!=='team5'&&ROOT!=='t6')||AB
 function amBriefShow(t,y){if($('amBrief'))return;const adm=amAdmin(),t1=addD(t,1);
   const ids=adm?membersOn(t):membersOn(t).filter(([id])=>id===me);if(!ids.length)return;
   const ps=periodStat(t,adm?'all':me),tot={ev:0,db:0,rp:0,cf:0,lt:0};
-  const blk=ids.map(([id,m])=>{const ev=hmEvents(t,id).map(([,e])=>`${e.time||'미정'} ${e.name||''} ${e.type||''}`);
+  const blk=ids.map(([id,m])=>{const ev=hmEvents(t,id).filter(([,e])=>!evCxl(e)).map(([,e])=>`${e.time||'미정'} ${e.name||''} ${e.type||''}`);
     let lt=0;Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.owner===id&&evLate(e))lt++}));
     const ex=((EXPD||{})[id]||{}),exL=(ex.L||[]).filter(x=>x.end&&x.end<=t1),ex0=exL.filter(x=>x.end<=t),ex1=exL.filter(x=>x.end>t);
     let cf=0,rp=[];try{cf=cfmList(t,id).length}catch(e){}try{rp=rplList(t,id).map(([,,e])=>`${e.date===t?'오늘':'내일'} ${e.time||''} ${e.name||''}`)}catch(e){}
