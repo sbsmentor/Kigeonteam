@@ -277,6 +277,7 @@ a.tel{color:#1b64da;text-decoration:none;font-weight:700}a.tel:hover{text-decora
 /* 수강생관리: 인트라넷 수강생목록 같은 표 + 오른쪽 상세 */
 .ctab{position:relative}
 .ctop .cdr{display:flex;gap:6px;align-items:center}.ctop .cdr input[type=date]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}.ctop .cdr .psel{min-width:0}
+@media(max-width:760px){#pgOpen .pv .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pgOpen .pv .acts .b{white-space:nowrap;padding:12px 6px;font-size:14px}#pgOpen .pv .acts .msg{grid-column:1/-1}#pgCall .cdr #cTy{flex:0 0 92px;min-width:92px}}
 .cwho{display:flex;gap:4px}.cwho button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;color:#333d4b;cursor:pointer}.cwho button.on{background:var(--brown);border-color:var(--brown);color:#fff}
 .ctab .list{width:auto;flex:1;border-right:0;background:#fff;padding:12px 14px}
 .itb{border-collapse:collapse;width:100%;min-width:1180px;font-size:12.5px;color:#333}
@@ -902,7 +903,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
 <div class="top tt-top mvtop">
   <div class="mvroute"><div class="mvd"><label>넘길 날짜 <small>재컨텍 날짜</small></label><input type="date" id="mvFrom"></div>
     <div class="mvarr" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12h13m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="mvd to"><label>새 날짜 <small>주말 제외</small></label><input type="date" id="mvTo"></div></div>
+    <div class="mvd to"><label>새 날짜 <small>주말·공휴일 제외</small></label><input type="date" id="mvTo"></div></div>
   <div class="mvbtns"><button class="b sec" id="mvLoad">조회</button><button class="b" id="mvGo" disabled>일자변경</button></div>
   <div class="status" id="mvSt">왼쪽 날짜인 <b>내 DB 전부</b>(상담구분 상관없음)를 상담구분은 그대로 · 상담메모 <b>일자변경</b>으로 새 날짜에 다시 등록합니다. 내가 메인이고 서브가 다른 사람인 DB는 넘기지 않습니다.</div>
 </div>
@@ -2619,14 +2620,15 @@ document.querySelector('.tb[data-tab=pgPl]').addEventListener('click',async()=>{
 
 
 /* ---------- DB 넘기기: 재컨텍요망 날짜를 다음 영업일로 (토·일 제외, 금 → 월) ---------- */
-const mvBiz=d=>{ const x=new Date(d+'T00:00'); while(x.getDay()===0||x.getDay()===6) x.setDate(x.getDate()+1); return ymd(x); };   // 토·일이면 월요일로
+const mvHol=d=>{ try{ return !!(KWIN.isHol&&KWIN.isHol(d)); }catch(e){ return false; } };
+const mvBiz=d=>{ const x=new Date(d+'T00:00'); for(let i=0;i<20&&(x.getDay()===0||x.getDay()===6||mvHol(ymd(x)));i++) x.setDate(x.getDate()+1); return ymd(x); };   // 토·일·공휴일이면 다음 근무일로
 const mvNext=d=>{ const x=new Date(d+'T00:00'); x.setDate(x.getDate()+1); return mvBiz(ymd(x)); };
 let MV=[];
 const MVDOW='일월화수목금토';
 const mvLab=d=>{ const x=new Date(d+'T00:00'); return `${x.getMonth()+1}.${x.getDate()} (${MVDOW[x.getDay()]})`; };
 function mvInit(){ if($('mvFrom').value) return; const t=ymd(new Date()); $('mvFrom').value=t; $('mvTo').value=mvNext(t); }
 $('mvFrom').onchange=()=>{ $('mvTo').value=mvNext($('mvFrom').value); MV=[]; mvDraw(); };
-$('mvTo').onchange=()=>{ const v=$('mvTo').value; if(!v) return; const b=mvBiz(v); if(b!==v){ $('mvTo').value=b; $('mvSt').textContent=`주말은 넘길 수 없어서 ${mvLab(b)}로 바꿨습니다.`; } mvDraw(); };
+$('mvTo').onchange=()=>{ const v=$('mvTo').value; if(!v) return; const b=mvBiz(v); if(b!==v){ $('mvTo').value=b; $('mvSt').textContent=`주말·공휴일은 넘길 수 없어서 ${mvLab(b)}로 바꿨습니다.`; } mvDraw(); };
 function mvDraw(){ const to=$('mvTo').value;
   if(!MV.length){ $('mvList').innerHTML='<div class="empty">'+($('mvFrom').value&&MVLOADED?`${mvLab($('mvFrom').value)} 날짜인 내 DB가 없습니다.`:'날짜를 고르고 조회를 누르세요.')+'</div>'; $('mvGo').disabled=true; return; }
   const T=v=>esc(dec(v==null?'':String(v)));

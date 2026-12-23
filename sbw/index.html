@@ -779,7 +779,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 .tcl h3{margin:0 0 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.rc-r{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:4px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.rc-r>*{min-width:0}.rc-h{font-size:12px;color:var(--sub2);font-weight:700;padding-top:0}.rc-r small{color:var(--sub);font-size:12px}.rc-big{font-size:19px;font-weight:800;letter-spacing:-.3px}.rc-big small{font-size:12px;font-weight:600;margin-left:1px;color:var(--sub2)}.rc-sub{display:block;font-size:11.5px;color:var(--sub);margin-top:2px;white-space:normal}.rc-sub i{font-style:normal;white-space:nowrap}.rcl-r{display:grid;grid-template-columns:130px 1fr auto 56px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.rcl-p{font-weight:700;color:var(--blue);text-decoration:none}@media(max-width:760px){.rcl-r{grid-template-columns:1fr auto}.rcl-r>span.muted{grid-column:1/-1;font-size:12px}}.rc-sub i.g{color:var(--green);font-weight:700}.rc-sub i.w{color:var(--amber);font-weight:700}.rc-st.ok,.rc-st.ex{color:var(--green)}.rc-st.off{color:var(--sub)}.rc-st.no{color:var(--red)}.tcl .rc-r>.rc-q{grid-column:1/-1;font-size:12px;color:var(--sub);white-space:normal!important;overflow-wrap:anywhere}
 @media(max-width:760px){.rc-h{display:none}.rc-r{grid-template-columns:repeat(3,minmax(0,1fr))}.rc-r>b{grid-column:1/-1}.rc-r>span[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub)}.rc-r>.rc-s{grid-column:1/-1}}
 html,body{overflow-x:clip}
-@media(max-width:760px){header .hd-l{flex:1 1 auto!important;min-width:0}#pageTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header .who{flex:none}}
+@media(max-width:760px){header .hd-l{flex:1 1 auto!important;min-width:0}#pageTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header .who{flex:none}header .who .org,#helpBtn{display:none}.hm-fd{padding:9px 10px;bottom:3px;right:6px}.fv-h button{padding:8px 10px}.ctb,.okb{min-height:32px}.offb{min-height:32px}.plr>.r{white-space:nowrap}.brtop{flex-wrap:wrap;row-gap:6px}.brtop>span{flex:1 1 200px;line-height:1.5}.brdr{flex-wrap:wrap;gap:3px 10px!important}#nxGo,.brc .btn{min-height:32px}}@media(min-width:761px){#helpBtn2{display:none}}
 .fu-r{display:grid;grid-template-columns:auto 90px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.fu-w{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.fu-w.v{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}.fu-w.c{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.fu-a{display:flex;gap:6px;justify-content:flex-end}.fu-a a{text-decoration:none}a.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none;line-height:1}.amw{margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font-size:12.5px;font-weight:600}
 @media(max-width:760px){.fu-r{grid-template-columns:auto 1fr}.fu-r>span.muted{grid-column:1/-1;font-size:12px}.fu-a{grid-column:1/-1;justify-content:flex-start}}
 .cq-r{display:grid;grid-template-columns:auto 110px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.cq-g{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.cq-g.g0{background:var(--red);color:#fff}.cq-g.g1{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}.cq-g.g2{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}.cq-g.g3{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.cq-g.g4{background:color-mix(in srgb,var(--sub) 14%,transparent);color:var(--sub2)}.cq-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.cq-m{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:transparent;text-align:left;cursor:pointer;color:inherit}.cq-m.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}.cq-n{font-size:22px;font-weight:800}.cq-n small{font-size:12px;margin-left:2px;color:var(--sub2)}.cq-m .muted{font-size:12px}.cq-s{color:var(--txt,inherit);font-weight:700}
@@ -919,6 +919,7 @@ function defaultPeriod(){
   const hit=ps.find(([,p])=>p.start<=t&&t<=p.end);if(hit)return hit[0];
   const past=ps.filter(([,p])=>p.start<=t);return (past.length?past[past.length-1]:ps[ps.length-1]||[null])[0];
 }
+window.isHol=d=>!!((S.hol||{})[d]);
 const holOf=d=>(S.hol||{})[d];   // 그날 공휴일 이름 배열
 const fmtDate=s=>s?s.slice(5).replace('-','/'):'';
 
@@ -1995,8 +1996,9 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
   const rp=(ok,l)=>`<span class="hm-rp${ok?' ok':''}">${ok?'✓ ':''}${l}</span>`;
   const savedHm=((((S.daily||{})[t]||{})[me]||{}).hm)||{};   // 회사에서 저장돼 있던 오늘 값 (집에서 읽기용)
   const hmT=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready?'…':(savedHm.nct!=null?savedHm.nct+'건':'—'));
-  const nctSub=HM.nct&&HM.nct.d===t&&!HM.nct.err?(window.KGW&&window.KGW.ready?'오늘 내 권한 DB':'회사 PC 저장본 기준'):window.KGW&&window.KGW.ready?'불러오는 중':savedHm.nct!=null?(savedHm.nctAt?hmT(savedHm.nctAt)+' 회사 PC 기준':'회사 PC 저장본'):'회사 PC에서 열면 나옴';
+  const nctErr=!!(HM.nct&&HM.nct.d===t&&HM.nct.err);   // 인트라넷 조회 실패 (로그인 풀림 등): '불러오는 중'에 멈춰 있지 않게
+  const nct=HM.nct&&HM.nct.d===t&&!HM.nct.err?HM.nct.n+'건':(window.KGW&&window.KGW.ready&&!nctErr?'…':(savedHm.nct!=null?savedHm.nct+'건':'—'));
+  const nctSub=HM.nct&&HM.nct.d===t&&!HM.nct.err?(window.KGW&&window.KGW.ready?'오늘 내 권한 DB':'회사 PC 저장본 기준'):window.KGW&&window.KGW.ready&&!nctErr?'불러오는 중':nctErr&&savedHm.nct==null?'조회 실패 · 인트라넷 로그인 확인':savedHm.nct!=null?(savedHm.nctAt?hmT(savedHm.nctAt)+' 회사 PC 기준':'회사 PC 저장본'):'회사 PC에서 열면 나옴';
   const pdb=HM.pdb&&HM.pdb.d===t&&!HM.pdb.err?HM.pdb.n+'건':(window.KGW&&window.KGW.ready?'불러오는 중':'—');
   const lead=amAdmin();
   const team=lead?membersOn(t).filter(([id])=>id!==me):[];
@@ -2511,7 +2513,7 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     <div class="bz-floor"><div class="bz-map" style="height:${34+rows*RH}px">${cells}</div></div>${editor}</div>
   <div class="card"><h3>DB 배정순번 <span class="muted">부장 → 팀장(팀 순번) → 수석 · 책임 · 선임 → 경력 전환 순${adm?' · 칸을 눌러 고치면 바로 저장 · ▲▼로 순번 변경':''}</span></h3>
     <div class="bo-list">${ordRows}</div>
-    ${adm?`<div style="display:flex;gap:6px;margin-top:10px;align-items:center"><input class="sel" id="bzNewN" placeholder="이름" style="width:110px;height:32px"><input class="sel" id="bzNewT" placeholder="팀" list="bzGl2" style="width:80px;height:32px"><input class="sel" id="bzNewP" placeholder="직급" style="width:80px;height:32px"><button class="btn sm" id="bzAdd">맨 아래에 추가</button></div><datalist id="bzGl2">${['1팀','2팀','3팀','4팀','5팀','6팀','7팀','원장팀','임원','운영부','대외협력부','교육부'].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`:''}
+    ${adm?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center"><input class="sel" id="bzNewN" placeholder="이름" style="width:110px;height:32px"><input class="sel" id="bzNewT" placeholder="팀" list="bzGl2" style="width:80px;height:32px"><input class="sel" id="bzNewP" placeholder="직급" style="width:80px;height:32px"><button class="btn sm" id="bzAdd">맨 아래에 추가</button></div><datalist id="bzGl2">${['1팀','2팀','3팀','4팀','5팀','6팀','7팀','원장팀','임원','운영부','대외협력부','교육부'].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`:''}
     <div class="muted" style="font-size:12px;margin-top:8px">처음 값은 통합시트 '[운영] 12월' 탭·규정집 DB순번(${BIZ_AT} 확인, 퇴사자 제외). 경력은 경력전환일부터 오늘까지. 입사일은 시트에 없어 팀장이 넣은 것만 보입니다.</div></div>`;
   if(!adm)return;
   const eb=v.querySelector('#bzEdit');if(eb)eb.onclick=()=>{BIZ_EDIT=!BIZ_EDIT;BIZ_SEL=null;rerender()};
@@ -5376,7 +5378,7 @@ RENDER.plan=function(v){
     return {id,e,amt:(+x.amt||0)*10000,pct:x.pct===''||x.pct==null?null:+x.pct,done:plSettled(e),got:plGot(e)}});
   // 지난 일정은 결과가 완납·COD·미등록(회수는 회수 결과)인 것만 남김 — 결과 없는 지난 일정(취소·노쇼·미입력)은 계획에서 뺌
   const tdy=todayStr(),keepPast=o=>isCol(o.e)?o.done:['완납','COD','미등록'].includes((o.e.cs||{}).result);
-  L.splice(0,L.length,...L.filter(o=>o.e.date>=tdy?true:keepPast(o)));
+  L.splice(0,L.length,...L.filter(o=>o.e.date>=tdy?(o.done||!(o.e.done||evCxl(o.e))):keepPast(o)));   // 오늘 이후라도 취소됐거나 끝난 일정은 가망에서 뺌 (대시보드 예상 매출과 같은 기준)
   const open=L.filter(o=>!o.done).sort((a,b)=>(a.e.date+(a.e.time||'99'))<(b.e.date+(b.e.time||'99'))?-1:1),dn=L.filter(o=>o.done).sort((a,b)=>(a.e.date+(a.e.time||''))>(b.e.date+(b.e.time||''))?-1:1);
   // 환불 예정(아직 안 된 것): 확정이면 실 환불만큼 예상 매출에서 뺌 · 환불막음이면 안 뺌
   // 인트라넷 매출 기준일 때는 오늘 이후 날짜로 넣은 환불(아직 인트라넷에 안 잡힘)도 빼야 함
@@ -5930,7 +5932,7 @@ RENDER.admin=function(v){
         o.textContent=`오늘 블로그 ${P.length}${P.length?' ('+P.map(x=>x.kw||'키워드 없음').join(', ')+')':''} · 유튜브 ${V.length} · 인스타 ${IG.length} · 틱톡 ${TT.length} · 지식인 새 답변 ${K.length}`}catch(e){o.textContent='불러오지 못했습니다.'}});
     return}
   if(adminTab==='target'){   // 영업월별 목표매출 (최근 영업월이 위)
-    const ms=sortedMembers(true),ps=sortedPeriods().reverse(),cur=defaultPeriod();
+    const ms=sortedMembers(true),cur=defaultPeriod(),P0=sortedPeriods(),ci=Math.max(0,P0.findIndex(x=>x[0]===cur)),ps=[...P0.slice(ci,ci+3),...P0.slice(0,ci).reverse(),...P0.slice(ci+3)];   // 이번 달·다음 두 달 먼저 → 지난 달(최근부터) → 그 뒤
     v.innerHTML=tabs+`<div class="card"><h3>목표매출 <span class="muted">단위: 원 · 팀 목표 = 개인 목표 합계</span></h3><div class="tbl-wrap"><table class="t" style="min-width:560px">
       <thead><tr><th style="text-align:left">영업월</th>${ms.map(([,m])=>`<th>${esc(m.name)}</th>`).join('')}<th>팀 목표</th><th></th></tr></thead>
       <tbody>${ps.map(([pid,p])=>{const mt=(S.targets[pid]||{}).members||{},sum=Object.values(mt).reduce((a,n)=>a+toNum(n),0);
