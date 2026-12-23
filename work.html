@@ -3210,7 +3210,7 @@ const phoneOf=n=>loadPh()[n]||(KWIN.memPhone&&KWIN.memPhone(n))||PHONES[n]||'';
 
 /* ---------- 오늘 연락 (담당 수강생) ---------- */
 const DAY=86400000, d0=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();};
-const TODAY0=d0(Date.now());
+let TODAY0=d0(Date.now()); setInterval(()=>{ TODAY0=d0(Date.now()); },60000);   // 창을 켜 둔 채 날이 바뀌어도 오늘 기준
 const NKEY='kn_lastnote_v1';   // 학생별 {cnt:학사일지 수, last:마지막 학사일지 시각} — 일지 수가 그대로면 다시 조회하지 않음
 const loadN=()=>{try{return JSON.parse(P.localStorage.getItem(NKEY)||'{}')}catch(e){return {}}};
 const saveN=m=>{try{P.localStorage.setItem(NKEY,JSON.stringify(m));}catch(e){}};
