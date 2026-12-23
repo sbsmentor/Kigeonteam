@@ -4000,7 +4000,7 @@ async function clipDay(us,d){const out=[];(await Promise.all(us.map(u=>vApi('cli
 async function ttDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
 async function ytDay(chs,d){const out=[];(await Promise.all(chs.map(c=>vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
-// 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈 (목록 날짜는 질문 날짜라서)
+// 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈
 const virSrc=m=>({C:String(m.clip||'').split(/[,\s]+/).filter(Boolean),L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),T:String(m.tt||'').split(/[,\s]+/).filter(Boolean),I:String(m.ig||miOf(m).insta||'').split(/[,\s]+/).filter(x=>/^@?[\w.]+$|instagram\.com\//.test(x)),K:m.kin||''});
 async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc(m),out={blog:[],sns:[],kin:[]};
   // 채널을 한꺼번에 조회 (예전엔 하나 끝나야 다음 것) · 이미 키워드·글자수까지 있는 블로그 글은 다시 읽지 않음
@@ -4008,7 +4008,8 @@ async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc
   const [bl,yt,tt,ig,cl,kl]=await Promise.all([L.length?blogDay(L,d,have):[],Y.length?ytDay(Y,d):[],T.length?ttDay(T,d):[],I.length?igDay(I,d):[],C.length?clipDay(C,d):[],K?kinList(K):null]);
   out.blog=bl;out.sns=[].concat(yt,tt,ig,cl);
   if(K){const list=kl||[],seen=Object.assign({},m.kinSeen||{}),upd={};
-    list.forEach(k=>{if(!seen[k.docId]&&d===todayStr()){seen[k.docId]=d;upd[`members/${who}/kinSeen/${k.docId}`]=d}if(seen[k.docId]===d)out.kin.push(k.url)});
+    // 목록은 최근 20개만 나와서, 위 답변이 빠지면 옛날 답변이 새로 밀려 올라옴 → 목록 날짜가 일주일 안인 것만 오늘 글로 셈 (2026-12-23)
+    list.forEach(k=>{if(!seen[k.docId]&&d===todayStr()){const kd=String(k.date||'').replace(/\./g,'-'),v=!kd||kd>=addD(d,-7)?d:'old';seen[k.docId]=v;upd[`members/${who}/kinSeen/${k.docId}`]=v}if(seen[k.docId]===d)out.kin.push(k.url)});
     if(Object.keys(upd).length){await R('').update(upd);m.kinSeen=seen}}
   return out}
 function virMerge(x,y){x=x||{};const blog=(x.blog||[]).map(o=>Object.assign({},o));(y.blog||[]).forEach(p=>{const o=blog.find(b=>b.url===p.url);if(o){if(!o.kw)o.kw=p.kw||null;if(!o.chars)o.chars=p.chars||null}else blog.push({url:p.url,kw:p.kw||null,chars:p.chars||null})});
