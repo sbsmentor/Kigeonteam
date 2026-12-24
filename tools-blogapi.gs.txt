@@ -149,7 +149,8 @@ function ttDay(u, date) {
   while ((m2 = re.exec(seg))) {
     var id = m2[1]; if (seen[id]) continue; seen[id] = 1;
     var sec = Math.floor(Number(id) / 4294967296);
-    if (dayOf(new Date(sec * 1000)) === day) out.push({ url: 'https://www.tiktok.com/@' + user + '/video/' + id, title: clean(m2[2]).slice(0, 80) });
+    var ud = dayOf(new Date(sec * 1000));   // 업로드한 날 (예약 영상은 공개일과 다름 → date=all 로 전부 주고 사이트가 '처음 보인 날'로 셈)
+    if (day === 'all' || ud === day) out.push({ url: 'https://www.tiktok.com/@' + user + '/video/' + id, title: clean(m2[2]).slice(0, 80), id: id, d: ud });
   }
   return out;
 }

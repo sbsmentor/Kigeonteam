@@ -3894,7 +3894,7 @@ const virDrafts={};
 const virCnt=x=>x?((x.blog||[]).length+(x.sns||[]).length+(x.kin||[]).length):0;
 const virDone=(d,id)=>{const x=virOf(d,id);if(x)return (x.blog||[]).length>0;return !!((((((S.daily||{})[d]||{})[id]||{}).rep)||{}).viral)};
 const virOf=(d,mid)=>((((S.daily||{})[d]||{})[mid]||{}).vir)||null;
-const virLines=t=>String(t||'').split(/\s+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
+const virLines=t=>String(t||'').split(/\s+/).map(x=>x.trim()).map(x=>/^((www|m|vt|vm)\.)?(tiktok|instagram|youtube|threads)\.(com|net)\//i.test(x)?'https://'+x:x).filter(x=>/^https?:\/\//i.test(x));
 function virText(m,x){const L=[`${m.name} ${m.role||''}`.trim()];x=x||{};const b=x.blog||[],sn=x.sns||[],k=x.kin||[];
   L.push('블로그 - '+(b.length?b.length+'건':'X'));b.forEach(o=>{const t=[o.kw,o.chars?'글자수 : '+Number(o.chars).toLocaleString('ko-KR'):''].filter(Boolean).join(' / ');L.push(o.url+(t?` (${t})`:''))});
   L.push('SNS - '+(sn.length?sn.length+'건':'X'));sn.forEach(u=>L.push(u));
@@ -4029,6 +4029,13 @@ async function igDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogA
 let virErrs=[];
 async function vApi(q,label){for(let k=0;k<2;k++){try{const r=await fetch(blogApi+'?'+q).then(x=>x.json());if(!r.error)return r.posts||[];if(k)virErrs.push(label+': '+r.error)}catch(e){if(k)virErrs.push(label+': '+e.message)}}return []}
 async function clipDay(us,d){const out=[];(await Promise.all(us.map(u=>vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
+// 틱톡: 번호에는 '업로드한 날'만 들어 있어서, 예약해 둔 영상은 공개된 날 보고에 안 들어갔음 → 처음 보인 날(ttSeen)로 셈 (2026-12-24)
+async function ttPick(us,d,m,who){const rs=await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date=all').then(x=>x.json()).catch(()=>({}))));
+  const L=[].concat(...rs.map(r=>r.posts||[])).filter(p=>p.id&&p.url),seen=Object.assign({},m.ttSeen||{}),first=!Object.keys(seen).length,min=Object.keys(seen).sort((a,b)=>a.length-b.length||(a<b?-1:1))[0]||'',upd={},out=[];
+  L.forEach(p=>{let s=seen[p.id];if(!s){if(d!==todayStr())s=p.d;else{   // 처음 등록한 날은 업로드한 날로, 그 뒤 새로 보인 것은 오늘로 (삭제로 밀려 올라온 옛날 영상은 제외)
+      const newer=p.id.length>min.length||(p.id.length===min.length&&p.id>min);s=first||p.d===d||!newer?p.d:d;seen[p.id]=s;upd['members/'+who+'/ttSeen/'+p.id]=s}}if(s===d)out.push(p.url)});
+  if(Object.keys(upd).length){try{await R('').update(upd);m.ttSeen=seen}catch(e){}}
+  return out}
 async function ttDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
 async function ytDay(chs,d){const out=[];(await Promise.all(chs.map(c=>vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
@@ -4037,7 +4044,7 @@ const virSrc=m=>({C:String(m.clip||'').split(/[,\s]+/).filter(Boolean),L:String(
 async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc(m),out={blog:[],sns:[],kin:[]};
   // 채널을 한꺼번에 조회 (예전엔 하나 끝나야 다음 것) · 이미 키워드·글자수까지 있는 블로그 글은 다시 읽지 않음
   const have=((virOf(d,who)||{}).blog||[]).filter(o=>o&&o.url&&o.kw&&o.chars).map(o=>o.url);
-  const [bl,yt,tt,ig,cl,kl]=await Promise.all([L.length?blogDay(L,d,have):[],Y.length?ytDay(Y,d):[],T.length?ttDay(T,d):[],I.length?igDay(I,d):[],C.length?clipDay(C,d):[],K?kinList(K):null]);
+  const [bl,yt,tt,ig,cl,kl]=await Promise.all([L.length?blogDay(L,d,have):[],Y.length?ytDay(Y,d):[],T.length?ttPick(T,d,m,who):[],I.length?igDay(I,d):[],C.length?clipDay(C,d):[],K?kinList(K):null]);
   out.blog=bl;out.sns=[].concat(yt,tt,ig,cl);
   if(K){const list=kl||[],seen=Object.assign({},m.kinSeen||{}),upd={};
     // 목록은 최근 20개만 나와서, 위 답변이 빠지면 옛날 답변이 새로 밀려 올라옴 → 목록 날짜가 일주일 안인 것만 오늘 글로 셈 (2026-12-23)
@@ -6507,7 +6514,7 @@ RENDER.admin=function(v){
         if(f==='kin'&&val){const K=await kinList(val),seen={};K.forEach(k=>seen[k.docId]=true);await R(`members/${id}/kinSeen`).set(seen);toast(`저장했습니다. 지식인 답변 ${K.length}개를 이미 본 것으로 표시했습니다.`)}else toast('저장했습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}}));
     v.querySelectorAll('[data-vbt]').forEach(b=>b.onclick=async()=>{const id=b.dataset.vbt,m=S.members[id]||{},L=ids(m.blogs),Y=String(m.yt||'').split(/[,\s]+/).filter(Boolean),T=String(m.tt||'').split(/[,\s]+/).filter(Boolean),I=virSrc(m).I,o=$('vbr_'+id);
       if(!blogApi){o.textContent='불러오기 주소가 연결되지 않았습니다.';return}
-      o.textContent='확인 중…';try{const P=L.length?await blogDay(L,todayStr()):[],V=Y.length?await ytDay(Y,todayStr()):[],TT=T.length?await ttDay(T,todayStr()):[],IG=I.length?await igDay(I,todayStr()):[],K=m.kin?(await kinList(m.kin)).filter(k=>!(m.kinSeen||{})[k.docId]):[];
+      o.textContent='확인 중…';try{const P=L.length?await blogDay(L,todayStr()):[],V=Y.length?await ytDay(Y,todayStr()):[],TT=T.length?await ttPick(T,todayStr(),m,id):[],IG=I.length?await igDay(I,todayStr()):[],K=m.kin?(await kinList(m.kin)).filter(k=>!(m.kinSeen||{})[k.docId]):[];
         o.textContent=`오늘 블로그 ${P.length}${P.length?' ('+P.map(x=>x.kw||'키워드 없음').join(', ')+')':''} · 유튜브 ${V.length} · 인스타 ${IG.length} · 틱톡 ${TT.length} · 지식인 새 답변 ${K.length}`}catch(e){o.textContent='불러오지 못했습니다.'}});
     return}
   if(adminTab==='target'){   // 영업월별 목표매출 (최근 영업월이 위)

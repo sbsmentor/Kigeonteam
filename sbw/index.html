@@ -3570,6 +3570,13 @@ async function igDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogA
 let virErrs=[];
 async function vApi(q,label){for(let k=0;k<2;k++){try{const r=await fetch(blogApi+'?'+q).then(x=>x.json());if(!r.error)return r.posts||[];if(k)virErrs.push(label+': '+r.error)}catch(e){if(k)virErrs.push(label+': '+e.message)}}return []}
 async function clipDay(us,d){const out=[];(await Promise.all(us.map(u=>vApi('clip='+encodeURIComponent(u)+'&date='+d,'네이버 클립')))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
+// 틱톡: 번호에는 '업로드한 날'만 들어 있어서, 예약해 둔 영상은 공개된 날 보고에 안 들어갔음 → 처음 보인 날(ttSeen)로 셈 (2026-12-24)
+async function ttPick(us,d,m,who){const rs=await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date=all').then(x=>x.json()).catch(()=>({}))));
+  const L=[].concat(...rs.map(r=>r.posts||[])).filter(p=>p.id&&p.url),seen=Object.assign({},m.ttSeen||{}),first=!Object.keys(seen).length,min=Object.keys(seen).sort((a,b)=>a.length-b.length||(a<b?-1:1))[0]||'',upd={},out=[];
+  L.forEach(p=>{let s=seen[p.id];if(!s){if(d!==todayStr())s=p.d;else{   // 처음 등록한 날은 업로드한 날로, 그 뒤 새로 보인 것은 오늘로 (삭제로 밀려 올라온 옛날 영상은 제외)
+      const newer=p.id.length>min.length||(p.id.length===min.length&&p.id>min);s=first||p.d===d||!newer?p.d:d;seen[p.id]=s;upd['members/'+who+'/ttSeen/'+p.id]=s}}if(s===d)out.push(p.url)});
+  if(Object.keys(upd).length){try{await R('').update(upd);m.ttSeen=seen}catch(e){}}
+  return out}
 async function ttDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
 async function ytDay(chs,d){const out=[];(await Promise.all(chs.map(c=>vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
@@ -3578,7 +3585,7 @@ const virSrc=m=>({C:String(m.clip||'').split(/[,\s]+/).filter(Boolean),L:String(
 async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc(m),out={blog:[],sns:[],kin:[]};
   if(L.length)out.blog=await blogDay(L,d);
   if(Y.length)out.sns=await ytDay(Y,d);
-  if(T.length)out.sns=out.sns.concat(await ttDay(T,d));
+  if(T.length)out.sns=out.sns.concat(await ttPick(T,d,m,who));
   if(I.length)out.sns=out.sns.concat(await igDay(I,d));
   if(C.length)out.sns=out.sns.concat(await clipDay(C,d));
   if(K){const list=await kinList(K),seen=Object.assign({},m.kinSeen||{}),upd={};
