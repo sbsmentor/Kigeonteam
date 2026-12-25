@@ -770,6 +770,17 @@ html.only .alm{display:none!important}
 body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;border:0;z-index:30}body>.tabs .tb,body>.tabs .sp{display:none!important}.kgwst{position:fixed;bottom:16px;right:16px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .kgwst{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:8px;white-space:nowrap}.kgwst.on{color:#1f9d55;background:#e8f7ee}.kgwst.off{color:#f04452;background:#fff0f1;cursor:pointer;border:1px solid #f04452}
 
+/* PC: 상세창이 목록을 덮지 않고 나란히 · 버튼 줄과 표 제목은 고정되고 표만 움직임 (2026-12-25) */
+@media (min-width:761px){
+  .ctab>.pvw{width:min(600px,46%)}
+  .ctab:has(>.pvw.open)>.list{margin-right:calc(min(600px,46%) + 12px)}
+  :is(#pgGen,#pgCt)>.ctab{overflow:hidden}
+  :is(#pgGen,#pgCt)>.ctab>.pvw{border:1px solid #e5e8eb;border-radius:16px;box-shadow:none;overflow:hidden}
+  :is(#pgGen,#pgCt)>.ctab>.list{display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+  #pgGen .chips{position:static!important;flex:none}
+  #gList,#tList{flex:1;min-height:0;display:flex;flex-direction:column}#tList>.ctf{flex:none}
+  :is(#gList,#tList)>.idbw{flex:0 1 auto;min-height:0;overflow:auto}
+}
 @media (max-width:760px){
   body{font-size:14px}
   #pgSl .sl-cards,#pgSl .sl-cols{grid-template-columns:1fr!important}
@@ -4085,7 +4096,10 @@ async function genNotify(){ try{ if(!KGW.ready||KGW.mode==='r'||!KWIN.snapLoad||
   if(first||!nw.length) return;
   KWIN.pushMe(`생성 가능 DB ${nw.length}건 새로 생김`,nw.slice(0,4).map(o=>`${KWIN.PRIV?'':o.name}${o.dept?' '+o.dept.replace(/학과$/,''):''}`).join(', ')+(nw.length>4?` 외 ${nw.length-4}건`:'')+` · 오늘 생성 가능 전체 ${L.length}건`,'#work:pgGen');
 }catch(_){} }
-function drawGen(){
+// 목록을 다시 그려도 보던 줄·가로 위치 유지 (걸러 보기를 바꾸면 맨 위로)
+const LKEEP={}; function keepScroll(id,key,draw){ const el=()=>$(id).querySelector('.idbw'), a=el(), t=a?a.scrollTop:0, l=a?a.scrollLeft:0, same=LKEEP[id]===key; LKEEP[id]=key; draw(); const b=el(); if(b&&same){ b.scrollTop=t; b.scrollLeft=l; } }
+const drawGen=()=>keepScroll('gList',GF,drawGen0), drawCt=()=>keepScroll('tList',CTF+'|'+$('tQ').value,drawCt0);
+function drawGen0(){
   const grps=['전화안받음','재컨텍요망','상담완료','기타','날짜'];
   const F={all:['생성 가능 전체',o=>!o.mine],...Object.fromEntries(grps.map(g=>[g,[g==='날짜'?'다음컨택일 미지정·지남':g==='기타'?'기타 상태':g,o=>o.grp===g]])),mine:['내 권한',o=>!!o.mine]};
   $('gChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${GF===k?' on':''}" data-f="${k}">${l} ${GS.filter(f).length}</button>`).join('');
@@ -4116,6 +4130,7 @@ function memoHtml(m){const txt=brNL(dec(m.counsel_memo||m.counsel_content||''));
 // 다우 문구용 짧은 과목명: 문의과목에서 과목 단어를 찾고, 없으면 문의학과, 그래도 없으면 첫 항목
 const SUBJ_KW=[[/웹소설/,'웹소설'],[/웹툰/,'웹툰'],[/이모티콘/,'이모티콘'],[/원화/,'게임원화'],[/일러스트/,'일러스트'],[/아트웍|아트워크/,'아트웍'],[/3D|그래픽|모델링/,'게임그래픽'],[/기획/,'게임기획'],[/QA|큐에이/i,'게임QA'],[/AI\s*개발|AI개발|AI/,'AI개발'],[/프로그래밍|유니티|언리얼|개발/,'게임프로그래밍']];
 function shortSubj(subj,dept){ const t=String(subj||''); let best=null; for(const [re,l] of SUBJ_KW){ const m=t.match(re); if(m&&(best==null||m.index<best[0])) best=[m.index,l]; } if(best) return best[1]; const d=String(dept||'').trim(); if(d) return d; return t.split(/[,/]/)[0].replace(/\(.*$/,'').trim(); }
+const MEMO_DR={};   // 쓰다가 다른 사람을 눌러도 남아 있게 (저장하면 지움, 새로고침하면 없어짐)
 async function openGen(o,mode){
   const pv=mode==='ct'?'tPv':'gPv', other=mode==='ct'?'gPv':'tPv'; if($(pv+'W')) $(pv+'W').classList.add('open');
   $(other).innerHTML='<div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div>';   // 같은 id가 두 곳에 생기지 않게
@@ -4139,6 +4154,7 @@ async function openGen(o,mode){
     <div class="box"><h3>상담일지</h3><div id="gMemos"><div class="empty" style="padding:10px">불러오는 중…</div></div></div></div>`;
   $('gSave').onclick=()=>gAsk(o);
   // [내선]/[개인] 부재 문구 넣기 — 이미 쓴 내용이 있으면 다음 줄에 이어서
+  if(MEMO_DR[ctKey(o)]) $('gMemo').value=MEMO_DR[ctKey(o)]; $('gMemo').addEventListener('input',()=>{ const v=$('gMemo').value; if(v.trim()) MEMO_DR[ctKey(o)]=v; else delete MEMO_DR[ctKey(o)]; });
   document.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>{const m=$('gMemo'),q=b.dataset.gq.replace(/\\n/g,'\n');m.value=m.value.trim()?m.value.replace(/\s+$/,'')+'\n'+q:q;m.focus();m.dispatchEvent(new Event('input',{bubbles:true}))});
   if(mode==='ct'){ const setMy=()=>{const d=$('tMyD').value, t=$('tMyT').value; const L=ctLoad(); const it=L.find(c=>ctKey(c)===ctKey(o)); const v=d?(t?`${d}T${t}`:d):''; if(it){it.my=v; ctSave(L);} o.my=v; $('tMyMsg').className='msg ok'; $('tMyMsg').textContent=v?'저장됨':'지움'; drawCt();};
     $('tMyD').onchange=setMy; $('tMyT').onchange=setMy; }
@@ -4184,7 +4200,7 @@ const tDt=v=>{const d=new Date(+v); return isNaN(d)?'':`${d.getFullYear()}-${pad
 let CTF='all';
 const ctMs=v=>{ if(v==null||v==='') return 0; if(typeof v==='number'||/^\d+$/.test(v)) return +v; const d=new Date(String(v).replace(' ','T')); return isNaN(d)?0:+d; };
 const ctIdle=o=>{ const m=ctMs(o.x.mod_date)||ctMs(o.reg); return m?Math.floor((Date.now()-m)/864e5):null; };
-function drawCt(){
+function drawCt0(){
   const q=($('tQ').value||'').replace(/[\s-]/g,'').toLowerCase();
   const cnt={},stale=TS.filter(o=>(ctIdle(o)||0)>=30).length;TS.forEach(o=>{cnt[o.res||'-']=(cnt[o.res||'-']||0)+1});
   if(CTF!=='all'&&CTF!=='stale'&&!cnt[CTF]) CTF='all';
@@ -4336,6 +4352,7 @@ $('gcYes').onclick=async()=>{
     const okMemo=after.memos.length>before, okSub=!P_.sub||(after.db&&dec(after.db.mentor_name2||'')===me.name);
     if(okMemo) P_.o.next=P_.date;
     if(okMemo&&P_.o._ct){ const L=ctLoad(); const it=L.find(c=>ctKey(c)===ctKey(P_.o)); if(it){it.res=P_.res; it.next=P_.date; ctSave(L);} P_.o.res=P_.res; P_.o.next=P_.date; drawCt(); }
+    if(okMemo) delete MEMO_DR[ctKey(P_.o)];
     if(GSEL===P_.o){ $('gMemo').value=okMemo?'':$('gMemo').value;
       $('gMemos').innerHTML=after.memos.map(memoHtml).join(''); }
     msg(okMemo&&okSub?'ok':'warn', okMemo&&okSub?`상담일지를 저장했고${P_.sub?', 서브담당자 지정까지':''} 인트라넷에서 확인했습니다. 아래 [공유 문구 복사]로 다우 생성방에 공유해 주세요.`
