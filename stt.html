@@ -70,7 +70,7 @@ function add(f){const d=document.createElement('section');d.className='job';
   const q=s=>d.querySelector(s),j={f,d,st:(t,e)=>{q('.st').textContent=t;q('.st').className='st'+(e?' err':'')},bar:v=>{q('.bar i').style.width=Math.round(v*100)+'%'},ta:q('textarea'),row:q('.row'),b:q('.bar')};
   q('b').textContent=f.name;
   const cp=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){j.ta.select();return document.execCommand('copy')}};
-  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const ok=await cp('[음성 변환 녹취 · '+b.dataset.m+']\n'+j.ta.value);j.st(ok?'복사했습니다. 열린 녹취정리 창에서 녹취 칸을 누르고 Ctrl+V 하면 바로 정리됩니다':'복사가 막혔습니다. 글을 직접 복사해 주세요',!ok);if(ok)window.open(REC,'_blank','noopener')});
+  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const ok=await cp('[음성 변환 녹취 · '+b.dataset.m+']\n'+j.ta.value);j.st(ok?'복사했습니다. 열린 녹취정리 창에서 Ctrl+V만 누르면 정리가 시작됩니다':'복사가 막혔습니다. 글을 직접 복사해 주세요',!ok);if(ok)window.open(REC,'_blank','noopener')});
   q('[data-c]').onclick=async()=>j.st(await cp(j.ta.value)?'복사했습니다':'복사가 막혔습니다. 글을 직접 복사해 주세요');
   $('jobs').prepend(d);Q.push(j);next()}
 async function next(){if(busy)return;const j=Q.shift();if(!j)return;busy=true;
