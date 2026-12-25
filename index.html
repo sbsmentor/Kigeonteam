@@ -461,6 +461,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .ptitle small{display:block;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:0;margin-top:1px}
 .tbtn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:0;border-radius:11px;background:#191f28;color:#fff;font-weight:700;font-size:13px}
 .tbtn i{font-style:normal;background:#3182f6;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:11.5px;padding:0 7px}.tbtn i small{opacity:.7;font-size:10.5px;margin-left:1px}.tbtn i.all{background:var(--green)}
+.abtn.dpb{background:#fff!important;color:var(--text)!important;border:1px solid var(--line)!important}html.dark .abtn.dpb{background:#22262d!important}.dpr{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.dpr>b{flex:none;width:76px;font-size:14px}.dpr p{margin:0 0 4px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}.dpr p em{font-style:normal;font-size:12px;color:var(--sub2)}.dpr p span{font-weight:700}.dpr p span.un{color:var(--red);text-decoration:underline}.dpr p.muted{font-size:12px}.dpw{color:var(--red);font-size:12.5px!important;font-weight:600}
 .abtn{height:38px;padding:0 14px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:700;font-size:13px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:12px;color:var(--sub2)}
 .lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:8px;height:8px;border-radius:50%}
@@ -2123,8 +2124,8 @@ const recBig=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3
 const recDur=s=>{s=Math.round(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${s%60}초`:`${s}초`};
 // 게임강남 업무량 규정: 통화량(분) 기준 · 차감(면접·교육·상담 건당 10분, 통화연결 15건당 10분) · 업무량 제외(상담·면접 건수)
 // 통화량 기록·기준은 출근한 날만: 휴무·병가·디비X 아님, 주말은 당직표에 이름이 있는 날만
-function recNoWork(d,id){const m=S.members[id]||{},o=offOf(d,id);if(o)return o;const w=dowOf(d);if(w!==0&&w!==6)return '';
-  return String((S.duty||{})[d]||'').split(/\s+/).some(t=>dsplit(t)[1].replace(/[()]/g,'')===m.name)?'':'주말 당직 아님'}
+function recNoWork(d,id){const m=S.members[id]||{},o=offOf(d,id);if(o)return o;const w=dowOf(d),hd=w!==0&&w!==6;if(hd&&!(holOf(d)&&(S.duty||{})[d]))return '';   // 빨간날은 당직표가 들어 있으면 주말처럼 봄
+  return String((S.duty||{})[d]||'').split(/\s+/).some(t=>dsplit(t)[1].replace(/[()]/g,'')===m.name)?'':(hd?'빨간날 당직 아님':'주말 당직 아님')}
 function recRule(id,m,t,okN,min){const we=[0,6].includes(dowOf(t)),lead=/팀장|원장|부장/.test(m.role||'');
   // 초경력 = 경력 전환일이 든 영업월 + 다음 영업월 (2개 영업월). 예: 10/20 전환 → 10월·11월 영업월(~12/15)까지, 12/16부터 경력
   const c2=m.career?(()=>{const P=sortedPeriods(),i=P.findIndex(([,x])=>x.start<=m.career&&m.career<=x.end);if(i>=0&&P[i+1])return addD(P[i+1][1].end,1);const d=new Date(m.career+'T00:00:00');d.setMonth(d.getMonth()+2);return d.toISOString().slice(0,10)})():'',early=!lead&&m.career&&t<c2;
@@ -3260,7 +3261,7 @@ RENDER.calendar=function(v){
       <div class="pnav"><button id="pPrev" aria-label="이전 영업월"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="pNext" aria-label="다음 영업월"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div>
       <div class="seg"><button class="${calView==='me'?'on':''}" data-view="me">내 캘린더</button><button class="${calView==='team'?'on':''}" data-view="team">팀 캘린더</button></div>
     </div>
-    <div class="r"><button class="tbtn" id="todayBtn" title="오늘 일정 ${todayN}건 중 남은 ${todayLeft}건">오늘 일정 <i class="${todayN&&!todayLeft?'all':''}">${todayN&&!todayLeft?'모두 완료':todayLeft+(todayN?`<small>/${todayN}</small>`:'')}</i></button>${calView==='me'?'<button class="abtn" id="evAdd">＋ 일정 추가</button>':''}</div>
+    <div class="r">${amAdmin()?'<button class="abtn dpb" id="dutyPs">당직 붙여넣기</button>':''}<button class="tbtn" id="todayBtn" title="오늘 일정 ${todayN}건 중 남은 ${todayLeft}건">오늘 일정 <i class="${todayN&&!todayLeft?'all':''}">${todayN&&!todayLeft?'모두 완료':todayLeft+(todayN?`<small>/${todayN}</small>`:'')}</i></button>${calView==='me'?'<button class="abtn" id="evAdd">＋ 일정 추가</button>':''}</div>
   </div>
   ${ckBar()}
   ${rmdBar()}
@@ -3272,6 +3273,7 @@ RENDER.calendar=function(v){
   v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{calView=b.dataset.view;route()});
   v.querySelectorAll('[data-dpop]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();dutyPop(el.dataset.dpop,el)});
   $('todayBtn').onclick=()=>{if(isMob()&&v.querySelector('.mdv')){mobDay=t;const pp=sortedPeriods().find(([,q])=>t>=q.start&&t<=q.end);if(pp)selPeriod=pp[0];route()}else openDay(t)};
+  if($('dutyPs'))$('dutyPs').onclick=openDutyPaste;
   if($('evAdd'))$('evAdd').onclick=()=>openEvent(null,(t>=p.start&&t<=p.end)?t:p.start);
   v.querySelectorAll('[data-ev]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();openEvent(el.dataset.ev,null,el.dataset.pid)});
   v.querySelectorAll('[data-open]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();openDay(el.dataset.open)});
@@ -3657,7 +3659,7 @@ function dutySort(L){const rk=w=>{const [sh,nm]=dsplit(w),b=nm.replace(/[()]/g,'
 function openDuty(d){
   if(!amAdmin())return;
   let list=String((S.duty||{})[d]||'').split(/\s+/).filter(Boolean);
-  const pool=dutyPool(),bare=w=>dsplit(w)[1].replace(/[()]/g,''),wk=[0,6].includes(dowOf(d));
+  const pool=dutyPool(),bare=w=>dsplit(w)[1].replace(/[()]/g,''),wk=[0,6].includes(dowOf(d))||!!holOf(d);
   const save=async()=>{list=dutySort(list);const val=list.join(' ');S.duty=Object.assign({},S.duty,{[d]:val||undefined});try{await R('duty/'+d).set(val||null);const st=$('dSt');if(st){st.textContent='저장됨';st.className='dst ok'}}catch(er){const st=$('dSt');if(st){st.textContent='저장하지 못했습니다: '+er.message;st.className='dst bad'}}};
   const draw=()=>{
     const team=new Set(sortedMembers().map(([,m])=>m.name));
@@ -3672,7 +3674,7 @@ function openDuty(d){
   openModal(`<div class="dmh"><button class="dnav" id="dPv" aria-label="전날">‹</button><h1 style="font-size:18px;margin:0">${md(d)} (${DOWK[w]}) 당직</h1><button class="dnav" id="dNx" aria-label="다음날">›</button><span class="dst" id="dSt"></span></div>
     <div class="dcur" id="dCur"></div>
     <div class="dadd"><input class="inp" id="dIn" placeholder="이름 직접 입력 후 Enter (예: 추당:박연우)"><button class="btn ghost" id="dAdd">추가</button></div>
-    <div class="muted" style="font-size:12px;margin:12px 0 6px">이름을 누르면 넣고, 한 번 더 누르면 뺍니다.${[0,6].includes(dowOf(d))?' 주말은 이름 앞 오전·오후·추당을 눌러 조를 정합니다. 같은 사람을 추당에도 넣으려면 직접 입력에 "추당:이름"으로 써 주세요.':''}</div>
+    <div class="muted" style="font-size:12px;margin:12px 0 6px">이름을 누르면 넣고, 한 번 더 누르면 뺍니다.${wk?' 주말·빨간날은 이름 앞 오전·오후·추당을 눌러 조를 정합니다. 같은 사람을 추당에도 넣으려면 직접 입력에 "추당:이름"으로 써 주세요.':''}</div>
     <div class="dpool" id="dPool"></div>
     <div class="row-actions"><button class="btn ghost" id="dClr">비우기</button><button class="btn" id="mCancel">닫기</button></div>`,'wide');
   const addTyped=()=>{const v=$('dIn').value.split(/[\s,]+/).filter(Boolean);if(!v.length)return;list.push(...v);list=dutySort(list);$('dIn').value='';draw();save()};
@@ -3683,6 +3685,31 @@ function openDuty(d){
   $('dPv').onclick=()=>openDuty(addD(d,-1));$('dNx').onclick=()=>openDuty(addD(d,1));
   draw();if(window.innerWidth<=760)$('dIn').blur();
 }
+
+// 당직 붙여넣기: 카톡에 올린 글을 그대로 넣으면 날짜·조(시작 시각 12시 전=오전, 17시 전=오후, 그 뒤=추당)·이름으로 나눠 그날 당직을 통째로 바꿈
+function dutyParse(txt){const t=todayStr(),known=new Set([...dutyPool(),'지원']),days={},order=[],warn=[];let d='',sh='';
+  String(txt||'').split(/\r?\n/).forEach(raw=>{let l=raw.replace(/^\s*\[[^\]]+\]\s*\[(오전|오후)\s*\d{1,2}:\d{2}\]\s*/,'').trim();if(!l)return;
+    const dm=l.match(/^[^\d가-힣]*(?:(20\d\d)[.\/\-년]\s*)?(\d{1,2})\s*(?:\/|월|-|\.)\s*(\d{1,2})\s*일?(?!\s*[:시\d])\s*(?:\(?([일월화수목금토])(?:요일)?\)?(?![가-힣]))?/);
+    if(dm&&+dm[2]>=1&&+dm[2]<=12&&+dm[3]>=1&&+dm[3]<=31){const p2=x=>String(x).padStart(2,'0'),y0=+t.slice(0,4),ys=dm[1]?[+dm[1]]:[y0-1,y0,y0+1],c=ys.map(y=>`${y}-${p2(dm[2])}-${p2(dm[3])}`).filter(x=>ymdOf(new Date(x+'T00:00:00'))===x).sort((a,b)=>Math.abs(new Date(a)-new Date(t))-Math.abs(new Date(b)-new Date(t)))[0];
+      if(!c){warn.push(`없는 날짜: ${dm[2]}/${dm[3]}`);d='';return}d=c;sh='';if(!days[d]){days[d]=[];order.push(d)}if(dm[4]&&DOWK[dowOf(d)]!==dm[4])warn.push(`${md(d)}은 ${DOWK[dowOf(d)]}요일인데 (${dm[4]})로 적혀 있습니다.`);l=l.slice(dm[0].length)}
+    if(!d)return;
+    // 한 줄에 조가 여러 개 있어도 나눔
+    l.split(/(?=(?:오전|오후|추당)\s*조?\s*[:：]|(?<!\d|오전\s?|오후\s?)(?:(?:오전|오후)\s*)?\d{1,2}\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분|\s*반)?)\s*[~\-–])/).forEach(seg=>{
+      const tm=seg.match(/^\s*(오전|오후)?\s*(\d{1,2})\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분|\s*반)?)\s*[~\-–]\s*(?:오전|오후)?\s*\d{1,2}\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분|\s*반)?)?/),wm=!tm&&seg.match(/^\s*(오전|오후|추당)\s*조?/);
+      if(tm){let h=+tm[2];if(tm[1]==='오후'&&h<12)h+=12;sh=h<12?'오전':h<17?'오후':'추당';seg=seg.slice(tm[0].length)}else if(wm){sh=wm[1];seg=seg.slice(wm[0].length)}
+      seg.replace(/[()\[\]]/g,' ').split(/[\s,，、·\/:：]+/).forEach(w=>{w=w.replace(/(팀장|책임|선임|수석|멘토)?님?$/,'');if(!/^[가-힣]{2,4}$/.test(w)||/^(당직|휴무|공휴일|주말|평일|명단|크리스마스|신정)/.test(w))return;const k=(sh?sh+':':'')+w;if(!days[d].includes(k))days[d].push(k)})})});
+  const L=order.map(x=>{const w=dutySort(days[x]),nm=w.map(k=>dsplit(k)[1]),un=[...new Set(nm.filter(n=>!known.has(n)))],dup=[...new Set(nm.filter((n,i)=>nm.indexOf(n)!==i))];return {d:x,w,un,dup}}).filter(x=>x.w.length);
+  return {L,warn}}
+function openDutyPaste(){if(!amAdmin())return;
+  openModal(`<h1 style="font-size:18px">당직 붙여넣기</h1><div class="muted" style="margin:4px 0 10px;font-size:13px">카톡에 올린 당직 글을 그대로 붙여 넣으세요. 날짜와 조, 이름을 나눠서 캘린더에 넣습니다.</div>
+    <textarea class="inp ta" id="dpT" rows="9" placeholder="12/26 (토)\n09:30 ~ 16:00 : 이기건, 김동혁\n12:30 ~ 19:00 : 이기건, 김기은"></textarea><div id="dpV" style="margin-top:12px"></div>
+    <div class="row-actions"><button class="btn ghost" id="mCancel">닫기</button><button class="btn" id="dpS" disabled>저장</button></div>`,'wide');
+  let P={L:[]};const draw=()=>{P=dutyParse($('dpT').value);const chg=x=>((S.duty||{})[x.d]||'')!==x.w.join(' ');
+    $('dpV').innerHTML=(P.L.length?P.L.map(x=>`<div class="dpr"><b>${md(x.d)} (${DOWK[dowOf(x.d)]})</b><div>${['',...SHIFTS].map(g=>{const N=x.w.map(dsplit).filter(k=>k[0]===g).map(k=>k[1]);return N.length?`<p>${g?`<small class="dsh">${g}</small>`:''}${N.map(n=>`<span class="${x.un.includes(n)?'un':''}">${esc(n)}</span>`).join('')}<em>${N.length}명</em></p>`:''}).join('')}${x.un.length?`<p class="dpw">명단에 없는 이름: ${esc(x.un.join(', '))} — 오타인지 확인해 주세요.</p>`:''}${x.dup.length?`<p class="dpw">두 조에 다 있음: ${esc(x.dup.join(', '))}</p>`:''}${!chg(x)?'<p class="muted">지금 저장된 것과 같음</p>':(S.duty||{})[x.d]?`<p class="muted">지금: ${esc((S.duty||{})[x.d])} → 바뀜</p>`:''}</div></div>`).join(''):$('dpT').value.trim()?'<div class="muted">날짜(예: 12/26)와 이름을 찾지 못했습니다.</div>':'')+P.warn.map(w=>`<div class="dpw">${esc(w)}</div>`).join('');
+    const n=P.L.filter(chg).length;$('dpS').disabled=!n;$('dpS').textContent=n?`${n}일 저장`:'저장'};
+  $('dpT').oninput=draw;$('mCancel').onclick=closeModal;
+  $('dpS').onclick=async()=>{const u={};P.L.forEach(x=>{u['duty/'+x.d]=x.w.join(' ')});$('dpS').disabled=true;try{await db.ref(ROOT).update(u);S.duty=Object.assign({},S.duty,Object.fromEntries(P.L.map(x=>[x.d,x.w.join(' ')])));closeModal();toast(`당직 ${P.L.length}일을 저장했습니다.`)}catch(e){$('dpS').disabled=false;toast('저장하지 못했습니다: '+e.message)}};
+  $('dpT').focus()}
 
 // ══════════ 상담리스트 ══════════
 // 캘린더의 추가·면담·회수·상담 일정이 그대로 줄이 됨. 결과는 일정 안 cs 에 저장
@@ -6610,8 +6637,8 @@ function renderDutyAdmin(v,tabs){
     grid='<div class="dcal">'+DOWK.map((k,x)=>`<div class="ch${x===6?' sat':x===0?' sun':''}">${k}</div>`).join('');for(let d=s0;d<=e0;d=addD(d,1))grid+=cell(d);grid+='</div>'}
   else{grid='<div class="dlist">';for(let d=p.start;d<=p.end;d=addD(d,1)){const w=dowOf(d);grid+=`<div data-dedit="${d}" class="drow${w===6?' sat':w===0?' sun':''}"><span>${md(d)} (${DOWK[w]})</span><div class="dview">${duty[d]?dutyHtml(duty[d],1).replace(/ title="[^"]*"/,'').replace('class="dty"','class="dgrid"'):'<span class="dempty">＋ 입력</span>'}</div></div>`}grid+='</div>'}
   v.innerHTML=tabs+`<div class="card"><div class="calbar" style="margin-bottom:10px"><div class="l"><div class="pnav"><button id="dPrev"${i<=0?' disabled style="opacity:.35"':''}>‹</button><div class="ptitle">${esc(p.name)} 당직<small>${fmtDate(p.start)} ~ ${fmtDate(p.end)}</small></div><button id="dNext"${i>=ps.length-1?' disabled style="opacity:.35"':''}>›</button></div></div></div>
-    <p class="muted" style="margin:0 0 10px">날짜를 누르면 당직 창이 열립니다.</p>${grid}</div>`;
-  $('dPrev').onclick=()=>{dutyPid=ps[i-1][0];route()};$('dNext').onclick=()=>{dutyPid=ps[i+1][0];route()};
+    <p class="muted" style="margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">날짜를 누르면 당직 창이 열립니다. <button class="btn sm" id="dutyPs2">카톡 글 붙여넣기</button></p>${grid}</div>`;
+  $('dutyPs2').onclick=openDutyPaste;$('dPrev').onclick=()=>{dutyPid=ps[i-1][0];route()};$('dNext').onclick=()=>{dutyPid=ps[i+1][0];route()};
   v.querySelectorAll('[data-dedit]').forEach(el=>el.onclick=()=>openDuty(el.dataset.dedit));
   fitDuty(v);
 }
