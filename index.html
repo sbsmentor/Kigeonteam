@@ -5733,7 +5733,7 @@ window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(pdbWatch,15000
 // 9시~22시에 바로 휴대폰으로 · 밤사이 들어온 것은 9시에 한 번에 · 10분 넘게 그대로면 한 번 더 · 쉬는 날은 안 보냄. 서버에는 문의번호만 기록 (이름·번호 없음)
 let NDB={busy:0,L:[],hide:''};const ndbMe=()=>ROOT==='team5'&&!!me&&(S.members[me]||{}).name==='이기건',ndbOn=()=>!(S.members[me]||{}).ndbOff;
 const ndbTx=x=>{const s=inqDec(x.source_text||'').replace(/\u00a0/g,' ').replace(/^\[([^\]]*)\]\s*/,'').replace(/[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?/gi,'').replace(/메인팝업/g,'').replace(/01\d[- ]?\d{3,4}[- ]?\d{4}/g,'').replace(/\d{4}-\d\d-\d\d( \d\d:\d\d)?/g,'').trim(),sj=inqDec(x.desired_department||'').replace(/학과$/,'').trim();
-  return [sj,/^페이스북/.test(s)?(ndbAd(s)||'페이스북'):/대리문의/.test(x.source_text||'')?'대리문의':s||(inqDec(x.source_text||'').match(/^\[([^\]]+)\]/)||[])[1]||'',new Date(+x.reg_date||x.reg_date).toTimeString().slice(0,5)+' 접수'].filter(Boolean).join(' · ')};
+  return [sj,/^페이스북/.test(s)?(ndbAd(s)||'페이스북'):/AI아카데미\]/.test(s)?s.replace(/^.*AI아카데미\]\s*/,'').replace(/_(영상|이미지)$/,''):/대리문의/.test(x.source_text||'')?'대리문의':s||(inqDec(x.source_text||'').match(/^\[([^\]]+)\]/)||[])[1]||'',new Date(+x.reg_date||x.reg_date).toTimeString().slice(0,5)+' 접수'].filter(Boolean).join(' · ')};
 // 페북·행사 나누기: 가이드북 배정 규칙 + 최근 60일 실제 담당메모와 대조 (2026-12-25). 담당메모가 이미 있으면 그것을 먼저 봄
 const NDK=['공식 등','페북','행사','AI아카데미'];
 const ndbKind=x=>{const m=inqDec(x.manager||''),s=inqDec(x.source_text||'').replace(/\u00a0/g,' '),q=s.replace(/\s+/g,'');if(/행사/.test(m))return '행사';if(/페북/.test(m))return '페북';if(/AI아카데미/.test(q))return 'AI아카데미';
