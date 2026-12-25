@@ -2966,7 +2966,7 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
 let SAJ=null;   // 본인 생년월일 넣었는지 (null=아직 모름)
 function sajCard(){if(!me||!db)return '';if(SAJ===null){SAJ=undefined;R('saju/'+me+'/y').get().then(s=>{SAJ=!!s.val();if(!SAJ&&curPage==='home')rerender()}).catch(()=>{})}return SAJ===false?`<div class="card" data-go="fortune" style="cursor:pointer"><b>🔮 내 생년월일 넣고 오늘의 운세 보기</b> <span class="muted">한 번만 넣으면 됩니다 ›</span></div>`:''}
 RENDER.fortune=function(v){const m=S.members[me]||{},b=String((m.info||{}).birth||'').match(/(\d{1,2})\D+(\d{1,2})\D*$/),go=async()=>{const id=me;let own=null;try{own=(await R('saju/'+id).get()).val()}catch(e){if(curPage==='fortune')v.innerHTML='<div class="empty" style="padding:30px">저장된 생년월일을 불러오지 못했습니다. 새로고침해 주세요.</div>';return}SAJ=!!own;if(curPage==='fortune'&&me===id)FORTUNE(v,{me:id,own,name:m.name||'',bm:b?+b[1]:1,bd:b?+b[2]:1,saveOwn:async x=>{await R('saju/'+id).set(x);SAJ=true}})};v.innerHTML='<div class="empty" style="padding:30px">불러오는 중…</div>';
-  if(window.FORTUNE)return go();const sc=document.createElement('script');sc.src='/Kigeonteam/fortune.js?v=8';sc.onload=go;sc.onerror=()=>{sc.remove();if(curPage==='fortune')v.innerHTML='<div class="empty" style="padding:30px">운세를 불러오지 못했습니다. 새로고침해 주세요.</div>'};document.head.appendChild(sc)};
+  if(window.FORTUNE)return go();const sc=document.createElement('script');sc.src='/Kigeonteam/fortune.js?v=9';sc.onload=go;sc.onerror=()=>{sc.remove();if(curPage==='fortune')v.innerHTML='<div class="empty" style="padding:30px">운세를 불러오지 못했습니다. 새로고침해 주세요.</div>'};document.head.appendChild(sc)};
 RENDER.game=function(v){gx3Stop();
   if(!RR)RR=rrNew(gmDefNames().length>=2?gmDefNames():['참가자1','참가자2']);
   v.innerHTML=`<div class="gx"><div class="gx-tabs"><button class="${gmTab==='rr'?'on':''}" data-gmt="rr">🔫 러시안룰렛</button><button class="${gmTab==='lunch'?'on':''}" data-gmt="lunch">🍚 점심 뽑기</button></div>
@@ -4039,7 +4039,7 @@ async function ttPick(us,d,m,who){const rs=await Promise.all(us.map(u=>fetch(blo
 async function ttDay(us,d){const out=[];(await Promise.all(us.map(u=>fetch(blogApi+'?tt='+encodeURIComponent(u)+'&date='+d).then(x=>x.json()).catch(()=>({}))))).forEach(r=>(r.posts||[]).forEach(p=>p.url&&out.push(p.url)));return out}
 async function ytDay(chs,d){const out=[];(await Promise.all(chs.map(c=>vApi('yt='+encodeURIComponent(c)+'&date='+d,'유튜브 '+c)))).forEach(L=>L.forEach(p=>p.url&&out.push(p.url)));return out}
 async function kinList(u){const r=await fetch(blogApi+'?kin='+encodeURIComponent(u)).then(x=>x.json());return r.posts||[]}
-// 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 처음 본 날을 kinSeen에 적어 두고 그 날짜로 셈
+// 그날 올린 블로그·유튜브·지식인 모으기. 지식인은 답변한 날짜로 셈 (kinSeen = 어느 날에 넣었는지)
 const virSrc=m=>({C:String(m.clip||'').split(/[,\s]+/).filter(Boolean),L:String(m.blogs||'').split(/[,\s]+/).filter(Boolean),Y:String(m.yt||'').split(/[,\s]+/).filter(Boolean),T:String(m.tt||'').split(/[,\s]+/).filter(Boolean),I:String(m.ig||miOf(m).insta||'').split(/[,\s]+/).filter(x=>/^@?[\w.]+$|instagram\.com\//.test(x)),K:m.kin||''});
 async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc(m),out={blog:[],sns:[],kin:[]};
   // 채널을 한꺼번에 조회 (예전엔 하나 끝나야 다음 것) · 이미 키워드·글자수까지 있는 블로그 글은 다시 읽지 않음
@@ -4047,8 +4047,12 @@ async function virCollect(d,who){const m=S.members[who]||{},{L,Y,T,I,K,C}=virSrc
   const [bl,yt,tt,ig,cl,kl]=await Promise.all([L.length?blogDay(L,d,have):[],Y.length?ytDay(Y,d):[],T.length?ttPick(T,d,m,who):[],I.length?igDay(I,d):[],C.length?clipDay(C,d):[],K?kinList(K):null]);
   out.blog=bl;out.sns=[].concat(yt,tt,ig,cl);
   if(K){const list=kl||[],seen=Object.assign({},m.kinSeen||{}),upd={};
-    // 목록은 최근 20개만 나와서, 위 답변이 빠지면 옛날 답변이 새로 밀려 올라옴 → 목록 날짜가 일주일 안인 것만 오늘 글로 셈 (2026-12-23)
-    list.forEach(k=>{if(!seen[k.docId]&&d===todayStr()){const kd=String(k.date||'').replace(/\./g,'-'),v=!kd||kd>=addD(d,-7)?d:'old';seen[k.docId]=v;upd[`members/${who}/kinSeen/${k.docId}`]=v}if(seen[k.docId]===d)out.kin.push(k.url)});
+    // 목록 날짜 = 답변을 단 날 (2026-12-25 확인: 몇 달 전 질문에 단 답변도 답변한 날로 나오고 그 순서로 정렬됨). 그 날짜로 셈.
+    // 이미 다른 날에 적힌 답변은 그대로 둠. 오늘 불러올 때 어제·그제 빠진 답변이 있으면 그 날짜 보고에 넣음
+    const late={};list.forEach(k=>{const kd=String(k.date||'').replace(/\./g,'-')||todayStr(),sv=seen[k.docId],dated=/^20\d\d-/.test(String(sv||''));if(dated&&sv!==kd){if(sv===d)out.kin.push(k.url);return}
+      if(kd===d)out.kin.push(k.url);else if(!sv&&d===todayStr()&&kd>=addD(d,-3)&&kd<d)(late[kd]=late[kd]||[]).push(k.url);
+      if(!sv){const w=kd>=addD(todayStr(),-7)?kd:'old';if(kd===d||d===todayStr()){seen[k.docId]=w;upd[`members/${who}/kinSeen/${k.docId}`]=w}}});
+    for(const kd in late){const cur=(await R(`daily/${kd}/${who}/vir`).once('value')).val()||{};await virSave(kd,who,virMerge(cur,{kin:late[kd]}))}
     if(Object.keys(upd).length){await R('').update(upd);m.kinSeen=seen}}
   return out}
 function virMerge(x,y){x=x||{};const blog=(x.blog||[]).map(o=>Object.assign({},o));(y.blog||[]).forEach(p=>{const o=blog.find(b=>b.url===p.url);if(o){if(!o.kw)o.kw=p.kw||null;if(!o.chars)o.chars=p.chars||null}else blog.push({url:p.url,kw:p.kw||null,chars:p.chars||null})});
@@ -6470,7 +6474,7 @@ RENDER.admin=function(v){
         <div class="vbrow"><span class="vbl">틱톡</span><input class="inp" data-vf="tt" data-vb="${id}" placeholder="틱톡 주소 또는 아이디 (예: tiktok.com/@아이디)" value="${esc(m.tt||'')}"></div>
         <div class="vbrow"><span class="vbl">네이버 클립</span><input class="inp" data-vf="clip" data-vb="${id}" placeholder="네이버 클립 프로필 주소 (예: clip.naver.com/@아이디)" value="${esc(m.clip?'clip.naver.com/@'+m.clip:'')}"></div>
         <div class="vbrow"><span class="vbl">지식인</span><input class="inp" data-vf="kin" data-vb="${id}" placeholder="지식인 프로필 주소 (kin.naver.com/profile/...?u=...)" value="${esc(m.kin||'')}"></div></div>`).join('')}
-      <p class="muted" style="margin:10px 0 0;font-size:12px">· 블로그·유튜브·인스타·틱톡·네이버 클립: 그날 올린 글·영상이 [불러오기] 때 바이럴 보고에 들어갑니다.<br>· 지식인: 등록한 순간까지의 답변은 '이미 본 것'으로 치고, 그 뒤로 새로 단 답변이 그날 바이럴 보고에 들어갑니다.<br>· 쓰레드는 외부에서 게시물 목록을 읽을 수 없어 자동으로 불러오지 못합니다. 바이럴 보고에 링크를 붙여 넣어 주세요.</p></div>`;
+      <p class="muted" style="margin:10px 0 0;font-size:12px">· 블로그·유튜브·인스타·틱톡·네이버 클립: 그날 올린 글·영상이 [불러오기] 때 바이럴 보고에 들어갑니다.<br>· 지식인: 답변한 날짜의 바이럴 보고에 들어갑니다. 다음 날 불러와도 전날 쓴 답변은 전날로 갑니다. (목록은 최근 20개까지)<br>· 쓰레드는 외부에서 게시물 목록을 읽을 수 없어 자동으로 불러오지 못합니다. 바이럴 보고에 링크를 붙여 넣어 주세요.</p></div>`;
     bindTabs();
     const ids=t=>String(t||'').split(/[,\s]+/).map(x=>{const t=x.match(/([\w-]+\.tistory\.com)/i);if(t)return t[1].toLowerCase();const m=x.match(/blog\.naver\.com\/([\w-]+)/)||x.match(/^([\w-]+)$/);return m?m[1]:''}).filter(Boolean);
     v.querySelectorAll('[data-vb]').forEach(i=>i.addEventListener('change',async()=>{const id=i.dataset.vb,f=i.dataset.vf;let val;
@@ -6484,7 +6488,7 @@ RENDER.admin=function(v){
         if(f==='kin'&&val){const K=await kinList(val),seen={};K.forEach(k=>seen[k.docId]=true);await R(`members/${id}/kinSeen`).set(seen);toast(`저장했습니다. 지식인 답변 ${K.length}개를 이미 본 것으로 표시했습니다.`)}else toast('저장했습니다.')}catch(er){toast('저장하지 못했습니다: '+er.message)}}));
     v.querySelectorAll('[data-vbt]').forEach(b=>b.onclick=async()=>{const id=b.dataset.vbt,m=S.members[id]||{},L=ids(m.blogs),Y=String(m.yt||'').split(/[,\s]+/).filter(Boolean),T=String(m.tt||'').split(/[,\s]+/).filter(Boolean),I=virSrc(m).I,o=$('vbr_'+id);
       if(!blogApi){o.textContent='불러오기 주소가 연결되지 않았습니다.';return}
-      o.textContent='확인 중…';try{const P=L.length?await blogDay(L,todayStr()):[],V=Y.length?await ytDay(Y,todayStr()):[],TT=T.length?await ttPick(T,todayStr(),m,id):[],IG=I.length?await igDay(I,todayStr()):[],K=m.kin?(await kinList(m.kin)).filter(k=>!(m.kinSeen||{})[k.docId]):[];
+      o.textContent='확인 중…';try{const P=L.length?await blogDay(L,todayStr()):[],V=Y.length?await ytDay(Y,todayStr()):[],TT=T.length?await ttPick(T,todayStr(),m,id):[],IG=I.length?await igDay(I,todayStr()):[],K=m.kin?(await kinList(m.kin)).filter(k=>String(k.date||'').replace(/\./g,'-')===todayStr()):[];
         o.textContent=`오늘 블로그 ${P.length}${P.length?' ('+P.map(x=>x.kw||'키워드 없음').join(', ')+')':''} · 유튜브 ${V.length} · 인스타 ${IG.length} · 틱톡 ${TT.length} · 지식인 새 답변 ${K.length}`}catch(e){o.textContent='불러오지 못했습니다.'}});
     return}
   if(adminTab==='target'){   // 영업월별 목표매출 (최근 영업월이 위)

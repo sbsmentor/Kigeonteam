@@ -192,7 +192,7 @@ function igDay(u, date) {
   return out;
 }
 
-// 지식인: 프로필 u값 → 답변 목록 (목록 날짜는 질문 날짜라, 새 답변 판단은 사이트에서 '처음 보는 글'로 함)
+// 지식인: 프로필 u값 → 답변 목록 (목록 날짜 = 답변한 날짜)
 function kinDay(u) {
   var uu = decodeURIComponent(String(u).replace(/^.*[?&]u=/, '').split('&')[0]);
   var html = getHtml('https://kin.naver.com/userinfo/answerList.naver?u=' + encodeURIComponent(uu));
