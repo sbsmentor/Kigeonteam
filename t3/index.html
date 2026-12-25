@@ -1139,7 +1139,7 @@ const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견
 const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서'],['wonseo','원서 작성']];
 const MT_TABS=[['mentor','나의 팀'],['biz','사업부'],['pay','급여계산기'],['game','게임'],['fortune','운세']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
-const REC_URL='https://claude.ai/artifact/Wt17vNZjtVU5Pb3XDNszyn';   // 녹취정리: claude.ai 페이지(여는 사람 Claude 로그인으로 정리)를 새 창으로
+// 녹취정리: stt.html(녹음 → 글, 이 PC 안에서) → claude.ai 녹취정리 페이지. 주소는 stt.html 안에 있음
 const MG_TABS=[['pgCall','담당 수강생'],['pgTt','시간표'],['pgAs','배정'],['pgOpen','개강안내'],['pgDoc','서류 발급']];   // 서류 발급: 재원증명서·출석부·참여확인서 (docs.html)
 let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료']];let edOpen=false;
 // 신인멘토에게는 DB·관리 메뉴를 숨김 (팀장·관리자는 제외)
@@ -1185,7 +1185,7 @@ function buildMenu(){
   $('menu').innerHTML=h;
   const mw=$('mWork');if(mw)mw.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mw.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mw.querySelector('.car').textContent=show?'▴':'▾';wkOpen=show};
   $('menu').querySelectorAll('[data-wtab]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.wtab;wkOpen=true;$('nav').classList.remove('open');
-    if(k==='rec'){const c=null;window.open(REC_URL+(c?'#'+c:''),'_blank','noopener');return}if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
+    if(k==='rec'){const c=null;window.open('/Kigeonteam/stt.html'+(c?'#'+c:''),'_blank','noopener');return}if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
   const mt=$('mMt');if(mt)mt.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mt.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mt.querySelector('.car').textContent=show?'▴':'▾';mtOpen=show};
   $('menu').querySelectorAll('[data-mttab]').forEach(a=>a.onclick=e=>{e.preventDefault();mtOpen=true;$('nav').classList.remove('open');const k=a.dataset.mttab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const med=$('mEd');if(med)med.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=med.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);med.querySelector('.car').textContent=show?'▴':'▾';edOpen=show};
