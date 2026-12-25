@@ -3998,12 +3998,15 @@ function gJudge(x,me){
   if(!m1) return null;
   const agf=[x.traffice_source_name,x.traffice_source,x.source_text,x.request_path_name].some(v=>/agf\s*[_-]?\s*2026/i.test(dec(v||'')));   // 행사 중 출처가 AGF2026인 건은 생성 대상
   if((/행사/.test(mgr)&&!agf)||/분당/.test(mgr)||/^\[게임강남/.test(mgr)) return null;   // 행사(AGF2026 빼고)·분당·[게임강남](AI아카데미) 제외
+  // 담당메모 '기타' DB는 뺌 (2026-12-25). 기타(DB생성)·기타(종강생생성) 같은 생성DB는 일반 기타가 아니라서 남김. 내 권한 DB도 그대로 보임
+  const etc=/기타/.test(mgr)&&!/생성|생산/.test(mgr);
   if(G_EXCL.includes(res)||!res) return null;
   // 내 권한 DB(내가 메인 또는 서브): 생성 대상이 아니라 '내 권한'으로 따로 보여줌
   const s2=(x.mentor_name2||'').trim().replace(/\d+$/,'');
   if(s2===me) return {why:'내 권한 · 서브',grp:'내권한',mine:true};
   if(m1.replace(/\d+$/,'')===me&&!s2) return {why:'내 권한 · 메인',grp:'내권한',mine:true};
   if(m1.replace(/\d+$/,'')===me) return null;   // 내가 메인인데 다른 사람이 서브 → 그 사람 권한
+  if(etc) return null;
   // 오늘·어제 배정된 DB는 아직 다음컨택일을 넣기 전이라 비어 있음 → 권한 포기로 보지 않고 뺌 (배정 당일은 담당자 권한)
   const asgT=x.assign_date&&ago(x.assign_date)<=1, chgD=dd0(x.change_mentor_assigned_day); if(asgT||(chgD!=null&&ago(chgD)<=1)) return null;   // 배정 당일 + 다음 날까지
   const nx=dd0(x.counsel_datetime), young=!x.reg_date||ago(x.reg_date)<7;   // 등록일(당일포함) 7일 안 됨
