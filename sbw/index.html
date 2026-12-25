@@ -1064,7 +1064,10 @@ function ifrFit(){const on=document.documentElement.classList.contains('ifr')&&w
     if(ch){grow=true;f.style.setProperty('height',Math.max(avail,ch)+'px','important');return}}
   f.style.setProperty('height',avail+'px','important')});document.documentElement.classList.toggle('ifrgrow',grow||(on&&!vis))}   // 보이는 iframe이 없으면(수강생관리 다른 탭 등) 화면 잠그지 않음
 addEventListener('resize',ifrFit);if(window.visualViewport)visualViewport.addEventListener('resize',ifrFit);setInterval(()=>{if(document.documentElement.classList.contains('ifr'))ifrFit()},2000);
+let PG_MV=0;['wheel','touchmove','keydown','mousedown'].forEach(t=>addEventListener(t,()=>{PG_MV=Date.now()},{passive:true,capture:true}));
+const PG_Y={};   // 메뉴마다 보던 위치 (다른 메뉴 갔다 와도 그 자리)
 function route(){
+  const pgPrev=curPage;if(pgPrev)PG_Y[pgPrev]=window.scrollY;
   try{routeWatch()}catch(_){}
   let id=(location.hash||'#'+homePage()).slice(1);
   if(id.includes(':')){const [pg,tb]=id.split(':');if(tb)workTab=tb;id=pg;try{history.replaceState(null,'','#'+pg)}catch(_){}}   // 알림 링크 '#work:pgPdb' → 업무 › 개인DB 탭
@@ -1087,7 +1090,7 @@ function route(){
   const v=$('view'),y=window.scrollY;v.innerHTML='';
   if(RENDER[page.id]){try{RENDER[page.id](v)}catch(err){console.error(err);logErr('화면 오류 ('+page.id+'): '+(err&&err.message||err),err&&err.stack,'render');v.innerHTML=`<div class="card" style="padding:20px"><b style="color:#e5484d">화면을 그리다 오류가 났습니다</b><div class="muted" style="margin-top:8px;font-size:12.5px;word-break:break-all">${esc(String(err&&err.message||err))}<br>${esc(String(err&&err.stack||'').split('\n').slice(1,3).join(' / '))}</div><div class="muted" style="margin-top:8px;font-size:12px">이 화면을 캡처해서 보내 주세요.</div></div>`}}
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
-  window.scrollTo(0,y);
+  if(pgPrev&&pgPrev!==curPage){const ty=PG_Y[curPage]||0,pg=curPage;window.scrollTo(0,ty);if(ty)[150,600,1500].forEach(ms=>setTimeout(()=>{if(curPage===pg&&window.scrollY<ty-4&&PG_MV<Date.now()-ms)window.scrollTo(0,ty)},ms))}else window.scrollTo(0,y);
   updateBadges();
 }
 
