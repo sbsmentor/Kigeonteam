@@ -5467,14 +5467,16 @@ function erpForm(w){const D=erpDays(w),S0=[],k=x=>({k:x}),tx=a=>[...new Set(a.ma
   const sj=[...new Set(D.flat().map(t=>(t.match(/^과정 교육 진행 \((.+)\)/)||[])[1]).filter(Boolean))];
   if(sj.length)add('과목 정리 (학생에게 설명하듯이)',[['과목',13],['무엇을 배우는 과정인가',30],['어떤 학생에게 권하나',30],['상담 때 꼭 말할 것',27]],sj.map((s,i)=>[s,k('s'+i+'a'),k('s'+i+'b'),k('s'+i+'c')]),w===2?42:46);
   const X=ERP_X[w];if(X)add(X[0],[['항목',32],['내용',68]],X[1].map((s,i)=>[s,k('x'+i)]),w<4?34:46);
-  if(w<4)add('작성한 블로그',[['키워드',28],['글 제목',40],['피드백 받은 것',32]],[0,1,2,3,4].slice(0,w===2?5:3).map(i=>[k('b'+i+'k'),k('b'+i+'t'),k('b'+i+'f')]),26);
-  else add('이번 주 숫자',[['블로그',16],['지식인',16],['컨택 연결',17],['상담확보',17],['상담',17],['등록',17]],[['n0','n1','n2','n3','n4','n5'].map(k)],28);
+  // 과목은 그 주 'OO 블로그 작성'에서, 나머지 칸과 키워드는 신입이 직접 씀 (2026-12-25 팀장 요청: 키워드 자동으로 채우지 않기)
+  const bs=[...new Set(D.flat().map(t=>(t.match(/^(\S+)( 관련)? 블로그 작성/)||[])[1]).filter(Boolean))];while(bs.length<3)bs.push('');
+  add('작성한 블로그',[['과목',13],['키워드',22],['글 제목',35],['피드백 받은 것',30]],bs.map((s,i)=>[s||k('b'+i+'s'),k('b'+i+'k'),k('b'+i+'t'),k('b'+i+'f')]),26);
+  if(w>=4)add('이번 주 숫자',[['블로그',16],['지식인',16],['컨택 연결',17],['상담확보',17],['상담',17],['등록',17]],[['n0','n1','n2','n3','n4','n5'].map(k)],28);
   add('돌아보기',[['잘된 점',34],['어렵거나 더 배우고 싶은 것',33],[w<erpWeeks()?`${w+1}주차 목표`:'앞으로의 목표',33]],[['r0','r1','r2'].map(k)],66);
   return S0}
-// 바이럴 보고에 올린 것에서 블로그 키워드·지식인 수를 미리 채움 (그 주 항목을 체크한 날 기준)
+// 4주차부터 '이번 주 숫자'의 블로그·지식인 건수만 바이럴 보고에서 미리 채움 (그 주 항목을 체크한 날 기준)
 function erpAuto(id,w){const P=((eduData().prog||{})[id])||{},ds=new Set();for(let d=(w-1)*5+1;d<=w*5;d++)Object.values(P[d]||{}).forEach(x=>{if(x&&x.at)ds.add(ymd0(new Date(x.at)))});if(Math.ceil(eduCurDay(id)/5)===w)ds.add(todayStr());
   const o={},B=[];let kn=0;[...ds].sort().forEach(d=>{const v=(((S.daily||{})[d]||{})[id]||{}).vir;if(!v)return;B.push(...(v.blog||[]).filter(Boolean));kn+=(v.kin||[]).length});
-  if(w<4)B.slice(0,w===2?5:3).forEach((b,i)=>{if(b.kw)o[`b${i}k`]=b.kw});else{if(B.length)o.n0=B.length+'건';if(kn)o.n1=kn+'건'}return o}
+  if(w>=4){if(B.length)o.n0=B.length+'건';if(kn)o.n1=kn+'건'}return o}
 const erpKey=(id,w)=>`kg_erp_${ROOT}_${id}_${w}`;
 function erpVals(id,w){const r=erpRec(id,w);let dr=null;if(id===me)try{dr=JSON.parse(localStorage.getItem(erpKey(id,w))||'null')}catch(e){}
   return Object.assign(r.v?{}:erpAuto(id,w),r.v||{},dr&&dr.at>(r.at||0)?dr.v:{})}
