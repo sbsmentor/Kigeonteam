@@ -146,6 +146,7 @@ nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;wid
 #tabbar .tbx.on{background:#fff;color:#191f28;font-weight:800;border-color:var(--line);box-shadow:0 1px 0 #fff}
 #tabbar .tbx button{flex:none;width:20px;height:20px;border:0;border-radius:6px;background:none;color:#8b95a1;font-size:11px;line-height:1;cursor:pointer;padding:0}#tabbar .tbx button:hover{background:#d1d6db;color:#191f28}
 #tabbar .tbc{flex:none;align-self:center;border:0;background:none;color:#8b95a1;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}#tabbar .tbc:hover{color:#333d4b}
+#ndbBox{position:fixed;right:20px;top:130px;z-index:60;width:320px;background:#fff;color:#191f28;border:1px solid #cfe0fb;border-left:5px solid #3182f6;border-radius:14px;box-shadow:0 10px 30px rgba(25,31,40,.18);padding:13px 16px 11px}#ndbBox .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}#ndbBox .h b{font-size:15.5px;color:#1b64da}#ndbBox button{border:0;background:none;color:#8b95a1;cursor:pointer;font-size:13px}#ndbBox p{margin:0;padding:6px 0;border-top:1px solid #eef0f3;font-size:13px;color:#4e5968}#ndbBox p b{color:#191f28;margin-right:7px}html.dark #ndbBox{background:#1b1e24;color:#e9ecef;border-color:#323843}html.dark #ndbBox p{border-color:#2a2f37;color:#b0b8c1}html.dark #ndbBox p b{color:#fff}
 html.dark #tabbar{background:#15181d}html.dark #tabbar .tbx{color:#9aa4b2}html.dark #tabbar .tbx:hover{background:#262b33;color:#e9ecef}html.dark #tabbar .tbx.on{background:#22262d;color:#fff;box-shadow:0 1px 0 #22262d;border-color:#323843}html.dark #tabbar .tbx button:hover{background:#3a414d;color:#fff}}
 :root{--hh:76px;--hd:calc(var(--hh) + var(--tbh,0px))}   /* 헤더 높이 = 왼쪽 로고 칸 높이 */
 .brand{height:var(--hh);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;flex:none}
@@ -878,7 +879,7 @@ html,body{overflow-x:clip}
       <div class="hline" id="hLine"></div>
       <div class="who"><span class="org"><span class="gg">게임강남<i></i></span>사업부 6팀</span><span class="me" id="meName"></span>
         <a class="hlp" href="#guide" id="helpBtn">가이드북</a><button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
-        <div class="dd hidden" id="moreMenu"><button id="helpBtn2" onclick="location.hash='#guide'">가이드북</button><button id="darkBtn">다크 모드</button><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
+        <div class="dd hidden" id="moreMenu"><button id="helpBtn2" onclick="location.hash='#guide'">가이드북</button><button id="ndbBtn" class="hidden"></button><button id="darkBtn">다크 모드</button><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
       </div>
     </header>
     <div id="tabbar" role="tablist" aria-label="열어 둔 메뉴"></div>
@@ -5141,7 +5142,7 @@ function eduGuideHtml(){const im=(f,cap)=>`<figure class="gd-im"><img src="${GUI
     <li><b>멘토 › 게임</b><ol><li><b>러시안룰렛</b>: 참가자 순서대로 [방아쇠 당기기]. 탄창은 최소 6칸, 사람이 많으면 모두 같은 횟수만큼 당기게 늘어나서 누구나 확률이 같습니다. 참가자는 아래 [참가자 편집]에서 바꿉니다.</li><li><b>점심 뽑기</b>: [점심 뽑기]를 누르면 슬롯머신이 돌다가 멈춥니다. "최근 2번 나온 메뉴 빼기"를 켜면 팀이 최근에 먹은 메뉴는 빠집니다. 메뉴는 [메뉴 편집]에서 바꿉니다.</li><li>결과는 팀 전체 기록으로 남아 <b>이번 영업월 커피 당첨 순위</b>와 <b>팀 점심 기록</b>에 나옵니다.</li></ol></li></ul>`,im('13-coach','코칭 메모 (팀장만)')+im('14-game','러시안룰렛')+im('15-lunch','점심 뽑기'))}
   ${sec('db','7. DB·수강생관리 — 인트라넷 업무',`<table class="gd-tb"><tr><th>화면</th><th>하는 일</th></tr><tr><td>DB › 내 DB</td><td>내가 메인·서브인 DB 조회(연결돼 있으면 자동), 위 버튼으로 상담결과별 묶음 · 30일+ 손 안 댄 DB</td></tr><tr><td>DB › 일자변경</td><td>오늘 다음컨택 DB (연결돼 있으면 자동 조회)</td></tr><tr><td>DB › 개인DB</td><td>[강남개인]·[강남추천] DB</td></tr><tr><td>DB › DB생성</td><td>생성 가능한 DB 찾아 인트라넷에 생성</td></tr><tr><td>DB › 일자변경</td><td>다음컨택일 바꾸기, 최근 일지 펼쳐 보기</td></tr><tr><td>수강생관리 › 담당 수강생</td><td>담당 학생 · 오늘 연락할 학생 · <b>[미수금]</b>(잔액 합계) · <b>[재등록 대상]</b>(남은 과목 3개 이하). PC는 이름 누르면 수강생 정보, 휴대폰은 이름 누르면 학사일지 보기·쓰기와 [문자] [번호 복사]</td></tr><tr><td>수강생관리 › 시간표</td><td>수업을 누르면 기간·인원·강사·명단</td></tr><tr><td>수강생관리 › 배정 · 개강안내</td><td>강의 배정, 개강 14일 전 개강안내</td></tr><tr><td>수강생관리 › 서류 발급</td><td>재원증명서 · 미인정 훈련과정 출석부 · 참여확인서(참여 / 참여 예정) 작성 후 인쇄·PDF 저장 (국민취업지원제도 양식은 한글 원본 그대로)</td></tr><tr><td>매출 › 견적서</td><td>① 견적서 → ② 비교표 → ③ 동의서 → ④ 수강계획</td></tr></table><p>저장 버튼을 누르면 인트라넷에 <b>실제로 기록</b>됩니다. 누르기 전에 한 번 더 확인하세요.</p>`)}
   ${sec('mob','8. 휴대폰·집에서 인트라넷 쓰기',`<p>인트라넷은 회사에서만 열립니다. 휴대폰·집에서는 <b>본인 회사 PC</b>가 대신 인트라넷에 다녀옵니다. 업무 화면 위 표시로 상태를 봅니다.</p><table class="gd-tb"><tr><th>표시</th><th>뜻</th></tr><tr><td>● 인트라넷 연결됨</td><td>회사 PC 직접 연결. 조회·저장 가능</td></tr><tr><td>● 회사 PC 통해 실시간 연결</td><td>휴대폰·집. 조회·저장 가능</td></tr><tr><td>○ 저장본 보기</td><td>회사 PC가 꺼짐. 마지막 저장 자료만 읽기</td></tr></table><p><b>내 DB 상담일지</b>: 회사 PC가 내 DB를 불러올 때 바뀐 DB의 상담일지를 미리 저장해 둡니다. 휴대폰에서 DB를 누르면 "저장본 · ○분 전 저장"으로 바로 보이고, 회사 PC와 연결되면 새로 불러와 바뀝니다.</p><p><b>퇴근할 때</b>: PC는 끄지 말고 화면만 잠금(Win+L), 크롬에 사이트 창을 열어 두고 인트라넷 연결 상태로 둡니다.</p>`)}
-  ${sec('noti','9. 알림',`<table class="gd-tb"><tr><th>알림</th><th>받는 사람</th><th>언제</th></tr><tr><td>상담 30분 전</td><td>담당자</td><td>"이종혁 - 웹툰 / 28분 후 19:00"</td></tr><tr><td>팀원 일정 등록</td><td>팀장</td><td>팀원이 일정을 넣을 때</td></tr><tr><td>개인DB 들어옴</td><td>담당자 + 팀장</td><td>새 [강남개인]·[강남추천] DB (5분마다 확인)</td></tr><tr><td>출근보고 누락</td><td>팀장</td><td>9:35~10:00 (휴무 제외)</td></tr><tr><td>내일 상담 리마인드 안 보냄</td><td>담당자</td><td>매일 19:00</td></tr><tr><td>상담 확인 답장 없음</td><td>담당자</td><td>상담 3시간 전 (확인 연락은 보냈는데 [답장 옴]이 안 눌린 상담)</td></tr><tr><td>결과 미입력</td><td>담당자</td><td>매일 21:00</td></tr><tr><td>지난주 요약</td><td>팀장</td><td>월요일 9:00</td></tr></table>`)}
+  ${sec('noti','9. 알림',`<table class="gd-tb"><tr><th>알림</th><th>받는 사람</th><th>언제</th></tr><tr><td>상담 30분 전</td><td>담당자</td><td>"이종혁 - 웹툰 / 28분 후 19:00"</td></tr><tr><td>새 DB (배정 전)</td><td>이기건 팀장</td><td>담당 멘토가 비어 있는 DB가 들어오면 1분 안에. 9시~22시, 밤사이 것은 9시에 한 번에, 10분째 그대로면 한 번 더. 끄기는 오른쪽 위 ⋮</td></tr><tr><td>팀원 일정 등록</td><td>팀장</td><td>팀원이 일정을 넣을 때</td></tr><tr><td>개인DB 들어옴</td><td>담당자 + 팀장</td><td>새 [강남개인]·[강남추천] DB (5분마다 확인)</td></tr><tr><td>출근보고 누락</td><td>팀장</td><td>9:35~10:00 (휴무 제외)</td></tr><tr><td>내일 상담 리마인드 안 보냄</td><td>담당자</td><td>매일 19:00</td></tr><tr><td>상담 확인 답장 없음</td><td>담당자</td><td>상담 3시간 전 (확인 연락은 보냈는데 [답장 옴]이 안 눌린 상담)</td></tr><tr><td>결과 미입력</td><td>담당자</td><td>매일 21:00</td></tr><tr><td>지난주 요약</td><td>팀장</td><td>월요일 9:00</td></tr></table>`)}
   ${sec('faq','10. 자주 막히는 곳',`<table class="gd-tb"><tr><th>상황</th><th>해결</th></tr><tr><td>"저장본 보기"만 뜨고 저장이 안 됨</td><td>회사 PC가 꺼졌거나 사이트 창이 닫힘. 회사 PC 사이트 창을 열고 휴대폰 새로고침</td></tr><tr><td>화면이 예전 그대로</td><td>새로고침. 아래 "새 버전이 있어요"가 뜨면 누르기</td></tr><tr><td>매출 리스트 금액을 못 바꿈</td><td>인트라넷 매출로 자동 입력된 줄. 보고·회수일정만 쓰면 됨</td></tr><tr><td>상담이 "취소"로 바뀜</td><td>인트라넷에서 재컨택요망 등으로 바뀐 건</td></tr><tr><td>전화 버튼이 없음</td><td>번호가 *로 가려진 저장본. 회사 PC 연결 후 다시 조회</td></tr><tr><td>비밀번호를 잊음</td><td>팀장에게 문의</td></tr></table>`)}
   </div>`}
 function eduGuideBind(v){v.querySelectorAll('[data-gd]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('gd-'+a.dataset.gd);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -5700,6 +5701,29 @@ async function pdbWatch(){const K=window.KGW;if(KGR()||pdbBusy||!K||!K.ready||!m
     if(Object.keys(q).length){await db.ref(ROOT).update(q);if(blogApi)fetch(blogApi+'?pushq='+(ROOT==='team5'?1:ROOT),{mode:'no-cors'}).catch(()=>{})}
   }catch(e){}finally{pdbBusy=0}}
 window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(pdbWatch,15000)});
+// ── 배정 안 된 새 DB 알림 (6팀 이기건 팀장만): 회사 PC가 1분마다 문의DB에서 담당 멘토가 빈 건을 찾음 ──
+// 9시~22시에 바로 휴대폰으로 · 밤사이 들어온 것은 9시에 한 번에 · 10분 넘게 그대로면 한 번 더 · 쉬는 날은 안 보냄. 서버에는 문의번호만 기록 (이름·번호 없음)
+let NDB={busy:0,L:[],hide:''};const ndbMe=()=>ROOT==='team5'&&!!me&&(S.members[me]||{}).name==='이기건',ndbOn=()=>!(S.members[me]||{}).ndbOff;
+const ndbTx=x=>{const s=inqDec(x.source_text||'').replace(/\u00a0/g,' ').replace(/^\[([^\]]*)\]\s*/,'').replace(/[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?/gi,'').replace(/메인팝업/g,'').replace(/01\d[- ]?\d{3,4}[- ]?\d{4}/g,'').replace(/\d{4}-\d\d-\d\d( \d\d:\d\d)?/g,'').trim(),sj=inqDec(x.desired_department||'').replace(/학과$/,'').trim();
+  return [sj,/^페이스북/.test(s)?'페이스북':/대리문의/.test(x.source_text||'')?'대리문의':s||(inqDec(x.source_text||'').match(/^\[([^\]]+)\]/)||[])[1]||'',new Date(+x.reg_date||x.reg_date).toTimeString().slice(0,5)+' 접수'].filter(Boolean).join(' · ')};
+async function ndbWatch(){const K=window.KGW;if(KGR()||NDB.busy||!K||!K.ready||!ndbMe()||!ndbOn())return;const n=new Date(),hm=n.getHours()*60+n.getMinutes();if(hm<9*60||hm>=22*60)return;NDB.busy=1;
+  try{const t=todayStr(),body={siteCode:'02',placeNo:6,dateType:'01',startDate:addD(t,-2)+' 00:00:00',endDate:t+' 23:59:59',domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y',page:1,length:500};
+    const r=await K.fetch('/api/st/a02/search/getInqDbList',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.fromSnap)return;const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')return;
+    const L=((j.data&&j.data.list)||[]).filter(x=>!String(x.mentor_name1||'').trim()&&!x.assign_date&&!/삭제/.test(inqDec(x.result_name||'')+inqDec(x.manager||'')));NDB.L=L;ndbDraw();
+    if(!L.length||recNoWork(t,me))return;
+    const claim=async(k)=>(await R('ndbSeen/'+k).transaction(v=>v?undefined:Date.now())).committed,nw=[],old=[];   // 창을 여러 개 열어 둬도 한 번만
+    for(const x of L){const no=String(x.inquiry_no);if(await claim(no))nw.push(x);else if(Date.now()-new Date(+x.reg_date||x.reg_date)>10*60000&&!NDB['r'+no]){NDB['r'+no]=1;const at=+(await R('ndbSeen/'+no).get()).val()||0;if(Date.now()-at<10*60000){delete NDB['r'+no];continue}if(await claim(no+'_r'))old.push(x)}}
+    if(nw.length)pushTeam(nw.length>1?`새 DB ${nw.length}건 - 배정 필요`:'새 DB - 배정 필요',nw.slice(0,4).map(ndbTx).join('\n')+(nw.length>4?`\n외 ${nw.length-4}건`:''),{to:[me],hash:'#home'});
+    if(old.length)pushTeam(`10분째 배정 안 된 DB ${old.length}건`,old.slice(0,4).map(ndbTx).join('\n'),{to:[me],hash:'#home'});
+    if(nw.length&&Math.random()<.2){const sv=(await R('ndbSeen').get()).val()||{},u={};Object.entries(sv).forEach(([k,v])=>{if(Date.now()-v>5*864e5)u['ndbSeen/'+k]=null});if(Object.keys(u).length)await db.ref(ROOT).update(u)}
+  }catch(e){}finally{NDB.busy=0}}
+// PC 화면 오른쪽 아래: 배정할 DB가 있는 동안 계속 보임 (배정하거나 삭제요청하면 저절로 사라짐)
+function ndbDraw(){let el=$('ndbBox');const key=NDB.L.map(x=>x.inquiry_no).join();if(!NDB.L.length||NDB.hide===key){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='ndbBox';document.body.appendChild(el)}
+  el.innerHTML=`<div class="h"><b>배정할 DB ${NDB.L.length}건</b><button type="button" aria-label="닫기">✕</button></div>${NDB.L.slice(0,5).map(x=>`<p><b>${esc(inqDec(x.name||'').trim())}</b>${esc(ndbTx(x))}</p>`).join('')}${NDB.L.length>5?`<p>외 ${NDB.L.length-5}건</p>`:''}`;
+  el.querySelector('button').onclick=()=>{NDB.hide=key;el.remove()}}
+window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(ndbWatch,8000)});
+setInterval(()=>{if(window.KGW&&window.KGW.ready)ndbWatch()},60000);
 setInterval(()=>{if(window.KGW&&window.KGW.ready)pdbWatch()},5*60000);
 setInterval(()=>{if(window.KGW.ready)inqSync()},10*60000);
 if(window.opener)window.KGW.hello(window.opener);
@@ -6720,7 +6744,8 @@ window.addEventListener('hashchange',()=>setTimeout(bnavMark,50));
 $('brandHome').onclick=()=>{$('nav').classList.remove('open');if(location.hash!=='#home')location.hash='home';else route()};
 $('pwBtn').onclick=()=>{closeMore();openPw()};
 function closeMore(){$('moreMenu').classList.add('hidden');$('moreBtn').classList.remove('on')}
-$('moreBtn').onclick=e=>{e.stopPropagation();const h=$('moreMenu').classList.toggle('hidden');$('moreBtn').classList.toggle('on',!h)};
+$('ndbBtn').onclick=async()=>{const on=ndbOn();closeMore();try{await R(`members/${me}/ndbOff`).set(on?true:null);(S.members[me]||{}).ndbOff=on||null;if(on){NDB.L=[];ndbDraw()}else{NDB.hide='';ndbWatch()}toast(on?'새 DB 알림을 껐습니다.':'새 DB 알림을 켰습니다.')}catch(e){toast('저장하지 못했습니다: '+e.message)}};
+$('moreBtn').onclick=e=>{e.stopPropagation();$('ndbBtn').classList.toggle('hidden',!ndbMe());if(ndbMe())$('ndbBtn').textContent=ndbOn()?'새 DB 알림 끄기':'새 DB 알림 켜기';const h=$('moreMenu').classList.toggle('hidden');$('moreBtn').classList.toggle('on',!h)};
 document.addEventListener('click',e=>{if(!e.target.closest('.who'))closeMore()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
 // 새 버전이 올라오면 화면 위에 알림 → 누르면 새로고침 (열어 둔 화면이 옛날 버전으로 남지 않게)
