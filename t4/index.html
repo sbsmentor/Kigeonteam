@@ -5253,7 +5253,7 @@ RENDER.edu=function(v){
   if(eduTab==='subj'){eduSubjRender(v);return}
   if(eduTab==='doc'){eduDocPage(v);return}
   if(eduTab==='guide'){v.innerHTML=h+eduGuideHtml();v.querySelectorAll('[data-etab]').forEach(b=>b.onclick=()=>{eduTab=b.dataset.etab;route()});eduGuideBind(v);return}
-  if(eduTab==='docs')h+=eduDocsHtml()+erpBlank()+eduSubjCards();else h+=eduListHtml(adm,tr);
+  if(eduTab==='docs')h+=eduDocsHtml()+eduSubjCards();else h+=eduListHtml(adm,tr);
   v.innerHTML=h;
   v.querySelectorAll('[data-etab]').forEach(b=>b.onclick=()=>{eduTab=b.dataset.etab;route()});
   eduBind(v,adm);
@@ -5491,7 +5491,7 @@ function erpPrint(w,id){const V=id?erpVals(id,w):{},r=id?erpRec(id,w):{},nm=id?(
 function erpSt(id,w){const r=erpRec(id,w);return r.fb?'피드백 완료':r.sub?'제출함':r.at?'쓰는 중':''}
 function erpOpen(id,w){const mine=id===me,lead=eduNoteOn(),r=erpRec(id,w);if(!mine&&!lead)return;const V=erpVals(id,w),st=erpSt(id,w),dtx=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const F=erpForm(w),cell=(c,h,lb)=>typeof c==='string'?`<div class="erp-f">${esc(c)}</div>`:mine?`<textarea class="erp-i" data-k="${c.k}" rows="1" style="min-height:${h}px" aria-label="${esc(lb)}">${esc(V[c.k]||'')}</textarea>`:`<div class="erp-v">${esc(V[c.k]||'')||'<span class="muted">-</span>'}</div>`;
-  openModal(`<div class="erp-h"><div><h3>${w}주차 교육보고서${st?`<span class="erp-st${r.fb?' ok':''}">${st}</span>`:''}</h3><p class="muted">${esc((S.members[id]||{}).name||'')} · ${(w-1)*5+1}~${w*5}일차${r.sub?' · '+dtx(r.sub)+' 제출':''}</p></div><button class="btn sm ghost" id="erpP">인쇄 · PDF</button></div>
+  openModal(`<div class="erp-h"><div><h3>${w}주차 교육보고서${st?`<span class="erp-st${r.fb?' ok':''}">${st}</span>`:''}</h3><p class="muted">${esc((S.members[id]||{}).name||'')} · ${(w-1)*5+1}~${w*5}일차${r.sub?' · '+dtx(r.sub)+' 제출':''}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm ghost" id="erpN">빈 양식 인쇄</button><button class="btn sm ghost" id="erpP">인쇄 · PDF</button></div></div>
   ${r.fb?`<div class="erp-fb"><b>팀장 피드백</b>${esc(r.fb)}</div>`:''}
   ${F.map(s=>`<div class="erp-s"><h4>${esc(s.t)}</h4><div class="erp-g" style="--g:${s.cols.map(c=>c[1]+'fr').join(' ')}"><div class="erp-r erp-hd">${s.cols.map(c=>`<div>${esc(c[0])}</div>`).join('')}</div>${s.rows.map(q=>`<div class="erp-r">${q.map((c,i)=>`<div class="erp-c${typeof c==='string'&&!i?' k':''}" data-l="${esc(s.cols[i][0])}">${cell(c,s.h,s.cols[i][0]+(typeof q[0]==='string'&&i?' · '+q[0]:''))}</div>`).join('')}</div>`).join('')}</div></div>`).join('')}
   ${lead&&!mine?`<div class="erp-s"><h4>팀장 피드백</h4><textarea class="inp ta" id="erpFb" rows="4" style="height:auto;padding:12px;font-size:14.5px;line-height:1.6" placeholder="잘한 점과 다음 주에 고칠 점">${esc(r.fb||'')}</textarea></div>`:''}
@@ -5508,11 +5508,9 @@ function erpOpen(id,w){const mine=id===me,lead=eduNoteOn(),r=erpRec(id,w);if(!mi
   if($('erpS'))$('erpS').onclick=()=>save(1);if($('erpT'))$('erpT').onclick=()=>save(0);
   if($('erpF'))$('erpF').onclick=async()=>{const t=$('erpFb').value.trim();try{await R('').update({[`edu/rep/${id}/${w}/fb`]:t||null,[`edu/rep/${id}/${w}/fbAt`]:t?Date.now():null});
     if(t&&ROOT==='team5')pushTeam(`${w}주차 교육보고서 피드백`,'팀장님이 피드백을 남겼습니다.',{to:[id],hash:'#edu'});toast('저장했습니다.');closeModal()}catch(e){toast('저장하지 못했습니다: '+e.message)}};
-  $('erpP').onclick=()=>erpPrint(w,id)}
-const erpBlank=()=>`<div class="card erp-bk"><h3>주차별 교육보고서 <span class="muted">누르면 빈 양식을 인쇄합니다</span></h3><div class="edu-wk">${Array.from({length:erpWeeks()},(_,i)=>`<button data-erpb="${i+1}">${i+1}주</button>`).join('')}</div></div>`;
+  $('erpP').onclick=()=>erpPrint(w,id);$('erpN').onclick=()=>erpPrint(w,null)}
 function eduBind(v,adm){
   v.querySelectorAll('[data-erp]').forEach(b=>b.onclick=()=>erpOpen(eduWho,+b.dataset.erp));
-  v.querySelectorAll('[data-erpb]').forEach(b=>b.onclick=()=>erpPrint(+b.dataset.erpb));
   v.querySelectorAll('[data-edoc]').forEach(b=>b.onclick=()=>eduOpenDoc(b.dataset.edoc));
   v.querySelectorAll('[data-ewho]').forEach(b=>b.onclick=()=>{eduWho=b.dataset.ewho;eduDay=null;route()});
   v.querySelectorAll('[data-ewk]').forEach(b=>b.onclick=()=>{eduDay=(+b.dataset.ewk-1)*5+1;route()});
