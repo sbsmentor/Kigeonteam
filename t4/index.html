@@ -537,6 +537,13 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .dlist{display:flex;flex-direction:column;gap:6px}.drow{display:flex;align-items:center;gap:10px}.drow>span{width:78px;flex:none;font-size:13px;font-weight:700;color:var(--sub2)}.drow .dinp{text-align:left}
 .ttag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:2px;vertical-align:1px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calsub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px}.calsub>*{margin:0!important}
+@media(min-width:761px){.cal{grid-auto-rows:auto;gap:5px}.cal .cd{height:auto;min-height:0;padding:6px 8px;border-radius:12px;overflow:hidden}.cal .cd .evs{overflow:visible;margin:0;padding:0;flex:none}.cal .cd .dn{margin-bottom:4px;min-height:22px}
+.cal .cd .cnt{position:static;margin-left:auto}.cal .cd .plus{left:auto;right:8px;bottom:4px}.cal .cd .hname{line-height:15px;margin-bottom:2px}.calbar.calhd{margin-bottom:8px}
+.cal .ev,.cal .offc{margin-bottom:2px}.evm{font-size:11px;font-weight:700;color:var(--blue);cursor:pointer;padding:0 6px;line-height:16px}
+.cal.d1 .ev,.cal.d1 .offc{padding-top:1px;padding-bottom:1px;line-height:17px}
+.cal.d2 .ev,.cal.d2 .offc{padding-top:0;padding-bottom:0;line-height:16.5px;margin-bottom:1px}.cal.d2 .cd{padding:4px 7px}
+.cal.d3 .ev,.cal.d3 .offc{padding-top:0;padding-bottom:0;line-height:15px;font-size:11px;margin-bottom:1px}.cal.d3 .cd{padding:2px 7px 3px}.cal.d3 .cd .dn{margin-bottom:2px;min-height:20px}.cal.d3 .dn b{height:20px;min-width:20px}.cal.d3{gap:3px}.cal.d2 .ev .av,.cal.d3 .ev .av{line-height:13px}}
 .ch{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0 4px}.ch.sat{color:#3182f6}.ch.sun{color:var(--red)}
 .cd{height:150px;padding:8px;background:#fff;border-radius:14px;border:1px solid #eef0f3;transition:border-color .15s,box-shadow .15s;position:relative;display:flex;flex-direction:column;min-width:0}
 .offc{display:block;font-size:11.5px;font-weight:800;color:var(--oc,#495057);background:#f1f3f5;border-left:3px solid var(--oc,#868e96);border-radius:5px;padding:2px 6px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3257,8 +3264,8 @@ RENDER.calendar=function(v){
   </div>
   ${ckBar()}
   ${rmdBar()}
-  ${window.KGW&&(window.KGW.ready||inqMsg)?`<div class="inqst">${window.KGW.ready?'● ':'○ '}${esc(inqMsg||'인트라넷 연결됨 · 상담 연동 준비 중')}${window.KGW.ready?' <button id="inqNow">지금 연동</button>':''}</div>`:''}
-  <div class="legend${calView==='me'?' mhide':''}">${legend}${loading?'<span class="lg">불러오는 중…</span>':''}</div>
+  <div class="calsub">${window.KGW&&(window.KGW.ready||inqMsg)?`<div class="inqst">${window.KGW.ready?'● ':'○ '}${esc(inqMsg||'인트라넷 연결됨 · 상담 연동 준비 중')}${window.KGW.ready?' <button id="inqNow">지금 연동</button>':''}</div>`:''}
+  <div class="legend${calView==='me'?' mhide':''}">${legend}${loading?'<span class="lg">불러오는 중…</span>':''}</div></div>
   ${body}`;
   v.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckClick(b.dataset.ck));bindRmd(v);if($('inqNow'))$('inqNow').onclick=()=>inqSync();
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
@@ -3272,7 +3279,7 @@ RENDER.calendar=function(v){
   v.querySelectorAll('.cd.tday').forEach(el=>el.onclick=()=>openDay(el.dataset.day));   // 팀 캘린더: 칸 누르면 그날 일정
   v.querySelectorAll('[data-addday]').forEach(b=>b.onclick=()=>openEvent(null,b.dataset.addday));
   v.querySelectorAll('[data-duty]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openDuty(b.dataset.duty)});
-  fitDuty(v);
+  fitCal();fitDuty(v);
   if(v.querySelector('.mdv')){const mv=v.querySelector('.mdv'),go=x=>{mobDay=x;const pp=sortedPeriods().find(([,q])=>x>=q.start&&x<=q.end);if(pp&&pp[0]!==selPeriod)selPeriod=pp[0];route()};
     mv.querySelectorAll('[data-mday]').forEach(b=>b.onclick=()=>go(b.dataset.mday));
     mv.querySelectorAll('[data-mstep]').forEach(b=>b.onclick=()=>go(addD(mobDay||t,+b.dataset.mstep)));
@@ -3282,6 +3289,18 @@ RENDER.calendar=function(v){
     mv.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(addD(mobDay||t,dx<0?1:-1))},{passive:true});}
   if(drawerOpen)renderDrawer();
 };
+// PC 캘린더: 한 달을 한 화면에 (칸 안 스크롤·화면 스크롤 없음). 일정 많은 주는 높게, 적은 주는 낮게.
+// 자리가 모자라면 글자 줄 간격을 3단계로 줄이고, 그래도 넘치면 끝난 일정부터 접어 '+N건' (누르면 그날 전체)
+function fitCal(){const c=document.querySelector('#view .cal');if(!c||window.innerWidth<=760)return;
+  c.querySelectorAll('.evm').forEach(x=>x.remove());c.querySelectorAll('.evs>[data-hid]').forEach(x=>{x.style.display='';delete x.dataset.hid});c.classList.remove('d1','d2','d3');c.style.height='';
+  const H=Math.max(430,Math.floor(window.innerHeight-(c.getBoundingClientRect().top+window.scrollY)-20)),over=()=>c.scrollHeight>H+1;
+  for(const k of ['','d1','d2','d3']){c.classList.remove('d1','d2','d3');if(k)c.classList.add(k);if(!over())break}
+  if(over()){const cells=[...c.querySelectorAll('.cd .evs')].map(e=>({e,L:[...e.children].filter(x=>x.classList.contains('ev')),n:0,all:e.children.length}));
+    for(let g=0;g<200&&over();g++){const m=cells.filter(x=>x.L.length-x.n>1).sort((a,b)=>(b.all-b.n)-(a.all-a.n))[0];if(!m)break;
+      const vis=m.L.filter(x=>!x.dataset.hid),h=vis.find(x=>x.classList.contains('done'))||vis[vis.length-1];h.dataset.hid=1;h.style.display='none';m.n++;
+      let b=m.e.querySelector('.evm');if(!b){b=document.createElement('div');b.className='evm';m.e.appendChild(b);b.onclick=ev=>{ev.stopPropagation();openDay(m.e.closest('.cd').dataset.day)}}b.textContent='+'+m.n+'건 더 보기'}}
+  c.style.height=Math.max(H,c.scrollHeight)+'px'}
+{let T=0;addEventListener('resize',()=>{clearTimeout(T);T=setTimeout(()=>{if(curPage==='calendar')fitCal()},120)})}
 // 한 줄 고정: 넘치면 글자를 9px까지 줄이고, 그래도 넘치면 다른 팀 이름을 뒤에서부터 접어 '+N'으로 (우리 팀원은 끝까지 남김, 전체 이름은 마우스를 올리면 보임)
 function fitDuty(root){(root||document).querySelectorAll('.dty').forEach(el=>{
   const over=()=>el.scrollWidth>el.clientWidth+1;   // 글자 크기는 모든 칸 똑같이, 넘치면 다른 팀 이름부터 +N으로 접음
