@@ -410,7 +410,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 @media (max-width:980px){.brrow{grid-template-columns:1fr}.brsh-top{flex-direction:column;align-items:flex-start}.brsh-n{width:100%}}
 .plbar{height:10px;border-radius:99px;background:#eef1f5;overflow:hidden;display:flex;margin-top:10px}.plbar i{display:block;height:100%}.plbar .a{background:#3182f6}.plbar .b{background:#9cc6ff}
 .plr{display:grid;grid-template-columns:62px 60px minmax(0,1fr) 96px 120px 64px 120px;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid #f2f4f6;font-size:13px;cursor:pointer}
-.plr:hover{background:#f8fafc}.plr.h{cursor:default;background:#f9fafb;font-size:12px;color:var(--sub);font-weight:700}.plr.h:hover{background:#f9fafb}
+.plgo{display:inline-block;padding:3px 9px;border-radius:8px;background:#e8f3ff;color:#1b64da;font-weight:700;font-size:12px;white-space:nowrap}html.dark .plgo{background:#22324a;color:#8fbaff}.plr:hover{background:#f8fafc}.plr.h{cursor:default;background:#f9fafb;font-size:12px;color:var(--sub);font-weight:700}.plr.h:hover{background:#f9fafb}
 .plr .r{text-align:right}.plr.dn{color:#8b95a1}.plr.dn b{color:#8b95a1}.plsec{padding:10px 16px;font-size:13px;font-weight:800;background:#fff;border-bottom:1px solid var(--line)}.plsec span{font-weight:600;color:var(--sub);margin-left:6px}
 .plpct{font-weight:800}.plpct.hi{color:#e8590c}
 @media(max-width:760px){.plr{grid-template-columns:52px minmax(0,1fr) auto;font-size:12.5px}.plr .mh{display:none}}
@@ -3548,15 +3548,16 @@ function openPrep(pid,id){const e=(S.cal[pid]||{})[id];if(!e)return;if(!PREP_T[e
   $('mCancel').onclick=closeModal;$('prEdit').onclick=()=>openEvent(id,null,pid);$('prFee').onclick=()=>{closeModal();setTimeout(()=>{location.hash='fee'},50)};
   if(e.inq){jlFill($('jlBox'),e).then(()=>{const c=JL[String(e.inq)],b=$('prSum');if(b&&c)b.innerHTML=prepSumH(c.list)});jlLive(e)}else if(e.type==='회수'||e.type==='추가')stuJlFill($('sjBox'),e)}
 function openJournal(pid,id){
-  const e=(S.cal[pid]||{})[id];if(!e)return;const ed=e.owner===me||amAdmin(),who=(S.members[e.owner]||{}).name||'';
-  openModal(`<h1 style="font-size:18px">상담일지 · ${esc(e.name||'')}</h1><p class="sub">${esc(who)} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type||'')}${e.memo?' · '+esc(e.memo):''}</p>
+  const e=(S.cal[pid]||{})[id];if(!e)return;const ed=e.owner===me||amAdmin(),who=(S.members[e.owner]||{}).name||'',stu=!e.inq&&(e.type==='추가'||e.type==='회수');   // 추가·회수는 이미 수강생이라 학사일지
+  openModal(`<h1 style="font-size:18px">${stu?'학사일지':'상담일지'} · ${esc(e.name||'')}</h1><p class="sub">${esc(who)} · ${md(e.date)} ${esc(e.time||'')} ${esc(e.type||'')}${e.memo?' · '+esc(e.memo):''}</p>
     <div class="jlw" id="jlBox"></div>
     <div class="err" id="jlErr"></div>
     <div class="row-actions"><button class="btn ghost" id="jlRe">새로 불러오기</button><button class="btn ghost" id="mCancel">닫기</button>${ed?`<button class="btn ghost" id="jlEdit">일정 수정</button><button class="btn${e.done?' ghost':''}" id="jlDone">${e.done?'완료 취소':'✓ 완료'}</button>`:''}</div>`,'wide');
-  $('mCancel').onclick=closeModal;$('jlRe').onclick=()=>jlFill($('jlBox'),e,true);
+  const fill=f=>{if(e.inq)return jlFill($('jlBox'),e,f);if(stu)return stuJlFill($('jlBox'),e);$('jlBox').innerHTML='<div class="jle">인트라넷 문의DB와 연결되지 않은 일정이라 상담일지를 불러올 수 없습니다.</div>'};
+  $('mCancel').onclick=closeModal;$('jlRe').onclick=()=>fill(true);
   if($('jlEdit'))$('jlEdit').onclick=()=>openEventEdit(id,null,pid);
   if($('jlDone'))$('jlDone').onclick=async()=>{try{await toggleDone(id,pid);closeModal()}catch(er){$('jlErr').textContent='저장하지 못했습니다: '+er.message}};
-  jlFill($('jlBox'),e);jlLive(e);
+  fill();if(e.inq)jlLive(e);
 }
 function openEventEdit(id,date,pid){
   if(!id)return openQuick(date);
@@ -6449,7 +6450,7 @@ RENDER.plan=function(v){
   const line=(o)=>{const e=o.e,t=ETYPES[e.type]||ETYPES['교육'];return `<div class="plr${o.done?' dn':''}" data-pl="${o.id}">
       <span class="num">${md(e.date)}</span><span class="num mh">${e.time?esc(e.time):'미정'}</span>
       <span class="ell"><span class="ttag" style="background:${t[0]};color:${t[1]}">${esc(e.type)}</span> <b>${esc(e.name||'')}</b>${e.memo?` <span class="muted">${esc(e.memo)}</span>`:''}</span>
-      <span class="mh">${o.done?esc(res(e)):'<span class="muted">진행 중</span>'}</span>
+      <span class="mh">${o.done?esc(res(e)):'<span class="plgo">진행 중 ›</span>'}</span>
       <span class="r num mh">${o.done?'':(o.amt?won(o.amt)+'원':'<span class="muted">금액 없음</span>')}</span>
       <span class="r mh">${o.done?'':o.pct==null?'<span class="muted">—</span>':`<span class="plpct${o.pct>=100?' hi':''}">${o.pct}%</span>`}</span>
       <span class="r num">${o.done?(o.got?won(o.got)+'원':'0원'):o.amt&&o.pct!=null?won(Math.round(o.amt*o.pct/100))+'원':'—'}</span></div>`};
@@ -6464,7 +6465,7 @@ RENDER.plan=function(v){
     <div class="kpi"><div class="k">남은 가망 (영업캘린더)</div><div class="v num">${won(potAll)}원</div><div class="s">${open.length}건 · 확정(100%) ${won(fix)}원${RF.length?` · <b style="color:#e03131">환불 확정 −${won(Math.round(rfExp))}원</b> (${rfN}건)`:''}</div></div>
     <div class="kpi"><div class="k">예상 매출 (확률 반영)</div><div class="v num">${won(Math.round(exp))}원</div><div class="s">${RF.length?'환불 예정 뺀 값 · ':''}순매출 + 예상 ${won(Math.round(tot))}원${goal?` · 목표 대비 ${Math.round(tot/goal*1000)/10}%`:''}</div>${goal?`<div class="plbar"><i class="a" style="width:${pa}%"></i><i class="b" style="width:${pb}%"></i></div>`:''}</div>
   </div>
-  <p class="muted" style="font-size:12.5px;margin:-6px 2px 12px">가망 금액·확률은 보고의 '금일 예정 · 가망'과 같은 기준입니다 (상담 100만원·50% 고정, 회수는 남은 잔액). 환불 예정은 '확정'이면 실 환불만큼 예상에서 빼고, '환불막음'이면 빼지 않습니다. 줄을 누르면 일정이 열립니다.</p>
+  <p class="muted" style="font-size:12.5px;margin:-6px 2px 12px">가망 금액·확률은 보고의 '금일 예정 · 가망'과 같은 기준입니다 (상담 100만원·50% 고정, 회수는 남은 잔액). 환불 예정은 '확정'이면 실 환불만큼 예상에서 빼고, '환불막음'이면 빼지 않습니다. 진행 중인 줄을 누르면 상담일지(추가·회수는 학사일지)가, 나머지는 일정이 열립니다.</p>
   <div class="card" style="padding:0;overflow:hidden">
     <div class="plr h"><span>날짜</span><span class="mh">시간</span><span>일정</span><span class="mh">결과</span><span class="r mh">가망 금액</span><span class="r mh">확률</span><span class="r">예상 · 입금</span></div>
     ${loading?'<div class="empty">불러오는 중…</div>':L.length?`${open.length?`<div class="plsec">진행 중<span>${open.length}건 · 예상 ${won(Math.round(exp+rfExp))}원</span></div>${open.map(line).join('')}`:''}${RF.length?`<div class="plsec">환불 예정<span>${RF.length}건 · 예상 −${won(Math.round(rfExp))}원</span></div>${RF.map(o=>`<div class="plr" data-pl="${o.id}"><span class="num">${md(o.e.date)}</span><span class="num mh">${o.e.time?esc(o.e.time):'미정'}</span><span class="ell"><span class="ttag" style="background:#ffe3e3;color:#e03131">환불</span> <b>${esc(o.e.name||'')}</b>${o.e.memo?` <span class="muted">${esc(o.e.memo)}</span>`:''}</span><span class="mh">${o.pct?'<b style="color:#e03131">확정</b>':'<b style="color:#2b8a3e">환불막음</b>'}</span><span class="r num mh">${o.amt?'−'+won(o.amt)+'원':'<span class="muted">금액 없음</span>'}</span><span class="r mh">${o.pct?'확정':'막음'}</span><span class="r num" style="color:${o.pct?'#e03131':'#2b8a3e'}">${o.pct?(o.amt?'−'+won(o.amt)+'원':'—'):'0원'}</span></div>`).join('')}`:''}${dn.length?`<div class="plsec">결과 나옴<span>${dn.length}건 · 입금 ${won(dn.reduce((a,o)=>a+o.got,0))}원</span></div>${dn.map(line).join('')}`:''}`
@@ -6472,7 +6473,7 @@ RENDER.plan=function(v){
   </div>`;
   $('pPrev').onclick=()=>{if(i>0){selPeriod=ps[i-1][0];route()}};$('pNext').onclick=()=>{if(i<ps.length-1){selPeriod=ps[i+1][0];route()}};
   v.querySelectorAll('[data-plw]').forEach(b=>b.onclick=()=>{plWho=b.dataset.plw;route()});
-  v.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>openEventEdit(el.dataset.pl,null,pid));
+  v.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>open.some(o=>o.id===el.dataset.pl)?openJournal(pid,el.dataset.pl):openEventEdit(el.dataset.pl,null,pid));
 };
 RENDER.consult=function(v){
   const ps=sortedPeriods();
