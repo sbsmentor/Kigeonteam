@@ -275,9 +275,11 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .hp>.card,.hp .hm-r2>.card{border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;background:none!important}.hp>.card+.card,.hp>.mvp{margin-bottom:14px!important}.hp h3:before{display:none!important}.hp h3{border-left:0!important;padding-left:0!important}
 .hm-hero{display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap;background:linear-gradient(135deg,#191f28 0%,#1b3a73 60%,#3182f6 100%);color:#fff;border-radius:18px;padding:16px 24px;box-shadow:0 6px 18px rgba(27,58,115,.18)}
 .hm-hl small,.hm-hr small{font-size:13px;color:#c9d6ee;font-weight:600}.hm-hl small b{color:#ffd84d}.hm-hl h2{margin:3px 0 2px;font-size:21px;line-height:1.35;font-weight:900;letter-spacing:-.5px}
-.hm-nw .nw-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-@media(max-width:760px){.hm-nw .nw-h{flex-direction:column;align-items:stretch}.hm-nw .nw-seg{display:flex;width:100%;overflow:visible}.hm-nw .nw-seg button{flex:1;padding:7px 4px;font-size:12.5px;white-space:nowrap}
- .seg.rtabs{display:flex;flex-wrap:wrap;gap:4px;overflow:visible}.seg.rtabs button{flex:1 1 30%;padding:8px 4px;font-size:13px;white-space:nowrap}}.hm-nw h3{margin:0}.nw-seg button{padding:6px 12px;font-size:13px}
+.nw-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.nw-top .inp{flex:0 1 320px;min-width:0}.nw-top .muted{margin-left:auto;font-size:12.5px;white-space:nowrap}
+.nw-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.nw-g .card{margin:0}.nw-g h3{margin:0 0 6px}
+@media(min-width:1001px){.nw-top .nw-seg{display:none}}@media(max-width:1000px){.nw-g{grid-template-columns:minmax(0,1fr)}.nw-c:not(.on){display:none}.nw-top{flex-wrap:wrap}.nw-top .inp{flex:1 1 220px}}
+@media(max-width:760px){.nw-top .nw-seg{display:flex;width:100%}.nw-top .nw-seg button{flex:1;padding:8px 4px;white-space:nowrap}
+ .seg.rtabs{display:flex;flex-wrap:wrap;gap:4px;overflow:visible}.seg.rtabs button{flex:1 1 30%;padding:8px 4px;font-size:13px;white-space:nowrap}}.nw-seg button{padding:6px 12px;font-size:13px}
 .nw-l{list-style:none;margin:0;padding:0}.nw-l li{border-top:1px solid var(--line)}.nw-l li:first-child{border-top:0}
 .nw-l a{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;row-gap:2px;padding:10px 2px;color:inherit;text-decoration:none}.nw-l a:hover span{text-decoration:underline}
 .nw-l i{grid-row:span 2;font-style:normal;font-weight:800;color:#3182f6;font-size:14px;line-height:1.45}.nw-l span{font-size:14.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -961,6 +963,7 @@ const PAGES=[
   {id:'fortune',icon:'users',title:'멘토 · 운세',sub:true},
   {id:'edu',icon:'book',title:'신입교육'},
   {id:'blogrank',icon:'chart',title:'블로그 순위'},
+  {id:'news',icon:'news',title:'업계 뉴스'},
   {id:'guide',icon:'book',title:'가이드북'},
   {id:'admin',icon:'gear',title:'설정',admin:true}
 ];
@@ -1034,7 +1037,7 @@ function subscribe(){
     R('edu').on('value',s=>{S.edu=s.val()||{};if(curPage==='edu'||curPage==='home')rerender()},()=>{});
     R('blogRank').on('value',s=>{S.blogRank=s.val()||{};if(curPage==='blogrank'&&!viewTyping())rerender()},()=>{});
     R('config/backup').on('value',s=>{S.backup=s.val()||null},()=>{});
-    R('config/blogApi').on('value',s=>{blogApi=s.val()||BLOG_API_DEF;if(blogApi&&curPage==='home')setTimeout(()=>newsLoad(),0)});
+    R('config/blogApi').on('value',s=>{blogApi=s.val()||BLOG_API_DEF;if(blogApi&&curPage==='news')setTimeout(()=>newsLoad(),0)});
   });
 }
 // 휴대폰: 화면보다 넓은 표는 가로 스크롤 대신 줄마다 카드로 (머리글을 칸 이름으로)
@@ -1078,7 +1081,7 @@ async function intraExpired(relay){const K=window.KGW;if(!K||Date.now()-INTRA_EX
   if(!me||!db)return;{const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=22*60||m<9*60+30)return;try{if(recNoWork(todayStr(),me))return}catch(_){}}   // 밤 10시~아침 9시 30분, 휴무·병가·디비X인 날, 주말에 당직표에 이름 없는 날엔 알림 안 보냄
   try{const k='kg_intraExp_'+me,v=+localStorage.getItem(k)||0;if(Date.now()-v<30*60000)return;localStorage.setItem(k,String(Date.now()))}catch(_){}
   pushTeam('인트라넷 로그인 만료','회사 PC 인트라넷에 다시 로그인해 주세요. 로그인 전까지 조회·저장이 안 됩니다.',{to:[me],hash:'home'})}
-function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&curPage!=='fortune'&&($('modal').classList.contains('hidden')||$('modal').dataset.nb==='1')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
+function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&curPage!=='fortune'&&curPage!=='news'&&($('modal').classList.contains('hidden')||$('modal').dataset.nb==='1')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
 // 원서 작성: 이름·금액 등을 입력하는 중에는 다른 자료가 바뀌어도 화면을 다시 그리지 않음 (다시 그리면 입력 중인 글자·한글 조합이 지워짐)
 function viewTyping(){const a=document.activeElement;return !!(a&&$('view')&&$('view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
@@ -1133,7 +1136,7 @@ let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자�
 // 신인멘토에게는 DB·관리 메뉴를 숨김 (팀장·관리자는 제외)
 function rookie(){const m=(S.members||{})[me]||{};return m.role==='신인멘토'&&!amAdmin()}
 // ══ 메뉴 사용 횟수: 화면을 5초 넘게 본 것만 셈 (use/{id}/{yyyymm}/{메뉴}) → 설정 › 사용 현황
-const USE_L=()=>[['home','홈'],['dashboard','대시보드'],['calendar','영업 캘린더'],['daily','업무보고'],...SL_TABS,...WORK_TABS.map(([k,t])=>['work:'+k,t]),...MG_TABS.map(([k,t])=>['manage:'+k,t]),...MT_TABS,['edu:list','신입교육 체크리스트'],['edu:docs','교육자료'],['blogrank','블로그 순위'],['guide','가이드북']];
+const USE_L=()=>[['home','홈'],['dashboard','대시보드'],['calendar','영업 캘린더'],['daily','업무보고'],...SL_TABS,...WORK_TABS.map(([k,t])=>['work:'+k,t]),...MG_TABS.map(([k,t])=>['manage:'+k,t]),...MT_TABS,['edu:list','신입교육 체크리스트'],['edu:docs','교육자료'],['blogrank','블로그 순위'],['news','업계 뉴스'],['guide','가이드북']];
 let USE_T=null,USE_K='';
 const useKey=()=>curPage==='work'||curPage==='manage'?curPage+':'+workTab:curPage==='edu'?'edu:'+eduTab:curPage;
 const useYm=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(n||0));return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
@@ -1852,21 +1855,25 @@ function hmDue(t){try{for(const k of ['kgw_'+me+'_kn_home_due','kn_home_due']){c
 const HM_TYPES=['상담','재상담','추가','회수','면담','면접'];
 function hmEvents(t,id){const pid=periodOf(t);return Object.entries((S.cal[pid]||{})).filter(([,e])=>e&&e.owner===id&&e.date===t).map(([eid,e])=>[eid,e,pid]).sort((a,b)=>String(a[1].time||'99').localeCompare(String(b[1].time||'99')))}
 function hmRep(t,id){const r=((((S.daily||{})[t]||{})[id]||{}).rep)||{},y=addD(t,-1),ry=((((S.daily||{})[y]||{})[id]||{}).rep)||{};return {am:!!r.am,pm:!!r.pm,viral:virDone(y,id)}}   // 바이럴은 전날 바이럴 보고를 했는지로 봄
-// ══ 홈 · 업계 뉴스 (게임·웹툰·웹소설): 블로그 도구(구글 앱스 스크립트)가 구글 뉴스에서 모아 줌 · 20분마다 새로 ══
-let NEWS=null,newsTab='game',newsIng=false,newsAll=false;try{const c=JSON.parse(localStorage.getItem('kg_news')||'null');if(c&&c.at)NEWS=c}catch(e){}
+// ══ 업계 뉴스 메뉴 (게임·웹툰·웹소설·애니): 블로그 도구(구글 앱스 스크립트)가 구글 뉴스에서 모아 줌 · 20분마다 새로 ══
+let NEWS=null,newsTab='game',newsIng=false,newsQ='',newsN={};try{const c=JSON.parse(localStorage.getItem('kg_news')||'null');if(c&&c.at)NEWS=c}catch(e){}
 const NEWS_TABS=[['game','게임'],['toon','웹툰 · 웹소설'],['anime','애니메이션']];
 function newsAgo(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));if(m<60)return m+'분 전';const h=Math.round(m/60);if(h<24)return h+'시간 전';return Math.round(h/24)+'일 전'}
-function newsHtml(){const L=NEWS&&Array.isArray(NEWS[newsTab])?NEWS[newsTab]:null;
-  return `<div class="nw-h"><h3>${svgI('news',18)} 업계 뉴스</h3><div class="seg nw-seg">${NEWS_TABS.map(([k,n])=>`<button class="${newsTab===k?'on':''}" data-nw="${k}">${n}</button>`).join('')}</div></div>
-   ${L&&L.length?`<ol class="nw-l">${L.slice(0,newsAll?L.length:10).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>${L.length>10?`<button class="nw-more" data-nwm>${newsAll?'접기':`더보기 (${L.length-10}개 더)`}</button>`:''}`
-   :`<div class="empty" style="padding:18px;text-align:center;color:#8b95a1">${NEWS&&NEWS.err?esc(NEWS.err):L?'최근 7일 안에 새 뉴스가 없습니다.':'뉴스 불러오는 중…'}</div>`}`}
-function newsBind(){const el=$('hmNews');if(!el)return;el.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;newsAll=false;el.innerHTML=newsHtml();newsBind()});const mb=el.querySelector('[data-nwm]');if(mb)mb.onclick=()=>{newsAll=!newsAll;el.innerHTML=newsHtml();newsBind()}}
+// PC는 세 분야를 나란히, 휴대폰은 분야를 골라 봄 · 찾기는 제목·언론사에서
+function newsCol(k,n){const A=NEWS&&Array.isArray(NEWS[k])?NEWS[k]:null,q=newsQ.replace(/\s/g,'').toLowerCase(),L=A&&A.filter(x=>!q||(String(x.t)+String(x.s||'')).replace(/\s/g,'').toLowerCase().includes(q)),m=newsN[k]?1e3:12;
+  return `<section class="card nw-c${newsTab===k?' on':''}"><h3>${n} <span class="muted">${L?L.length+'건':''}</span></h3>${L&&L.length?`<ol class="nw-l">${L.slice(0,m).map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><i>${i+1}</i><span>${esc(x.t)}</span><em>${esc(x.s||'')} · ${newsAgo(x.d)}</em></a></li>`).join('')}</ol>${L.length>12?`<button class="nw-more" data-nwm="${k}">${newsN[k]?'접기':`더보기 (${L.length-12}개 더)`}</button>`:''}`
+    :`<div class="empty" style="padding:24px 0;text-align:center;color:#8b95a1">${NEWS&&NEWS.err?esc(NEWS.err):!A?(newsIng||!NEWS?'뉴스 불러오는 중…':'불러온 뉴스가 없습니다.'):q?'찾는 뉴스가 없습니다.':'최근 7일 안에 새 뉴스가 없습니다.'}</div>`}</section>`}
+function newsDraw(){const el=$('nwBox');if(!el)return;el.innerHTML=NEWS_TABS.map(([k,n])=>newsCol(k,n)).join('');el.querySelectorAll('[data-nwm]').forEach(b=>b.onclick=()=>{const k=b.dataset.nwm;newsN[k]=!newsN[k];newsDraw()});
+  const g=$('nwAt'),b=$('nwRe');if(g)g.textContent=NEWS&&NEWS.got?`${newsAgo(NEWS.got)} 새로 받음 · 최근 7일`:'';if(b){b.disabled=newsIng;b.textContent=newsIng?'받는 중…':'새로고침'}}
+RENDER.news=function(v){v.innerHTML=`<div class="nw-top"><div class="seg nw-seg">${NEWS_TABS.map(([k,n])=>`<button class="${newsTab===k?'on':''}" data-nw="${k}">${n}</button>`).join('')}</div><input class="inp" id="nwQ" placeholder="제목·언론사에서 찾기 (예: 네이버웹툰)" value="${esc(newsQ)}"><span class="muted" id="nwAt"></span><button class="btn ghost sm" id="nwRe">새로고침</button></div><div class="nw-g" id="nwBox"></div>`;
+  v.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nw;v.querySelectorAll('[data-nw]').forEach(x=>x.classList.toggle('on',x===b));newsDraw()});
+  $('nwQ').oninput=e=>{newsQ=e.target.value.trim();newsDraw()};$('nwRe').onclick=()=>{newsLoad(true);newsDraw()};newsLoad();newsDraw()};
 async function newsLoad(force){if(newsIng||!blogApi)return;if(!force&&NEWS&&NEWS.got&&NEWS.toon&&NEWS.v3&&NEWS.anime&&NEWS.anime.length&&Date.now()-NEWS.got<20*60000)return;newsIng=true;
   try{const r=await fetch(blogApi+'?news=1').then(x=>x.json());if(r&&r.game){NEWS=Object.assign(r,{got:Date.now(),v3:r.game.length>15});try{localStorage.setItem('kg_news',JSON.stringify(NEWS))}catch(e){}}
     else if(!NEWS||!NEWS.game)NEWS={err:'뉴스 기능을 켜려면 블로그 도구(앱스 스크립트)를 새 버전으로 배포해야 합니다.'}}
   catch(e){if(!NEWS||!NEWS.game)NEWS={err:'뉴스를 불러오지 못했습니다.'}}
-  finally{newsIng=false;const el=$('hmNews');if(el){el.innerHTML=newsHtml();newsBind()}}}
-setInterval(()=>{if(curPage==='home')newsLoad()},5*60000);
+  finally{newsIng=false;newsDraw()}}
+setInterval(()=>{if(curPage==='news')newsLoad()},5*60000);
 // ══ 오늘 전화할 사람: 오늘 일정(상담·회수·추가) · 다음컨택 DB · 연락할 수강생을 시간순 한 목록으로. 📞 누르면 전화, 돌아오면 통화/부재 ══
 let CALL_PEND=null;try{CALL_PEND=sessionStorage.getItem('kg_callp')}catch(_){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CALL_PEND&&curPage==='home')route()});
@@ -2529,10 +2536,10 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
     ${(()=>{let n=0;Object.keys(S.cal||{}).forEach(k=>Object.values(S.cal[k]||{}).forEach(e=>{if(e&&e.owner===me&&evLate(e))n++}));return n?`<div class="hm-late" data-go="consult">⚠ 결과 안 넣은 일정 <b>${n}</b>건<span>매출 리스트에서 넣기 ›</span></div>`:''})()}
     ${sajCard()}
     ${hmBox('do',[['cq','전화 순서',(ROOT==='team5'||ROOT==='t6')?cqCard(t):''],['cfm','상담 확인',cfmCard(t),cfmList(t,me).length],['rpl','답장 확인',rplCard(t),rplList(t,me).length],['ev','오늘 일정',hmEv,left],['rcv','받을 돈',rcvCard(t)],['add','추가등록 대상',addCard(t)],['as','개강 미배정',asCard(t)]])}
-    ${hmBox('st',[['rec','오늘 통화량',recCard(t)],['tm','팀원 현황',hmTm],['edu','신입 교육',eduHomeCard()],['cd','마감까지',cdCard(t,pid,p)],['wk','지난주',mvpCard(t)+weekCard(t)],['nw','업계 뉴스',`<div class="card hm-nw" id="hmNews">${newsHtml()}</div>`]])}
+    ${hmBox('st',[['rec','오늘 통화량',recCard(t)],['tm','팀원 현황',hmTm],['edu','신입 교육',eduHomeCard()],['cd','마감까지',cdCard(t,pid,p)],['wk','지난주',mvpCard(t)+weekCard(t)]])}
   </div>`;
   hmBoxBind(v);
-  newsBind();newsLoad();try{foldBind(v)}catch(_){}
+  try{foldBind(v)}catch(_){}
   {const hl=v.querySelector('.hm-late');if(hl)hl.addEventListener('click',()=>{try{csView='period'}catch(_){}},true)}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [pg,tab]=b.dataset.go.split(':');if(tab)workTab=tab;if(location.hash!=='#'+pg)location.hash=pg;else route()});
   v.querySelectorAll('[data-hev]').forEach(el=>el.onclick=()=>{const e=(S.cal[el.dataset.hpid]||{})[el.dataset.hev];if(e&&PREP_T[e.type]&&!e.done)openPrep(el.dataset.hpid,el.dataset.hev);else openEvent(el.dataset.hev,null,el.dataset.hpid)});bindCall(v);recBind(v);fuBind(v);cqBind(v);cfmBind(v);rplBind(v);addBind(v);rcvBind(v);asBind(v);recSync();
