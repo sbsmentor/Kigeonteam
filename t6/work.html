@@ -4017,7 +4017,7 @@ function gJudge(x,me){
   if(!s2&&x.assign_date&&ago(x.assign_date)<7) return null;
   // 그 이후: 연결된 상담이 7일 안에 있으면 권한 유지, 없으면 생성 가능 (서브여도 동일)
   //          상담완료는 첫 상담완료일부터 30일
-  const grp=['전화안받음','재컨텍요망','상담완료'].find(g=>res.startsWith(g)); if(!grp) return null;   // 그 밖의 상태(컨텍중·장기가망·기타 등)는 목록에서 뺌 (2026-12-25)
+  const grp=['전화안받음','재컨텍요망','상담완료'].find(g=>res.startsWith(g))||'기타';
   const am=x.mod_date?ago(x.mod_date):0;   // 상담일지는 모두 수정일 이전에 작성됨
   if(am>=7&&!(res==='상담완료'&&am<30)) return {why:`${res} · 마지막 수정 ${md(x.mod_date)} (${am}일 전)`,grp};
   return {check:true,grp};   // 최근 수정 → 상담일지로 연결 여부·첫 상담완료일 확인
@@ -4083,11 +4083,11 @@ async function genNotify(){ try{ if(!KGW.ready||KGW.mode==='r'||!KWIN.snapLoad||
   KWIN.pushMe(`생성 가능 DB ${nw.length}건 새로 생김`,nw.slice(0,4).map(o=>`${KWIN.PRIV?'':o.name}${o.dept?' '+o.dept.replace(/학과$/,''):''}`).join(', ')+(nw.length>4?` 외 ${nw.length-4}건`:'')+` · 오늘 생성 가능 전체 ${L.length}건`,'#work:pgGen');
 }catch(_){} }
 function drawGen(){
-  const grps=['전화안받음','재컨텍요망','상담완료','날짜'];
-  const F={all:['생성 가능 전체',o=>!o.mine],...Object.fromEntries(grps.map(g=>[g,[g==='날짜'?'다음컨택일 미지정·지남':g,o=>o.grp===g]])),mine:['내 권한',o=>!!o.mine]};
+  const grps=['전화안받음','재컨텍요망','상담완료','기타','날짜'];
+  const F={all:['생성 가능 전체',o=>!o.mine],...Object.fromEntries(grps.map(g=>[g,[g==='날짜'?'다음컨택일 미지정·지남':g==='기타'?'기타 상태':g,o=>o.grp===g]])),mine:['내 권한',o=>!!o.mine]};
   $('gChips').innerHTML=Object.entries(F).map(([k,[l,f]])=>`<button class="chip${GF===k?' on':''}" data-f="${k}">${l} ${GS.filter(f).length}</button>`).join('');
   const L=GS.filter(F[GF][1]).sort((a,b)=>b.reg-a.reg);
-  const GC={'전화안받음':'#8b95a1','재컨텍요망':'#3182f6','상담완료':'#16a974','날짜':'#f59f00','내권한':'#191f28'};
+  const GC={'전화안받음':'#8b95a1','재컨텍요망':'#3182f6','상담완료':'#16a974','기타':'#8b5cf6','날짜':'#f59f00','내권한':'#191f28'};
   const T=v=>esc(dec(v==null?'':String(v)));
   $('gList').innerHTML=L.length?`<div class="idbw"><table class="idb"><thead><tr><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>메인</th><th>서브</th><th>다음컨택일</th><th>담당메모</th><th>생성 사유</th></tr></thead><tbody>
     ${L.map((o,i)=>`<tr class="${GSEL===o?'pick':''}" data-i="${GS.indexOf(o)}"><td class="c">${i+1}</td><td class="nm"><b>${esc(o.name)}</b><small>(${T(o.x.inquiry_no)})</small></td>
