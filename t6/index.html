@@ -138,15 +138,23 @@ input,select{font-family:inherit;font-size:14px}
 
 #app{display:flex;min-height:100vh}
 nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;width:220px;background:#191f28;color:#fff;flex-shrink:0;display:flex;flex-direction:column}
-:root{--hd:76px}   /* 헤더 높이 = 왼쪽 로고 칸 높이 */
-.brand{height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;flex:none}
+#tabbar{display:none}
+@media(min-width:821px){:root{--tbh:42px}#tabbar{position:sticky;top:var(--hh);z-index:29;height:var(--tbh);box-sizing:border-box;display:flex;align-items:flex-end;gap:8px;padding:0 16px;background:#eef1f5;border-bottom:1px solid var(--line)}
+#tabbar .tbs{display:flex;align-items:flex-end;gap:3px;flex:1;min-width:0;overflow:hidden}
+#tabbar .tbx{flex:0 1 auto;min-width:64px;max-width:190px;height:34px;display:flex;align-items:center;gap:4px;padding:0 6px 0 13px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:600;color:#6b7684;cursor:pointer;user-select:none}
+#tabbar .tbx span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tabbar .tbx:hover{background:#e2e7ed;color:#333d4b}
+#tabbar .tbx.on{background:#fff;color:#191f28;font-weight:800;border-color:var(--line);box-shadow:0 1px 0 #fff}
+#tabbar .tbx button{flex:none;width:20px;height:20px;border:0;border-radius:6px;background:none;color:#8b95a1;font-size:11px;line-height:1;cursor:pointer;padding:0}#tabbar .tbx button:hover{background:#d1d6db;color:#191f28}
+#tabbar .tbc{flex:none;align-self:center;border:0;background:none;color:#8b95a1;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}#tabbar .tbc:hover{color:#333d4b}
+html.dark #tabbar{background:#15181d}html.dark #tabbar .tbx{color:#9aa4b2}html.dark #tabbar .tbx:hover{background:#262b33;color:#e9ecef}html.dark #tabbar .tbx.on{background:#22262d;color:#fff;box-shadow:0 1px 0 #22262d;border-color:#323843}html.dark #tabbar .tbx button:hover{background:#3a414d;color:#fff}}
+:root{--hh:76px;--hd:calc(var(--hh) + var(--tbh,0px))}   /* 헤더 높이 = 왼쪽 로고 칸 높이 */
+.brand{height:var(--hh);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;flex:none}
 .brand{position:relative}
 body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:34px;border-radius:9px;color:#4e5968;cursor:pointer;margin-left:-6px;margin-right:4px}#menuBtn:hover{background:#f2f4f6}
 .brand .blogo{display:block;height:21px;width:auto;max-width:none;flex:none}   /* 비율 그대로 (늘이거나 누르지 않음) */
 .brand b{display:block;font-size:18px;font-weight:800;letter-spacing:-.2px;color:#3182f6;line-height:1.2}.brand span{font-size:12px;opacity:.65}
 .menu{flex:1;padding:10px 8px;overflow-y:auto}
 .menu a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;margin-bottom:2px}
-.fv{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 6px 6px;margin-bottom:10px}.fv-h{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:rgba(255,255,255,.55);padding:0 8px 4px;font-weight:700}.fv-h button{border:0;background:none;color:rgba(255,255,255,.55);font:inherit;cursor:pointer;padding:4px}.fv-h button:hover{color:#fff}.menu .fv a{padding:8px 12px;margin:0;font-weight:700}.menu .fv a.on{background:rgba(49,130,246,.35);box-shadow:none}
 .fv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}.fv-g button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:12px;padding:11px 10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left}.fv-g button.on{border-color:#3182f6;color:#3182f6}.fv-g i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3182f6;color:#fff;font-size:11px;margin-right:6px}
 .hm .card[data-cn]{position:relative}.hm-fd{position:absolute;right:14px;bottom:8px;border:0;background:none;color:var(--sub2);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:4px 6px}.hm .card[data-cn]:not(.fd){padding-bottom:36px}.hm .card.fd>*:not(h3):not(.hm-fd){display:none!important}.hm .card.fd h3{margin:0;padding-right:80px}.hm .card.fd h3 .muted{display:none}.hm .card.fd .hm-fd{top:50%;bottom:auto;transform:translateY(-50%)}.us-t tr.z{opacity:.45}
 .menu a:hover{background:rgba(255,255,255,.08);color:#fff}
@@ -182,7 +190,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .hline .ht{position:absolute;left:30px;right:30px;top:0;line-height:48px;text-align:center;font-size:17px;font-weight:700;letter-spacing:-.2px;color:#ffd43b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .hline:not(.on){visibility:hidden}
 @media (max-width:1100px){.hline{display:none}}   /* 스크롤바 유무로 헤더가 흔들리지 않게 */
-header{position:sticky;top:0;z-index:30;height:var(--hd);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
+header{position:sticky;top:0;z-index:30;height:var(--hh);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
 #loginBar{position:sticky;top:var(--hd);z-index:29;background:#fdecea;color:#8a1c12;border-bottom:1px solid #f3b8b0;padding:9px 16px;font-size:13px;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:8px}
 #loginBar b{font-weight:800}
 .brtr-r{display:grid;grid-template-columns:28px 64px 1fr auto;align-items:center;gap:8px;padding:8px 6px;border-radius:10px}
@@ -763,7 +771,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   nav{overflow-y:auto;overscroll-behavior:contain;height:100vh;height:100dvh;z-index:46}nav .menu{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + env(safe-area-inset-bottom))}   /* 메뉴가 아래 탭에 가려지지 않게 (아래 탭보다 위) · 높이는 실제 화면에 맞춤 */#navScrim{position:fixed;inset:0;background:rgba(25,31,40,.35);z-index:39;display:none}body.navlock #navScrim{display:block}body.navlock{position:fixed;left:0;right:0;overflow:hidden}   /* 메뉴 열면 뒤 화면 고정 */
   #menuBtn{display:block}
   #view{padding:14px}
-  :root{--hd:56px}header{padding:0 14px}.brand .blogo{height:17px}.brand{gap:3px}.brand b{font-size:14px}
+  :root{--hh:56px}header{padding:0 14px}.brand .blogo{height:17px}.brand{gap:3px}.brand b{font-size:14px}
   .who .me{font-size:13px}
   .who .sbslogo{display:none}.who .org{font-size:12px;margin-right:4px}.who .org .gg{display:none}
   .kpi .v{font-size:18px}
@@ -858,6 +866,7 @@ html,body{overflow-x:clip}
         <div class="dd hidden" id="moreMenu"><button id="helpBtn2" onclick="location.hash='#guide'">가이드북</button><button id="darkBtn">다크 모드</button><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
       </div>
     </header>
+    <div id="tabbar" role="tablist" aria-label="열어 둔 메뉴"></div>
     <div id="loginBar" class="hidden"></div>
     <div id="view"></div>
     <div id="estWrap" class="hidden"><iframe id="estF" title="견적서" allow="clipboard-write; clipboard-read; web-share"></iframe></div>
@@ -1118,27 +1127,16 @@ const MG_TABS=[['pgCall','담당 수강생'],['pgTt','시간표'],['pgAs','배�
 let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자료']];let edOpen=false;
 // 신인멘토에게는 DB·관리 메뉴를 숨김 (팀장·관리자는 제외)
 function rookie(){const m=(S.members||{})[me]||{};return m.role==='신인멘토'&&!amAdmin()}
-// ══ 자주 쓰는 메뉴: 화면을 5초 넘게 본 횟수만 셈 (use/{id}/{yyyymm}/{메뉴}) · 많이 쓴 순으로 메뉴 맨 위 · 직접 고를 수도 있음 (use/{id}/fav)
+// ══ 메뉴 사용 횟수: 화면을 5초 넘게 본 것만 셈 (use/{id}/{yyyymm}/{메뉴}) → 설정 › 사용 현황
 const USE_L=()=>[['home','홈'],['dashboard','대시보드'],['calendar','영업 캘린더'],['daily','업무보고'],...SL_TABS,...WORK_TABS.map(([k,t])=>['work:'+k,t]),...MG_TABS.map(([k,t])=>['manage:'+k,t]),...MT_TABS,['edu:list','신입교육 체크리스트'],['edu:docs','교육자료'],['blogrank','블로그 순위'],['guide','가이드북']];
-const USE_1=['home','dashboard','calendar','daily','blogrank','guide'];   // 이미 한 번에 열리는 메뉴 → 자동으로는 안 올림
-const USE_D={'work:pgCt':5,'manage:pgCall':4,consult:4,fee:3,'manage:pgTt':2};   // 기록이 쌓이기 전 기본
-let USE=null,USE_T=null,USE_K='';
+let USE_T=null,USE_K='';
 const useKey=()=>curPage==='work'||curPage==='manage'?curPage+':'+workTab:curPage==='edu'?'edu:'+eduTab:curPage;
 const useYm=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(n||0));return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
 function useHit(k){if(!me||!db||/[?&]v=q\d/.test(location.search))return;k=String(k).replace(/[.#$\/\[\]]/g,' ').trim();if(!k)return;const m=useYm();
-  R(`use/${me}/${m}/${k}`).set(firebase.database.ServerValue.increment(1)).catch(()=>{});if(USE&&USE.me===me){USE.c[m]=USE.c[m]||{};USE.c[m][k]=(USE.c[m][k]||0)+1}}
+  R(`use/${me}/${m}/${k}`).set(firebase.database.ServerValue.increment(1)).catch(()=>{})}
 function useWatch(){const k=useKey();if(k===USE_K)return;USE_K=k;clearTimeout(USE_T);USE_T=setTimeout(()=>{if(useKey()===k&&document.visibilityState==='visible')useHit(k)},5000)}
-function useLoad(){if(!me||!db||(USE&&USE.me===me))return;const id=me;USE={me:id,c:{},fav:null};R('use/'+id).get().then(s=>{const v=s.val()||{};if(me!==id)return;const {fav,...c}=v;USE={me:id,c,fav:Array.isArray(fav)?fav:null};buildMenu()}).catch(()=>{})}
 function useOk(k){if(rookie()&&/^(work|manage):/.test(k))return false;if(k==='wonseo'&&!wsMine())return false;if(k==='work:pgSub'&&!wsMine())return false;return true}
-function useFav(){useLoad();const L=USE_L().filter(([k])=>useOk(k)),nm=Object.fromEntries(L);if(USE&&USE.fav)return USE.fav.filter(k=>nm[k]).map(k=>[k,nm[k]]);
-  const c=(USE&&USE.c)||{},a=c[useYm()]||{},b=c[useYm(1)]||{},sc=k=>(a[k]||0)+(b[k]||0)*.5+(USE_D[k]||0);return L.filter(([k])=>!USE_1.includes(k)&&sc(k)>0).sort((x,y)=>sc(y[0])-sc(x[0])).slice(0,5)}
-function useGo(k){const [pg,tb]=k.split(':');if(tb){if(pg==='edu')eduTab=tb;else workTab=tb}$('nav').classList.remove('open');if(location.hash!=='#'+pg)location.hash=pg;else route()}
-function useEdit(){const L=USE_L().filter(([k])=>useOk(k)),nm=Object.fromEntries(L);let P=useFav().map(x=>x[0]);
-  const draw=()=>{openModal(`<h1 style="font-size:18px">자주 쓰는 메뉴 고르기</h1><div class="muted" style="margin:4px 0 12px">누른 순서대로 메뉴 맨 위에 나옵니다. 8개까지 고를 수 있습니다.</div><div class="fv-g">${L.map(([k,t])=>{const i=P.indexOf(k);return `<button data-fv="${k}" class="${i>=0?'on':''}">${i>=0?`<i>${i+1}</i>`:''}${esc(t)}</button>`}).join('')}</div>
-    <div class="row-actions"><button class="btn ghost" id="fvA">많이 쓴 순서로 자동</button><button class="btn ghost" id="mCancel">취소</button><button class="btn" id="fvS">저장</button></div>`,'mid');
-    $('mCancel').onclick=closeModal;$('modalBox').querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{const k=b.dataset.fv;if(P.includes(k))P=P.filter(x=>x!==k);else if(P.length>=8){toast('8개까지 고를 수 있습니다.');return}else P.push(k);draw()});
-    const sv=async v=>{try{await R(`use/${me}/fav`).set(v);useLoad();USE.fav=v;closeModal();buildMenu();toast(v?'자주 쓰는 메뉴를 저장했습니다.':'많이 쓴 순서로 자동으로 나옵니다.')}catch(e){toast('저장하지 못했습니다: '+e.message)}};
-    $('fvS').onclick=()=>{if(!P.length){toast('하나 이상 골라 주세요.');return}sv(P)};$('fvA').onclick=()=>sv(null)};draw()}
+function useGo(k){const [pg,tb]=k.split(':');if(tb){if(pg==='edu')eduTab=tb;else if(pg==='admin')adminTab=tb;else workTab=tb}$('nav').classList.remove('open');if(location.hash!=='#'+pg)location.hash=pg;else route()}
 // 홈 카드 접기: 제목 옆 ▾ (이 기기에 기억) · 카드 안 버튼을 누른 횟수도 셈
 const foldK=()=>'kg_hmFold_'+me,cardNm=c=>{const h=c.querySelector('h3');if(!h)return '';const n=[...h.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());return n?n.textContent.trim():''};
 function foldBind(v){let F=[];try{F=JSON.parse(localStorage.getItem(foldK())||'[]')}catch(_){}
@@ -1152,8 +1150,7 @@ function renderUse(v){v.innerHTML='<div class="card"><div class="empty">불러�
     v.innerHTML=`<div class="muted" style="margin:0 2px 12px">2026년 12월 23일부터 셉니다 · 이번 달과 지난달 합계 · 메뉴는 5초 넘게 본 것만, 홈 카드는 안에 있는 버튼을 누른 것만 · 흐린 줄은 아무도 안 쓴 것</div>`+tb('메뉴',USE_L())+(C.size?tb('홈 카드',[...C].map(k=>[k,k.slice(5)])):'')}).catch(e=>{v.innerHTML=`<div class="card"><div class="empty">불러오지 못했습니다: ${esc(e.message)}</div></div>`})}
 function buildMenu(){
   const vis=PAGES.filter(p=>!p.admin||amAdmin()),link=p=>`<a href="#${p.id}" data-id="${p.id}">${svgI(p.icon)} ${p.title}${p.id==='calendar'?'<span class="mbadge ck hidden" id="ckDot"></span><span class="mbadge hidden" id="calBadge"></span>':''}</a>`;
-  let h='';const fv=me?useFav():[],uk=curPage?useKey():'';
-  if(fv.length)h+=`<div class="fv"><div class="fv-h">자주 쓰는 메뉴<button id="fvE" type="button">고치기</button></div>${fv.map(([k,t])=>`<a data-fvgo="${k}" class="${k===uk?'on':''}">${esc(t)}</a>`).join('')}</div>`;
+  let h='';
   vis.filter(p=>!p.admin&&!p.sub).forEach(p=>{
     if(rookie()&&(p.id==='work'||p.id==='manage'))return;
     if(p.id==='consult'){const op=slOpen||SL_TABS.some(x=>x[0]===curPage);
@@ -1189,16 +1186,40 @@ function buildMenu(){
   // 마우스를 올려도 브라우저 아래에 주소(https://…#daily)가 뜨지 않게 href를 빼고 클릭으로 이동
   $('menu').querySelectorAll('a[href]').forEach(x=>{const h=x.getAttribute('href');x.removeAttribute('href');x.style.cursor='pointer';
     if(!x.onclick)x.onclick=e=>{e.preventDefault();$('nav').classList.remove('open');if(location.hash!==h)location.hash=h;else route()}});
-  $('menu').querySelectorAll('[data-fvgo]').forEach(a=>a.onclick=()=>useGo(a.dataset.fvgo));if($('fvE'))$('fvE').onclick=e=>{e.stopPropagation();$('nav').classList.remove('open');useEdit()};
   updateBadges();
   if(curPage)document.querySelectorAll('.menu a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===curPage&&a.id!=='mAdm'&&a.id!=='mWork'&&a.id!=='mSl'&&a.id!=='mDash'&&a.id!=='mMg'&&a.id!=='mMt'));
 }
+// ══ 위쪽 탭 (PC): 연 메뉴가 탭으로 쌓이고, 눌러서 오감. 이 브라우저 탭에만 기억 (새로고침해도 남음)
+// 탭을 눌러 돌아오면 보던 영업월·위치 그대로, 왼쪽 메뉴를 누르면 예전처럼 오늘 기준 영업월
+const TB={me:null,L:[],K:'',go:'',first:true,MAX:12};
+const tbKey=()=>curPage==='admin'?'admin:'+adminTab:curPage==='edu'?'edu:'+(/^(docs|doc|subj)$/.test(eduTab)?'docs':'list'):useKey();
+function tbName(k){if(k.startsWith('admin:')){const t=ADM_TABS.find(x=>'admin:'+x[0]===k);return t&&amAdmin()?'설정 · '+t[1]:''}if(!useOk(k))return '';const f=USE_L().find(x=>x[0]===k);return f?f[1]:''}
+const tbSs=()=>'kg_tabs_'+ROOT+'_'+me;
+function tbInit(){if(TB.me===me)return;TB.me=me;TB.L=[];TB.K='';let v=null;try{v=JSON.parse(sessionStorage.getItem(tbSs())||'null')}catch(_){}
+  if(v&&Array.isArray(v.L))TB.L=v.L.filter(k=>typeof k==='string').slice(0,TB.MAX).map(k=>({k,at:0}));TB.last=v&&v.K||''}
+function tbSave(){try{sessionStorage.setItem(tbSs(),JSON.stringify({L:TB.L.map(t=>t.k),K:TB.K}))}catch(_){}}
+// 화면을 옮기기 직전: 지금 탭이 보던 상태를 적어 둠
+function tbLeave(){const t=TB.L.find(x=>x.k===TB.K);if(!t)return;t.y=window.scrollY;t.sp=selPeriod;t.dp=dashPid;if(t.k==='edu:docs'&&/^(docs|doc|subj)$/.test(eduTab))t.et=eduTab}
+function tbEnter(){const k=tbKey();let t=TB.L.find(x=>x.k===k);const nw=!t;if(nw){t={k};const i=TB.L.findIndex(x=>x.k===TB.K);TB.L.splice(i<0?TB.L.length:i+1,0,t);
+    while(TB.L.length>TB.MAX){const o=TB.L.filter(x=>x!==t).sort((a,b)=>(a.at||0)-(b.at||0))[0];TB.L.splice(TB.L.indexOf(o),1)}}
+  if(TB.go===k){if(t.sp&&(S.periods||{})[t.sp]&&['calendar','consult','plan'].includes(k))selPeriod=t.sp;if(t.dp&&(S.periods||{})[t.dp]&&k==='dashboard')dashPid=t.dp;if(t.et&&k==='edu:docs')eduTab=t.et}
+  TB.go='';t.at=Date.now();if(TB.K!==k||nw){TB.K=k;tbSave()}tbDraw()}
+function tbDraw(){const el=$('tabbar');if(!el)return;const VL=TB.L.filter(t=>t.k===TB.K||tbName(t.k));   // 권한이 없거나 아직 자료를 못 읽은 탭은 숨기기만
+  const h=`<div class="tbs">${VL.map(t=>{const n=tbName(t.k)||t.k;return `<div class="tbx${t.k===TB.K?' on':''}" data-tb="${esc(t.k)}" title="${esc(n)}"><span>${esc(n)}</span>${VL.length>1?'<button type="button" aria-label="탭 닫기">✕</button>':''}</div>`}).join('')}</div>${VL.length>2?'<button type="button" class="tbc" id="tbClr">다른 탭 닫기</button>':''}`;
+  if(el._h===h)return;el._h=h;el.innerHTML=h;const on=el.querySelector('.tbx.on');if(on)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}}
+function tbGo(k){if(k===TB.K)return;TB.go=k;useGo(k)}
+function tbClose(k){const i=TB.L.findIndex(t=>t.k===k);if(TB.L.length<2)return;if(i<0)return;TB.L.splice(i,1);if(k!==TB.K){tbSave();tbDraw();return}const n=TB.L.slice(i).concat(TB.L.slice(0,i).reverse()).find(t=>tbName(t.k));TB.K='';tbGo(n?n.k:'home')}
+document.addEventListener('DOMContentLoaded',tbBind);if(document.readyState!=='loading')tbBind();
+function tbBind(){const el=$('tabbar');if(!el||el._b)return;el._b=1;
+  el.addEventListener('click',e=>{if(e.target.closest('#tbClr')){TB.L=TB.L.filter(t=>t.k===TB.K);tbSave();tbDraw();return}const x=e.target.closest('[data-tb]');if(!x)return;if(e.target.closest('button'))tbClose(x.dataset.tb);else tbGo(x.dataset.tb)});
+  el.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});el.addEventListener('auxclick',e=>{if(e.button!==1)return;const x=e.target.closest('[data-tb]');if(x){e.preventDefault();tbClose(x.dataset.tb)}})}
 let PG_MV=0;['wheel','touchmove','keydown','mousedown'].forEach(t=>addEventListener(t,()=>{PG_MV=Date.now()},{passive:true,capture:true}));
 const PG_Y={};   // 메뉴마다 보던 위치 (다른 메뉴 갔다 와도 그 자리)
 function route(){
-  const pgPrev=curPage;if(pgPrev)PG_Y[pgPrev]=window.scrollY;
+  tbInit();const pgPrev=TB.K;if(pgPrev)PG_Y[pgPrev]=window.scrollY;tbLeave();
   try{routeWatch()}catch(_){}
   let id=(location.hash||'#'+homePage()).slice(1);
+  if(TB.first&&!id.includes(':')&&TB.last&&TB.last.startsWith(id+':')&&tbName(TB.last)){const tb=TB.last.split(':')[1];if(id==='edu')eduTab=tb;else if(id==='admin')adminTab=tb;else workTab=tb}TB.first=false;   // 새로고침: 보던 탭 그대로
   if(id.includes(':')){const [pg,tb]=id.split(':');if(tb)workTab=tb;id=pg;try{history.replaceState(null,'','#'+pg)}catch(_){}}   // 알림 링크 '#work:pgPdb' → 업무 › 개인DB 탭
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
@@ -1209,6 +1230,7 @@ function route(){
   if(page.id==='work'&&(!WORK_TABS.some(t=>t[0]===workTab)||(workTab==='pgSub'&&(S.members[me]||{}).name!=='이종혁')))workTab='pgCt';   // 서브멘토는 이기건 팀장만
   if(page.id==='pay')workTab='pgPay';
   if(page.id==='manage'&&!MG_TABS.some(t=>t[0]===workTab))workTab='pgCall';
+  tbEnter();const pgK=TB.K;
   if(['home','dashboard','consult','salesst','plan'].includes(page.id)&&window.KGW&&window.KGW.auto) window.KGW.auto();
   if(page.id!=='calendar'&&typeof drawerOpen!=='undefined'&&drawerOpen){drawerOpen=false;renderDrawer()}
   buildMenu();try{useWatch()}catch(_){}
@@ -1220,7 +1242,7 @@ function route(){
   const v=$('view'),y=window.scrollY;v.innerHTML='';
   if(RENDER[page.id]){try{RENDER[page.id](v)}catch(err){console.error(err);logErr('화면 오류 ('+page.id+'): '+(err&&err.message||err),err&&err.stack,'render');v.innerHTML=`<div class="card" style="padding:20px"><b style="color:#e5484d">화면을 그리다 오류가 났습니다</b><div class="muted" style="margin-top:8px;font-size:12.5px;word-break:break-all">${esc(String(err&&err.message||err))}<br>${esc(String(err&&err.stack||'').split('\n').slice(1,3).join(' / '))}</div><div class="muted" style="margin-top:8px;font-size:12px">이 화면을 캡처해서 보내 주세요.</div></div>`}}
   else v.innerHTML=`<div class="card placeholder"><b>${page.title}</b>세팅 예정입니다.</div>`;
-  if(pgPrev&&pgPrev!==curPage){const ty=PG_Y[curPage]||0,pg=curPage;window.scrollTo(0,ty);if(ty)[150,600,1500].forEach(ms=>setTimeout(()=>{if(curPage===pg&&window.scrollY<ty-4&&PG_MV<Date.now()-ms)window.scrollTo(0,ty)},ms))}else window.scrollTo(0,y);
+  if(pgPrev!==pgK){const ty=PG_Y[pgK]||0;window.scrollTo(0,ty);if(ty)[150,600,1500].forEach(ms=>setTimeout(()=>{if(TB.K===pgK&&window.scrollY<ty-4&&PG_MV<Date.now()-ms)window.scrollTo(0,ty)},ms))}else window.scrollTo(0,y);
   updateBadges();
   try{updateLoginBar()}catch(_){}
 }
