@@ -541,7 +541,7 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .calsub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px}.calsub>*{margin:0!important}
 @media(min-width:761px){.cal{grid-auto-rows:auto;gap:5px}.cal .cd{height:auto;min-height:0;padding:6px 8px;border-radius:12px;overflow:hidden}.cal .cd .evs{overflow:visible;margin:0;padding:0;flex:none}.cal .cd .dn{margin-bottom:4px;min-height:22px}
 .cal .cd .cnt{position:static;margin-left:auto}.cal .cd .plus{left:auto;right:8px;bottom:4px}.cal .cd .hname{line-height:15px;margin-bottom:2px}.calbar.calhd{margin-bottom:8px}
-.cal .ev,.cal .offc{margin-bottom:2px}.evm{font-size:11px;font-weight:700;color:var(--blue);cursor:pointer;padding:0 6px;line-height:16px}
+.cal .ev,.cal .offc{margin-bottom:2px}.cal .evs.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px;align-content:start}.cal .evs.two .offc{grid-column:1/-1}.cal .evs.two .ev{padding-left:6px;padding-right:2px;letter-spacing:-.3px}.cal .evs.two .ev .av{padding:0 3px;margin-right:2px}.cal .evs.two .ev b{margin-right:2px}.evm{font-size:11px;font-weight:700;color:var(--blue);cursor:pointer;padding:0 6px;line-height:16px}
 .cal.cz1 .ev,.cal.cz1 .offc{padding-top:1px;padding-bottom:1px;line-height:17px}
 .cal.cz2 .ev,.cal.cz2 .offc{padding-top:0;padding-bottom:0;line-height:16.5px;margin-bottom:1px}.cal.cz2 .cd{padding:4px 7px}
 .cal.cz3 .ev,.cal.cz3 .offc{padding-top:0;padding-bottom:0;line-height:15px;font-size:11px;margin-bottom:1px}.cal.cz3 .cd{padding:2px 7px 3px}.cal.cz3 .cd .dn{margin-bottom:2px;min-height:20px}.cal.cz3 .dn b{height:20px;min-width:20px}.cal.cz3{gap:3px}.cal.cz2 .ev .av,.cal.cz3 .ev .av{line-height:13px}}
@@ -3291,17 +3291,18 @@ RENDER.calendar=function(v){
     mv.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(addD(mobDay||t,dx<0?1:-1))},{passive:true});}
   if(drawerOpen)renderDrawer();
 };
-// PC 캘린더: 한 달을 한 화면에 (칸 안 스크롤·화면 스크롤 없음). 일정 많은 주는 높게, 적은 주는 낮게.
-// 자리가 모자라면 글자 줄 간격을 3단계로 줄이고, 그래도 넘치면 끝난 일정부터 접어 '+N건' (누르면 그날 전체)
+// PC 캘린더: 한 달을 한 화면에, 모든 칸은 같은 크기 (칸 안 스크롤·화면 스크롤 없음)
+// 넘치는 칸이 있으면 줄 간격을 3단계로 줄이고, 그래도 넘치는 칸만 두 줄로 나란히, 그래도 넘치면 끝난 일정부터 접어 '+N건' (누르면 그날 전체)
 function fitCal(){const c=document.querySelector('#view .cal');if(!c||window.innerWidth<=760)return;
-  c.querySelectorAll('.evm').forEach(x=>x.remove());c.querySelectorAll('.evs>[data-hid]').forEach(x=>{x.style.display='';delete x.dataset.hid});c.classList.remove('cz1','cz2','cz3');c.style.height='';
-  const H=Math.max(430,Math.floor(window.innerHeight-(c.getBoundingClientRect().top+window.scrollY)-24)),over=()=>c.scrollHeight>H+1;
-  for(const k of ['','cz1','cz2','cz3']){c.classList.remove('cz1','cz2','cz3');if(k)c.classList.add(k);if(!over())break}
-  if(over()){const cells=[...c.querySelectorAll('.cd .evs')].map(e=>({e,L:[...e.children].filter(x=>x.classList.contains('ev')),n:0,all:e.children.length}));
-    for(let g=0;g<200&&over();g++){const m=cells.filter(x=>x.L.length-x.n>1).sort((a,b)=>(b.all-b.n)-(a.all-a.n))[0];if(!m)break;
-      const vis=m.L.filter(x=>!x.dataset.hid),h=vis.find(x=>x.classList.contains('done'))||vis[vis.length-1];h.dataset.hid=1;h.style.display='none';m.n++;
-      let b=m.e.querySelector('.evm');if(!b){b=document.createElement('div');b.className='evm';m.e.appendChild(b);b.onclick=ev=>{ev.stopPropagation();openDay(m.e.closest('.cd').dataset.day)}}b.textContent='+'+m.n+'건 더 보기'}}
-  c.style.height=Math.max(H,c.scrollHeight)+'px'}
+  c.querySelectorAll('.evm').forEach(x=>x.remove());c.querySelectorAll('.evs>[data-hid]').forEach(x=>{x.style.display='';delete x.dataset.hid});c.querySelectorAll('.evs.two').forEach(x=>x.classList.remove('two'));
+  const cells=[...c.querySelectorAll('.cd')],rows=Math.ceil(cells.length/7),H=Math.max(430,Math.floor(window.innerHeight-(c.getBoundingClientRect().top+window.scrollY)-24));
+  c.style.height=H+'px';c.style.gridTemplateRows=`auto repeat(${rows},minmax(0,1fr))`;
+  const ov=x=>x.scrollHeight>x.clientHeight+1;let bad=[];
+  for(const k of ['','cz1','cz2','cz3']){c.classList.remove('cz1','cz2','cz3');if(k)c.classList.add(k);bad=cells.filter(ov);if(!bad.length)return}
+  bad.forEach(x=>{const e=x.querySelector('.evs');if(!e)return;e.classList.add('two');
+    for(let g=0;g<80&&ov(x);g++){const vis=[...e.children].filter(y=>y.classList.contains('ev')&&!y.dataset.hid);if(vis.length<2)break;
+      const h=vis.find(y=>y.classList.contains('done'))||vis[vis.length-1];h.dataset.hid=1;h.style.display='none';
+      let b=e.querySelector('.evm');if(!b){b=document.createElement('div');b.className='evm';e.appendChild(b);b.onclick=ev=>{ev.stopPropagation();openDay(x.dataset.day)}}b.textContent='+'+e.querySelectorAll('[data-hid]').length+'건 더 보기'}})}
 {let T=0;addEventListener('resize',()=>{clearTimeout(T);T=setTimeout(()=>{if(curPage==='calendar')fitCal()},120)})}
 // 한 줄 고정: 넘치면 글자를 9px까지 줄이고, 그래도 넘치면 다른 팀 이름을 뒤에서부터 접어 '+N'으로 (우리 팀원은 끝까지 남김, 전체 이름은 마우스를 올리면 보임)
 function fitDuty(root){(root||document).querySelectorAll('.dty').forEach(el=>{
