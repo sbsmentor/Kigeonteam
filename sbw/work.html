@@ -490,6 +490,7 @@ a.tel{color:#1b64da;text-decoration:none;font-weight:700}a.tel:hover{text-decora
 #pgMv .idb input[type=checkbox],#pgGen .idb input[type=checkbox],#pgCt .idb input[type=checkbox]{width:16px;height:16px;accent-color:#3182f6}
 #pgGen .idb,#pgCt .idb{min-width:1250px}#pgGen .idb td.jl,#pgCt .idb td.jl{min-width:220px;white-space:normal}#pgGen .idb td.jl .ij,#pgCt .idb td.jl .ij{white-space:normal}#pgGen .chips{top:-12px}
 #pgMv .idb td.jl.open .ij .im{display:block;white-space:pre-line;margin-top:3px}#pgMv .idb td.jl.open .ij{padding-bottom:6px;border-bottom:1px dashed #e3e8ef;margin-bottom:6px}
+#pgGen .idb td.c-src{max-width:170px;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#4e5968}
 #pgGen .gtg{display:inline-block;font-size:12px;font-weight:800;color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,#fff);border-radius:6px;padding:2px 8px}
 .ctf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ctf button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;color:#4e5968;cursor:pointer}.ctf button b{margin-left:3px;color:#191f28}.ctf button.on{background:#191f28;color:#fff;border-color:#191f28}.ctf button.on b{color:#ffd84d}.ctf button.st{border-color:#ffc9c9;color:#e03131}.ctf button.st.on{background:#e03131;border-color:#e03131;color:#fff}
 .idb .idle{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#e03131;background:#fff0f0;border-radius:6px;padding:1px 6px}
@@ -3856,6 +3857,15 @@ let G_RETIRED=new Set();   // 퇴사자 이름 (인트라넷 매출관리 부서
 async function gRetired(){ try{ STOP=false; const depts=await req('POST','op/sl/sl0a03/person/depts',{siteCode:'02',placeSeq:6,partSeq:'99'}); const S=new Set();
   for(const dp of (depts||[]).filter(x=>/퇴사/.test(x.name))){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:dp.code}); (emps||[]).forEach(e=>S.add(dec(e.employee_name||'').replace(/\d+$/,'').trim())); }
   G_RETIRED=S; }catch(e){} }
+// 출처를 짧게: 주소·날짜·이름·번호는 빼고 무엇을 보고 문의했는지만 (예: 수강료조회 · 국비지원조회 · 페이스북(게임기획반) · AGF2026)
+function srcShort(v){ let t=dec(String(v||'')).replace(/&nbsp;/g,' ').replace(/&#40;/g,'(').replace(/&#41;/g,')').replace(/\u00a0/g,' ').trim(); const k=(t.match(/^\[([^\]]+)\]/)||[])[1]||''; t=t.replace(/^\[[^\]]+\]\s*/,'');
+  if(/대리문의/.test(k)) return '대리문의'; if(/네이버예약/.test(k)) return '네이버예약';
+  const fb=t.match(/^(페이스북|인스타그램?|인스타)\s*\(?([\s\S]*)$/);
+  if(fb){ const n=fb[2].replace(/재기입|\d{4}-\d\d-\d\d(\s+\d\d:\d\d)?|IMG[_\d]*|\d{4}-[A-Z]-\d+|[\[\]()]/g,' ').split(/_|\s{2,}/).map(z=>z.replace(/^\s*(강남|통합|기존|양식)\s*$/,'').replace(/^\s*강남\s+/,'').trim()).filter(z=>z&&!/^\d{6}$/.test(z)).join(' ').trim(); return fb[1]+(n?'('+n+')':''); }
+  t=t.replace(/(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?/gi,' ').replace(/\d{4}-\d\d-\d\d(\s+\d\d:\d\d(:\d\d)?)?/g,' ').replace(/01\d[- ]?\d{3,4}[- ]?\d{4}/g,' ').replace(/메인팝업/g,' ').replace(/^기타\s*\(([^)]*)\)$/,'$1').replace(/\s+/g,' ').trim();
+  t=t.replace(/국비지원\s*조회(하기)?/,'국비지원조회').replace(/수강료\s*조회[ㄱ-ㅎ]*/,'수강료조회').trim();
+  if(/^대표/.test(k)) return /카톡/.test(t)?'대표카톡':/문의하기/.test(t)?'대표 문의하기':'대표문의';
+  return t||k||''; }
 function gJudge(x,me){
   const res=x.result_name||'', mgr=x.manager||'', m1=(x.mentor_name1||'').trim();
   if(!m1) return null;
@@ -3956,9 +3966,9 @@ function drawGen0(){
   const L=GS.filter(F[GF][1]).sort((a,b)=>b.reg-a.reg);
   const GC={'전화안받음':'#8b95a1','재컨텍요망':'#3182f6','상담완료':'#16a974','기타':'#8b5cf6','날짜':'#f59f00','내권한':'#191f28'};
   const T=v=>esc(dec(v==null?'':String(v)));
-  $('gList').innerHTML=L.length?`<div class="idbw"><table class="idb"><thead><tr><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>DB등록일자</th><th>메인</th><th>서브</th><th>다음컨택일</th><th>담당메모</th><th>생성 사유</th></tr></thead><tbody>
+  $('gList').innerHTML=L.length?`<div class="idbw"><table class="idb"><thead><tr><th style="width:44px">NO</th><th>이름</th><th>상담결과</th><th>핸드폰</th><th>문의과목</th><th>출처</th><th>DB등록일자</th><th>메인</th><th>서브</th><th>다음컨택일</th><th>담당메모</th><th>생성 사유</th></tr></thead><tbody>
     ${L.map((o,i)=>`<tr class="${GSEL===o?'pick':''}" data-i="${GS.indexOf(o)}"><td class="c">${i+1}</td><td class="nm"><b>${esc(o.name)}</b><small>(${T(o.x.inquiry_no)})</small></td>
-      <td class="c"><span class="gtg" style="--gc:${GC[o.grp]||'#8b95a1'}">${esc(o.res)}</span></td><td class="c c-ph">${telA(o.phone)}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td>
+      <td class="c"><span class="gtg" style="--gc:${GC[o.grp]||'#8b95a1'}">${esc(o.res)}</span></td><td class="c c-ph">${telA(o.phone)}</td><td class="sj" title="${esc(o.subj)}">${esc(o.subj)}</td><td class="c c-src" title="${esc(srcShort(o.x.source_text))}">${esc(srcShort(o.x.source_text))||'<span class="mut">-</span>'}</td>
       <td class="c">${o.reg?ymdDot(o.reg)||fmtD(o.reg):''}</td><td class="c">${esc(String(o.m1||'').replace(/\d+$/,''))}</td><td class="c">${esc(String(o.sub||'').replace(/\d+$/,''))||'<span class="mut">-</span>'}</td>
       <td class="c">${ymdDot(o.next)||'<span class="mut">없음</span>'}</td><td class="c">${T(o.mgr)}</td><td class="jl"><div class="ij">${esc(o.why)}</div></td></tr>`).join('')}
     </tbody></table></div>`:'<div class="empty">해당하는 DB가 없습니다.</div>';
@@ -3986,7 +3996,7 @@ async function openGen(o,mode){
   $(other).innerHTML='<div class="empty">왼쪽에서 DB를 고르면 상담일지가 보입니다.</div>';   // 같은 id가 두 곳에 생기지 않게
   const inCt=ctLoad().some(c=>ctKey(c)===ctKey(o));
   $(pv).innerHTML=`<div class="cd"><h2>${esc(o.name)} <span class="tag" style="font-size:12px;vertical-align:middle">${esc(o.res)}</span></h2>
-    <div class="sub">${o.phone?`<b style="font-size:16px;color:var(--brown)">${telA(o.phone,1)}</b> · `:''}${esc(o.mgr)} · 권한 ${o.sub?`<b>${esc(o.sub)}</b>(서브) · 메인 ${esc(o.m1)}`:`<b>${esc(o.m1)}</b>(메인)`}${o.subj?' · '+esc(o.subj):''} · 등록 ${o.reg?fmtD(o.reg):'-'} · 다음컨택일 <b style="color:#d63b2f">${ymdDot(o.next)||'없음'}</b></div>
+    <div class="sub">${o.phone?`<b style="font-size:16px;color:var(--brown)">${telA(o.phone,1)}</b> · `:''}${esc(o.mgr)} · 권한 ${o.sub?`<b>${esc(o.sub)}</b>(서브) · 메인 ${esc(o.m1)}`:`<b>${esc(o.m1)}</b>(메인)`}${o.subj?' · '+esc(o.subj):''}${o.x&&o.x.source_text?' · 출처 '+esc(srcShort(o.x.source_text)):''} · 등록 ${o.reg?fmtD(o.reg):'-'} · 다음컨택일 <b style="color:#d63b2f">${ymdDot(o.next)||'없음'}</b></div>
     ${mode==='ct'?`<div class="box"><h3>전화할 날짜·시간 <span style="font-weight:400;font-size:12.5px;color:#8b95a1">(시간까지 넣으면 10분 전에 알람 · 이 PC에만 저장)</span></h3>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px"><input type="date" id="tMyD" class="sel" value="${esc((o.my||'').slice(0,10))}"><input type="time" id="tMyT" class="sel" value="${esc((o.my||'').slice(11,16))}"><span class="msg" id="tMyMsg"></span>
       <span style="flex:1"></span>${o.added?`<span style="color:#8b95a1">${fmtD(o.added)} 등록</span>`:''}<button class="b sec" id="tDel">컨택 목록에서 빼기</button></div></div>`
