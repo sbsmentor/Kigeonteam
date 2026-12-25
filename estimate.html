@@ -631,21 +631,19 @@ function drawCompare(){
   const name=$('cname').value.trim()||qs[0].info.name||'', course=$('ccourse').value.trim()||qs[0].info.course||'';
   let cmp='';
   if(best){
-    const o=C.find(x=>!bests.includes(x)), du=best.c.cnt-o.c.cnt, dt=best.c.fin-o.c.fin, dp=o.c.per-best.c.per, pct=o.c.per?dp/o.c.per*100:0, B=esc(best.q.title), O=esc(o.q.title);
-    const per=dp>0?`과목당 금액이 <em>약 ${man(dp)}만원(약 ${Math.round(pct)}%) 더 저렴</em>합니다.`:'';
-    if(du>0&&dt>0) cmp=`${B}${eun(best.q.title)} ${O}보다 <em>과목이 ${du}개 더 많고</em>, 추가 금액은 <em>${man(dt)}만원</em>입니다.<br>${per}`;
-    else if(du>0&&dt<=0) cmp=`${B}${eun(best.q.title)} ${O}보다 <em>과목이 ${du}개 더 많은데</em> 총 금액은 ${dt<0?`<em>${won(-dt)}원 더 저렴</em>합니다.`:'같습니다.'}`;
-    else if(du===0&&dt<0) cmp=`${B}${eun(best.q.title)} ${O}보다 <em>총 ${won(-dt)}원 저렴</em>합니다. ${per}`;
-    else if(per) cmp=`${B}${eun(best.q.title)} ${O}보다 ${per}`;
-    // 가격만이 아니라 '왜 이 견적이 맞는지' 납득할 이유 (견적서 숫자에서만 뽑음)
-    const R=[], bc=best.c, nm=[...new Set(bc.groups.map(g=>g.name).filter(Boolean))];
-    if(du>0) R.push(`<b>끊김 없이 이어서 배웁니다.</b> ${O}보다 <em>${du}과목 더 길게</em> 이어집니다. 한 단계가 끝나고 바로 다음 단계로 넘어가야 배운 게 손에 익고, 중간에 쉬면 다시 시작할 때 앞 내용을 되짚느라 시간이 듭니다.`);
-    if(nm.length>1) R.push(`<b>필요한 과목을 같은 기간에 함께 준비합니다.</b> <em>${nm.map(esc).join(' + ')}</em>을 함께 진행해서, 각 과목에서 만든 결과물을 하나의 포트폴리오로 묶을 수 있습니다.`);
-    if(bc.free>0) R.push(`<b>무료 수강 ${bc.free}과목이 포함돼 있습니다.</b> 결제는 유료 ${bc.paid}과목 금액이고, 실제로는 <em>${bc.cnt}과목</em>을 듣습니다.`);
-    if(cmp) R.push(`<b>금액으로 봐도 유리합니다.</b> ${cmp}`);
+    const o=C.find(x=>!bests.includes(x)), du=best.c.cnt-o.c.cnt, dt=best.c.fin-o.c.fin, B=esc(best.q.title), O=esc(o.q.title);
+    // 이유: 확인되는 사실만 (과목 순서 규칙·수업 진행 방식·계산식). 총액이 더 적은 견적도 숨기지 않고 같이 적어 학생이 직접 비교할 수 있게
+    const R=[], bc=best.c, nm=[...new Set(bc.groups.map(g=>String(g.name||'').replace(/\s*\(.*$/,'').replace(/\d+$/,'').trim()).filter(Boolean))], hs=re=>nm.find(x=>re.test(x));
+    const art=hs(/아트웍|아트워크/), nxt=nm.filter(x=>/원화|그래픽|웹툰|게그|게원/.test(x)&&!/PD/i.test(x)), game=nm.some(x=>/원화|그래픽|기획|프로그래밍|유니티|언리얼|QA|게그|게프|게원/i.test(x));
+    if(art&&nxt.length) R.push(`<b>배우는 순서에 맞춘 구성입니다.</b> ${nxt.map(esc).join('·')}${eun(nxt[nxt.length-1])} ${esc(art)}을 먼저 들어야 하는 과목이라, <em>${esc(art)} → ${nxt.map(esc).join('·')}</em> 순서로 넣었습니다.`);
+    else if(nm.length>1) R.push(`<b>필요한 과목을 함께 듣는 구성입니다.</b> <em>${nm.map(esc).join(' + ')}</em>${eul(nm[nm.length-1])} 같이 들을 수 있고, 평일반과 주말반을 섞어서 시간을 맞출 수 있습니다.`);
+    R.push(`<b>지금 실력에 맞는 단계부터 시작합니다.</b> 강사가 먼저 면담으로 실력을 확인합니다. 처음이면 기초부터, 배운 적이 있으면 <em>맞는 단계로 중간에 들어갑니다</em>.`);
+    if(du>0) R.push(`<b>결과물을 완성할 시간이 더 있습니다.</b> ${O}보다 <em>${du}과목 더</em> 들어서, 배운 것을 포트폴리오로 정리하는 단계까지 시간을 쓸 수 있습니다.`);
+    if(game) R.push(`<b>배운 뒤까지 봐 드립니다.</b> <em>15년 이상 현업 출신 강사</em>가 포트폴리오·이력서·자기소개서를 피드백하고, 모의면접과 SBS아카데미게임학원 MOU 협약 게임사 취업 연계도 진행합니다.`);
+    { const f=x=>`${won(x.fin-x.bookTot)}원${x.bookTot?'(교재 제외)':''} ÷ ${x.cnt}과목 = 약 ${man(x.per)}만원`; R.push(`<b>금액은 직접 계산해 보실 수 있습니다.</b> 과목당 ${B} <em>${f(bc)}</em>, ${O} ${f(o.c)}입니다.${bc.free?` 전체 ${bc.cnt}과목 중 ${bc.free}과목은 무료 수강입니다.`:''}${dt>0?` 총액은 ${O}${/[가-힣]$/.test(o.q.title)&&(o.q.title.slice(-1).charCodeAt(0)-0xAC00)%28?'이':'가'} ${man(dt)}만원 적으니, 짧게 먼저 시작해 보고 싶다면 그쪽도 괜찮습니다.`:''}`); }
     const un=bc.sups.map(s=>s.until).filter(u=>/^\d{4}-\d{2}-\d{2}$/.test(u)).sort()[0];
-    if(un){ const gone=bc.sups.filter(s=>s.until===un), ga=gone.reduce((a,s)=>a+s.amt,0); R.push(`<b>이 조건은 ${md(un)}까지 등록할 때만 적용됩니다.</b> 이후에는 ${gone.map(s=>`'${esc(s.name)}'`).join(', ')} <em>${won(ga)}원</em>이 빠져 총 <em>${won(bc.fin+ga)}원</em>이 됩니다.`); }
-    if(R.length) cmp=`<div class="rsn-h">${B}${eul(best.q.title)} 추천하는 이유</div><ol class="rsn">${R.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+    if(un){ const gone=bc.sups.filter(s=>s.until===un), ga=gone.reduce((a,s)=>a+s.amt,0); R.push(`<b>지원 기간은 ${md(un)}까지입니다.</b> 그 뒤에는 ${gone.map(s=>`'${esc(s.name)}'`).join(', ')} ${won(ga)}원이 빠져 총 <em>${won(bc.fin+ga)}원</em>이 됩니다.`); }
+    cmp=`<div class="rsn-h">${B}${eul(best.q.title)} 권해 드리는 이유</div><ol class="rsn">${R.map(x=>`<li>${x}</li>`).join('')}</ol>`;
   }
   const n=C.length; sh.style.width=(n<=1?480:n===2?620:760+(n-3)*240)+'px';
   sh.innerHTML=`<div class="c-hd"><div><div class="brand">SBS아카데미게임학원 강남점</div><h1>${esc($('ctitle').value||'수강료 비교')}</h1></div>
