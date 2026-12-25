@@ -826,7 +826,7 @@ body>.tabs{position:absolute;top:0;right:0;width:auto;padding:0;background:none;
   <div class="oadv"><label>&nbsp;</label><label class="ck" style="height:38px"><input type="checkbox" id="oPrev"> 전달 수업 같이</label></div>
   <div class="oadv"><label>멘토 연락처</label><input id="phone" class="w2" value="02-6205-1338"></div>
   <div class="oadv"><label>제외할 과목 (쉼표로 구분)</label><input id="excl" class="w2" value="(국" title="과목명에 이 글자가 들어간 수업은 조회하지 않습니다. 예: (국, AI1인개발과정"></div>
-  <button class="b" id="go">조회</button><button class="chip" id="oMore" style="align-self:center">연락처 · 제외 과목 ▾</button>
+  <button class="b" id="go">조회</button><button class="chip" id="oMore" style="align-self:flex-end;margin-bottom:4px">연락처 · 제외 과목 ▾</button>
   <div class="status" id="status">조회를 누르면 개강 예정 학생을 불러옵니다.</div>
   </div>
 <div class="main">
@@ -1966,7 +1966,7 @@ function render(){
   $('onUntil').textContent=starts.length===1?onKo(onDay(F,-3))+'까지':'개강 3일 전까지'; $('onUntil2').textContent=starts.length===1?'개강 3일 전까지 말씀해 주세요.':'날짜는 위 수업별 안내를 봐 주세요.';
   const T=t=>{t=String(t||'').trim(); return t.replace(/\s*강사님?$/,'')};
   $('onCls').innerHTML=used.map(c=>`<div class="on-c${c.prev?' pv0':''}" style="border-left-color:${c.color}"><div class="h"><b>${esc(c.name)}</b>${c.prev?'<i>지난 수업</i>':''}<em style="color:${c.color}">${c.dates.length}회</em></div>
-    <div class="t">${esc(c.pattern)} <b>${esc(c.time)}</b></div><div class="m">${[`${onKo(c.dates[0])} ~ ${onKo(c.dates.at(-1))}`,c.room&&`강의실 ${esc(c.room)}`,T(c.teacher)&&`${esc(T(c.teacher))} 강사`].filter(Boolean).join('<u></u>')}</div>${starts.length>1&&!c.prev?`<div class="m">일정 변경은 ${onKo(onDay(c.dates[0],-3))}까지</div>`:''}</div>`).join('');
+    <div class="t">${esc(c.pattern)} <b>${esc(c.time)}</b></div><div class="m">${[`${onKo(c.dates[0])} ~ ${onKo(c.dates.at(-1))}`,c.room&&(/강의/.test(c.room)?'':'강의실 ')+esc(c.room),T(c.teacher)&&`${esc(T(c.teacher))} 강사`].filter(Boolean).join('<u></u>')}</div>${starts.length>1&&!c.prev?`<div class="m">일정 변경은 ${onKo(onDay(c.dates[0],-3))}까지</div>`:''}</div>`).join('');
   // 달력: 첫 수업 주 ~ 마지막 수업 주
   const by=new Map(); used.forEach(c=>c.dates.forEach((d,k)=>{const t=+d; if(!by.has(t)) by.set(t,[]); by.get(t).push({c,k});}));
   const ks=[...by.keys()].sort((a,b)=>a-b), A=onDay(new Date(ks[0]),-new Date(ks[0]).getDay()), Z=onDay(new Date(ks.at(-1)),6-new Date(ks.at(-1)).getDay());
