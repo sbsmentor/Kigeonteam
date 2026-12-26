@@ -6028,7 +6028,7 @@ let inqBusy=false,inqAt=0,inqMsg='';
 // 마지막으로 상담 연동이 된 시각 (팀장 PC가 하면 팀 전체, 팀원 PC는 자기 것) → 끊겨 있으면 캘린더 위에 빨간 줄로 알림 (2026-12-26)
 let INQ_LAST=null;function inqLastOn(){if(INQ_LAST||!me||!db)return;INQ_LAST={};R('inqSyncAt').on('value',s=>{INQ_LAST=s.val()||{};if(curPage==='calendar')rerender()},()=>{})}
 function inqLine(){const K=window.KGW,rd=K&&K.ready;if(rd)return `<div class="inqst">● ${esc(inqMsg||'인트라넷 연결됨 · 상담 연동 준비 중')} <button id="inqNow">지금 연동</button></div>`;
-  inqLastOn();const la=Math.max(0,...Object.entries(INQ_LAST||{}).filter(([id])=>id===me||isAdmin(id)).map(x=>+x[1]||0));
+  inqLastOn();const la=Math.max(0,...Object.entries(INQ_LAST||{}).filter(([id])=>ROOT==='t4'||id===me||isAdmin(id)).map(x=>+x[1]||0));
   const d=new Date(la),at=la?`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`:'';if(la&&Date.now()-la<3600000)return `<div class="inqst">● 인트라넷 상담 연동 ${at}</div>`;
   const mob=KG_MOB()&&!(K&&K.ext());return `<div class="inqst off">○ <span>인트라넷 연결 안 됨${at?` · 마지막 연동 ${at}`:''} — 새로 잡힌 상담이 안 보일 수 있습니다${mob?' (회사 PC에서 인트라넷 로그인)':''}</span>${mob?'':' <button id="inqCon">인트라넷 연결</button>'}</div>`}
 const inqDec=t=>{const x=document.createElement('textarea');x.innerHTML=t||'';return x.value};
@@ -6040,6 +6040,8 @@ async function jlAuto(want,mods){if(KGR()||JLA_ING||!window.KGW.ready)return;JLA
     for(const [no,w] of Object.entries(want)){if(n>=40)break;const md=mods[no]||'';if(sv[no]&&sv[no]===md)continue;
       try{await inqJournals({inq:no,inqA:w.inqA},true);up[no]=md||String(Date.now());n++}catch(_){}}
     if(n)await R('inqJlMod').update(up)}catch(_){}finally{JLA_ING=false}}
+// 4팀은 팀원이 새로고침해도 팀 전체 상담을 가져옴 (팀장이 사이트를 잘 안 열어서) — 2026-12-26 팀장 요청
+const inqAll=()=>amAdmin()||ROOT==='t4';
 async function inqSync(){const K=window.KGW;if(KGR()||inqBusy||!K.ready||!me)return;inqBusy=true;
   try{const t=todayStr(),p0=periodOf(t),from=p0?S.periods[p0].start:t,end=addD(t,90);
     const base={siteCode:'02',placeNo:6,dateType:'01',startDate:addD(t,-730),endDate:addD(t,1),domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'11',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y'};
@@ -6053,7 +6055,7 @@ async function inqSync(){const K=window.KGW;if(KGR()||inqBusy||!K.ready||!me)ret
         const k=inqDec(v.name||'').replace(/\s/g,'')+'|'+ds;if(hm!=='00:00')vT[k]=hm});if(x.length<500)break}}catch(_){}
     const want={},mods={};   // inq번호 → 일정 · 문의DB 수정시각
     L.forEach(x=>{if(String(x.result)!=='11')return;const dt=String(x.counsel_datetime||'');if(!/^\d{4}-\d{2}-\d{2}/.test(dt))return;const date=dt.slice(0,10);if(date<from||date>end)return;
-      const m1=inqNm(x.mentor_name1),m2=inqNm(x.mentor_name2),who=byName[m2||m1];if(!who)return;if(!amAdmin()&&who!==me)return;
+      const m1=inqNm(x.mentor_name1),m2=inqNm(x.mentor_name2),who=byName[m2||m1];if(!who)return;if(!inqAll()&&who!==me)return;
       const dept=inqDec(x.desired_department||''),subj=inqDec(x.subject||'');mods[String(x.inquiry_no)]=String(x.mod_date||'');
       const nm0=inqDec(x.name||'').trim();want[String(x.inquiry_no)]={date,time:vT[nm0.replace(/\s/g,'')+'|'+date]||dt.slice(11,16)||'',type:'상담',name:nm0,phone:x.cellphone||'',memo:[dept,subj].filter(Boolean).join(' · ')+(m2&&m1&&m2!==m1?` (메인 ${m1})`:''),owner:who,inq:String(x.inquiry_no),inqA:String(x.asis_db_no||1)}});
     // 관련 영업월 캘린더를 다 불러온 뒤 비교
@@ -6076,7 +6078,7 @@ async function inqSync(){const K=window.KGW;if(KGR()||inqBusy||!K.ready||!me)ret
         u[`cal/${np}/inq${no}d${w.date.replace(/-/g,'')}`]={...w,it:sig,moved:{from:fromTxt,at:now},updatedAt:now};upd++;return}
       const n={...e,date:w.date,time:w.time,owner:w.owner,it:sig,updatedAt:now};if(e.date!==w.date||(e.time||'')!==w.time)n.moved={from:fromTxt,at:now};if(np!==h.pid){u[`cal/${h.pid}/${h.id}`]=null;u[`cal/${np}/${h.id}`]=n}else u[`cal/${np}/${h.id}`]=n;upd++});
     // 상담예정이 풀린 DB: 지우지 않고 인트라넷 문의DB의 지금 결과를 확인해서 남김 (재컨텍요망·전화안받음 등 → 취소 + 사유, 완납·COD 등 → 결과 표시만)
-    const gone=Object.entries(have).filter(([no,h])=>!want[no]&&(amAdmin()||h.e.owner===me));
+    const gone=Object.entries(have).filter(([no,h])=>!want[no]&&(inqAll()||h.e.owner===me));
     if(gone.length){const rows={};   // 그 DB만 상세 조회 (예전엔 멘토별로 2015년부터 전부 받았음). 담당이 바뀐 DB는 예전처럼 건드리지 않음
       for(const [no,h] of gone){const nm=(S.members[h.e.owner]||{}).name;if(!nm)continue;
         try{const d=await intraPost('st/a02/search/getInqDbDtlInfo',{inquiry_no:+no,asis_db_no:+(h.e.inqA||1)}),r1=((d&&d.resultInfo)||{}).result01,x=Array.isArray(r1)?r1[0]:r1;
@@ -6088,7 +6090,7 @@ async function inqSync(){const K=window.KGW;if(KGR()||inqBusy||!K.ready||!me)ret
         if(/완납|COD|국비|상담완료|세미나/.test(rn)){if(e.inqSt!==rn){u[P+'/inqSt']=rn;del++}return}
         u[P+'/cs']={visit:'취소',reason:`${rn} (인트라넷)`,auto:1};u[P+'/done']=true;u[P+'/doneAt']=now;u[P+'/inqSt']=rn;del++})}
     if(Object.keys(u).length){await db.ref(ROOT).update(u);notifyNewEv(newEv)}
-    jlAuto(want,mods);
+    jlAuto(amAdmin()?want:Object.fromEntries(Object.entries(want).filter(([,w])=>w.owner===me)),mods);   // 상담일지는 본인 것만 (팀장은 전부)
     inqAt=now;R('inqSyncAt/'+me).set(now).catch(()=>{});const tt=new Date();inqMsg=`인트라넷 상담 연동 ${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')}${add?` · 새로 ${add}건`:''}${upd?` · 일정 변경 ${upd}건`:''}${del?` · 결과 바뀜 ${del}건`:''}`;
     if(add||upd||del)toast(inqMsg);
   }catch(e){inqMsg='인트라넷 상담 연동 실패: '+e.message}
