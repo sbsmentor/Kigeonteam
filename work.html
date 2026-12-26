@@ -3318,7 +3318,8 @@ let CWHO='me', CMODE='who', CTEAM=null, CLOADING=false;
 const CSC={};   // 담당별로 불러온 목록 (이 화면 메모리)
 async function cTeam(){ if(CTEAM) return CTEAM; const me=ME(); CTEAM=[];
   try{ STOP=false; const t=await myTeam(me); if(t){ const emps=await req('POST','op/sl/sl0a03/person/employees',{siteCode:'02',placeSeq:6,partSeq:'99',deptSeq:t.dept});
-      CTEAM=(emps||[]).map(e=>dec(e.employee_name||'').trim()).filter(n=>n&&n!==me.name); } }catch(e){}
+      CTEAM=(emps||[]).map(e=>dec(e.employee_name||'').trim()).filter(n=>n&&n!==me.name);
+      const od=teamL().map(x=>x.n), rk=n=>{ const i=od.indexOf(n); return i<0?99:i; }; CTEAM.sort((a,b)=>rk(a)-rk(b)); } }catch(e){}   // 인트라넷은 가나다순 → 우리 팀 짬순으로
   // 담당: 각자 이름으로 · 팀장은 팀원 전체(+팀 전체), 멘토는 자기 것만
   const LEAD=isLeader(); $('cWho').innerHTML=[['me',me.name||'나'],...(LEAD?CTEAM.map(n=>[n,n]):[]),...(LEAD&&CTEAM.length?[['team','팀 전체']]:[])].map(([k,l])=>`<button data-w="${esc(k)}" class="${CMODE==='who'&&CWHO===k?'on':''}">${esc(l)}</button>`).join('');
   return CTEAM; }
