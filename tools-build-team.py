@@ -41,6 +41,9 @@ s = sub(s, "const ROOT='team5';", f"const ROOT='{SL}';")
 # 같은 주소(sbsmentor.github.io)에서 5팀 로그인과 섞이지 않게 파이어베이스 앱을 따로
 s = sub(s, 'try{firebase.initializeApp(firebaseConfig);db=firebase.database();auth=firebase.auth();}catch(e){console.error(e)}',
         f"let FBAPP=null;try{{FBAPP=firebase.initializeApp(firebaseConfig,'{SL}');db=FBAPP.database();auth=FBAPP.auth();}}catch(e){{console.error(e)}}")
+# 휴대폰 알림 등록: 이 사이트는 파이어베이스 앱 이름이 따로라 그 앱으로 불러야 등록됨 (지금은 4팀만 켬)
+if SL == 't4':
+    s = sub(s, "msg=firebase.messaging()", "msg=FBAPP.messaging()")
 for k in ['team5_lastName', 'team5_hol', 'team5_evalm_', 'team5_evnoti_', 'team5_preoff_']:
     s = sub(s, "'" + k, "'" + SL + k[5:], count=0)
 # 5팀 전용 기능 조건 → 이 팀도 똑같이

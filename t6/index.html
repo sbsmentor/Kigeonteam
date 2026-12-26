@@ -2029,6 +2029,8 @@ function weekStats(t){const mon=addD(t,-((dowOf(t)+6)%7)-7),sun=addD(mon,6),days
 function pushTeam(title,body,o){o=o||{};try{const t=todayStr(),to=(o.to||membersOn(t).map(([id])=>id)).filter(id=>!(o.except||[]).includes(id));if(!to.length)return;
   const u={['pushQ/'+R('pushQ').push().key]:{at:Date.now(),to,title,body,hash:o.hash||'',go:o.go||''}};
   db.ref(ROOT).update(u).then(()=>{const api=blogApi;if(api)fetch(api+'?pushq='+(ROOT==='team5'?1:ROOT),{mode:'no-cors'}).catch(()=>{})}).catch(()=>{})}catch(_){}}
+// 4팀은 팀원에게 본인 알림만 (매출 확정·MVP 같은 팀 소식은 팀장만) — 2026-12-26
+const teamTo=()=>ROOT==='t4'?membersOn(todayStr()).map(([id])=>id).filter(isAdmin):undefined;
 window.pushMe=(title,body,hash)=>pushTeam(title,body,{to:[me],hash:hash||''});
 // 매출 확정 순간 (금색 카드 · 금액 올라가는 숫자 · 빛 지나감) — 누르거나 4초 뒤 닫힘
 function celebrateFx(o){try{o=o||{};const d=document.createElement('div');d.className='celx';
@@ -2043,7 +2045,7 @@ function celebrateFx(o){try{o=o||{};const d=document.createElement('div');d.clas
 async function celebrateSale(pid,id,e,d){try{const r=await R(`cal/${pid}/${id}/celAt`).transaction(v=>v?undefined:Date.now());if(!r.committed)return;
   const nm=(S.members[e.owner]||{}).name||'',man=d.amount?fmtMan(Math.round(d.amount/10000))+'만':'';
   celebrateFx({res:d.result,amount:d.amount,name:e.name,subj:evSubj(e),type:e.type,who:nm});
-  pushTeam(`${nm} · ${d.result} ${man}`.trim(),`${[PRIV?'':e.name,evSubj(e),e.type].filter(Boolean).join(' · ')} 등록`,{except:[e.owner],hash:'#consult'})}catch(_){}}
+  pushTeam(`${nm} · ${d.result} ${man}`.trim(),`${[PRIV?'':e.name,evSubj(e),e.type].filter(Boolean).join(' · ')} 등록`,{to:teamTo(),except:[e.owner],hash:'#consult'})}catch(_){}}
 // 지난주 MVP: 총매출 1등 · 내방 1등 (이번 주 홈 위 배너) · 월요일 9시 이후 처음 연 사람이 팀 전체에 한 번 알림
 function mvpOf(t){const W=weekStats(t),rows=W.mem.map(([id,m])=>({id,nm:m.name,...W.st[id]}));const top=k=>{const mx=Math.max(0,...rows.map(r=>r[k]));return mx>0?{v:mx,who:rows.filter(r=>r[k]===mx).map(r=>r.nm)}:null};
   return {W,m:top('m'),c:top('c')}}
@@ -2478,7 +2480,7 @@ function mvpCard(t){const M=mvpOf(t);if(!M.m&&!M.c)return '';
     ${M.m?`<div><span>총매출</span><b>${M.m.who.map(esc).join(' · ')}</b><em>${fmtMan(Math.round(M.m.v/10000))}만</em></div>`:''}${M.c?`<div><span>내방</span><b>${M.c.who.map(esc).join(' · ')}</b><em>${M.c.v}건</em></div>`:''}</div></div>`}
 let MVP_T=0;function mvpPush(t){if(dowOf(t)!==1||new Date().getHours()<9||MVP_T)return;MVP_T=setTimeout(async()=>{try{const M=mvpOf(t);if(!mvpReady(M.W)||(!M.m&&!M.c)){MVP_T=0;return}
   const r=await R('mvpSent/'+M.W.mon).transaction(v=>v?undefined:Date.now());if(!r.committed)return;
-  pushTeam('🏆 지난주 MVP',[M.m?`총매출 ${M.m.who.join('·')} ${fmtMan(Math.round(M.m.v/10000))}만`:'',M.c?`내방 ${M.c.who.join('·')} ${M.c.v}건`:''].filter(Boolean).join(' · '),{hash:'#home'})}catch(_){MVP_T=0}},20000)}
+  pushTeam('🏆 지난주 MVP',[M.m?`총매출 ${M.m.who.join('·')} ${fmtMan(Math.round(M.m.v/10000))}만`:'',M.c?`내방 ${M.c.who.join('·')} ${M.c.v}건`:''].filter(Boolean).join(' · '),{to:teamTo(),hash:'#home'})}catch(_){MVP_T=0}},20000)}
 // F2 신입 체크리스트 진척 (신입 본인 · 팀장)
 // 영업월 마감 카운트다운: 목표(순매출)까지 남은 금액 · 하루에 필요한 금액 · 남은 추가·회수·상담 일정을 반영한 마감 예상
 function cdCard(t,pid,p){if(!pid||!p||!p.start||!p.end||t>p.end)return '';const D=x=>new Date(x+'T00:00:00'),all=Math.round((D(p.end)-D(p.start))/864e5)+1,el=Math.round((D(t)-D(p.start))/864e5)+1,left=all-el+1;
@@ -3842,7 +3844,9 @@ let pushReg=false;
 async function pushRegister(){try{if(pushReg||!me||!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator)||!firebase.messaging||window.top!==window)return;
   if(firebase.messaging.isSupported&&!firebase.messaging.isSupported())return;pushReg=true;
   const reg=await navigator.serviceWorker.ready,msg=firebase.messaging(),tok=await msg.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(!tok)return;
-  const k=apiKey('push',tok);await R(`push/${me}/${k}`).set({t:tok,at:Date.now(),ua:navigator.userAgent.slice(0,120)});
+  const k=apiKey('push',tok);// 한 기기 = 지금 로그인한 한 사람: 같은 기기가 다른 팀원 이름으로도 등록돼 있으면 지움 (남의 알림이 오지 않게)
+  const pu={[`push/${me}/${k}`]:{t:tok,at:Date.now(),ua:navigator.userAgent.slice(0,120)}},pa=(await R('push').get()).val()||{};
+  Object.entries(pa).forEach(([id,o])=>{if(id!==me)Object.entries(o||{}).forEach(([k2,x])=>{if(x&&x.t===tok)pu[`push/${id}/${k2}`]=null})});await db.ref(ROOT).update(pu);
   msg.onMessage(p=>{try{const n=(p&&p.notification)||{};reg.showNotification(n.title||'6팀 영업관리',{body:n.body||'',vibrate:[300,120,300,120,300],icon:'icon-192.png',tag:(p.data&&p.data.tag)||undefined,renotify:true,data:{url:location.pathname+'#calendar'}})}catch(e){}})}catch(e){pushReg=false;console.warn('push',e)}}
 setTimeout(pushRegister,6000);setInterval(pushRegister,60000);
 // 팀원이 일정을 새로 넣으면 팀장(원장·부장·팀장) 휴대폰으로 바로 알림: pushQ에 넣고 블로그 도구가 바로 보냄
