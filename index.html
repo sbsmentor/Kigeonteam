@@ -2097,11 +2097,16 @@ function locLoad(){if(!PRIV||LOCD_LD)return;LOCD_LD=1;const t=todayStr();for(let
 function locSet(d,id,k,x){LOCD[d]=LOCD[d]||{};LOCD[d][id]=LOCD[d][id]||{};LOCD[d][id][k]=x;LDB.set('daily/'+d,LOCD[d])}
 const locGet=(d,id,k)=>(((LOCD[d]||{})[id]||{})[k])||null;
 setTimeout(locLoad,500);
-async function recSyncDay(d){const ms=membersOn(d).filter(([id,m])=>(amAdmin()||id===me)&&REC_USER[m.name]&&!recNoWork(d,id)),put=(id,k,x)=>{if(PRIV){if(k==='recN'||k==='recPN'){locSet(d,id,k,x);return Promise.resolve()}if((k==='vis'||k==='genA')&&x)x={n:x.n,at:x.at}}S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
-  try{for(const [id,m] of ms){const x=await recDay(REC_USER[m.name],d),N=x.N;delete x.N;await put(id,'rec',x);await put(id,'recN',Object.keys(N).length?N:null)}REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
+// 당직이 아닌 주말·빨간날에 나와서 통화한 것도 기록 (업무량 기준은 없음). 휴무·병가는 그대로 뺌
+const recSoft=(d,id)=>/당직 아님$/.test(recNoWork(d,id)||'');
+async function recSyncDay(d){let ms=membersOn(d).filter(([id,m])=>(amAdmin()||id===me)&&REC_USER[m.name]&&(!recNoWork(d,id)||recSoft(d,id)));const put=(id,k,x)=>{if(PRIV){if(k==='recN'||k==='recPN'){locSet(d,id,k,x);return Promise.resolve()}if((k==='vis'||k==='genA')&&x)x={n:x.n,at:x.at}}S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
+  try{const skip=new Set();for(const [id,m] of ms){const x=await recDay(REC_USER[m.name],d),N=x.N;delete x.N;if(recSoft(d,id)&&!x.out&&!x.sec){skip.add(id);continue}await put(id,'rec',x);await put(id,'recN',Object.keys(N).length?N:null)}ms=ms.filter(([id])=>!skip.has(id));REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
   // 상담 인정 건수: 인트라넷 내사방문관리 기준 (방문체크가 퇴근시간 전까지 돼 있는 상담 · 실상담자, 메모에 '/ 이름'이 있으면 그 사람)
   if(window.KGW&&window.KGW.ready)try{const vc=await visDay(d),now=Date.now();for(const [id,m] of ms){const v=vc[String(m.name||'').trim()]||{n:0,L:[]};await put(id,'vis',{n:v.n,L:v.L,at:now})}}catch(e){console.warn('visDay',e)}
   if(gwExtOk())try{const by=await gwDay(d),gb=await gwGenDay(d),now=Date.now();for(const [id,m] of ms){const y=by[m.name]||{min:0,n:0,N:{}},g=gb[m.name]||{n:0,L:[]};await put(id,'recP',{min:y.min,n:y.n,at:now});await put(id,'recPN',Object.keys(y.N||{}).length?y.N:null);await put(id,'genA',{n:g.n,L:g.L,at:now})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}}
+async function recWarn(){if(ROOT!=='team5'||!amAdmin())return;const h=new Date().getHours();if(h<9||h>=22||recNoWork(todayStr(),me)&&!Object.keys(S.members||{}).some(id=>!recNoWork(todayStr(),id)))return;
+  for(const [k,on,ti,tx] of [['gw',GW_ERR==='gwlogin','다우 그룹웨어 로그인이 풀렸습니다','개인폰 통화량과 생성 건수가 안 잡힙니다. 회사 PC 크롬에서 gw.koreaedugroup.com에 로그인해 주세요.'],['rec',REC_ERR==='login','녹취 사이트 로그인이 풀렸습니다','내선 통화량이 안 잡힙니다. 회사 PC 크롬에서 녹취 사이트에 로그인해 주세요.']]){if(!on)continue;
+    const x=await R(`recWarn/${todayStr()}/${k}`).transaction(v=>v&&Date.now()-v<4*3600000?undefined:Date.now()).catch(()=>null);if(x&&x.committed)pushTeam(ti,tx,{to:[me],hash:'#home'})}}
 async function visDay(d){const r=await intraPost('st/a04/search/getInterVisitList',{siteCode:'02',placeNo:'6',startDate02:d+' 00:00:00',endDate02:d+' 23:59:59',visitDateType:'01',result:'',visitPurposeType:'',srchType:'01',srch:'',attendclassDivideType:'',visitDivide:'',visitCheckYn:'',payStatus:'',deptNo:'',withSummary:'N',firstVisitYn:'',visitPathType:'',page:1,length:500});
   const L=(r&&r.list)||[],we=[0,6].includes(dowOf(d)),lim=new Date(d+(we?'T18:59:59':'T21:59:59')).getTime(),names=new Set(Object.values(S.members||{}).map(m=>String(m.name||'').trim()).filter(Boolean)),out={};
   L.forEach(x=>{if(!x.visit_day||+x.visit_day>lim)return;if(!/상담/.test(decH(x.visit_purpose_type_name||'상담')))return;
@@ -2113,7 +2118,8 @@ async function recSync(force){if(REC_ING||!me||!db||KGR()||!recExtOk()||(!amAdmi
   REC_ING=true;REC_LAST=Date.now();const t=todayStr();
   try{await recSyncDay(t);
     // 어제 것은 하루 한 번 다시 (밤늦게 한 통화·글까지)
-    let yd='';try{yd=localStorage.getItem('kg_recY')||''}catch(e){}if(yd!==t){await recSyncDay(addD(t,-1));try{localStorage.setItem('kg_recY',t)}catch(e){}}}
+    let yd='';try{yd=localStorage.getItem('kg_recY')||''}catch(e){}if(yd!==t){await recSyncDay(addD(t,-1));try{localStorage.setItem('kg_recY',t)}catch(e){}}
+    recWarn().catch(()=>{})}
   finally{REC_ING=false}if(curPage==='home'||curPage==='dashboard'||curPage==='daily')rerender()}
 setInterval(()=>recSync(),60000);setTimeout(()=>recSync(),8000);
 // 휴대폰 등에서 [PC에 갱신 요청]을 누르면 → 녹취 확장이 있는 팀장 PC가 바로 갱신 (시간 제한 없이)
@@ -2145,7 +2151,7 @@ function recRule(id,m,t,okN,min){const we=[0,6].includes(dowOf(t)),lead=/팀장|
   return {we,lv,base,ded,used,dd,need,st,exempt,cons,itv,off,visSrc:!!vis}}
 function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.length)return '';const D=(S.daily||{})[t]||{};let last=0;
   const rows=L.map(([id,m])=>{const r=(D[id]||{}).rec||null,pp=(D[id]||{}).recP||null;if(r&&r.at>last)last=r.at;const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0);
-    const q=recRule(id,m,t,ok,sec/60),mm=sec/60;if(q.off)return `<div class="rc-r rc-offr"><b>${esc(m.name)}</b><span data-l="발신">—</span><span data-l="연결">—</span><span data-l="통화시간">—</span><span data-l="오늘 기준" class="rc-s"><b class="rc-st off">${esc(q.off)}</b></span><span class="rc-q">출근일이 아니라 통화량을 기록하지 않습니다 (주말은 당직표에 이름이 있는 날만)</span></div>`;const lab=q.st==='off'?`${q.off} · 업무량 없음`:q.st==='ex'?`업무량 제외 (${q.cons>=2?'상담 '+q.cons+'건':'면접 '+q.itv+'건'})`:q.st==='ok'?'통화량 달성':`미달 · ${Math.ceil(q.need-mm)}분 더`;
+    const q=recRule(id,m,t,ok,sec/60),mm=sec/60;if(q.off&&!(r&&recSoft(t,id)))return `<div class="rc-r rc-offr"><b>${esc(m.name)}</b><span data-l="발신">—</span><span data-l="연결">—</span><span data-l="통화시간">—</span><span data-l="오늘 기준" class="rc-s"><b class="rc-st off">${esc(q.off)}</b></span><span class="rc-q">출근일이 아니라 통화량을 기록하지 않습니다 (주말은 당직표에 이름이 있는 날만)</span></div>`;const lab=q.st==='off'?`${q.off} · 업무량 없음`:q.st==='ex'?`업무량 제외 (${q.cons>=2?'상담 '+q.cons+'건':'면접 '+q.itv+'건'})`:q.st==='ok'?'통화량 달성':`미달 · ${Math.ceil(q.need-mm)}분 더`;
     return `<div class="rc-r"><b>${esc(m.name)}</b><span data-l="발신">${r?r.out:'—'}</span><span data-l="연결">${r||pp?`<b class="rc-big">${ok}<small>건</small></b><span class="rc-sub"><i>내선 ${r?r.ok:0}건</i> · <i>개인 ${pp?pp.n:0}건</i></span>`:'—'}</span>
       <span data-l="통화시간">${r||pp?`<b class="rc-big">${recBig(sec)}</b><span class="rc-sub"><i>내선 ${recDur(r?r.sec:0)}</i> · <i>개인 ${pp?pp.min:0}분</i></span>`:'—'}</span><span data-l="오늘 기준" class="rc-s"><b class="rc-st ${q.st}">${lab}</b>${q.off?'':` <small>${q.need}분</small>`}${!q.off&&q.st!=='ex'?`<span class="rc-sub" style="display:block">${q.ded?`차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} −${q.ded}분${q.used<q.ded?` (최소 ${q.base[1]}분이라 ${q.used}분만)`:''}`:'차감 없음'}</span>`:''}</span>
       <span class="rc-q">${q.off?`${q.off}라 오늘 통화량 기준 없음`:`${q.lv} ${q.we?'주말':'평일'} 일일 ${q.base[0]}분 · 최소 ${q.base[1]}분${q.ded?` · 차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} ${q.ded}분${q.used<q.ded?` 중 ${q.used}분만 인정`:''}`:''} → 오늘 기준 ${q.need}분${q.visSrc&&q.cons?` · 상담은 내사방문 방문체크 기준(${esc(((((S.daily||{})[t]||{})[id]||{}).vis||{}).L?.join(', ')||'')})`:''}`}</span></div>`}).join('');
@@ -2461,8 +2467,10 @@ async function cqPush(){if(!amAdmin()||KGR()||!db)return;const t=todayStr(),n=ne
   membersOn(t).forEach(([id,m])=>{if(!REC_USER[m.name]||id===me)return;const L=(cqList(t,id)||[]).filter(x=>x.g!==10);if(!L.length)return;const c=L.filter(x=>x.g===1).length,c0=L.filter(x=>x.g===0).length;pushTeam('오늘 전화 순서 '+L.length+'명',(c0?`DB 권한 끝나기 직전 ${c0}건부터 (안 하면 다른 팀이 생성)`:c?`길게 통화했는데 상담 안 잡힌 ${c}명부터`:'위에서부터')+' · 홈에서 확인',{to:[id],hash:'home'})})}
 setInterval(cqPush,5*60000);setTimeout(cqPush,20000);
 // 퇴근보고용 한 줄: "발신 12 · 연결 5 · 통화 34분 → 기준 30분 달성"
-function recRepLine(id,d){const m=S.members[id]||{},X=(((S.daily||{})[d]||{})[id]||{}),r=X.rec||null,pp=X.recP||null;if(!REC_USER[m.name])return null;{const nw=recNoWork(d,id);if(nw)return nw+' (통화량 기록 안 함)'}if(!r&&!pp)return '녹취 기록 없음';
-  const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(id,m,d,ok,sec/60),mm=sec/60;return `통화 ${recDur(sec)} (내선 ${recDur(r?r.sec:0)}, 개인 ${pp?pp.min:0}분) · 연결 ${ok}건 (내선 ${r?r.ok:0}건, 개인 ${pp?pp.n:0}건) → ${q.off?q.off+' (업무량 없음)':`기준 ${q.need}분 `+(q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-mm)}분 부족)`)}${d===todayStr()&&r?` · ${new Date(r.at).toTimeString().slice(0,5)} 기준`:''}`}
+function recRepLine(id,d){const m=S.members[id]||{},X=(((S.daily||{})[d]||{})[id]||{}),r=X.rec||null,pp=X.recP||null;if(!REC_USER[m.name])return null;{const nw=recNoWork(d,id);if(nw&&!(r&&recSoft(d,id)))return nw+' (통화량 기록 안 함)'}if(!r&&!pp)return '녹취 기록 없음';
+  const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(id,m,d,ok,sec/60),mm=sec/60;return `통화 ${recDur(sec)} (내선 ${recDur(r?r.sec:0)}, 개인 ${pp?pp.min:0}분) · 연결 ${ok}건 (내선 ${r?r.ok:0}건, 개인 ${pp?pp.n:0}건) → ${q.off?q.off+' (업무량 없음)':`기준 ${q.need}분 `+(q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-mm)}분 부족)`)}${d===todayStr()&&r?` · ${new Date(r.at).toTimeString().slice(0,5)} 기준`:''}${recPOld(d,r,pp)}`}
+// 그룹웨어 로그인이 풀리면 개인폰 통화가 멈춤 → '0분'으로만 보이지 않게 어디까지 반영됐는지 적음
+const recPOld=(d,r,pp)=>d===todayStr()&&r&&(!pp||r.at-pp.at>20*60000)?` · 개인폰은 ${pp?new Date(pp.at).toTimeString().slice(0,5)+'까지만':'아직'} ${pp?'반영':'미반영'}`:'';
 function recBind(v){v.querySelectorAll('.rcl [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp);toast('번호를 복사했습니다.')}catch(e){}});const rq=v.querySelector('#recReq');if(rq)rq.onclick=()=>{rq.disabled=true;rq.textContent='요청함';R('recReq').set({at:Date.now(),by:me}).then(()=>toast('회사 PC에 갱신을 요청했습니다. PC가 켜져 있으면 1분 안에 반영됩니다.')).catch(e=>{rq.disabled=false;rq.textContent='PC에 갱신 요청';toast('요청 실패: '+e.message)})};
   const b=v.querySelector('#recNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='갱신 중…';await recSync(true);if(REC_ERR)toast(REC_ERR==='login'?'녹취 사이트에 로그인해 주세요.':'녹취 확인 실패: '+REC_ERR)}}
 function mvpCard(t){const M=mvpOf(t);if(!M.m&&!M.c)return '';
@@ -3926,8 +3934,8 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
       if(c.result==='환불')return '환불';return c.visit==='방문'?'방문 (결과 미입력)':'결과 미입력'};
     L.push('','✅ 결과');ev.length?ev.forEach(([,e])=>L.push(`· ${e.name||''} ${e.type} → ${res(e).replace(/\s*\(인트라넷\)/g,'')}`)):L.push('· 없음');L.push('');
     {const X=(dy[who]||{}),r=X.rec||null,pp=X.recP||null,m=S.members[who]||{};
-      if(REC_USER[m.name]&&recNoWork(d,who))L.push(`📞 ${recNoWork(d,who)} (통화량 기록 안 함)`);else if(REC_USER[m.name]){if(!r&&!pp)L.push('📞 통화 녹취 기록 없음');else{const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(who,m,d,ok,sec/60);
-        L.push(`📞 통화 ${Math.floor(sec/60)}분 (내선 ${Math.floor((r?r.sec:0)/60)} · 개인 ${pp?pp.min:0})`,`    연결 ${ok}건 → ${q.off?q.off+' 업무량 없음':q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-sec/60)}분 부족)`}`)}}}
+      if(REC_USER[m.name]&&recNoWork(d,who)&&!(r&&recSoft(d,who)))L.push(`📞 ${recNoWork(d,who)} (통화량 기록 안 함)`);else if(REC_USER[m.name]){if(!r&&!pp)L.push('📞 통화 녹취 기록 없음');else{const ok=(r?r.ok:0)+(pp?pp.n:0),sec=(r?r.sec:0)+(pp?pp.min*60:0),q=recRule(who,m,d,ok,sec/60);
+        L.push(`📞 통화 ${Math.floor(sec/60)}분 (내선 ${Math.floor((r?r.sec:0)/60)} · 개인 ${pp?pp.min:0})${recPOld(d,r,pp)}`,`    연결 ${ok}건 → ${q.off?q.off+' 업무량 없음':q.st==='ex'?'업무량 제외':q.st==='ok'?'달성':`미달 (${Math.ceil(q.need-sec/60)}분 부족)`}`)}}}
     const nx=addD(d,1),nev=repPlan(nx,who),[nt,nf]=expSum(nev);
     L.push('',`➡ 내일 가망 ${fmtMan(nt)} / 확정 ${fmtMan(nf)}`);
     return L.join('\n')}
@@ -3956,7 +3964,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
       L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${c} · 생성 ${x.gen||0} → 상담확보 ${x.made||0}${g.made?` (목표 ${g.made})`:''}`)});
       if(team&&mids.length>1)L.push(`팀 합계 컨택 ${ct} · 생성 ${gt} → 상담확보 ${mt}`);L.push('')}
     // 발신·연결·생성 건수 한 줄 (발신·연결 = 내선 + 개인폰 — 위 '컨택' 숫자와 같은 기준, 생성 = 오늘 만든 생성DB)
-    {const ids=(team?membersOn(d).map(x=>x[0]):[who]).filter(id=>(REC_USER[(S.members[id]||{}).name]||mids.includes(id))&&!recNoWork(d,id));let to=0,tk=0,tg=0,any=0;const rows=ids.map(id=>{const X=dy[id]||{},r=X.rec||null,pp=X.recP||null,g=autoDone(X).gen||0,hasR=!!(r||pp),o=(r?(+r.out||0):0)+(pp?(+pp.n||0):0),k=(r?(+r.ok||0):0)+(pp?(+pp.n||0):0);if(hasR){to+=o;tk+=k;any=1}tg+=g;
+    {const ids=(team?membersOn(d).map(x=>x[0]):[who]).filter(id=>(REC_USER[(S.members[id]||{}).name]||mids.includes(id))&&(!recNoWork(d,id)||(recSoft(d,id)&&(dy[id]||{}).rec)));let to=0,tk=0,tg=0,any=0;const rows=ids.map(id=>{const X=dy[id]||{},r=X.rec||null,pp=X.recP||null,g=autoDone(X).gen||0,hasR=!!(r||pp),o=(r?(+r.out||0):0)+(pp?(+pp.n||0):0),k=(r?(+r.ok||0):0)+(pp?(+pp.n||0):0);if(hasR){to+=o;tk+=k;any=1}tg+=g;
         return `${team?(S.members[id]||{}).name+' ':''}발신 ${hasR?o+'건':'기록 없음'} · 연결 ${hasR?k+'건':'기록 없음'} · 생성 ${g}건`});
       if(rows.length){L.push('■ 발신·연결·생성');rows.forEach(x=>L.push(x));if(team&&rows.length>1)L.push(`팀 합계 발신 ${any?to+'건':'기록 없음'} · 연결 ${any?tk+'건':'기록 없음'} · 생성 ${tg}건`);L.push('')}}
     {const rl=(team?membersOn(d).map(x=>x[0]):[who]).map(id=>[id,recRepLine(id,d)]).filter(x=>x[1]);if(rl.length){L.push('■ 통화량 (내선 + 개인폰)');rl.forEach(([id,x])=>L.push(`${team?(S.members[id]||{}).name+' ':''}${x}`));L.push('')}}
