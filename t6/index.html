@@ -178,7 +178,7 @@ body.navoff nav{display:none}#menuBtn{display:block!important;width:34px;height:
 .mied-g{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;margin:12px 0}.mied-g label{font-size:13px;color:var(--sub2);font-weight:700}
 #newVer b{font-size:15px;font-weight:800}#newVer small{font-size:12px;font-weight:600;color:#c9d6ee}
 #newVer{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;border:0;border-radius:16px;background:#191f28;color:#ffd84d;font-weight:700;font-size:14px;padding:10px 24px;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}
-.inqst{font-size:12.5px;color:#1f9d55;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}.inqst button{border:1px solid #1f9d55;background:#fff;color:#1f9d55;border-radius:6px;font-size:12px;font-weight:700;padding:3px 9px;font-family:inherit;cursor:pointer}
+.inqst.off{color:#e03131!important}.inqst.off span{min-width:0}.inqst.off button{border-color:#e03131!important;color:#e03131!important;flex:none}.inqst{font-size:12.5px;color:#1f9d55;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}.inqst button{border:1px solid #1f9d55;background:#fff;color:#1f9d55;border-radius:6px;font-size:12px;font-weight:700;padding:3px 9px;font-family:inherit;cursor:pointer}
 .rmdbar,.card.rmdbar{padding:0!important;margin-bottom:12px;overflow:hidden;border:1.5px solid #3182f6}.rmdh{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:#e8f3ff;padding:12px 16px;font-family:inherit;cursor:pointer}
 .rmdh b{font-size:14.5px;color:#191f28}.rmdh em{font-style:normal;font-size:12px;color:#fff;background:#3182f6;border-radius:5px;padding:2px 7px;margin-left:4px}.rmdh span{font-size:12.5px;color:#3182f6;font-weight:700}
 .rmdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:14px}.rmdc{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -3279,10 +3279,10 @@ RENDER.calendar=function(v){
   </div>
   ${ckBar()}
   ${rmdBar()}
-  <div class="calsub">${window.KGW&&(window.KGW.ready||inqMsg)?`<div class="inqst">${window.KGW.ready?'● ':'○ '}${esc(inqMsg||'인트라넷 연결됨 · 상담 연동 준비 중')}${window.KGW.ready?' <button id="inqNow">지금 연동</button>':''}</div>`:''}
+  <div class="calsub">${inqLine()}
   <div class="legend${calView==='me'?' mhide':''}">${legend}${loading?'<span class="lg">불러오는 중…</span>':''}</div></div>
   ${body}`;
-  v.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckClick(b.dataset.ck));bindRmd(v);if($('inqNow'))$('inqNow').onclick=()=>inqSync();
+  v.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckClick(b.dataset.ck));bindRmd(v);if($('inqNow'))$('inqNow').onclick=()=>inqSync();if($('inqCon'))$('inqCon').onclick=()=>window.KGW.open();
   $('pPrev').onclick=()=>stepPeriod(-1);$('pNext').onclick=()=>stepPeriod(1);
   v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{calView=b.dataset.view;route()});
   v.querySelectorAll('[data-dpop]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();dutyPop(el.dataset.dpop,el)});
@@ -6025,6 +6025,12 @@ setTimeout(kgwxHello,300); setTimeout(kgwxHello,1500); setInterval(kgwxHello,600
 // ── 인트라넷 문의DB '상담예정' → 영업 캘린더 상담 일정 자동 연동 (연결되면 바로 + 30분마다) ──
 // 상담자 = 서브 멘토(있으면) / 없으면 메인 멘토. 팀장은 팀원 것까지, 팀원은 자기 것만. 이번 영업월 시작일 이후 상담만.
 let inqBusy=false,inqAt=0,inqMsg='';
+// 마지막으로 상담 연동이 된 시각 (팀장 PC가 하면 팀 전체, 팀원 PC는 자기 것) → 끊겨 있으면 캘린더 위에 빨간 줄로 알림 (2026-12-26)
+let INQ_LAST=null;function inqLastOn(){if(INQ_LAST||!me||!db)return;INQ_LAST={};R('inqSyncAt').on('value',s=>{INQ_LAST=s.val()||{};if(curPage==='calendar')rerender()},()=>{})}
+function inqLine(){const K=window.KGW,rd=K&&K.ready;if(rd)return `<div class="inqst">● ${esc(inqMsg||'인트라넷 연결됨 · 상담 연동 준비 중')} <button id="inqNow">지금 연동</button></div>`;
+  inqLastOn();const la=Math.max(0,...Object.entries(INQ_LAST||{}).filter(([id])=>id===me||isAdmin(id)).map(x=>+x[1]||0));
+  const d=new Date(la),at=la?`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`:'';if(la&&Date.now()-la<3600000)return `<div class="inqst">● 인트라넷 상담 연동 ${at}</div>`;
+  const mob=KG_MOB()&&!(K&&K.ext());return `<div class="inqst off">○ <span>인트라넷 연결 안 됨${at?` · 마지막 연동 ${at}`:''} — 새로 잡힌 상담이 안 보일 수 있습니다${mob?' (회사 PC에서 인트라넷 로그인)':''}</span>${mob?'':' <button id="inqCon">인트라넷 연결</button>'}</div>`}
 const inqDec=t=>{const x=document.createElement('textarea');x.innerHTML=t||'';return x.value};
 const inqNm=n=>inqDec(n).replace(/\d+$/,'').trim();
 // 상담예정 DB의 상담일지 자동 저장: 문의DB가 바뀐(수정시각 달라진) 건만 다시 불러와 저장 → 팀장은 휴대폰에서 바로 봄
@@ -6083,7 +6089,7 @@ async function inqSync(){const K=window.KGW;if(KGR()||inqBusy||!K.ready||!me)ret
         u[P+'/cs']={visit:'취소',reason:`${rn} (인트라넷)`,auto:1};u[P+'/done']=true;u[P+'/doneAt']=now;u[P+'/inqSt']=rn;del++})}
     if(Object.keys(u).length){await db.ref(ROOT).update(u);notifyNewEv(newEv)}
     jlAuto(want,mods);
-    inqAt=now;const tt=new Date();inqMsg=`인트라넷 상담 연동 ${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')}${add?` · 새로 ${add}건`:''}${upd?` · 일정 변경 ${upd}건`:''}${del?` · 결과 바뀜 ${del}건`:''}`;
+    inqAt=now;R('inqSyncAt/'+me).set(now).catch(()=>{});const tt=new Date();inqMsg=`인트라넷 상담 연동 ${tt.getHours()}:${String(tt.getMinutes()).padStart(2,'0')}${add?` · 새로 ${add}건`:''}${upd?` · 일정 변경 ${upd}건`:''}${del?` · 결과 바뀜 ${del}건`:''}`;
     if(add||upd||del)toast(inqMsg);
   }catch(e){inqMsg='인트라넷 상담 연동 실패: '+e.message}
   finally{inqBusy=false;if(curPage==='calendar')route()}}
