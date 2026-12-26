@@ -2969,9 +2969,10 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     .bz-d.empty .bz-hd{background:var(--hb)}.bz-d.empty{opacity:.75}
     .bz-d.me{box-shadow:0 0 0 2.5px var(--tc),0 6px 16px rgba(0,0,0,.10);z-index:2}.bz-d.me .bz-hd:after{content:'나';position:absolute;right:3px;top:2px;font-size:9.5px;line-height:14px;font-weight:800;color:#fff;background:var(--tc);border-radius:4px;padding:0 3px}
     /* 휴대폰: 옆으로 밀지 않고 한 화면에 다 보이게 (이름·직급 두 줄, 사업부 위 / 운영부 등은 아래) */
-    .bz-floor.m{padding:10px 6px 12px;overflow:hidden}.bz-floor.m .bz-map{min-width:0}.bz-floor.m .bz-hd{height:17px;line-height:17px;font-size:10.5px;letter-spacing:-.3px;padding:0 1px}.bz-floor.m .bz-hd.lg{font-size:8px;letter-spacing:-.7px}
+    .bz-floor.m{padding:10px 6px 12px;overflow:hidden}.bz-floor.m .bz-map{min-width:0}.bz-floor.m .bz-hd{height:17px;line-height:17px;font-size:10.5px;letter-spacing:-.3px;padding:0 1px}.bz-floor.m .bz-hd.lg{height:auto;white-space:normal;word-break:break-all;font-size:8.5px;line-height:1.1;letter-spacing:-.4px;padding:1px 2px}
     .bz-floor.m .bz-d,.bz-floor.m .bz-th{height:56px}.bz-floor.m .bz-d.empty{height:56px}.bz-floor.m .bz-bd{flex-direction:column;gap:1px;font-size:10.5px;line-height:1.2;letter-spacing:-.3px;color:var(--sub2)}.bz-floor.m .bz-bd b{font-size:12.5px;color:var(--text,#191f28)}.bz-floor.m .bz-bd b.lg{font-size:10.5px;letter-spacing:-.6px}
-    .bz-floor.m .bz-th{font-size:11px;text-align:center;line-height:1.25}.bz-floor.m .bz-d.me .bz-hd{text-align:left;padding-left:5px}
+    .bz-floor.m .bz-th{font-size:11px;text-align:center;line-height:1.25}.bz-floor.m .bz-d.me .bz-hd:after{display:none}
+    html.dark .bz-floor .bz-d .bz-hd{background:color-mix(in srgb,var(--tc) 42%,#1b1e24)!important;color:#fff!important}html.dark .bz-floor .bz-d.empty .bz-hd{background:transparent!important}
     .bz-op{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 5px;margin-top:6px}.bz-op .bz-d{position:relative}.bz-op .bz-hd{font-size:9.5px!important;letter-spacing:-.5px}
     @media (max-width:720px){.bz-card{padding-left:12px!important;padding-right:12px!important}}
     .bz-th{position:absolute;height:52px;display:flex;align-items:center;justify-content:center;border-radius:8px;box-shadow:0 0 0 1px var(--line,#cfd4da);background:var(--card,#fff);font-size:12.5px;font-weight:600}
