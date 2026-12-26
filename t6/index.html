@@ -2926,6 +2926,7 @@ function bizMonths(d,t){if(!d)return '';const a=new Date(d+'T00:00:00'),b=new Da
 RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).name;if(!BIZ)bizLoad();
   const SE=BIZ.seats,TW=1150,RH=68,DH=52,rows=Math.max(5,...SE.map(s=>s.r))+1+(BIZ_EDIT?1:0);
   const sx=s=>s.x!=null?s.x:BIZ_X[s.c]||20,sw=s=>s.w||BIZ_W,L=x=>(x/TW*100).toFixed(3)+'%';
+  const MB=window.innerWidth<=720&&!BIZ_EDIT;let MB_H=0,MB_OP='';
   const groups={};SE.forEach(s=>{if(!s.th&&/팀$/.test(s.g||'')&&s.n)groups[s.g]=(groups[s.g]||0)+1});
   let cells=`<div class="bz-sec" style="left:${L(20)};width:${L(244)}">운영부 / 교육부 / 대외협력부</div><div class="bz-sec" style="left:${L(277)};width:${L(847)}">사업부</div>`;
   if(BIZ_EDIT){const occ=new Set(SE.filter(s=>s.x==null).map(s=>s.r+','+s.c));for(let r=0;r<rows;r++)BIZ_X.forEach((x,c)=>{if(!occ.has(r+','+c))cells+=`<div class="bz-e" data-er="${r}" data-ec="${c}" style="left:${L(x)};width:${L(BIZ_W)};top:${34+r*RH}px" title="여기에 자리 추가">＋</div>`})}
@@ -2933,6 +2934,16 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     if(s.th){cells+=`<div class="bz-th${ed}${sl}" data-si="${i}" ${dr} style="${pos}">${esc(s.n)}</div>`;return}
     const [hb,hc]=bizHd(s.g,s.dept,s.hb),mine=s.n&&s.n===myN,empty=!s.n;
     cells+=`<div class="bz-d${mine?' me':''}${empty?' empty':''}${ed}${sl}" data-si="${i}" ${dr} style="${pos};--hb:${hb};--hc:${hc};--tc:${bizTc(s.g)}"><div class="bz-hd">${esc(s.g||'')}</div><div class="bz-bd">${empty?'':`<b>${esc(s.n)}</b> ${esc(s.p||'')}`}</div></div>`});
+  if(MB){   // 휴대폰 배치: 사업부 7열을 화면 폭에 맞추고(통로만 좁힘), 운영부·교육부·대외협력부는 아래에 4칸씩
+    const W=46,G=4,A=9,XM={};let x=0;[2,3,4,5,6,7,8].forEach((c,i)=>{if(i)x+=(c%2)?A:G;XM[c]=x;x+=W});const T=x,K=[2,3,4,5,6,7,8].flatMap(c=>[[BIZ_X[c],XM[c]],[BIZ_X[c]+BIZ_W,XM[c]+W]]);
+    const mx=v=>{if(v<=K[0][0])return 0;for(let i=1;i<K.length;i++)if(v<=K[i][0]){const [a,b]=K[i-1],[c,d]=K[i];return b+(d-b)*(v-a)/((c-a)||1)}return T},pc=v=>(v/T*100).toFixed(3)+'%',MH=62;
+    const box=(s,i,pos)=>{if(s.th)return `<div class="bz-th" data-si="${i}" style="${pos}">${esc(s.n)}</div>`;const [hb,hc]=bizHd(s.g,s.dept,s.hb),g=String(s.g||''),n=String(s.n||'');
+      return `<div class="bz-d${n&&n===myN?' me':''}${n?'':' empty'}" data-si="${i}" style="${pos};--hb:${hb};--hc:${hc};--tc:${bizTc(s.g)}"><div class="bz-hd${g.length>4&&pos?' lg':''}">${esc(g)}</div><div class="bz-bd">${n?`<b${n.length>3?' class="lg"':''}>${esc(n)}</b>${s.p?`<span>${esc(s.p)}</span>`:''}`:''}</div></div>`};
+    const biz=SE.map((s,i)=>[s,i]).filter(([s])=>sx(s)>=270),op=SE.map((s,i)=>[s,i]).filter(([s])=>sx(s)<270&&(s.n||s.th));
+    // 아무도 없는 줄은 당겨서 빈 공간을 줄임
+    const RW=[...new Set(biz.filter(([s])=>s.n).map(([s])=>s.r))].sort((a,b)=>a-b);
+    cells=`<div class="bz-sec" style="left:0;width:100%">사업부</div>`+biz.filter(([s])=>RW.includes(s.r)).map(([s,i])=>box(s,i,`left:${pc(mx(sx(s)))};width:${pc(mx(sx(s)+sw(s))-mx(sx(s)))};top:${30+RW.indexOf(s.r)*MH}px`)).join('');
+    MB_H=30+RW.length*MH;MB_OP=op.length?`<div class="bz-sec" style="position:static;margin-top:6px">운영부 / 교육부 / 대외협력부</div><div class="bz-op">${op.map(([s,i])=>box(s,i,'')).join('')}</div>`:''}
   const sel=BIZ_SEL!=null?SE[BIZ_SEL]:null;
   const editor=BIZ_EDIT&&sel?`<div class="bz-ed"><b>${sel.th?'시설':'자리'} 수정</b>
       ${sel.th?'':`<label>소속<input id="bzG" list="bzGl" value="${esc(sel.g||'')}" placeholder="직접 입력 가능" style="width:150px"></label><label>머리 색<input type="color" id="bzC" value="${esc(sel.hb||bizHd(sel.g,sel.dept)[0]||'#ffffff')}" style="width:40px;padding:0"><button type="button" class="btn ghost sm" id="bzCa" title="소속에 맞는 기본 색">자동</button></label>`}<label>${sel.th?'이름':'이름'}<input id="bzN" value="${esc(sel.n||'')}"></label>${sel.th?'':`<label>직급<input id="bzP" value="${esc(sel.p||'')}"></label>`}
@@ -2948,7 +2959,7 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
       <div class="bo-yr">${o.c?bizMonths(o.c,t):'<span class="bo-na">—</span>'}</div>
       ${adm?`<div class="bo-mv"><button data-up="${i}" ${i?'':'disabled'} title="위로">▲</button><button data-dn="${i}" ${i<O.length-1?'':'disabled'} title="아래로">▼</button><button data-rm="${i}" title="빼기">✕</button></div>`:''}</div>`}).join('');
   v.innerHTML=`<style>
-    .bz-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--sub2)}.bz-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+    .bz-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--sub2)}.bz-legend i{box-shadow:0 0 0 1px var(--line,#cfd4da);display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
     .bz-floor{margin-top:12px;padding:14px 16px 18px;border-radius:16px;background:var(--bg,#f2f4f6);overflow-x:auto}
     .bz-map{position:relative;min-width:980px}
     .bz-sec{position:absolute;top:0;height:24px;line-height:24px;text-align:center;font-size:12.5px;font-weight:700;color:#fff;background:#595959;border-radius:6px}
@@ -2956,7 +2967,13 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     .bz-hd{height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:700;background:var(--hb);color:var(--hc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid rgba(0,0,0,.08)}
     .bz-bd{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;font-size:12.5px;white-space:nowrap;overflow:hidden}.bz-bd b{font-weight:800}
     .bz-d.empty .bz-hd{background:var(--hb)}.bz-d.empty{opacity:.75}
-    .bz-d.me{box-shadow:0 0 0 2.5px var(--tc),0 6px 16px rgba(0,0,0,.10);z-index:2}.bz-d.me .bz-bd:after{content:'나';margin-left:4px;font-size:10px;font-weight:800;color:#fff;background:var(--tc);border-radius:5px;padding:1px 4px}
+    .bz-d.me{box-shadow:0 0 0 2.5px var(--tc),0 6px 16px rgba(0,0,0,.10);z-index:2}.bz-d.me .bz-hd:after{content:'나';position:absolute;right:3px;top:2px;font-size:9.5px;line-height:14px;font-weight:800;color:#fff;background:var(--tc);border-radius:4px;padding:0 3px}
+    /* 휴대폰: 옆으로 밀지 않고 한 화면에 다 보이게 (이름·직급 두 줄, 사업부 위 / 운영부 등은 아래) */
+    .bz-floor.m{padding:10px 6px 12px;overflow:hidden}.bz-floor.m .bz-map{min-width:0}.bz-floor.m .bz-hd{height:17px;line-height:17px;font-size:10.5px;letter-spacing:-.3px;padding:0 1px}.bz-floor.m .bz-hd.lg{font-size:8px;letter-spacing:-.7px}
+    .bz-floor.m .bz-d,.bz-floor.m .bz-th{height:56px}.bz-floor.m .bz-d.empty{height:56px}.bz-floor.m .bz-bd{flex-direction:column;gap:1px;font-size:10.5px;line-height:1.2;letter-spacing:-.3px;color:var(--sub2)}.bz-floor.m .bz-bd b{font-size:12.5px;color:var(--text,#191f28)}.bz-floor.m .bz-bd b.lg{font-size:10.5px;letter-spacing:-.6px}
+    .bz-floor.m .bz-th{font-size:11px;text-align:center;line-height:1.25}.bz-floor.m .bz-d.me .bz-hd{text-align:left;padding-left:5px}
+    .bz-op{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 5px;margin-top:6px}.bz-op .bz-d{position:relative}.bz-op .bz-hd{font-size:9.5px!important;letter-spacing:-.5px}
+    @media (max-width:720px){.bz-card{padding-left:12px!important;padding-right:12px!important}}
     .bz-th{position:absolute;height:52px;display:flex;align-items:center;justify-content:center;border-radius:8px;box-shadow:0 0 0 1px var(--line,#cfd4da);background:var(--card,#fff);font-size:12.5px;font-weight:600}
     .bz-e{position:absolute;height:52px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1.5px dashed var(--line,#c9cfd6);color:var(--sub2);cursor:pointer;opacity:.5}.bz-e:hover,.bz-e.ov{opacity:1;border-color:var(--blue,#3182f6);color:var(--blue,#3182f6)}
     .bz-d.ed,.bz-th.ed{cursor:grab}.bz-d.sel,.bz-th.sel{outline:2px solid var(--blue,#3182f6);outline-offset:2px;z-index:3}.bz-d.ov,.bz-th.ov{outline:2px dashed var(--blue,#3182f6)}
@@ -2980,10 +2997,10 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     .bo-mv{flex:none;display:flex;gap:2px;opacity:.35}.bo-r:hover .bo-mv{opacity:1}.bo-mv button{border:0;background:none;cursor:pointer;color:var(--sub2,#8b95a1);font-size:11px;padding:4px 6px;border-radius:6px}.bo-mv button:hover:not(:disabled){background:var(--bg,#f2f4f6);color:var(--text,#191f28)}.bo-mv button:disabled{opacity:.3;cursor:default}
     @media (max-width:720px){.bo-r{flex-wrap:wrap;gap:8px 12px}.bo-who{flex:1 1 auto}.bo-dates{width:100%;padding-left:46px}.bo-yr{width:auto}}
   </style>
-  <div class="card"><h3>자리배치도 <span class="muted">게임강남 사무실${BIZ_EDIT?' · 편집 중: 자리를 끌어서 옮기거나(다른 자리에 놓으면 서로 바뀜) 눌러서 이름·소속 수정(빈 자리도 눌러서 채움), 빈 칸 ＋로 자리 추가':''}</span>
+  <div class="card bz-card"><h3>자리배치도 <span class="muted">게임강남 사무실${BIZ_EDIT?' · 편집 중: 자리를 끌어서 옮기거나(다른 자리에 놓으면 서로 바뀜) 눌러서 이름·소속 수정(빈 자리도 눌러서 채움), 빈 칸 ＋로 자리 추가':''}</span>
       ${adm?`<span style="margin-left:auto;display:flex;gap:6px">${BIZ_EDIT?'<button class="btn ghost sm" id="bzReset">처음 배치로</button>':''}<button class="btn ${BIZ_EDIT?'':'ghost '}sm" id="bzEdit">${BIZ_EDIT?'편집 끝':'자리 편집'}</button></span>`:''}</h3>
     <div class="bz-legend">${Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ko',{numeric:true})).map(([g,n])=>`<span><i style="background:${bizTc(g)}"></i>${esc(g)} ${n}명</span>`).join('')}</div>
-    <div class="bz-floor"><div class="bz-map" style="height:${34+rows*RH}px">${cells}</div></div>${editor}</div>
+    <div class="bz-floor${MB?' m':''}"><div class="bz-map" style="height:${MB?MB_H:34+rows*RH}px">${cells}</div>${MB_OP}</div>${editor}</div>
   <div class="card"><h3>DB 배정순번 <span class="muted">부장 → 팀장(팀 순번) → 수석 · 책임 · 선임 → 경력 전환 순${adm?' · 칸을 눌러 고치면 바로 저장 · ▲▼로 순번 변경':''}</span></h3>
     <div class="bo-list">${ordRows}</div>
     ${adm?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center"><input class="sel" id="bzNewN" placeholder="이름" style="width:110px;height:32px"><input class="sel" id="bzNewT" placeholder="팀" list="bzGl2" style="width:80px;height:32px"><input class="sel" id="bzNewP" placeholder="직급" style="width:80px;height:32px"><button class="btn sm" id="bzAdd">맨 아래에 추가</button></div><datalist id="bzGl2">${['1팀','2팀','3팀','4팀','6팀','6팀','7팀','원장팀','임원','운영부','대외협력부','교육부'].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`:''}
