@@ -804,7 +804,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   #bnav button i{font-style:normal;font-size:20px;line-height:1.1;display:grid;place-items:center;height:24px}#bnav .ico{vertical-align:0}#bnav button.on{color:#3182f6}
   #view{padding-bottom:84px!important}#workF,#estF,#docF{height:calc(100vh - var(--hd) - 64px)!important}
   .modal{align-items:flex-end;padding:0}.modal .box{max-width:none!important;width:100%;max-height:88vh;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-  .hm-hero{padding:16px 18px;border-radius:18px;gap:12px}.hm-hl h2{font-size:19px}.hp{padding:14px 14px 16px}.hbt{padding:0 6px}.hbt button{padding:13px 10px 11px;font-size:14px}.hm-hr{min-width:0;width:100%;text-align:left}.hm-hr>b{font-size:26px}
+  .hm-hero{padding:16px 18px;border-radius:18px;gap:12px}.hm-hl h2{font-size:19px}.hp{padding:14px 14px 16px}.hbt{padding:0 6px;flex-wrap:wrap;overflow:visible}.hbt button{padding:11px 9px 9px;font-size:14px}.hm-hr{min-width:0;width:100%;text-align:left}.hm-hr>b{font-size:26px}
   .hm-k{gap:10px}.hm-kc{padding:14px;gap:10px}.hm-ic{width:38px;height:38px;font-size:18px;border-radius:11px}.hm-kc b{font-size:22px}
   .hm-go{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-go button{height:72px}
   .hm-tr{grid-template-columns:1fr 1fr;gap:4px 10px}.hm-tr b{grid-column:1/3}
@@ -812,7 +812,7 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
   .brsh-n{grid-template-columns:1fr 1fr 1fr}.brring{width:110px;height:110px}.brring b{width:84px;height:84px;font-size:22px}.brm2{grid-template-columns:52px 1fr 92px}.brm2 small{display:none}
   .dpop-b{padding:28px 22px 22px;border-radius:20px}.dpop-b p{font-size:24px}
   .mt1h{flex-direction:column;align-items:flex-start}.mt1h .btn{margin-left:0}.mt1t th{width:90px}
-  .seg{max-width:100%;overflow-x:auto}.seg button{white-space:nowrap;flex:none}
+  .seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:nowrap;flex:1 0 auto}.calbar .seg button{padding:7px 7px}   /* 옆으로 숨지 않게 (멘토 이름 5명까지 한 줄) */
   .brrow{grid-template-columns:minmax(0,1fr)!important}.brrow>*{min-width:0}
   .brh-r{display:grid!important;grid-template-columns:1.25fr 1.15fr .8fr}.brh-r div{padding:10px 8px!important}.brh-r b{font-size:13.5px!important;letter-spacing:-.3px;white-space:nowrap}
   .brsh-n{grid-template-columns:repeat(3,minmax(0,1fr))!important}.brsh-n>div{min-width:0;padding:10px 8px!important}.brsh-n b{font-size:14px!important}
@@ -2996,7 +2996,7 @@ RENDER.biz=function(v){const t=todayStr(),adm=amAdmin(),myN=(S.members[me]||{}).
     .bo-in{border:0;background:transparent;color:inherit;font:inherit;padding:0;height:auto;outline:none;border-radius:4px}.bo-in:hover,.bo-in:focus{background:var(--card,#fff);box-shadow:0 0 0 1px var(--line,#d1d6db)}
     .bo-tag .bo-in{color:var(--tc);font-weight:700}.bo-dt{width:118px;font-size:12.5px}
     .bo-mv{flex:none;display:flex;gap:2px;opacity:.35}.bo-r:hover .bo-mv{opacity:1}.bo-mv button{border:0;background:none;cursor:pointer;color:var(--sub2,#8b95a1);font-size:11px;padding:4px 6px;border-radius:6px}.bo-mv button:hover:not(:disabled){background:var(--bg,#f2f4f6);color:var(--text,#191f28)}.bo-mv button:disabled{opacity:.3;cursor:default}
-    @media (max-width:720px){.bo-r{flex-wrap:wrap;gap:8px 12px}.bo-who{flex:1 1 auto}.bo-dates{width:100%;padding-left:46px}.bo-yr{width:auto}}
+    @media (max-width:720px){.bo-r{flex-wrap:wrap;gap:8px 12px}.bo-who{flex:1 1 auto}.bo-dates{width:100%;padding-left:0;gap:10px;box-sizing:border-box}.bo-dates div{flex:1 1 0;min-width:0}.bo-dates .bo-dt{width:100%;min-width:0;font-size:12px}.bo-yr{width:auto}}
   </style>
   <div class="card bz-card"><h3>자리배치도 <span class="muted">게임강남 사무실${BIZ_EDIT?' · 편집 중: 자리를 끌어서 옮기거나(다른 자리에 놓으면 서로 바뀜) 눌러서 이름·소속 수정(빈 자리도 눌러서 채움), 빈 칸 ＋로 자리 추가':''}</span>
       ${adm?`<span style="margin-left:auto;display:flex;gap:6px">${BIZ_EDIT?'<button class="btn ghost sm" id="bzReset">처음 배치로</button>':''}<button class="btn ${BIZ_EDIT?'':'ghost '}sm" id="bzEdit">${BIZ_EDIT?'편집 끝':'자리 편집'}</button></span>`:''}</h3>
