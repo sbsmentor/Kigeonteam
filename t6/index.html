@@ -2076,7 +2076,7 @@ const GW_ROOM=1699,GW_USER=2736;   // 다우메신저 '개인폰통화량' 방 �
 let GWP={},GWSEQ=0,GW_ERR='';
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};if(d.t!=='kgwx-gw-res')return;const p=GWP[d.id];if(p){delete GWP[d.id];p(d)}});
 const gwExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.6')};
-function gwGet(q){return new Promise(res=>{const id=++GWSEQ;GWP[id]=res;window.postMessage({t:'kgwx-gw',id,room:GW_ROOM,q},location.origin);setTimeout(()=>{if(GWP[id]){delete GWP[id];res({status:0,err:'응답 없음'})}},30000)})}
+function gwGet(q,room){return new Promise(res=>{const id=++GWSEQ;GWP[id]=res;window.postMessage({t:'kgwx-gw',id,room:room||GW_ROOM,q},location.origin);setTimeout(()=>{if(GWP[id]){delete GWP[id];res({status:0,err:'응답 없음'})}},30000)})}
 // 개인폰통화량 방: "12.10 / 학생 / 멘토 / 번호 / 총 13분" 글을 멘토별로 합침 (멘토 칸이 없으면 올린 사람)
 async function gwDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=encodeURIComponent(d+'T23:59:59.000+09:00');let all=[];
   for(let pg=0;pg<15;pg++){const r=await gwGet(`offset=20&page=${pg}&fromDate=${fd}&toDate=${td}&roomType=room`);if(r.status===401||r.status===403)throw new Error('gwlogin');if(r.status!==200)throw new Error(r.err||('응답 '+r.status));
@@ -2089,8 +2089,8 @@ async function gwDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=
 // DB생성 방: "DB생성 / 이민희 > 박연우 / 학생 과목 번호" — 오른쪽(생성한 사람)만 셈
 const GW_GEN=1683;
 async function gwGenDay(d){const fd=encodeURIComponent(d+'T00:00:00.000+09:00'),td=encodeURIComponent(d+'T23:59:59.000+09:00');let all=[];
-  for(let pg=0;pg<20;pg++){const r=await new Promise(res=>{const id=++GWSEQ;GWP[id]=res;window.postMessage({t:'kgwx-gw',id,room:GW_GEN,q:`offset=20&page=${pg}&fromDate=${fd}&toDate=${td}&roomType=room`},location.origin);setTimeout(()=>{if(GWP[id]){delete GWP[id];res({status:0,err:'응답 없음'})}},30000)});
-    if(r.status!==200)throw new Error(r.err||('응답 '+r.status));let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
+  for(let pg=0;pg<20;pg++){const r=await gwGet(`offset=20&page=${pg}&fromDate=${fd}&toDate=${td}&roomType=room`,GW_GEN);
+    if(r.status===401||r.status===403)throw new Error('gwlogin');if(r.status!==200)throw new Error(r.err||('응답 '+r.status));let j;try{j=JSON.parse(r.body)}catch(e){throw new Error('gwlogin')}all=all.concat(j.data||[]);if(!j.hasNext)break;await new Promise(z=>setTimeout(z,300))}
   const by={};all.forEach(m=>{if(String(m.createdAt||'').slice(0,10)!==d)return;const t=String(m.message||'').split('\n').map(x=>x.trim()).filter(Boolean),i=t.findIndex(x=>/^\S+\s*>\s*\S+$/.test(x));if(i<0)return;
     const b=t[i].split('>')[1].trim(),x=by[b]=by[b]||{n:0,L:[]};x.n++;x.L.push(((t[0]!==t[i]?t[0]+' ':'')+(t[i+1]||'')).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/,'$1-****-$3').slice(0,60))});return by}
 // PRIV: 번호별 통화 기록(recN·recPN)은 이 PC 브라우저에만 저장 — 외부 서버엔 건수만
@@ -2104,10 +2104,31 @@ const recSoft=(d,id)=>/당직 아님$/.test(recNoWork(d,id)||'');
 async function recSyncDay(d){let ms=membersOn(d).filter(([id,m])=>(amAdmin()||id===me)&&REC_USER[m.name]&&(!recNoWork(d,id)||recSoft(d,id)));const put=(id,k,x)=>{if(PRIV){if(k==='recN'||k==='recPN'){locSet(d,id,k,x);return Promise.resolve()}if((k==='vis'||k==='genA')&&x)x={n:x.n,at:x.at}}S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{[k]:x});return R(`daily/${d}/${id}/${k}`).set(x)};
   try{const skip=new Set();for(const [id,m] of ms){const x=await recDay(REC_USER[m.name],d),N=x.N;delete x.N;if(recSoft(d,id)&&!x.out&&!x.sec){skip.add(id);continue}await put(id,'rec',x);await put(id,'recN',Object.keys(N).length?N:null)}ms=ms.filter(([id])=>!skip.has(id));REC_ERR=''}catch(e){REC_ERR=e.message==='login'?'login':e.message}
   // 상담 인정 건수: 인트라넷 내사방문관리 기준 (방문체크가 퇴근시간 전까지 돼 있는 상담 · 실상담자, 메모에 '/ 이름'이 있으면 그 사람)
-  if(window.KGW&&window.KGW.ready)try{const vc=await visDay(d),now=Date.now();for(const [id,m] of ms){const v=vc[String(m.name||'').trim()]||{n:0,L:[]};await put(id,'vis',{n:v.n,L:v.L,at:now})}}catch(e){console.warn('visDay',e)}
-  if(gwExtOk())try{const by=await gwDay(d),gb=await gwGenDay(d),now=Date.now();for(const [id,m] of ms){const y=by[m.name]||{min:0,n:0,N:{}},g=gb[m.name]||{n:0,L:[]};await put(id,'recP',{min:y.min,n:y.n,at:now});await put(id,'recPN',Object.keys(y.N||{}).length?y.N:null);await put(id,'genA',{n:g.n,L:g.L,at:now})}GW_ERR=''}catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}}
+  if(window.KGW&&window.KGW.ready)try{const vc=await visDay(d),now=Date.now();for(const [id,m] of ms){const v=vc[String(m.name||'').trim()]||{n:0,L:[]};await put(id,'vis',{n:v.n,L:v.L,at:now})}}catch(e){console.warn('visDay',e)}}
+// 다우 '개인폰통화량'·'DB생성' 방은 팀원 모두가 같이 보는 방 → 팀원 중 누구 PC든 그룹웨어에 로그인돼 있으면 팀 전체 것을 올림 (2026-12-27 팀장 요청)
+let GW_T={},GW_TON=false,GW_LAST=0,GW_ING=false;
+const gwFresh=()=>Date.now()-(+GW_T.at||0)<25*60000;   // 팀 누군가의 PC가 최근에 읽었으면 정상
+async function gwSyncDay(d){const by=await gwDay(d),gb=await gwGenDay(d),now=Date.now(),old=(await R('daily/'+d).get()).val()||{},u={};
+  membersOn(d).forEach(([id,m])=>{if(!REC_USER[m.name]||(recNoWork(d,id)&&!recSoft(d,id)))return;const y=by[m.name]||{min:0,n:0,N:{}},g=gb[m.name]||{n:0,L:[]},o=old[id]||{};
+    if(recSoft(d,id)&&!y.n&&!g.n&&!o.rec)return;
+    if(!amAdmin()&&(y.n<(+(o.recP||{}).n||0)||g.n<(+(o.genA||{}).n||0)))return;   // 방에 없는 계정이라 덜 읽힌 경우 이미 있는 숫자를 줄이지 않음
+    const P={min:y.min,n:y.n,at:now},G=PRIV?{n:g.n,at:now}:{n:g.n,L:g.L,at:now};u[`${id}/recP`]=P;u[`${id}/genA`]=G;
+    S.daily[d]=S.daily[d]||{};S.daily[d][id]=Object.assign({},S.daily[d][id],{recP:P,genA:G});
+    if(id===me||amAdmin()){const N=Object.keys(y.N||{}).length?y.N:null;if(PRIV)locSet(d,id,'recPN',N);else u[`${id}/recPN`]=N}});   // 번호 목록은 본인 PC·팀장 PC에만
+  if(Object.keys(u).length)await R('daily/'+d).update(u)}
+async function gwSync(force){if(GW_ING||!me||!db||KGR()||!gwExtOk()||!(S.members||{})[me])return;
+  if(!GW_TON){GW_TON=true;R('gwSync').on('value',s=>{GW_T=s.val()||{}},()=>{})}
+  const nw=new Date(),h=nw.getHours();if(!force&&(h<8||h>22||(h===22&&nw.getMinutes()>=30)))return;if(!force&&Date.now()-GW_LAST<10*60000)return;
+  GW_ING=true;GW_LAST=Date.now();const t=todayStr();
+  try{await gwSyncDay(t);await R('gwSync').set({at:Date.now(),by:me});GW_ERR='';
+    let yd='';try{yd=localStorage.getItem('kg_gwY_'+ROOT)||''}catch(e){}if(yd!==t){await gwSyncDay(addD(t,-1));try{localStorage.setItem('kg_gwY_'+ROOT,t)}catch(e){}}}
+  catch(e){GW_ERR=e.message==='gwlogin'?'gwlogin':e.message}finally{GW_ING=false}
+  if(curPage==='home'||curPage==='dashboard'||curPage==='daily')rerender()}
+setInterval(()=>gwSync(),60000);setTimeout(()=>gwSync(),12000);
+// 휴대폰 [PC에 갱신 요청] → 팀원 PC도 그룹웨어 쪽은 바로 다시 읽음 (팀장 PC는 아래에서 같이 함)
+let GWRQ=false,GWRQ_D=Date.now();setInterval(()=>{if(GWRQ||!me||!db||amAdmin()||KGR()||!gwExtOk())return;GWRQ=true;R('recReq').on('value',sn=>{const x=sn.val();if(!x||!(x.at>GWRQ_D)||Date.now()-x.at>10*60000)return;GWRQ_D=x.at;gwSync(true)})},5000);
 async function recWarn(){if((ROOT!=='team5'&&ROOT!=='t6')||!amAdmin())return;const h=new Date().getHours();if(h<9||h>=22||recNoWork(todayStr(),me)&&!Object.keys(S.members||{}).some(id=>!recNoWork(todayStr(),id)))return;
-  for(const [k,on,ti,tx] of [['gw',GW_ERR==='gwlogin','다우 그룹웨어 로그인이 풀렸습니다','개인폰 통화량과 생성 건수가 안 잡힙니다. 회사 PC 크롬에서 gw.koreaedugroup.com에 로그인해 주세요.'],['rec',REC_ERR==='login','녹취 사이트 로그인이 풀렸습니다','내선 통화량이 안 잡힙니다. 회사 PC 크롬에서 녹취 사이트에 로그인해 주세요.']]){if(!on)continue;
+  for(const [k,on,ti,tx] of [['gw',GW_ERR==='gwlogin'&&!gwFresh(),'다우 그룹웨어 로그인이 풀렸습니다','개인폰 통화량과 생성 건수가 안 잡힙니다. 팀원 중 아무나 회사 PC 크롬에서 gw.koreaedugroup.com에 로그인하면 됩니다.'],['rec',REC_ERR==='login','녹취 사이트 로그인이 풀렸습니다','내선 통화량이 안 잡힙니다. 회사 PC 크롬에서 녹취 사이트에 로그인해 주세요.']]){if(!on)continue;
     const x=await R(`recWarn/${todayStr()}/${k}`).transaction(v=>v&&Date.now()-v<4*3600000?undefined:Date.now()).catch(()=>null);if(x&&x.committed)pushTeam(ti,tx,{to:[me],hash:'#home'})}}
 async function visDay(d){const r=await intraPost('st/a04/search/getInterVisitList',{siteCode:'02',placeNo:'6',startDate02:d+' 00:00:00',endDate02:d+' 23:59:59',visitDateType:'01',result:'',visitPurposeType:'',srchType:'01',srch:'',attendclassDivideType:'',visitDivide:'',visitCheckYn:'',payStatus:'',deptNo:'',withSummary:'N',firstVisitYn:'',visitPathType:'',page:1,length:500});
   const L=(r&&r.list)||[],we=[0,6].includes(dowOf(d)),lim=new Date(d+(we?'T18:59:59':'T21:59:59')).getTime(),names=new Set(Object.values(S.members||{}).map(m=>String(m.name||'').trim()).filter(Boolean)),out={};
@@ -2118,7 +2139,7 @@ async function visDay(d){const r=await intraPost('st/a04/search/getInterVisitLis
 async function recSync(force){if(REC_ING||!me||!db||KGR()||!recExtOk()||(!amAdmin()&&!REC_USER[(S.members[me]||{}).name]))return;   // 팀원 PC는 자기 것만 (안 받은 번호·길게 통화 목록이 자기 PC에만 있어서)
   const nw=new Date(),h=nw.getHours();if(!force&&(h<8||h>22||(h===22&&nw.getMinutes()>=30)))return;   /* 퇴근(21:59) 뒤 통화까지 잡히게 22:30까지 */if(!force&&Date.now()-REC_LAST<10*60000)return;
   REC_ING=true;REC_LAST=Date.now();const t=todayStr();
-  try{await recSyncDay(t);
+  try{await gwSync(force);await recSyncDay(t);
     // 어제 것은 하루 한 번 다시 (밤늦게 한 통화·글까지)
     let yd='';try{yd=localStorage.getItem('kg_recY')||''}catch(e){}if(yd!==t){await recSyncDay(addD(t,-1));try{localStorage.setItem('kg_recY',t)}catch(e){}}
     recWarn().catch(()=>{})}
@@ -2158,7 +2179,7 @@ function recCard(t){const L=membersOn(t).filter(([,m])=>REC_USER[m.name]);if(!L.
       <span data-l="통화시간">${r||pp?`<b class="rc-big">${recBig(sec)}</b><span class="rc-sub"><i>내선 ${recDur(r?r.sec:0)}</i> · <i>개인 ${pp?pp.min:0}분</i></span>`:'—'}</span><span data-l="오늘 기준" class="rc-s"><b class="rc-st ${q.st}">${lab}</b>${q.off?'':` <small>${q.need}분</small>`}${!q.off&&q.st!=='ex'?`<span class="rc-sub" style="display:block">${q.ded?`차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} −${q.ded}분${q.used<q.ded?` (최소 ${q.base[1]}분이라 ${q.used}분만)`:''}`:'차감 없음'}</span>`:''}</span>
       <span class="rc-q">${q.off?`${q.off}라 오늘 통화량 기준 없음`:`${q.lv} ${q.we?'주말':'평일'} 일일 ${q.base[0]}분 · 최소 ${q.base[1]}분${q.ded?` · 차감 ${q.dd.map(x=>x[1].startsWith('통화')?x[1]:x[1]+' '+x[0]+'건').join(' · ')} ${q.ded}분${q.used<q.ded?` 중 ${q.used}분만 인정`:''}`:''} → 오늘 기준 ${q.need}분${q.visSrc&&q.cons?` · 상담은 내사방문 방문체크 기준(${esc(((((S.daily||{})[t]||{})[id]||{}).vis||{}).L?.join(', ')||'')})`:''}`}</span></div>`}).join('');
   const st=REC_ERR==='login'?'<span class="red">녹취 사이트 로그인이 풀려 있습니다 (팀장 PC에서 다시 로그인)</span>':REC_ERR?`<span class="red">녹취 확인 실패: ${esc(REC_ERR)}</span>`:last?`${new Date(last).toTimeString().slice(0,5)} 녹취 기준 · 10분마다 갱신`:'팀장 회사 PC(확장 2.6)가 켜져 있으면 10분마다 갱신';
-  const gst=GW_ERR==='gwlogin'?' · <span class="red">그룹웨어(다우) 로그인이 풀려 개인폰 미반영 — 팀장 PC에서 gw.koreaedugroup.com 로그인</span>':GW_ERR?` · <span class="red">개인폰 확인 실패: ${esc(GW_ERR)}</span>`:'';
+  const gst=gwFresh()?'':GW_ERR==='gwlogin'?' · <span class="red">그룹웨어(다우) 로그인이 풀려 개인폰 미반영 — 팀원 중 아무나 회사 PC 크롬에서 gw.koreaedugroup.com 로그인</span>':GW_ERR?` · <span class="red">개인폰 확인 실패: ${esc(GW_ERR)}</span>`:'';
   return `<div class="card tcl"><h3>오늘 통화량 <span class="muted">${st}${gst}</span>${amAdmin()&&recExtOk()?` <button class="btn ghost sm" id="recNow" style="margin-left:6px">지금 갱신</button>`:` <button class="btn ghost sm" id="recReq" style="margin-left:6px">PC에 갱신 요청</button>`}</h3>
     <div class="rc-r rc-h"><span>이름</span><span>발신</span><span>연결</span><span>통화시간</span><span>오늘 기준</span></div>${rows}
     </div>`}
