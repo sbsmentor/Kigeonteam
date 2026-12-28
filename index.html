@@ -645,7 +645,18 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 #alP .an{font-size:15px;font-weight:700;overflow-wrap:anywhere;line-height:1.35}#alP .an small{font-size:12.5px;font-weight:600;color:#6b7684;margin-left:6px}#alP .as{font-size:12.5px;color:#6b7684;margin-top:2px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#alP .as a{color:#1b64da}
 #alP .ab{display:flex;flex-direction:column;gap:5px}#alP .ab button{border:0;border-radius:9px;padding:7px 11px;font:700 12.5px/1.2 inherit;font-family:inherit;cursor:pointer;background:#e8ebef;color:#333d4b;white-space:nowrap}#alP .ab .ok{background:#3182f6;color:#fff}#alP .ab button:hover{filter:brightness(.95)}
 #alP .ae{padding:16px 8px 14px;color:#6b7684;font-size:13.5px;text-align:center}#alP .af{flex:none;padding:10px 14px;background:#eef4ff;color:#1b64da;font-size:12.5px;font-weight:700;border:0;font-family:inherit;cursor:pointer;text-align:left;line-height:1.45}
-#alP .alj{border:0;background:none;padding:3px 0 0;font:700 12.5px/1.4 inherit;font-family:inherit;color:#1b64da;cursor:pointer}html.dark #alP .alj{color:#7fb0ff}#alP .ab button:disabled{opacity:.6}
+#alP .alj{border:0;background:none;padding:3px 0 0;font:700 12.5px/1.4 inherit;font-family:inherit;color:#1b64da;cursor:pointer}/* 전체 도메인 DB */
+.da-top{padding:16px 20px}.da-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.da-f .inp{width:auto;margin:0}.da-f #daQ{flex:1 1 200px}
+.da-k{display:flex;gap:10px 34px;align-items:flex-end;flex-wrap:wrap;margin-top:14px}.da-k:empty{display:none}.da-k span{display:block;font-size:12.5px;color:var(--sub2)}.da-k b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}.da-k b.r{color:#e02e3e}.da-k small{margin-left:auto;color:var(--sub2);font-size:12.5px}
+.da-g{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.da-dm{padding:12px 10px}.da-dm:empty{display:none}.da-dm:empty+.da-ls{grid-column:1/-1}
+.da-h,.da-dm button{display:grid;grid-template-columns:minmax(0,1fr) 44px 40px;gap:4px;align-items:center;font-size:13.5px;padding:9px 10px;text-align:left}.da-h{font-size:12.5px;color:var(--sub2)}.da-h b{color:var(--text)}.da-h span,.da-dm button span{text-align:right;font-variant-numeric:tabular-nums}
+.da-dm button{position:relative;width:100%;border:0;background:none;border-radius:9px;font-family:inherit;color:var(--text);cursor:pointer;overflow:hidden}.da-dm button i{position:absolute;left:0;top:3px;bottom:3px;background:#e8f1fe;border-radius:7px;z-index:0}.da-dm button b,.da-dm button span{position:relative;z-index:1}.da-dm button b{font-weight:600;overflow-wrap:anywhere;line-height:1.35}.da-dm button:hover{background:var(--bg)}.da-dm button.on{background:#3182f6;color:#fff}.da-dm button.on i{display:none}.da-dm button.on b{font-weight:800}
+.da-ls{padding:14px 16px}.da-s{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.da-s:empty{display:none}.da-s .inp{width:auto;margin:0;padding:8px 10px;font-size:13px;max-width:170px}.da-s .btn.on{background:#3182f6;color:#fff;border-color:#3182f6}.da-s>span{margin-left:auto;font-size:13px;color:var(--sub2);font-weight:700}
+.da-w{overflow-x:auto}.da-t{width:100%;border-collapse:collapse;font-size:13px}.da-t th{font-size:12.5px;color:var(--sub2);font-weight:700;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.da-t td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;line-height:1.4}.da-t .c1,.da-t .c2,.da-t .c3,.da-t .c7,.da-t .c8{white-space:nowrap}.da-t .c1{font-variant-numeric:tabular-nums;color:var(--sub)}.da-t tr.un{background:#fff4f4}.da-t em{font-style:normal;font-weight:800;color:#e02e3e}.da-t .g{color:#0b7a4b;font-weight:800}
+html.dark .da-dm button i{background:#22334d}html.dark .da-t tr.un{background:#3a2529}html.dark .da-t em,html.dark .da-k b.r{color:#ff9aa2}html.dark .da-t .g{color:#7fdcb0}
+@media(max-width:1100px){.da-g{grid-template-columns:minmax(0,1fr)}.da-dm{max-height:290px;overflow-y:auto}}
+@media(max-width:820px){.da-top{padding:14px}.da-f input[type=date]{flex:1 1 120px;min-width:0;padding-left:8px;padding-right:6px}.da-f .seg{width:100%}.da-k{gap:10px 22px}.da-s .inp{flex:1 1 28%;max-width:none;min-width:0}.da-t thead{display:none}.da-t,.da-t tbody{display:block}.da-t tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:11px 6px;border-bottom:1px solid var(--line)}.da-t td{display:block;border:0;padding:0}.da-t .c2{grid-area:1/1}.da-t .c3{grid-area:1/2}.da-t .c1{grid-area:1/3}.da-t .c4{grid-area:2/1/3/3}.da-t .c9{grid-area:2/3;text-align:right}.da-t .c5{grid-area:3/1/4/3;color:var(--sub2)}.da-t .c8{grid-area:3/3;text-align:right}.da-t .c6{grid-area:4/1/5/3;color:var(--sub2)}.da-t .c7{grid-area:4/3;text-align:right;color:var(--sub2)}}
+html.dark #alP .alj{color:#7fb0ff}#alP .ab button:disabled{opacity:.6}
 #alP .au{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 18px;background:#e9f7ef;color:#0b6b43;font-size:13.5px}#alP .au span{flex:1;min-width:0;overflow-wrap:anywhere}#alP .au button{border:0;background:none;font:700 13.5px/1.3 inherit;font-family:inherit;color:inherit;text-decoration:underline;cursor:pointer;padding:6px 4px;white-space:nowrap}html.dark #alP .au{background:#1d3a2d;color:#8fe0b8}
 html.dark #alP{background:#1b1e24;color:#e9ecef;box-shadow:0 0 0 1px #323843,0 16px 44px rgba(0,0,0,.5)}html.dark #alP .ai{background:#262b33}html.dark #alP .ai.s10{background:#43242a}html.dark #alP .ai.s10 .at b,html.dark #alP .ai.s10 .at span{color:#ff9aa2}html.dark #alP .ai.s30 .at span{color:#ffab70}html.dark #alP .ai.s60 .at span,html.dark #alP .as a,html.dark #alP .ag button{color:#7fb0ff}html.dark #alP .ag,html.dark #alP .as,html.dark #alP .an small,html.dark #alP .ae{color:#a3adba}html.dark #alP .ah button:hover{background:#2f353f;color:#fff}html.dark #alP .ab button{background:#3a414d;color:#e9ecef}html.dark #alP .ab .ok{background:#3182f6;color:#fff}html.dark #alP .af{background:#1f2f4a;color:#a9c8ff}
 @media (max-width:820px){#alP{top:calc(var(--hd) + 8px);left:10px;right:10px;width:auto;max-height:52vh}#alBell{margin-left:2px}}
@@ -962,6 +973,7 @@ const PAGES=[
   {id:'salesst',icon:'won',title:'매출 · 매출현황',sub:true},
   {id:'plan',icon:'won',title:'매출 · 매출계획',sub:true},
   {id:'work',icon:'db',title:'DB'},
+  {id:'dball',icon:'db',title:'DB · 전체 도메인',sub:true},   // 이기건 팀장만
   {id:'fee',icon:'won',title:'매출 · 견적서',sub:true},
   {id:'wonseo',icon:'won',title:'매출 · 원서 작성',sub:true},
   {id:'manage',icon:'cap',title:'수강생관리'},
@@ -1090,7 +1102,7 @@ async function intraExpired(relay){const K=window.KGW;if(!K||Date.now()-INTRA_EX
   if(!me||!db)return;{const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=22*60||m<9*60+30)return;try{if(recNoWork(todayStr(),me))return}catch(_){}}   // 밤 10시~아침 9시 30분, 휴무·병가·디비X인 날, 주말에 당직표에 이름 없는 날엔 알림 안 보냄
   try{const k='kg_intraExp_'+me,v=+localStorage.getItem(k)||0;if(Date.now()-v<30*60000)return;localStorage.setItem(k,String(Date.now()))}catch(_){}
   pushTeam('인트라넷 로그인 만료','회사 PC 인트라넷에 다시 로그인해 주세요. 로그인 전까지 조회·저장이 안 됩니다.',{to:[me],hash:'home'})}
-function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&curPage!=='fortune'&&curPage!=='news'&&($('modal').classList.contains('hidden')||$('modal').dataset.nb==='1')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
+function rerender(){if(me&&curPage&&curPage!=='fee'&&curPage!=='game'&&curPage!=='fortune'&&curPage!=='news'&&curPage!=='dball'&&($('modal').classList.contains('hidden')||$('modal').dataset.nb==='1')&&!(curPage==='consult'&&csOpen)&&!(curPage==='admin'&&adminTab==='duty')&&!(curPage==='daily'&&repTyping())&&!(curPage==='wonseo'&&viewTyping()))route()}
 // 원서 작성: 이름·금액 등을 입력하는 중에는 다른 자료가 바뀌어도 화면을 다시 그리지 않음 (다시 그리면 입력 중인 글자·한글 조합이 지워짐)
 function viewTyping(){const a=document.activeElement;return !!(a&&$('view')&&$('view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}   // 상담 결과 입력 중에는 화면을 다시 그리지 않음
 
@@ -1145,14 +1157,14 @@ let mgOpen=false;const EDU_TABS=[['list','체크리스트'],['docs','교육자�
 // 신인멘토에게는 DB·관리 메뉴를 숨김 (팀장·관리자는 제외)
 function rookie(){const m=(S.members||{})[me]||{};return m.role==='신인멘토'&&!amAdmin()}
 // ══ 메뉴 사용 횟수: 화면을 5초 넘게 본 것만 셈 (use/{id}/{yyyymm}/{메뉴}) → 설정 › 사용 현황
-const USE_L=()=>[['home','홈'],['dashboard','대시보드'],['calendar','영업 캘린더'],['daily','업무보고'],...SL_TABS,...WORK_TABS.map(([k,t])=>['work:'+k,t]),...MG_TABS.map(([k,t])=>['manage:'+k,t]),...MT_TABS,['edu:list','신입교육 체크리스트'],['edu:docs','교육자료'],['blogrank','블로그 순위'],['news','업계 뉴스'],['guide','가이드북']];
+const USE_L=()=>[['home','홈'],['dashboard','대시보드'],['calendar','영업 캘린더'],['daily','업무보고'],...SL_TABS,...WORK_TABS.map(([k,t])=>['work:'+k,t]),['dball','전체 도메인 DB'],...MG_TABS.map(([k,t])=>['manage:'+k,t]),...MT_TABS,['edu:list','신입교육 체크리스트'],['edu:docs','교육자료'],['blogrank','블로그 순위'],['news','업계 뉴스'],['guide','가이드북']];
 let USE_T=null,USE_K='';
 const useKey=()=>curPage==='work'||curPage==='manage'?curPage+':'+workTab:curPage==='edu'?'edu:'+eduTab:curPage;
 const useYm=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(n||0));return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
 function useHit(k){if(!me||!db||/[?&]v=q\d/.test(location.search))return;k=String(k).replace(/[.#$\/\[\]]/g,' ').trim();if(!k)return;const m=useYm();
   R(`use/${me}/${m}/${k}`).set(firebase.database.ServerValue.increment(1)).catch(()=>{})}
 function useWatch(){const k=useKey();if(k===USE_K)return;USE_K=k;clearTimeout(USE_T);USE_T=setTimeout(()=>{if(useKey()===k&&document.visibilityState==='visible')useHit(k)},5000)}
-function useOk(k){if(rookie()&&/^(work|manage):/.test(k))return false;if(k==='wonseo'&&!wsMine())return false;if(k==='work:pgSub'&&!wsMine())return false;return true}
+function useOk(k){if(rookie()&&/^(work|manage):/.test(k))return false;if(k==='wonseo'&&!wsMine())return false;if(k==='work:pgSub'&&!wsMine())return false;if(k==='dball'&&!dbaMe())return false;return true}
 function useGo(k){const [pg,tb]=k.split(':');if(tb){if(pg==='edu')eduTab=tb;else if(pg==='admin')adminTab=tb;else workTab=tb}$('nav').classList.remove('open');if(location.hash!=='#'+pg)location.hash=pg;else route()}
 // 홈 카드: 탭 이름과 겹치는 제목 글자는 숨김 · 카드 안 버튼을 누른 횟수를 셈
 function foldBind(v){v.querySelectorAll('.hp').forEach(p=>{const c=p.querySelector('.card');if(!c)return;c.dataset.cn=p.dataset.hn;const h=c.querySelector('h3'),n=h&&[...h.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(n){const sp=document.createElement('span');sp.style.display='none';n.replaceWith(sp);sp.append(n);if(h.children.length===1)h.style.display='none'}});
@@ -1178,14 +1190,14 @@ function buildMenu(){
     if(p.id==='guide')return;   // 가이드북은 오른쪽 위 ? 버튼
     if(p.id!=='work'){h+=link(p);return}
     // 업무: 드롭다운 (예전 업무일지 탭 + 견적서)
-    const op=wkOpen||curPage==='work';
-    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">${svgI('db')} DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.filter(([k])=>k!=='pgSub'||(S.members[me]||{}).name==='이기건').map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')+`<a href="#work" data-wtab="rec">녹취정리 ↗</a>`}</div>`});
+    const op=wkOpen||curPage==='work'||curPage==='dball';
+    h+=`<a href="#work" data-id="work" class="mdd" id="mWork">${svgI('db')} DB<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${WORK_TABS.filter(([k])=>k!=='pgSub'||(S.members[me]||{}).name==='이기건').map(([k,t])=>`<a href="#${k==='fee'?'fee':'work'}" data-wtab="${k}" class="${(curPage==='work'&&workTab===k)||(curPage==='fee'&&k==='fee')?'on':''}">${t}</a>`).join('')+(dbaMe()?`<a href="#dball" data-wtab="dball" class="${curPage==='dball'?'on':''}">전체 도메인</a>`:'')+`<a href="#work" data-wtab="rec">녹취정리 ↗</a>`}</div>`});
   if(amAdmin()){const op=admOpen||curPage==='admin';
     h+=`<div class="sep"></div><a href="#admin" data-id="admin" class="mdd" id="mAdm">${svgI('gear')} 설정<span class="car">${op?'▴':'▾'}</span></a><div class="msub${op?'':' hidden'}">${ADM_TABS.map(([k,t])=>`<a href="#admin" data-atab="${k}" class="${curPage==='admin'&&adminTab===k?'on':''}">${t}</a>`).join('')}</div>`;}
   $('menu').innerHTML=h;
   const mw=$('mWork');if(mw)mw.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mw.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mw.querySelector('.car').textContent=show?'▴':'▾';wkOpen=show};
   $('menu').querySelectorAll('[data-wtab]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.wtab;wkOpen=true;$('nav').classList.remove('open');
-    if(k==='rec'){const c={'이기건':'lee-gigeon','김기은':'kim-gieun','김동혁':'kim-donghyeok','이소영':'lee-soyoung','김규섭':'kim-gyuseop'}[(S.members[me]||{}).name];window.open('/Kigeonteam/stt.html'+(c?'#'+c:''),'_blank','noopener');return}if(k==='fee'){location.hash='fee';return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
+    if(k==='rec'){const c={'이기건':'lee-gigeon','김기은':'kim-gieun','김동혁':'kim-donghyeok','이소영':'lee-soyoung','김규섭':'kim-gyuseop'}[(S.members[me]||{}).name];window.open('/Kigeonteam/stt.html'+(c?'#'+c:''),'_blank','noopener');return}if(k==='fee'||k==='dball'){if(location.hash!=='#'+k)location.hash=k;else route();return}workTab=k;if(location.hash!=='#work')location.hash='work';else route()});
   const mt=$('mMt');if(mt)mt.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=mt.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);mt.querySelector('.car').textContent=show?'▴':'▾';mtOpen=show};
   $('menu').querySelectorAll('[data-mttab]').forEach(a=>a.onclick=e=>{e.preventDefault();mtOpen=true;$('nav').classList.remove('open');const k=a.dataset.mttab;if(location.hash!=='#'+k)location.hash=k;else route()});
   const med=$('mEd');if(med)med.onclick=e=>{e.preventDefault();e.stopPropagation();const sub=med.nextElementSibling,show=sub.classList.contains('hidden');sub.classList.toggle('hidden',!show);med.querySelector('.car').textContent=show?'▴':'▾';edOpen=show};
@@ -1237,6 +1249,7 @@ function route(){
   if(id.includes(':')){const [pg,tb]=id.split(':');if(tb)workTab=tb;id=pg;try{history.replaceState(null,'','#'+pg)}catch(_){}}   // 알림 링크 '#work:pgPdb' → 업무 › 개인DB 탭
   let page=PAGES.find(p=>p.id===id)||PAGES[0];
   if(page.admin&&!amAdmin())page=PAGES[0];
+  if(page.id==='dball'&&!dbaMe())page=PAGES[0];   // 전체 도메인 DB는 이기건 팀장만
   if(rookie()&&(page.id==='work'||page.id==='manage'))page=PAGES.find(p=>p.id==='home')||PAGES[0];   // 신인멘토는 DB·관리 화면 못 엶
   if(page.id==='dashboard'&&curPage!=='dashboard')dashPid=null;
   if((page.id==='calendar'||page.id==='consult'||page.id==='plan')&&curPage!==page.id&&S.periods&&Object.keys(S.periods).length)selPeriod=defaultPeriod();   // 캘린더·매출 리스트도 들어올 때마다 오늘 기준 영업월   // 대시보드로 들어올 때마다 오늘 기준 영업월
@@ -6261,6 +6274,41 @@ async function ndbWatch(){const K=window.KGW;if(KGR()||NDB.busy||!K||!K.ready||!
 // 배정할 DB는 헤더 종 아래 알림 창에 같이 나옴 (배정하거나 삭제요청하면 저절로 사라짐)
 function ndbDraw(){evAlarm()}
 window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(ndbWatch,8000)});
+// ══ 전체 도메인 DB (2026-12-28 이기건 팀장 요청, 이 계정에서만 보임): 게임강남으로 들어온 문의DB를 도메인별로. 인트라넷에서 바로 불러오고 서버에는 저장하지 않음
+const DBA={L:[],a:'',b:'',dom:'',men:'',res:'',kind:'',q:'',un:false,n:200,at:0,ing:0,err:'',seq:0};
+const dbaMe=()=>ROOT==='team5'&&!!me&&(S.members[me]||{}).name==='이기건';
+const dbaDom=x=>inqDec(x.domain||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^(www|m)\./,'').replace(/\/.*$/,'')||'도메인 없음',dbaMen=x=>[inqNm(x.mentor_name1),inqNm(x.mentor_name2)].filter(Boolean);
+const dbaRes=x=>inqDec(x.result_name||x.counsel_result_name||'').trim()||'결과 없음',dbaKind=x=>inqDec(x.manager||'').trim().replace(/^\[/,'').replace(/\].*$/,'').replace(/^강남/,'').replace(/\d+$/,'')||'메모 없음';
+const dbaT=x=>new Date(+x.reg_date||x.reg_date),dbaDup=x=>dbaRes(x)==='사업부더블',dbaReg=x=>/^(완납|COD)/i.test(dbaRes(x)),dbaUn=x=>!dbaMen(x).length&&!/삭제/.test(dbaRes(x)+inqDec(x.manager||''));
+async function dbaLoad(quiet){const K=window.KGW,s=++DBA.seq;if(!K||!K.ready){DBA.err='';return dbaDraw()}if(!quiet){DBA.ing=1;dbaDraw()}
+  try{let L=[];for(let pg=1;pg<=8;pg++){const d=await intraPost('st/a02/search/getInqDbList',{siteCode:'02',placeNo:6,dateType:'01',startDate:DBA.a+' 00:00:00',endDate:DBA.b+' 23:59:59',domainGrpNo:'',domainNo:'',domain:'',dutyYn:'',assignYn:'',srchType:'',srch:'',srchTypeAdd1:'',srchAdd1:'',srchTypeAdd2:'',srchAdd2:'',result:'',startDate02:'',endDate02:'',srchMntNo:'',srchMntName:'',mentorOption:'1',mobileChk:null,userSiteCode:'02',skipCount:'Y',page:pg,length:2000});
+      const g=(d&&d.list)||[];L=L.concat(g);if(g.length<2000)break}
+    if(s!==DBA.seq)return;const sn=new Set();DBA.L=L.filter(x=>inqDec(x.place_name||'')==='게임강남'&&!sn.has(x.inquiry_no+'_'+x.asis_db_no)&&sn.add(x.inquiry_no+'_'+x.asis_db_no)).sort((x,y)=>dbaT(y)-dbaT(x));DBA.at=Date.now();DBA.err=''}
+  catch(e){if(s!==DBA.seq)return;if(!quiet)DBA.err=e.message||String(e)}finally{if(s===DBA.seq)DBA.ing=0}dbaDraw()}
+function dbaHit(skip){const q=DBA.q.trim().toLowerCase(),qn=q.replace(/\D/g,'');return DBA.L.filter(x=>(skip==='dom'||!DBA.dom||dbaDom(x)===DBA.dom)&&(!DBA.men||dbaMen(x).includes(DBA.men))&&(!DBA.res||dbaRes(x)===DBA.res)&&(!DBA.kind||dbaKind(x)===DBA.kind)&&(!DBA.un||dbaUn(x))&&
+    (!q||(qn.length>=4&&String(x.cellphone||'').replace(/\D/g,'').includes(qn))||[x.name,x.desired_department,x.source_text,x.result_memo].some(v=>inqDec(v||'').toLowerCase().includes(q))))}
+RENDER.dball=function(v){if(!dbaMe())return;const t=todayStr();if(!DBA.a){DBA.a=KG_MOB()?t:addD(t,-6);DBA.b=t}
+  v.innerHTML=`<div class="card da-top"><div class="da-f"><input type="date" class="inp" id="daA" aria-label="시작일" value="${DBA.a}"><span>~</span><input type="date" class="inp" id="daB" aria-label="끝일" value="${DBA.b}"><div class="seg" id="daSeg"></div><input class="inp" id="daQ" placeholder="이름 · 번호 · 과목 · 출처 찾기" value="${esc(DBA.q)}"><button class="btn ghost sm" id="daRe">새로고침</button></div><div class="da-k" id="daK"></div></div><div class="da-g"><div class="card da-dm" id="daD"></div><div class="card da-ls"><div class="da-s" id="daS"></div><div id="daL"></div></div></div>`;
+  const go=()=>{const x=$('daA').value,y=$('daB').value;if(!x||!y)return;DBA.a=x<y?x:y;DBA.b=x<y?y:x;DBA.n=200;dbaLoad()};$('daA').onchange=go;$('daB').onchange=go;$('daRe').onclick=()=>dbaLoad();$('daQ').oninput=e=>{DBA.q=e.target.value;DBA.n=200;dbaDraw()};
+  dbaDraw();if(!DBA.at||Date.now()-DBA.at>60000)dbaLoad(!!DBA.L.length)};
+function dbaDraw(){if(curPage!=='dball'||!$('daL'))return;const t=todayStr(),K=window.KGW,P=(S.periods||{})[defaultPeriod()]||{},C=[['오늘',t,t],['어제',addD(t,-1),addD(t,-1)],['7일',addD(t,-6),t],['30일',addD(t,-29),t],['이번 영업월',P.start||t,t]];
+  $('daSeg').innerHTML=C.map(([n,x,y],i)=>`<button data-i="${i}" class="${DBA.a===x&&DBA.b===y?'on':''}">${n}</button>`).join('');$('daSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.i];DBA.a=c[1];DBA.b=c[2];$('daA').value=c[1];$('daB').value=c[2];DBA.n=200;dbaLoad()});
+  if(!K||!K.ready){$('daK').innerHTML='';$('daD').innerHTML='';$('daS').innerHTML='';$('daL').innerHTML=`<div class="empty">인트라넷에 연결되면 나옵니다.${KG_MOB()?' 회사 PC에 사이트가 켜져 있고 인트라넷에 로그인돼 있어야 합니다.':'<br><button class="btn" id="daCon" style="margin-top:12px">인트라넷 연결</button>'}</div>`;if($('daCon'))$('daCon').onclick=()=>K&&K.open();return}
+  if(DBA.ing||DBA.err){$('daK').innerHTML='';$('daD').innerHTML='';$('daS').innerHTML='';$('daL').innerHTML=`<div class="empty">${DBA.err?'불러오지 못했습니다: '+esc(DBA.err):'인트라넷에서 불러오는 중입니다…'}</div>`;return}
+  const L=dbaHit(),D0=dbaHit('dom'),real=L.filter(x=>!dbaDup(x)),reg=real.filter(dbaReg).length,un=real.filter(dbaUn).length,pc=(n,d)=>d?Math.round(n/d*100)+'%':'-';
+  $('daK').innerHTML=[['문의',real.length+'건'],['등록 (완납·COD)',`${reg}건 · ${pc(reg,real.length)}`],['배정 안 됨',un+'건',un?'r':''],['사업부더블',L.length-real.length+'건 (문의에서 뺌)']].map(([k,x,c])=>`<div><span>${k}</span><b class="${c||''}">${x}</b></div>`).join('')+`<small>${new Date(DBA.at).toTimeString().slice(0,5)} 기준</small>`;
+  const G={};D0.filter(x=>!dbaDup(x)).forEach(x=>{const g=G[dbaDom(x)]=G[dbaDom(x)]||{n:0,r:0};g.n++;if(dbaReg(x))g.r++});if(DBA.dom&&!G[DBA.dom])G[DBA.dom]={n:0,r:0};const gs=Object.entries(G).sort((x,y)=>y[1].n-x[1].n),mx=gs[0]?gs[0][1].n:1,tot=gs.reduce((s,g)=>s+g[1].n,0),tr=gs.reduce((s,g)=>s+g[1].r,0);
+  $('daD').innerHTML=`<div class="da-h"><b>도메인 ${gs.length}개</b><span>문의</span><span>등록</span></div>`+[['',{n:tot,r:tr}],...gs].map(([k,g])=>`<button data-d="${esc(k)}" class="${DBA.dom===k?'on':''}"><i style="width:${k?Math.max(2,g.n/(mx||1)*100):0}%"></i><b>${esc(k||'전체 도메인')}</b><span>${g.n}</span><span>${g.r||'-'}</span></button>`).join('');
+  $('daD').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{DBA.dom=DBA.dom===b.dataset.d?'':b.dataset.d;DBA.n=200;dbaDraw()});
+  const op=(k,lab,f)=>{const c={};DBA.L.forEach(x=>[].concat(f(x)).forEach(y=>c[y]=(c[y]||0)+1));const o=Object.entries(c).sort((x,y)=>y[1]-x[1]);if(DBA[k]&&!c[DBA[k]])o.unshift([DBA[k],0]);return `<select class="inp" data-s="${k}" aria-label="${lab}"><option value="">${lab} 전체</option>${o.map(([n,z])=>`<option value="${esc(n)}"${DBA[k]===n?' selected':''}>${esc(n)} ${z}</option>`).join('')}</select>`};
+  $('daS').innerHTML=op('men','담당 멘토',dbaMen)+op('res','상담결과',dbaRes)+op('kind','담당메모',dbaKind)+`<button class="btn ghost sm${DBA.un?' on':''}" id="daU">배정 안 된 것만</button><span>${L.length}건${DBA.dom?' · '+esc(DBA.dom):''}</span>`;
+  $('daS').querySelectorAll('[data-s]').forEach(s=>s.onchange=()=>{DBA[s.dataset.s]=s.value;DBA.n=200;dbaDraw()});$('daU').onclick=()=>{DBA.un=!DBA.un;DBA.n=200;dbaDraw()};
+  const src=x=>ndbTx({...x,desired_department:''}).replace(/^과목 미정( · )?/,'');
+  $('daL').innerHTML=L.length?`<div class="da-w"><table class="da-t"><thead><tr><th>들어온 시각</th><th>이름</th><th>번호</th><th>과목</th><th>도메인</th><th>출처</th><th>담당메모</th><th>담당</th><th>결과</th></tr></thead><tbody>${L.slice(0,DBA.n).map(x=>{const d=dbaT(x),m=dbaMen(x);return `<tr class="${dbaUn(x)?'un':''}"><td class="c1">${d.getMonth()+1}/${d.getDate()} ${d.toTimeString().slice(0,5)}</td><td class="c2"><b>${esc(inqDec(x.name||'').trim()||'이름 없음')}</b></td><td class="c3">${telL(ndbPh(x))}</td><td class="c4">${esc(inqDec(x.desired_department||'').trim()||'-')}</td><td class="c5">${esc(dbaDom(x))}</td><td class="c6">${esc(src(x)||'-')}</td><td class="c7">${esc(dbaKind(x))}</td><td class="c8">${m.length?esc(m.join(' / ')):'<em>배정 안 됨</em>'}</td><td class="c9"><span class="${dbaReg(x)?'g':''}">${esc(dbaRes(x))}</span></td></tr>`}).join('')}</tbody></table></div>${L.length>DBA.n?`<button class="btn ghost full" id="daM" style="margin-top:10px">${L.length-DBA.n}건 더 보기</button>`:''}`:'<div class="empty">조건에 맞는 DB가 없습니다.</div>';
+  if($('daM'))$('daM').onclick=()=>{DBA.n+=300;dbaDraw()}}
+window.addEventListener('kgw',()=>{if(curPage==='dball'&&window.KGW.ready&&!DBA.ing&&Date.now()-DBA.at>60000)dbaLoad(!!DBA.L.length)});
+// 화면을 보고 있고 오늘이 들어간 기간이면 1분마다 조용히 다시 읽음 (휴대폰은 회사 PC를 거쳐서 5분마다)
+setInterval(()=>{if(curPage!=='dball'||document.hidden||DBA.ing||DBA.b<todayStr()||!window.KGW||!window.KGW.ready||/SELECT|INPUT/.test((document.activeElement||{}).tagName||''))return;if(Date.now()-DBA.at>(KGR()?300000:55000)){DBA.at=Date.now();dbaLoad(true)}},10000);
 setInterval(()=>{if(window.KGW&&window.KGW.ready)ndbWatch()},60000);
 setInterval(()=>{if(window.KGW&&window.KGW.ready)pdbWatch()},5*60000);
 setInterval(()=>{if(window.KGW.ready)inqSync()},10*60000);
