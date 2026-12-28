@@ -15,6 +15,7 @@ self.addEventListener('notificationclick', e => {
   const url = new URL((e.notification.data && e.notification.data.url) || './#calendar', self.location.href).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     const c = cs.find(x => x.url.startsWith(self.registration.scope));
+    if (e.action === 'done' && c) { c.postMessage({ t: 'alDone', k: (e.notification.data || {}).al }); return; }   // 알림의 [완료]: 창을 앞으로 가져오지 않고 완료만
     if (c) { try { c.postMessage({ t: 'openEv', url }); } catch (x) {} return c.focus().catch(() => self.clients.openWindow(url)); }   // 열린 창이면 그 일정을 열라고 알림
     return self.clients.openWindow(url);
   }));
