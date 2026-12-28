@@ -149,7 +149,6 @@ nav{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;wid
 #tabbar .tbx.on{background:#fff;color:#191f28;font-weight:800;border-color:var(--line);box-shadow:0 1px 0 #fff}
 #tabbar .tbx button{flex:none;width:20px;height:20px;border:0;border-radius:6px;background:none;color:#8b95a1;font-size:11px;line-height:1;cursor:pointer;padding:0}#tabbar .tbx button:hover{background:#d1d6db;color:#191f28}
 #tabbar .tbc{flex:none;align-self:center;border:0;background:none;color:#8b95a1;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}#tabbar .tbc:hover{color:#333d4b}
-#ndbBox{position:fixed;right:20px;top:130px;z-index:60;width:320px;background:#fff;color:#191f28;border:1px solid #cfe0fb;border-left:5px solid #3182f6;border-radius:14px;box-shadow:0 10px 30px rgba(25,31,40,.18);padding:13px 16px 11px}#ndbBox .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}#ndbBox .h b{font-size:15.5px;color:#1b64da}#ndbBox button{border:0;background:none;color:#8b95a1;cursor:pointer;font-size:13px}#ndbBox p{margin:0;padding:6px 0;border-top:1px solid #eef0f3;font-size:13px;color:#4e5968}#ndbBox p b{color:#191f28;margin-right:7px}#ndbBox .k{margin-top:8px;font-size:12.5px;font-weight:700;color:#1b64da}#ndbBox .k1{color:#6b46c1}#ndbBox .k2{color:#c2570c}#ndbBox .k3{color:#0b7a5b}html.dark #ndbBox .k{color:#7fb0ff}html.dark #ndbBox .k1{color:#b79cff}html.dark #ndbBox .k2{color:#ffab70}html.dark #ndbBox .k3{color:#63d3ae}html.dark #ndbBox{background:#1b1e24;color:#e9ecef;border-color:#323843}html.dark #ndbBox p{border-color:#2a2f37;color:#b0b8c1}html.dark #ndbBox p b{color:#fff}
 html.dark #tabbar{background:#15181d}html.dark #tabbar .tbx{color:#9aa4b2}html.dark #tabbar .tbx:hover{background:#262b33;color:#e9ecef}html.dark #tabbar .tbx.on{background:#22262d;color:#fff;box-shadow:0 1px 0 #22262d;border-color:#323843}html.dark #tabbar .tbx button:hover{background:#3a414d;color:#fff}}
 :root{--hh:76px;--hd:calc(var(--hh) + var(--tbh,0px))}   /* 헤더 높이 = 왼쪽 로고 칸 높이 */
 .brand{height:var(--hh);box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;flex:none}
@@ -629,29 +628,26 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 #ckAlarm .cka-bar b{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:2px;white-space:nowrap;color:#f04452;background:#ffeeee;border-radius:999px;padding:5px 11px}#ckAlarm .cka-bar b::before{content:'';width:6px;height:6px;border-radius:50%;background:#f04452;animation:evd 1s ease-in-out infinite}
 #ckAlarm .cka-bar button{border:0;border-radius:999px;background:#191f28;color:#fff;font-weight:700;font-size:13px;padding:7px 14px;cursor:pointer;white-space:nowrap}
 /* 일정 알림: 1시간·30분·10분 전 (소리 없이 · 토스풍 카드) */
-#evAlm{position:fixed;bottom:22px;right:22px;z-index:9997;width:372px;max-width:calc(100vw - 24px);background:rgba(25,31,40,.94);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);color:#fff;border-radius:22px;box-shadow:0 18px 48px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.06) inset;overflow:hidden;animation:evUp .4s cubic-bezier(.2,.9,.25,1.15)}
-@keyframes evUp{from{transform:translateY(30px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-#evAlm .ea-h{display:flex;align-items:center;gap:8px;padding:14px 14px 10px 16px}
-#evAlm .ea-bell{width:26px;height:26px;border-radius:8px;background:#ffd84d;color:#191f28;display:grid;place-items:center}#evAlm .ea-bell .ico{vertical-align:0}
-#evAlm .ea-h b{font-size:15px;font-weight:800;flex:1}#evAlm .ea-h b em{font-style:normal;color:#ffd84d;margin-left:2px}
-#evAlm .ea-h button{border:0;border-radius:999px;font:700 12.5px/1 inherit;padding:7px 11px;cursor:pointer;background:rgba(255,255,255,.1);color:#e5e8eb}#evAlm .ea-h button:hover{background:rgba(255,255,255,.18)}
-#evAlm .ea-h .ea-all{background:#ffd84d;color:#191f28}#evAlm .ea-h .ea-noti{background:#3182f6;color:#fff}
-#evAlm .ea-l{max-height:min(56vh,430px);overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:6px}
-#evAlm.min .ea-l{display:none}
-#evAlm .ea-i{flex:none;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border-radius:16px;padding:11px 10px 11px 12px;position:relative;transition:opacity .2s,transform .2s}
-#evAlm .ea-i::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--ac)}
-#evAlm .ea-i.t999::before{background:rgba(255,255,255,.25)}
-#evAlm .ea-i.out{opacity:0;transform:translateX(30px)}
-#evAlm .ea-tm{width:80px;flex:none;text-align:center}#evAlm .ea-tm b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px}
-#evAlm .ea-tm span{display:inline-block;white-space:nowrap;margin-top:3px;font-size:10.5px;letter-spacing:-.2px;font-weight:700;border-radius:999px;padding:2px 7px;background:var(--acb);color:var(--ac)}
-#evAlm .ea-i.t999 .ea-tm span{background:rgba(255,255,255,.1);color:#b0b8c1}
-#evAlm .ea-i.t10 .ea-tm span{animation:evd 1s ease-in-out infinite}@keyframes evd{50%{opacity:.35}}
-#evAlm .ea-bd{flex:1;min-width:0}#evAlm .ea-nm{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#evAlm .ea-nm small{font-size:12px;color:#8b95a1;font-weight:600;margin-left:6px}
-#evAlm .ea-sub{font-size:12px;color:#8b95a1;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#evAlm .ea-sub i{font-style:normal;color:#c9d6ee;font-weight:700;margin-right:6px}
-#evAlm .ea-ac{display:flex;gap:6px;flex:none}#evAlm .ea-ac button{width:34px;height:34px;border-radius:12px;border:0;display:grid;place-items:center;cursor:pointer}
-#evAlm .ea-ok{background:#fff;color:#191f28}#evAlm .ea-ok:hover{background:#ffd84d}#evAlm .ea-jl{background:rgba(255,255,255,.1);color:#e5e8eb}
-@media (max-width:760px){#evAlm{bottom:calc(84px + env(safe-area-inset-bottom));right:10px;left:10px;width:auto}#evAlm .ea-l{max-height:46vh}}
 #ckAlarm .cka-bar small{font-weight:600;opacity:.75}
+@keyframes evd{50%{opacity:.35}}
+/* 알림: 헤더의 종 단추 + 그 바로 아래 한 자리에만 뜨는 창 (2026-12-28) */
+#alBell{position:relative;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--sub);cursor:pointer;display:inline-grid;place-items:center;flex:none;margin-left:6px}#alBell:hover,#alBell.on{background:var(--bg);color:var(--text)}
+#alBell b{position:absolute;top:1px;right:0;min-width:17px;height:17px;border-radius:99px;background:#f04452;color:#fff;font-size:10.5px;line-height:17px;font-weight:800;text-align:center;padding:0 4px;box-sizing:border-box}#alBell b:empty{display:none}
+#alBell.ring .ico{animation:alr .5s ease-in-out 6;transform-origin:50% 10%}@keyframes alr{0%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}75%{transform:rotate(-16deg)}}
+#alP{position:fixed;top:calc(var(--hd) + 10px);right:20px;z-index:9997;width:360px;max-width:calc(100vw - 20px);max-height:calc(100vh - var(--hd) - 110px);display:flex;flex-direction:column;background:#fff;color:#191f28;border-radius:18px;box-shadow:0 0 0 1px rgba(25,31,40,.07),0 16px 44px rgba(25,31,40,.2);overflow:hidden;animation:alp .22s ease-out}@keyframes alp{from{opacity:0;transform:translateY(-8px)}}
+#alP .ah{display:flex;align-items:center;gap:4px;padding:14px 10px 10px 18px;flex:none}#alP .ah b{font-size:16px;font-weight:800;flex:1}#alP .ah button{border:0;background:none;color:#8b95a1;width:34px;height:34px;border-radius:10px;cursor:pointer;display:grid;place-items:center;font-size:15px}#alP .ah button:hover{background:#f2f4f6;color:#191f28}
+#alP .al{overflow-y:auto;padding:0 10px 10px;display:flex;flex-direction:column;gap:4px}
+#alP .ag{font-size:12.5px;font-weight:700;color:#6b7684;padding:10px 8px 3px;display:flex;align-items:center;gap:6px}#alP .ag em{font-style:normal;margin-left:auto}#alP .ag button{border:0;background:none;font:inherit;color:#3182f6;cursor:pointer;margin-left:auto;padding:2px 4px}
+#alP .ai{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 10px 11px 8px;border-radius:13px;background:#f7f8fa}
+#alP .ai.db{grid-template-columns:minmax(0,1fr);padding-left:14px}
+#alP .at{text-align:center}#alP .at b{display:block;font-size:16.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.25}#alP .at span{font-size:12px;font-weight:700;color:#8b95a1;white-space:nowrap}
+#alP .ai.s60 .at span{color:#1b64da}#alP .ai.s30 .at span{color:#c2570c}#alP .ai.s10{background:#fff0f1}#alP .ai.s10 .at b,#alP .ai.s10 .at span{color:#e02e3e}
+#alP .an{font-size:15px;font-weight:700;overflow-wrap:anywhere;line-height:1.35}#alP .an small{font-size:12.5px;font-weight:600;color:#6b7684;margin-left:6px}#alP .as{font-size:12.5px;color:#6b7684;margin-top:2px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#alP .as a{color:#1b64da}
+#alP .ab{display:flex;flex-direction:column;gap:5px}#alP .ab button{border:0;border-radius:9px;padding:7px 11px;font:700 12.5px/1.2 inherit;font-family:inherit;cursor:pointer;background:#e8ebef;color:#333d4b;white-space:nowrap}#alP .ab .ok{background:#3182f6;color:#fff}#alP .ab button:hover{filter:brightness(.95)}
+#alP .ae{padding:16px 8px 14px;color:#6b7684;font-size:13.5px;text-align:center}#alP .af{flex:none;padding:10px 14px;background:#eef4ff;color:#1b64da;font-size:12.5px;font-weight:700;border:0;font-family:inherit;cursor:pointer;text-align:left;line-height:1.45}
+html.dark #alP{background:#1b1e24;color:#e9ecef;box-shadow:0 0 0 1px #323843,0 16px 44px rgba(0,0,0,.5)}html.dark #alP .ai{background:#262b33}html.dark #alP .ai.s10{background:#43242a}html.dark #alP .ai.s10 .at b,html.dark #alP .ai.s10 .at span{color:#ff9aa2}html.dark #alP .ai.s30 .at span{color:#ffab70}html.dark #alP .ai.s60 .at span,html.dark #alP .as a,html.dark #alP .ag button{color:#7fb0ff}html.dark #alP .ag,html.dark #alP .as,html.dark #alP .an small,html.dark #alP .ae{color:#a3adba}html.dark #alP .ah button:hover{background:#2f353f;color:#fff}html.dark #alP .ab button{background:#3a414d;color:#e9ecef}html.dark #alP .ab .ok{background:#3182f6;color:#fff}html.dark #alP .af{background:#1f2f4a;color:#a9c8ff}
+@media (max-width:820px){#alP{top:calc(var(--hd) + 8px);left:10px;right:10px;width:auto;max-height:52vh}#alBell{margin-left:2px}}
+@media (prefers-reduced-motion:reduce){#alP,#alBell.ring .ico{animation:none}}
 .cki small{font-size:11px;color:var(--sub);font-weight:500}
 .ckp{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff1e6;color:#d9480f;margin-left:6px}.vbbox{padding:12px 0;border-bottom:1px solid var(--line)}.vbh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.vbh b{font-size:15px}.vbh .muted{font-size:12px}.vbh .vbres{margin-left:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vbrow{display:flex;align-items:center;gap:10px;padding:3px 0}.vbrow .vbl{width:56px;flex:none;font-size:13px;font-weight:700;color:var(--sub2)}.vbrow .inp{flex:1;margin:0}
@@ -822,7 +818,6 @@ html.lock{overflow:hidden}.drw-b{overscroll-behavior:contain}.drw-bg.open{opacit
 /* ── 화면 정리 (2026-12): 휴대폰 보기 ── */
 .seg{scrollbar-width:none;-ms-overflow-style:none}.seg::-webkit-scrollbar{display:none}
 
-@media(max-width:760px){#evAlm .ea-l{max-height:30vh}}
 .hm-rp{white-space:nowrap}
 @media(max-width:760px){
   .hm-kc{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}
@@ -881,7 +876,7 @@ html,body{overflow-x:clip}
       <div class="hd-l" style="display:flex;align-items:center;flex:none"><button id="menuBtn" aria-label="메뉴"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2 id="pageTitle"></h2></div>
       <div class="hline" id="hLine"></div>
       <div class="who"><span class="org"><span class="gg">게임강남<i></i></span>사업부 5팀</span><span class="me" id="meName"></span>
-        <a class="hlp" href="#guide" id="helpBtn">가이드북</a><button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
+        <button id="alBell" aria-label="알림" title="알림"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.500 2-6.500"/><path d="M10 19.500a2.200 2.200 0 0 0 4 0"/></svg><b></b></button><a class="hlp" href="#guide" id="helpBtn">가이드북</a><button class="kebab" id="moreBtn" aria-label="설정" aria-haspopup="true">⋮</button>
         <div class="dd hidden" id="moreMenu"><button id="helpBtn2" onclick="location.hash='#guide'">가이드북</button><button id="ndbBtn" class="hidden"></button><button id="darkBtn">다크 모드</button><button id="pwBtn">비밀번호 변경</button><button id="logoutBtn" class="out">로그아웃</button></div>
       </div>
     </header>
@@ -3848,34 +3843,65 @@ function preOff(){if(!me||(S.members[me]||{}).role==='팀장')return;const n=new
   if(!seen&&!onIt&&$('modal').classList.contains('hidden')){try{localStorage.setItem(flag,'1')}catch(e){}
     repDate=tm;repWho=me;repTab='am';location.hash='daily';toast(`내일(${md(tm)}) ${k}입니다. 내일 출근보고를 지금 저장해 주세요.`)}}
 // ── 일정 알람: 내 일정(팀장은 팀 캘린더 전체 일정, 시간 있는 것) 시작 1시간 전부터 오른쪽 아래에 뜸 · 확인 누르면 그 일정은 다시 안 뜸 ──
-const EVA_T=[60,30,10],EVA_COL={60:['#3182f6','#e8f3ff'],30:['#f59f00','#fff6e0'],10:['#f04452','#ffeeee'],999:['#4e5968','#f2f4f6']};
 const evaLeft=l=>l==null?'시간 미정':l<60?l+'분 후':Math.floor(l/60)+'시간'+(l%60?' '+(l%60)+'분':'')+' 후';
 const evaAck=d=>{try{return JSON.parse(localStorage.getItem('team5_evalm_'+d)||'{}')}catch(e){return {}}};
-let evaBlink=null;
-function evAlarm(){if(!me)return;const t=todayStr(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ack=evaAck(t),show=[];
-  // 오늘 남은 일정 전부 (시간 지난 것·완료한 것 제외, 시간 미정 포함) · 확인 누른 일정은 다시 안 뜸
-  evList(amAdmin()?'team':'me',t,t).forEach(([id,e,pid])=>{if(e.done)return;const tm=/^\d{1,2}:\d{2}$/.test(e.time||'');let left=null;if(tm){const [h,m]=e.time.split(':').map(Number);left=h*60+m-nm;if(left<=0)return}
-    const th=left==null?999:(EVA_T.filter(x=>left<=x).length?Math.min(...EVA_T.filter(x=>left<=x)):999),k=`${id}|${e.time||''}`;if(ack[k])return;show.push({id,e,pid,left,th,k})});
-  let box=$('evAlm');
-  if(!show.length){if(box)box.remove();if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}
-  if(!box){box=document.createElement('div');box.id='evAlm';document.body.appendChild(box)}
-  const notiOk=('Notification' in window)&&Notification.permission==='granted',notiAsk=('Notification' in window)&&Notification.permission==='default';
-  const sig=show.map(x=>x.k+'|'+x.left).join()+'|'+notiOk+'|'+(box.classList.contains('min')?1:0);if(box.dataset.sig!==sig){box.dataset.sig=sig;
-    const mins=box.classList.contains('min');
-    box.innerHTML=`<div class="ea-h"><span class="ea-bell">${svgI('clock',16)}</span><b>오늘 일정 <em>${show.length}</em></b>${notiAsk?`<button class="ea-noti" data-evnoti>알림 켜기</button>`:''}<button class="ea-min" data-evmin title="${mins?'펼치기':'접기'}">${mins?'펼치기':'접기'}</button>${show.length>1?`<button class="ea-all" data-evall>모두 확인</button>`:''}</div>
-    <div class="ea-l">${show.map(x=>{const c=EVA_COL[x.th],ow=x.e.owner&&x.e.owner!==me?(S.members[x.e.owner]||{}).name||'':'';
-      return `<div class="ea-i t${x.th}" style="--ac:${c[0]};--acb:${c[1]}">
-        <div class="ea-tm"><b>${esc(x.e.time||'미정')}</b><span>${evaLeft(x.left)}</span></div>
-        <div class="ea-bd"><div class="ea-nm">${esc(x.e.name||'')}${ow?`<small>${esc(ow)}</small>`:''}</div><div class="ea-sub"><i>${esc(x.e.type||'일정')}</i>${x.e.memo?esc(x.e.memo):''}${x.e.phone?(x.e.memo?' · ':'')+telL(x.e.phone):''}</div></div>
-        <div class="ea-ac">${x.e.inq?`<button class="ea-jl" data-evjl="${x.id}" data-pid="${x.pid}" title="상담 준비 요약">${svgI('doc',15)}</button>`:''}<button class="ea-ok" data-evok="${x.k}" title="확인 (다시 안 뜸)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>`}).join('')}</div>`;
-    const save=a=>{try{localStorage.setItem('team5_evalm_'+t,JSON.stringify(a))}catch(e){}};
-    const all=box.querySelector('[data-evall]');if(all)all.onclick=()=>{const a=evaAck(t);show.forEach(x=>a[x.k]=Date.now());save(a);evAlarm()};
-    box.querySelectorAll('[data-evok]').forEach(b=>b.onclick=()=>{const a=evaAck(t);a[b.dataset.evok]=Date.now();save(a);const it=b.closest('.ea-i');if(it){it.classList.add('out');setTimeout(evAlarm,220)}else evAlarm()});
-    box.querySelectorAll('[data-evjl]').forEach(b=>b.onclick=()=>openPrep(b.dataset.pid,b.dataset.evjl));
-    const mb=box.querySelector('[data-evmin]');if(mb)mb.onclick=()=>{box.classList.toggle('min');box.dataset.sig='';evAlarm()};
-    const nb=box.querySelector('[data-evnoti]');if(nb)nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}box.dataset.sig='';evAlarm();pushRegister()}}
-  evNotify(show,t);
-  if(!show.some(x=>x.th<999)){if(evaBlink){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle}return}if(!evaBlink){let on=0;evaBlink=setInterval(()=>{on^=1;const g=$('evAlm');if(!g){clearInterval(evaBlink);evaBlink=null;document.title=baseTitle;return}const i=g.querySelector('.ea-i');document.title=on&&i?`⏰ ${i.querySelector('.ea-tm span').textContent} · ${i.querySelector('.ea-nm').childNodes[0].textContent}`:baseTitle},800)}}
+// ══ 알림 한곳에 모으기 (2026-12-28 팀장 요청: "어디서 울리는지 안 나옴, 항상 보는 데서") ══
+// 일정 · 전화 약속 · 배정할 DB를 헤더의 종 아래 한 자리에 띄우고, 소리도 여기서만 냄. 여러 탭이 열려 있으면 지금 보고 있는 탭에서만 울림
+let AL_MAN=false,AL_OPEN=false,AL_ALL=false,AL_SIG='',AL_T=null,AL_T0='',AL_RING={};
+const alLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}},alSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const alSeenK=()=>'kg_alseen_'+ROOT+'_'+todayStr(),alMin=()=>{try{const v=localStorage.getItem('kn_alarm_min');return v==null?10:+v}catch(e){return 10}},alMute=()=>{try{return localStorage.getItem('kg_almute')==='1'}catch(e){return false}};
+const alStage=l=>l==null?999:l<=10?10:l<=30?30:l<=60?60:999;
+function alItems(){const t=todayStr(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ack=evaAck(t),ev=[],ct=[];
+  evList(amAdmin()?'team':'me',t,t).forEach(([id,e,pid])=>{if(e.done)return;let left=null;if(/^\d{1,2}:\d{2}$/.test(e.time||'')){const [h,m]=e.time.split(':').map(Number);left=h*60+m-nm;if(left<=-5)return}
+    const k=`${id}|${e.time||''}`;if(!ack[k])ev.push({g:'ev',k,id,pid,e,left,st:alStage(left),mine:!e.owner||e.owner===me})});
+  // 내 DB에서 전화할 시간을 넣어 둔 것 (예전에는 DB 화면 안쪽에서 소리만 나던 것)
+  const dn=alLS('kn_alarm_done_v1',{});(alLS('kn_recontact_v1',[])||[]).forEach(o=>{if(!o||!o.x||!o.my||o.my.length<=10||o.my.slice(0,10)!==t)return;const h=o.my.slice(11,16),[a,b]=h.split(':').map(Number),left=a*60+b-nm;if(!(left>-5))return;
+    const k='ct|'+o.x.inquiry_no+'_'+o.x.asis_db_no+'|'+o.my;if(!dn[k])ct.push({g:'ct',k,o,time:h,left,st:alStage(left),mine:true})});
+  const db=(NDB.L||[]).map(x=>({g:'db',k:'db|'+x.inquiry_no,x,st:0,mine:true}));
+  return [...ev,...ct].sort((a,b)=>(a.left==null?1e6:a.left)-(b.left==null?1e6:b.left)).concat(db)}
+const alHot=x=>x.g==='db'||x.st<=60,alKey=x=>x.k+'|'+x.st;
+function alDone(x){if(x.g==='ct'){const d=alLS('kn_alarm_done_v1',{});d[x.k]=Date.now();alSet('kn_alarm_done_v1',d)}else if(x.g==='ev'){AL_MAN=false;const a=evaAck(todayStr());a[x.k]=Date.now();alSet('team5_evalm_'+todayStr(),a)}evAlarm()}
+function alClose(){const s=alLS(alSeenK(),{});alItems().filter(alHot).forEach(x=>s[alKey(x)]=1);alSet(alSeenK(),s);AL_OPEN=AL_MAN=false;evAlarm()}
+function alRow(x){const e=x.e||{},ow=x.g==='ev'&&!x.mine?(S.members[e.owner]||{}).name||'':'',nm=x.g==='ct'?x.o.name:e.name,ty=x.g==='ct'?'전화 약속':e.type||'일정',ph=x.g==='ct'?x.o.phone:e.phone,mm=x.g==='ct'?[x.o.res,x.o.subj].filter(Boolean).join(' · '):e.memo,tm=x.g==='ct'?x.time:e.time;
+  return `<div class="ai s${x.st}"><div class="at"><b>${esc(tm||'미정')}</b>${x.left==null?'':`<span>${x.left<=0?'지금':evaLeft(x.left)}</span>`}</div><div><div class="an">${esc(nm||'')}<small>${esc([ty,ow].filter(Boolean).join(' · '))}</small></div>${ph||mm?`<div class="as">${[ph?telL(ph):'',mm?esc(mm):''].filter(Boolean).join(' · ')}</div>`:''}</div><div class="ab">${x.st<=60?`<button class="ok" data-alok="${esc(x.k)}">확인</button>`:''}${x.g==='ev'&&e.inq?`<button data-aljl="${x.id}" data-pid="${x.pid}">상담 준비</button>`:''}</div></div>`}
+function evAlarm(){if(!me||window.top!==window)return;const L=alItems(),hot=L.filter(alHot),rest=L.filter(x=>!alHot(x)),seen=alLS(alSeenK(),{}),fresh=hot.filter(x=>!seen[alKey(x)]);
+  const bell=$('alBell');if(bell){bell.querySelector('b').textContent=hot.length||'';bell.classList.toggle('on',AL_OPEN);bell.onclick=()=>{if(AL_OPEN)alClose();else{AL_OPEN=AL_MAN=true;AL_SIG='';evAlarm()}}}
+  if(fresh.length)AL_OPEN=true;if(!hot.length&&!AL_MAN)AL_OPEN=false;   // 다 확인하면 저절로 닫힘 (종을 눌러 연 것은 그대로)
+  let box=$('alP');if(!AL_OPEN){if(box)box.remove();AL_SIG=''}
+  else{const ask=('Notification' in window)&&Notification.permission==='default',sig=[L.map(x=>alKey(x)+(x.left??'')).join(),AL_ALL,alMute(),ask].join('#');
+    if(!box){box=document.createElement('div');box.id='alP';box.setAttribute('role','status');document.body.appendChild(box);AL_SIG=''}
+    if(AL_SIG!==sig){AL_SIG=sig;const tl=hot.filter(x=>x.g!=='db'),db=hot.filter(x=>x.g==='db'),mt=alMute();
+      box.innerHTML=`<div class="ah"><b>알림${hot.length?' '+hot.length:''}</b><button data-almute title="${mt?'소리 켜기':'소리 끄기'}" aria-label="${mt?'소리 켜기':'소리 끄기'}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>${mt?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'}</svg></button><button data-alx title="닫기" aria-label="닫기">✕</button></div>
+      <div class="al">${tl.map(alRow).join('')}${db.length?NDK.map(k=>{const g=db.filter(x=>ndbKind(x.x)===k);return g.length?`<div class="ag">배정할 ${k==='공식 등'?'':k+' '}DB<em>${g.length}건</em></div>${g.slice(0,5).map(({x})=>`<div class="ai db"><div><div class="an">${esc(inqDec(x.name||'').trim()||'이름 없음')}<small>${telL(ndbPh(x))}</small></div><div class="as">${esc(ndbTx(x))}</div></div></div>`).join('')}${g.length>5?`<div class="ag">외 ${g.length-5}건</div>`:''}`:''}).join(''):''}
+      ${hot.length?'':'<div class="ae">지금 확인할 알림이 없습니다</div>'}${rest.length?`<div class="ag">오늘 남은 일정 ${rest.length}건<button data-alall>${AL_ALL?'접기':'보기'}</button></div>${AL_ALL?rest.map(alRow).join(''):''}`:''}</div>
+      ${ask?'<button class="af" data-alask>다른 창을 보고 있을 때도 윈도우 알림으로 받기 → 켜기</button>':''}`;
+      const by=k=>L.find(x=>x.k===k);
+      box.querySelector('[data-alx]').onclick=alClose;box.querySelector('[data-almute]').onclick=()=>{try{localStorage.setItem('kg_almute',mt?'0':'1')}catch(e){}if(mt)alBeep();evAlarm()};
+      box.querySelectorAll('[data-alok]').forEach(b=>b.onclick=()=>{const x=by(b.dataset.alok);if(x)alDone(x)});
+      box.querySelectorAll('[data-aljl]').forEach(b=>b.onclick=()=>openPrep(b.dataset.pid,b.dataset.aljl));
+      const q=box.querySelector('[data-alall]');if(q)q.onclick=()=>{AL_ALL=!AL_ALL;evAlarm()};
+      const nb=box.querySelector('[data-alask]');if(nb)nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}evAlarm();pushRegister()}}}
+  alSound(hot);evNotify(L.filter(x=>x.g==='ev').map(x=>({...x,th:x.st})),todayStr());
+  // 다른 탭을 보고 있을 때: 탭 제목이 번갈아 바뀜
+  const u=hot.filter(x=>x.g==='db'?!seen[alKey(x)]:x.st<=10)[0];
+  if(!u){if(AL_T){clearInterval(AL_T);AL_T=null;if(/^⏰/.test(document.title))document.title=AL_T0||baseTitle}}
+  else{const tx='⏰ '+(u.g==='db'?`배정할 DB ${hot.filter(x=>x.g==='db').length}건`:`${u.left<=0?'지금':evaLeft(u.left)} · ${u.g==='ct'?u.o.name:u.e.name||''}`);window.__alTx=tx;if(!AL_T)AL_T=setInterval(()=>{if(/^⏰/.test(document.title))document.title=AL_T0||baseTitle;else{AL_T0=document.title;document.title=window.__alTx}},900)}}
+// 소리: 일정·전화 N분 전(DB 화면의 '알람' 설정, 기본 10분)과 새 DB. 내 일정은 [확인]을 누를 때까지 20초마다 최대 6번, 팀원 일정·새 DB는 한 번
+let AL_AC=null;document.addEventListener('pointerdown',()=>{try{if(!AL_AC)AL_AC=new (window.AudioContext||window.webkitAudioContext)();if(AL_AC.state==='suspended')AL_AC.resume()}catch(e){}},true);
+function alBeep(){try{if(!AL_AC)AL_AC=new (window.AudioContext||window.webkitAudioContext)();if(AL_AC.state==='suspended')AL_AC.resume();[[0,784],[.18,1047],[.6,784],[.78,1047]].forEach(([t,f])=>{const o=AL_AC.createOscillator(),g=AL_AC.createGain(),s=AL_AC.currentTime+t;o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AL_AC.destination);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.28,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.34);o.start(s);o.stop(s+.36)})}catch(e){}}
+// 같은 알람을 여러 탭이 동시에 울리지 않게: 보고 있는 탭이 먼저 가져가고, 안 보이는 탭은 1.5초 기다렸다가 아무도 안 가져갔을 때만
+async function alClaim(k){if(document.visibilityState!=='visible')await new Promise(z=>setTimeout(z,1500));const K='kg_alring_'+ROOT+'_'+todayStr(),m=alLS(K,{});if(m[k])return false;m[k]=1;alSet(K,m);return true}
+async function alSound(hot){const am=alMin(),now=Date.now();for(const x of hot){const due=x.g==='db'||(am>0&&x.left<=am);if(!due)continue;
+    const max=x.g==='db'||!x.mine?1:6,s=AL_RING[x.k]=AL_RING[x.k]||{n:0,at:0};if(s.n>=max||now-s.at<18000||(s.n&&x.left<=0&&s.n>2))continue;s.n++;s.at=now;
+    if(!await alClaim(x.k+'#'+s.n))continue;if(!alMute())alBeep();const b=$('alBell');if(b){b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}
+    // 사이트가 아닌 다른 창을 보고 있으면 윈도우 알림으로 (누르면 사이트가 앞으로 옴, 확인할 때까지 남아 있음)
+    if(s.n===1&&!KG_MOB()&&!document.hasFocus()&&!(x.g==='db'&&pushReg)&&'Notification' in window&&Notification.permission==='granted'){
+      const ti=x.g==='db'?'배정할 DB':`${x.left<=0?'지금':evaLeft(x.left)} · ${x.g==='ct'?'전화 약속':x.e.type||'일정'}`,bd=x.g==='db'?ndbLine(x.x):[x.g==='ct'?x.time:x.e.time,x.g==='ct'?x.o.name:x.e.name,x.mine?'':(S.members[x.e.owner]||{}).name].filter(Boolean).join(' · ');
+      const op={body:bd,tag:'al|'+x.k,icon:'icon-192.png',requireInteraction:true,renotify:true,data:{url:location.pathname+(x.g==='ev'?'?ev='+x.pid+'/'+x.id+'#calendar':'#home')}};
+      try{const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(rg)await rg.showNotification(ti,op);else new Notification(ti,op)}catch(e){}}}}
+// 다른 탭에서 [확인]·닫기를 누르면 이 탭도 바로 맞춤
+window.addEventListener('storage',e=>{if(!/evalm_|kg_alseen|kn_alarm_done|kg_almute/.test(e.key||''))return;const s=alLS(alSeenK(),{});if(AL_OPEN&&/kg_alseen/.test(e.key)&&alItems().filter(alHot).every(x=>s[alKey(x)]))AL_OPEN=false;evAlarm()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')evAlarm()});
 // 시스템 알림(윈도우·휴대폰 상단): 1시간·30분·10분 전에 한 번씩 · 누르면 우리 사이트가 열림 (사이트·앱이 켜져 있을 때)
 // 앱이 꺼져 있어도 알림 받기: 이 기기의 알림 주소(토큰)를 팀 데이터에 등록 → 앱스 스크립트가 5분마다 일정 보고 보냄
 const VAPID='BPlxmSFQBP65gN17yXiYSjU1xe1A6KUWsuBZNlcdQqluEPJuEKTV3TL6hfYTY5dVYadCQ3eD2NtZa-cVC_uXiGw';
@@ -5568,7 +5594,7 @@ function eduGuideHtml(){const im=(f,cap)=>`<figure class="gd-im"><img src="${GUI
     <li><b>멘토 › 게임</b><ol><li><b>러시안룰렛</b>: 참가자 순서대로 [방아쇠 당기기]. 탄창은 최소 6칸, 사람이 많으면 모두 같은 횟수만큼 당기게 늘어나서 누구나 확률이 같습니다. 참가자는 아래 [참가자 편집]에서 바꿉니다.</li><li><b>점심 뽑기</b>: [점심 뽑기]를 누르면 슬롯머신이 돌다가 멈춥니다. "최근 2번 나온 메뉴 빼기"를 켜면 팀이 최근에 먹은 메뉴는 빠집니다. 메뉴는 [메뉴 편집]에서 바꿉니다.</li><li>결과는 팀 전체 기록으로 남아 <b>이번 영업월 커피 당첨 순위</b>와 <b>팀 점심 기록</b>에 나옵니다.</li></ol></li></ul>`,im('13-coach','코칭 메모 (팀장만)')+im('14-game','러시안룰렛')+im('15-lunch','점심 뽑기'))}
   ${sec('db','7. DB·수강생관리 — 인트라넷 업무',`<table class="gd-tb"><tr><th>화면</th><th>하는 일</th></tr><tr><td>DB › 내 DB</td><td>내가 메인·서브인 DB 조회(연결돼 있으면 자동), 위 버튼으로 상담결과별 묶음 · 30일+ 손 안 댄 DB</td></tr><tr><td>DB › 일자변경</td><td>오늘 다음컨택 DB (연결돼 있으면 자동 조회)</td></tr><tr><td>DB › 개인DB</td><td>[강남개인]·[강남추천] DB</td></tr><tr><td>DB › DB생성</td><td>생성 가능한 DB 찾아 인트라넷에 생성</td></tr><tr><td>DB › 일자변경</td><td>다음컨택일 바꾸기, 최근 일지 펼쳐 보기</td></tr><tr><td>수강생관리 › 담당 수강생</td><td>담당 학생 · 오늘 연락할 학생 · <b>[미수금]</b>(잔액 합계) · <b>[재등록 대상]</b>(남은 과목 3개 이하). PC는 이름 누르면 수강생 정보, 휴대폰은 이름 누르면 학사일지 보기·쓰기와 [문자] [번호 복사]</td></tr><tr><td>수강생관리 › 시간표</td><td>수업을 누르면 기간·인원·강사·명단</td></tr><tr><td>수강생관리 › 배정 · 개강안내</td><td>강의 배정, 개강 14일 전 개강안내</td></tr><tr><td>수강생관리 › 서류 발급</td><td>재원증명서 · 미인정 훈련과정 출석부 · 참여확인서(참여 / 참여 예정) 작성 후 인쇄·PDF 저장 (국민취업지원제도 양식은 한글 원본 그대로)</td></tr><tr><td>매출 › 견적서</td><td>① 견적서 → ② 비교표 → ③ 동의서 → ④ 수강계획</td></tr></table><p>저장 버튼을 누르면 인트라넷에 <b>실제로 기록</b>됩니다. 누르기 전에 한 번 더 확인하세요.</p>`)}
   ${sec('mob','8. 휴대폰·집에서 인트라넷 쓰기',`<p>인트라넷은 회사에서만 열립니다. 휴대폰·집에서는 <b>본인 회사 PC</b>가 대신 인트라넷에 다녀옵니다. 업무 화면 위 표시로 상태를 봅니다.</p><table class="gd-tb"><tr><th>표시</th><th>뜻</th></tr><tr><td>● 인트라넷 연결됨</td><td>회사 PC 직접 연결. 조회·저장 가능</td></tr><tr><td>● 회사 PC 통해 실시간 연결</td><td>휴대폰·집. 조회·저장 가능</td></tr><tr><td>○ 저장본 보기</td><td>회사 PC가 꺼짐. 마지막 저장 자료만 읽기</td></tr></table><p><b>내 DB 상담일지</b>: 회사 PC가 내 DB를 불러올 때 바뀐 DB의 상담일지를 미리 저장해 둡니다. 휴대폰에서 DB를 누르면 "저장본 · ○분 전 저장"으로 바로 보이고, 회사 PC와 연결되면 새로 불러와 바뀝니다.</p><p><b>퇴근할 때</b>: PC는 끄지 말고 화면만 잠금(Win+L), 크롬에 사이트 창을 열어 두고 인트라넷 연결 상태로 둡니다.</p>`)}
-  ${sec('noti','9. 알림',`<table class="gd-tb"><tr><th>알림</th><th>받는 사람</th><th>언제</th></tr><tr><td>상담 30분 전</td><td>담당자</td><td>"이기건 - 웹툰 / 28분 후 19:00"</td></tr><tr><td>새 DB (배정 전)</td><td>이기건 팀장</td><td>담당 멘토가 비어 있는 DB가 들어오면 1분 안에. 이름 · 번호 · 과목 · 출처가 나오고, 페북 · 행사 · AI아카데미 · 공식 등으로 나눠서 따로. 9시~22시, 밤사이 것은 9시에 한 번에, 10분째 그대로면 한 번 더. 끄기는 오른쪽 위 ⋮</td></tr><tr><td>팀원 일정 등록</td><td>팀장</td><td>팀원이 일정을 넣을 때</td></tr><tr><td>개인DB 들어옴</td><td>담당자 + 팀장</td><td>새 [강남개인]·[강남추천] DB (5분마다 확인)</td></tr><tr><td>출근보고 누락</td><td>팀장</td><td>9:35~10:00 (휴무 제외)</td></tr><tr><td>내일 상담 리마인드 안 보냄</td><td>담당자</td><td>매일 19:00</td></tr><tr><td>상담 확인 답장 없음</td><td>담당자</td><td>상담 3시간 전 (확인 연락은 보냈는데 [답장 옴]이 안 눌린 상담)</td></tr><tr><td>결과 미입력</td><td>담당자</td><td>매일 21:00</td></tr><tr><td>지난주 요약</td><td>팀장</td><td>월요일 9:00</td></tr></table>`)}
+  ${sec('noti','9. 알림',`<p><b>PC 화면</b>: 알림은 항상 <b>오른쪽 위 종 아래</b> 한 자리에만 뜹니다. 상담·전화 약속 10분 전과 새 DB는 소리도 나고, 내 일정은 [확인]을 누를 때까지 20초마다 최대 6번 울립니다. 사이트를 여러 탭 열어 둬도 지금 보고 있는 탭에서만 울리고, 다른 창을 보고 있으면 윈도우 알림으로 뜹니다. 스피커 단추로 소리를 끌 수 있습니다.</p><table class="gd-tb"><tr><th>알림</th><th>받는 사람</th><th>언제</th></tr><tr><td>상담 30분 전</td><td>담당자</td><td>"이기건 - 웹툰 / 28분 후 19:00"</td></tr><tr><td>새 DB (배정 전)</td><td>이기건 팀장</td><td>담당 멘토가 비어 있는 DB가 들어오면 1분 안에. 이름 · 번호 · 과목 · 출처가 나오고, 페북 · 행사 · AI아카데미 · 공식 등으로 나눠서 따로. 9시~22시, 밤사이 것은 9시에 한 번에, 10분째 그대로면 한 번 더. 끄기는 오른쪽 위 ⋮</td></tr><tr><td>팀원 일정 등록</td><td>팀장</td><td>팀원이 일정을 넣을 때</td></tr><tr><td>개인DB 들어옴</td><td>담당자 + 팀장</td><td>새 [강남개인]·[강남추천] DB (5분마다 확인)</td></tr><tr><td>출근보고 누락</td><td>팀장</td><td>9:35~10:00 (휴무 제외)</td></tr><tr><td>내일 상담 리마인드 안 보냄</td><td>담당자</td><td>매일 19:00</td></tr><tr><td>상담 확인 답장 없음</td><td>담당자</td><td>상담 3시간 전 (확인 연락은 보냈는데 [답장 옴]이 안 눌린 상담)</td></tr><tr><td>결과 미입력</td><td>담당자</td><td>매일 21:00</td></tr><tr><td>지난주 요약</td><td>팀장</td><td>월요일 9:00</td></tr></table>`)}
   ${sec('faq','10. 자주 막히는 곳',`<table class="gd-tb"><tr><th>상황</th><th>해결</th></tr><tr><td>"저장본 보기"만 뜨고 저장이 안 됨</td><td>회사 PC가 꺼졌거나 사이트 창이 닫힘. 회사 PC 사이트 창을 열고 휴대폰 새로고침</td></tr><tr><td>화면이 예전 그대로</td><td>새로고침. 아래 "새 버전이 있어요"가 뜨면 누르기</td></tr><tr><td>매출 리스트 금액을 못 바꿈</td><td>인트라넷 매출로 자동 입력된 줄. 보고·회수일정만 쓰면 됨</td></tr><tr><td>상담이 "취소"로 바뀜</td><td>인트라넷에서 재컨택요망 등으로 바뀐 건</td></tr><tr><td>전화 버튼이 없음</td><td>번호가 *로 가려진 저장본. 회사 PC 연결 후 다시 조회</td></tr><tr><td>비밀번호를 잊음</td><td>팀장에게 문의</td></tr></table>`)}
   </div>`}
 function eduGuideBind(v){v.querySelectorAll('[data-gd]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('gd-'+a.dataset.gd);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -6223,11 +6249,8 @@ async function ndbWatch(){const K=window.KGW;if(KGR()||NDB.busy||!K||!K.ready||!
     by(old,(k,g,b)=>pushTeam(`10분째 배정 안 된 ${k}DB ${g.length}건`,b,{to:[me],hash:'#home'}));
     if(nw.length&&Math.random()<.2){const sv=(await R('ndbSeen').get()).val()||{},u={};Object.entries(sv).forEach(([k,v])=>{if(Date.now()-v>5*864e5)u['ndbSeen/'+k]=null});if(Object.keys(u).length)await db.ref(ROOT).update(u)}
   }catch(e){}finally{NDB.busy=0}}
-// PC 화면 오른쪽 아래: 배정할 DB가 있는 동안 계속 보임 (배정하거나 삭제요청하면 저절로 사라짐)
-function ndbDraw(){let el=$('ndbBox');const key=NDB.L.map(x=>x.inquiry_no).join();if(!NDB.L.length||NDB.hide===key){if(el)el.remove();return}
-  if(!el){el=document.createElement('div');el.id='ndbBox';document.body.appendChild(el)}
-  el.innerHTML=`<div class="h"><b>배정할 DB ${NDB.L.length}건</b><button type="button" aria-label="닫기">✕</button></div>${NDK.map(k=>{const g=NDB.L.filter(x=>ndbKind(x)===k);return g.length?`<div class="k k${NDK.indexOf(k)}">${k} ${g.length}건</div>${g.slice(0,4).map(x=>`<p><b>${esc(inqDec(x.name||'').trim())}</b>${esc([ndbPh(x),ndbTx(x)].filter(Boolean).join(' · '))}</p>`).join('')}${g.length>4?`<p>외 ${g.length-4}건</p>`:''}`:''}).join('')}`;
-  el.querySelector('button').onclick=()=>{NDB.hide=key;el.remove()}}
+// 배정할 DB는 헤더 종 아래 알림 창에 같이 나옴 (배정하거나 삭제요청하면 저절로 사라짐)
+function ndbDraw(){evAlarm()}
 window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(ndbWatch,8000)});
 setInterval(()=>{if(window.KGW&&window.KGW.ready)ndbWatch()},60000);
 setInterval(()=>{if(window.KGW&&window.KGW.ready)pdbWatch()},5*60000);

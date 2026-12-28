@@ -2567,7 +2567,8 @@ function beep(){ try{ if(!ACTX) ACTX=new (window.AudioContext||window.webkitAudi
   [0,.25,.5].forEach(t=>{ const o=ACTX.createOscillator(), g=ACTX.createGain(); o.type='sine'; o.frequency.value=t===.5?1175:880; o.connect(g); g.connect(ACTX.destination);
     const st=ACTX.currentTime+t; g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime(0.35,st+.02); g.gain.exponentialRampToValueAtTime(0.0001,st+.2); o.start(st); o.stop(st+.22); }); }catch(e){} }
 const almMin=()=>{ try{ const v=P.localStorage.getItem('kn_alarm_min'); return v==null?10:+v; }catch(e){ return 10; } };
-function aCheck(){ const m=almMin(); const now=new Date(), td=ymd(now), nm=now.getHours()*60+now.getMinutes(), done=aDone();
+function aCheck(){ if(window.parent!==window) return;   // 사이트 안에 열렸을 때는 바깥 화면(종 아래 알림 창)이 알림 — 여기서는 창이 안 보이는데 소리만 나던 것 막음
+  const m=almMin(); const now=new Date(), td=ymd(now), nm=now.getHours()*60+now.getMinutes(), done=aDone();
   for(const e of (m?cAll():[])){ if(e.date!==td||e.done) continue; const s=tmin(e.start), k=e.id+'|'+e.date+'|'+e.start;
     if(nm>=s-m&&nm<s+5&&!done[k]&&!AQ.some(x=>x.k===k)) AQ.push({k,e}); }
   // 컨택 목록: 전화할 시간을 넣은 DB → 10분 전 알람
