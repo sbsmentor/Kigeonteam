@@ -18,6 +18,10 @@ with sync_playwright() as p:
             if f=='work.html':
                 r=g.evaluate("""()=>['pgCt','pgPdb','pgGen','pgMv','pgCall','pgTt','pgAs','pgOpen','pgPay','pgSl'].filter(k=>{const t=document.querySelector('.tb[data-tab='+k+']');if(!t)return false;try{t.click()}catch(e){}const o=[...document.querySelectorAll('.page')].filter(x=>!x.hidden).map(x=>x.id);return !(o.length===1&&o[0]===k)})""")
                 if r: er.append('탭이 안 바뀜: '+','.join(r))
+            # 같은 이름의 함수가 두 번 있으면 뒤엣것이 앞엣것을 조용히 덮어씀 (2026-12-29 asgLoad 사고)
+            import re,collections
+            du=[k for k,v in collections.Counter(re.findall(r'^(?:async )?function\s+([\w$]+)\s*\(',open(f'{R}/{d}{f}',encoding='utf-8').read(),re.M)).items() if v>1 and k!='makeBlob']
+            if du: er.append('함수 이름 겹침: '+','.join(du))
             if er: bad=1;print('실패',d+f,er[:3])
             else: print('ok',d+f)
             g.close()

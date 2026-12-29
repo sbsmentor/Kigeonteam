@@ -2502,7 +2502,7 @@ function openCqJl(x,who){const fp=p=>String(p||'').replace(/^(\d{3})(\d{3,4})(\d
   openModal(`<h1 style="font-size:18px">${esc(nm)}</h1><p class="sub">${[x.nm&&x.ph?telL(fp(x.ph)):'',x.memo?esc(x.memo):'',esc(x.why),esc((S.members[who]||{}).name||'')].filter(Boolean).join(' · ')}</p>
     <div class="seg" id="cjT" style="margin:2px 0 12px"><button data-j="c">상담일지</button><button data-j="s">학사일지</button></div><div class="jlw" id="cjB"></div>
     <div class="row-actions">${x.ph?`<a class="btn" href="tel:${x.ph}">전화</a>`:''}<button class="btn ghost" id="cjE">새로 불러오기</button><button class="btn ghost" id="mCancel">닫기</button></div>`,'wide');
-  const fill=f=>{document.querySelectorAll('#cjT button').forEach(b=>b.classList.toggle('on',b.dataset.j===tab));const el=$('cjB');if(tab==='s'){if(!x.nm){el.innerHTML='<div class="jle">이름을 몰라서 학사일지를 찾을 수 없습니다.</div>';return}return stuJlFill(el,{name:x.nm,phone:x.ph})}return cqJlFill(el,x,e0,f,()=>tab==='c')};
+  const fill=f=>{document.querySelectorAll('#cjT button').forEach(b=>b.classList.toggle('on',b.dataset.j===tab));const el=$('cjB');if(tab==='s'){if(!x.nm&&!stu){el.innerHTML='<div class="jle">이름을 몰라서 학사일지를 찾을 수 없습니다.</div>';return}return stuJlFill(el,{name:x.nm,phone:x.ph,stuNo:stu?x.k.slice(1):''})}return cqJlFill(el,x,e0,f,()=>tab==='c')};
   document.querySelectorAll('#cjT button').forEach(b=>b.onclick=()=>{tab=b.dataset.j;fill()});$('mCancel').onclick=closeModal;$('cjE').onclick=()=>fill(true);fill()}
 async function cqJlFill(el,x,e0,force,on){el.innerHTML='<div class="jle">인트라넷 상담일지 불러오는 중…</div>';const K=window.KGW,put=h=>{if(el.isConnected&&on())el.innerHTML=h};
   try{const own=(e0&&e0.inq)||(/^[itx]\d/.test(x.k)?x.k.slice(1).split('_')[0]:'');let L=[];
@@ -6316,25 +6316,25 @@ function dbaHit(skip){const q=DBA.q.trim().toLowerCase(),qn=q.replace(/\D/g,'');
 RENDER.dball=function(v){if(!dbaMe())return;const t=todayStr();if(!DBA.a){DBA.a=KG_MOB()?t:addD(t,-6);DBA.b=t}
   v.innerHTML=`<div class="card da-top"><div class="da-f"><input type="date" class="inp" id="daA" aria-label="시작일" value="${DBA.a}"><span>~</span><input type="date" class="inp" id="daB" aria-label="끝일" value="${DBA.b}"><div class="seg" id="daSeg"></div><input class="inp" id="daQ" placeholder="이름 · 번호 · 과목 · 출처 찾기" value="${esc(DBA.q)}"><button class="btn ghost sm" id="daRe">새로고침</button></div><div class="da-k" id="daK"></div></div><div class="da-g"><div class="da-lf"><div class="card da-dm" id="daD"></div><div class="card da-as" id="daAs"></div></div><div class="card da-ls"><div class="da-s" id="daS"></div><div id="daL"></div></div></div>`;
   const go=()=>{const x=$('daA').value,y=$('daB').value;if(!x||!y)return;DBA.a=x<y?x:y;DBA.b=x<y?y:x;DBA.n=200;dbaLoad()};$('daA').onchange=go;$('daB').onchange=go;$('daRe').onclick=()=>dbaLoad();$('daQ').oninput=e=>{DBA.q=e.target.value;DBA.n=200;dbaDraw()};
-  dbaDraw();asgOn();asgDraw();asgLoad();if(!DBA.at||Date.now()-DBA.at>60000)dbaLoad(!!DBA.L.length)};
+  dbaDraw();asrOn();asrDraw();asrLoad();if(!DBA.at||Date.now()-DBA.at>60000)dbaLoad(!!DBA.L.length)};
 // 다우 'DB배정방'(1672)의 마지막 배정 보고 글 — "유민혁 네" 같은 대답은 건너뛰고 '배정현황'이 적힌 글만 (2026-12-29)
 // 회사 PC에서 읽고, 휴대폰에서도 보이게 마지막 글 하나만 서버에 올림 (학생 이름은 가림)
 const GW_ASG=1672;let ASGR=null,ASGR_ON=false,ASGR_AT=0,ASGR_ER='',ASGR_ING=false;
-const asgRef=()=>R('gwAsg'),asgMask=t=>t.split('\n').map(l=>{const p=l.split(' / ');return p.length>=3&&!/^\s*\[/.test(l)?[p[0],p[1].trim().slice(0,1)+'○○',...p.slice(2)].join(' / '):l}).join('\n');
-function asgOn(){if(ASGR_ON||!dbaMe()||!db)return;ASGR_ON=true;asgRef().on('value',s=>{const v=s.val();if(v&&(!ASGR||v.at>ASGR.at)){ASGR=v;asgDraw()}},()=>{})}
-async function asgLoad(){if(ASGR_ING||!dbaMe()||KGR()||!gwExtOk())return;ASGR_ING=true;ASGR_AT=Date.now();
+const asrRef=()=>R('gwAsg'),asrMask=t=>t.split('\n').map(l=>{const p=l.split(' / ');return p.length>=3&&!/^\s*\[/.test(l)?[p[0],p[1].trim().slice(0,1)+'○○',...p.slice(2)].join(' / '):l}).join('\n');
+function asrOn(){if(ASGR_ON||!dbaMe()||!db)return;ASGR_ON=true;asrRef().on('value',s=>{const v=s.val();if(v&&(!ASGR||v.at>ASGR.at)){ASGR=v;asrDraw()}},()=>{})}
+async function asrLoad(){if(ASGR_ING||!dbaMe()||KGR()||!gwExtOk())return;ASGR_ING=true;ASGR_AT=Date.now();
   try{let L=[];const td=todayStr();for(let pg=0;pg<8;pg++){const x=await gwGet(`offset=20&page=${pg}&fromDate=${encodeURIComponent(addD(td,-6)+'T00:00:00.000+09:00')}&toDate=${encodeURIComponent(td+'T23:59:59.000+09:00')}&roomType=room`,GW_ASG);if(x.status===401||x.status===403)throw new Error('gwlogin');if(x.status!==200)throw new Error(x.err||('응답 '+x.status));
       let j;try{j=JSON.parse(x.body)}catch(e){throw new Error('gwlogin')}L=L.concat((j.data||[]).filter(m=>/배정\s*현황/.test(m.message||'')));if(!j.hasNext)break;const f=(j.data||[])[0],z=(j.data||[]).slice(-1)[0];if(L.length&&f&&z&&f.createdAt>=z.createdAt)break;await new Promise(q=>setTimeout(q,300))}
-    ASGR_ER='';const m=L.sort((x,y)=>x.createdAt<y.createdAt?1:-1)[0];if(m){const at=+new Date(m.createdAt),t=inqDec(String(m.message)).replace(/\r/g,'').trim(),n=(!ASGR||ASGR.at!==at||ASGR.m);ASGR={at,by:m.sendUserName||'',t};if(n)asgRef().once('value').then(s=>{if((s.val()||{}).at!==at)return asgRef().set({at,by:ASGR.by,t:asgMask(t),m:1})}).catch(()=>{})}}
-  catch(e){ASGR_ER=e.message}finally{ASGR_ING=false}asgDraw()}
-function asgDraw(){const b=$('daAs');if(!b||curPage!=='dball')return;const er=ASGR_ER==='gwlogin'?'다우 그룹웨어 로그인이 풀려서 새 글을 못 읽고 있습니다':ASGR_ER?'새 글을 못 읽었습니다: '+ASGR_ER:'';
+    ASGR_ER='';const m=L.sort((x,y)=>x.createdAt<y.createdAt?1:-1)[0];if(m){const at=+new Date(m.createdAt),t=inqDec(String(m.message)).replace(/\r/g,'').trim(),n=(!ASGR||ASGR.at!==at||ASGR.m);ASGR={at,by:m.sendUserName||'',t};if(n)asrRef().once('value').then(s=>{if((s.val()||{}).at!==at)return asrRef().set({at,by:ASGR.by,t:asrMask(t),m:1})}).catch(()=>{})}}
+  catch(e){ASGR_ER=e.message}finally{ASGR_ING=false}asrDraw()}
+function asrDraw(){const b=$('daAs');if(!b||curPage!=='dball')return;const er=ASGR_ER==='gwlogin'?'다우 그룹웨어 로그인이 풀려서 새 글을 못 읽고 있습니다':ASGR_ER?'새 글을 못 읽었습니다: '+ASGR_ER:'';
   if(!ASGR){b.innerHTML=`<h4>DB배정방 마지막 보고</h4><div class="am">${er?esc(er):KG_MOB()?'회사 PC에서 한 번 읽으면 여기에도 나옵니다':'불러오는 중입니다…'}</div>`;return}
   const d=new Date(ASGR.at),tm=(ASGR.at>=+new Date(todayStr()+'T00:00:00')?'오늘':`${d.getMonth()+1}/${d.getDate()}`)+' '+d.toTimeString().slice(0,5),mine=membersOn(todayStr()).map(x=>x[1].name);
   const S0=[];let c={h:'',L:[]};S0.push(c);ASGR.t.split('\n').forEach(l=>{const h=l.match(/^\s*[✔✓✅☑]\uFE0F?\s*(.+)$/);if(h){c={h:h[1].trim(),L:[]};S0.push(c)}else if(l.trim()){if(/현황/.test(c.h)&&!/^\s*\[/.test(l)){c={h:'방금 배정',L:[]};S0.push(c)}c.L.push(l.trim())}});
   const pr=S0.filter(s=>s.h||s.L.length).filter(s=>s.L.length);const rk=s=>s.h==='방금 배정'?0:/현황/.test(s.h)?1:2;pr.sort((x,y)=>rk(x)-rk(y));
   b.innerHTML=`<h4>DB배정방 마지막 보고</h4><div class="am">${esc(ASGR.by)} · ${tm}${er?`<br><span style="color:#e02e3e">${esc(er)}</span>`:''}</div>`+pr.map(s=>`${s.h?`<h5>${esc(s.h)}</h5>`:''}${s.L.map(l=>{const m=l.match(/^\[([^\]]+)\]\s*(.*)$/);if(!m)return `<div class="aw">${esc(l)}</div>`;return `<div class="ar"><span>${esc(m[1])}</span><b>${mine.reduce((h,n)=>h.split(esc(n)).join('<i>'+esc(n)+'</i>'),esc(m[2]))}</b></div>`}).join('')}`).join('')}
 // 화면을 보고 있으면 1분마다, 아니면 5분마다 (8시~22시 반)
-setInterval(()=>{if(!dbaMe())return;const h=new Date().getHours(),on=curPage==='dball'&&!document.hidden;if(!on&&(h<8||h>=23))return;if(Date.now()-ASGR_AT>(on?55000:300000))asgLoad()},10000);
+setInterval(()=>{if(!dbaMe())return;const h=new Date().getHours(),on=curPage==='dball'&&!document.hidden;if(!on&&(h<8||h>=23))return;if(Date.now()-ASGR_AT>(on?55000:300000))asrLoad()},10000);
 function dbaDraw(){if(curPage!=='dball'||!$('daL'))return;const t=todayStr(),K=window.KGW,P=(S.periods||{})[defaultPeriod()]||{},C=[['오늘',t,t],['어제',addD(t,-1),addD(t,-1)],['7일',addD(t,-6),t],['30일',addD(t,-29),t],['이번 영업월',P.start||t,t]];
   $('daSeg').innerHTML=C.map(([n,x,y],i)=>`<button data-i="${i}" class="${DBA.a===x&&DBA.b===y?'on':''}">${n}</button>`).join('');$('daSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.i];DBA.a=c[1];DBA.b=c[2];$('daA').value=c[1];$('daB').value=c[2];DBA.n=200;dbaLoad()});
   if(!K||!K.ready){$('daK').innerHTML='';$('daD').innerHTML='';$('daS').innerHTML='';$('daL').innerHTML=`<div class="empty">인트라넷에 연결되면 나옵니다.${KG_MOB()?' 회사 PC에 사이트가 켜져 있고 인트라넷에 로그인돼 있어야 합니다.':'<br><button class="btn" id="daCon" style="margin-top:12px">인트라넷 연결</button>'}</div>`;if($('daCon'))$('daCon').onclick=()=>K&&K.open();return}
@@ -7086,10 +7086,10 @@ const CT_RES=['컨텍중','상담예정','상담완료','세미나','완납','CO
 // 회수(수강생) 일정: 인트라넷 수강생 검색(이름, 번호 뒤 4자리로 확인) → 학사일지
 async function stuJlFill(el,e){if(!el)return;const K=window.KGW;el.innerHTML='<div class="jle">학사일지 불러오는 중…</div>';
   try{if(!K||(!K.ready&&!apiOffline()))throw new Error('회사 PC가 인트라넷에 연결돼 있어야 볼 수 있습니다');
-    const nm=String(e.name||'').replace(/\s+/g,'');if(!nm)throw new Error('이름이 없습니다');
-    const r=await K.fetch(`/api/sv/c01/student-search?siteCode=02&placeNo=6&scopeViewId=C010101Page&startDate=2007-01-01&endDate=${todayStr()}&searchType=STU&searchString=${encodeURIComponent(nm)}&mineOnlyYn=N&pageNo=1&pageSize=30`,{method:'GET'});
+    const nm=String(e.name||'').replace(/\s+/g,'');if(!nm&&!e.stuNo)throw new Error('이름이 없습니다');
+    const r=e.stuNo?{json:async()=>({errorCode:{code:'OK'},data:{list:[{student_no:e.stuNo,student_name:e.name}]}})}:await K.fetch(`/api/sv/c01/student-search?siteCode=02&placeNo=6&scopeViewId=C010101Page&startDate=2007-01-01&endDate=${todayStr()}&searchType=STU&searchString=${encodeURIComponent(nm)}&mineOnlyYn=N&pageNo=1&pageSize=30`,{method:'GET'});
     const j=await r.json();if(!j||!j.errorCode||j.errorCode.code!=='OK')throw new Error((j&&j.errorCode&&j.errorCode.message)||'수강생 검색 실패');
-    let L=((j.data&&j.data.list)||[]).filter(x=>inqDec(x.student_name||'').replace(/\s+/g,'')===nm);const p4=String(e.phone||'').replace(/\D/g,'').slice(-4);
+    let L=((j.data&&j.data.list)||[]).filter(x=>e.stuNo||inqDec(x.student_name||'').replace(/\s+/g,'')===nm);const p4=String(e.phone||'').replace(/\D/g,'').slice(-4);
     if(L.length>1&&p4.length===4){const M=L.filter(x=>String(x.smart_phone_masked||'').replace(/\D/g,'').slice(-4)===p4);if(M.length)L=M}
     if(!L.length)throw new Error(`인트라넷 수강생에서 "${e.name}"을(를) 찾지 못했습니다`);
     const st=L[0];const r2=await K.fetch('/api/cm09/search/getStudentNoteList01',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({siteCode:'02',studentNo:String(st.student_no),extInfo1:'1'})});
