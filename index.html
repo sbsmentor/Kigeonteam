@@ -1151,7 +1151,7 @@ async function logout(){me=null;try{await auth.signOut()}catch(e){}location.hash
 const ADM_TABS=[['member','팀원'],['target','목표'],['duty','당직'],['period','영업월'],['viral','바이럴'],['miss','보고 누락'],['use','사용 현황'],['err','오류 기록']];
 let admOpen=false,wkOpen=false,slOpen=false,dbOpen=false,workTab='pgCt',estTab='q';
 const DASH_TABS=[['team','우리 팀'],['br','지점']], EST_TABS=[['q','① 견적서 작성'],['c','② 비교표'],['a','③ 동의서'],['p','④ 수강계획']];
-const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서'],['wonseo','원서 작성']];
+const SL_TABS=[['consult','매출 리스트'],['salesst','매출현황'],['plan','매출계획'],['fee','견적서 · 환불'],['wonseo','원서 작성']];
 const MT_TABS=[['mentor','나의 팀'],['biz','사업부'],['pay','급여계산기'],['game','게임'],['fortune','운세']];let mtOpen=false;
 const WORK_TABS=[['pgCt','내 DB'],['pgSub','서브멘토'],['pgPdb','개인DB'],['pgGen','DB생성'],['pgMv','일자변경']];
 // 녹취정리: stt.html(녹음 → 글, 이 PC 안에서) → claude.ai 녹취정리 페이지. 주소는 stt.html 안에 있음

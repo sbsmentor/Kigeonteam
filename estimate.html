@@ -171,6 +171,17 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 .apaper .rsign td.k{width:32%;background:#eef3fa;color:var(--navy);font-weight:800;text-align:center;letter-spacing:2px}
 .apaper .rsign td.v{position:relative;font-weight:700;text-align:center}.apaper .rsign td.v .in{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
 .apaper .rissue{margin:auto 0;padding:4mm 0;text-align:center;font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--navy)}.apaper .rissue span{margin-left:10px;color:#555;font-weight:600}
+#vF{display:none}body.tab-f #vF{display:block}body.tab-f #vQ,body.tab-f #vC,body.tab-f #vA,body.tab-f #vR,body.tab-f #vP,body.tab-f #tImg{display:none!important}
+.fr{border:1px solid #e6ebf2;background:#f8fafc;border-radius:10px;padding:8px 10px;margin-top:8px}.fr .a{display:flex;gap:6px}.fr .a input:first-child{flex:1.2}.fr .a input{flex:1;min-width:0}
+.fsg{display:flex;gap:4px;margin-top:6px}.fsg button{flex:1;min-height:36px;border:1px solid #d5dde8;background:#fff;border-radius:7px;font:inherit;font-size:13px;font-weight:700;color:#4e5968;cursor:pointer}.fsg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fss{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px}.fss input{width:64px!important;flex:none;text-align:center}
+.fout{width:760px;max-width:100%;display:grid;gap:14px;align-content:start}.fcd{background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.05);color:var(--ink)}.fcd h3{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.f2 .big{font-size:29px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.3}.f2 small{display:block;color:var(--sub);font-size:13px;line-height:1.55}.f2 .low .big{color:#c0392b}
+.f2 .bt{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.f2 .bt button{flex:1 1 120px;min-height:42px;border:1px solid #cfd8e3;border-radius:9px;background:#fff;color:var(--navy);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.f2 .bt button.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fwn{border-radius:12px;padding:13px 16px;font-size:14px;line-height:1.6;background:#fdecea;color:#8e2219}.fwn.ok{background:#e8f5ee;color:#17633c}
+.ftb{width:100%;border-collapse:collapse;font-size:13.5px}.ftb th,.ftb td{padding:8px 6px;border-bottom:1px solid #edf0f4;text-align:right;font-variant-numeric:tabular-nums}.ftb th:first-child,.ftb td:first-child{text-align:left}.ftb th{color:var(--sub);font-weight:700;font-size:12.5px}.ftb tr.s td{font-weight:800;border-bottom:0}.ftb small{color:var(--sub);display:block}
+.fnt{font-size:12.5px;line-height:1.7;color:var(--sub);margin:0;padding-left:18px}
+@media print{body.tab-f .fout{width:auto}body.tab-f .fcd{box-shadow:none;border:1px solid #cfd8e3;break-inside:avoid}body.tab-f .bt{display:none!important}}
 #vP{display:none}body.tab-p #vP{display:block}body.tab-p #vQ,body.tab-p #vC,body.tab-p #vA,body.tab-p #vR,body.tab-p .tbtns{display:none!important}#spF{border:0;width:100%;height:calc(100vh - var(--tabh,56px));display:block}
 .apaper{width:210mm;min-height:281mm;background:#fff;padding:12mm 16mm 8mm;box-shadow:0 4px 18px rgba(0,0,0,.08);color:#1c2b3c;font-weight:500;display:flex;flex-direction:column}
 .apaper .ahd{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:2px solid var(--navy)}
@@ -244,7 +255,7 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
 #csheet.pr:not(.prl) .promo .pl0{flex:1}#csheet.pr:not(.prl) .promo{flex-wrap:nowrap}
 @media screen and (max-width:760px){.paper{zoom:.44}}
 </style></head><body class="tab-q">
-<div class="tabs"><button data-tab="q" class="on">① 견적서 작성</button><button data-tab="c">② 비교표</button><button data-tab="a">③ 동의서</button><button data-tab="p">④ 수강계획</button><button data-tab="r">⑤ 환불신청서</button>
+<div class="tabs"><button data-tab="q" class="on">① 견적서 작성</button><button data-tab="c">② 비교표</button><button data-tab="a">③ 동의서</button><button data-tab="p">④ 수강계획</button><button data-tab="f">⑤ 환불금 계산</button><button data-tab="r">⑥ 환불신청서</button>
   <span class="tbtns"><button class="tb" id="tImg">이미지 복사</button><button class="tb" id="tPrint">인쇄 · PDF 저장</button></span></div>
 <div id="vP"><iframe id="spF" title="수강계획"></iframe></div>
 <div id="vQ"><div class="wrap">
@@ -293,6 +304,29 @@ body.tab-q #vA, body.tab-c #vA, body.tab-a #vQ, body.tab-a #vC{display:none}
   </div>
 </div>
 <div class="apaper" id="apaper"></div>
+</div></div>
+<div id="vF"><div class="wrap">
+<div class="panel">
+  <h2>환불금 계산</h2>
+  <p class="sub">견적서를 불러오거나 직접 넣고, 과목마다 어디까지 들었는지만 고르면 됩니다. 넣은 내용은 저장되지 않습니다.</p>
+  <div class="grp"><h3>등록 내용</h3>
+    <label>저장된 견적서 불러오기</label><select id="f_q"><option value="">직접 넣기</option></select>
+    <div class="row"><div><label>학생 이름</label><input id="f_name"></div><div><label>과정명</label><input id="f_course"></div></div>
+    <div class="row"><div><label>총 등록금 (할인 후)</label><input id="f_fin" class="fm" inputmode="numeric" placeholder="2,600,000"></div><div><label>실제 낸 금액</label><input id="f_paid" class="fm" inputmode="numeric" placeholder="비우면 전액 납부"></div></div>
+    <div class="hint">COD로 일부만 냈으면 '실제 낸 금액'에 낸 만큼만 넣으세요.</div>
+  </div>
+  <div class="grp"><h3>과목 <span style="font-weight:400;font-size:12px">무료 과목도 같이 넣으세요</span></h3>
+    <div class="row"><div><label>과목 수</label><input id="f_n" inputmode="numeric" placeholder="6"></div><div><label>과목당 원수강료</label><input id="f_fee" class="fm" inputmode="numeric" placeholder="650,000"></div><button type="button" class="addb xs" id="f_mk" style="width:auto;margin:0;padding:8px 12px">과목 만들기</button></div>
+    <div id="f_rows"></div>
+  </div>
+  <div class="grp"><h3>교재 · 기타</h3>
+    <label>교재비 (총 등록금에 들어 있는 금액)</label><input id="f_book" class="fm" inputmode="numeric" placeholder="0">
+    <label class="chk"><input type="checkbox" id="f_bookU"> 이미 받았거나 썼음 (환불에서 뺌)</label>
+    <div class="row"><div><label>기타 공제</label><input id="f_etc" class="fm" inputmode="numeric" placeholder="0"></div><div><label>기타 내용</label><input id="f_etcN" placeholder="예: 교육상품권"></div></div>
+  </div>
+  <button type="button" class="addb" id="f_clr">모두 비우기</button>
+</div>
+<div class="fout" id="f_out"></div>
 </div></div>
 <div id="vR"><div class="wrap">
 <div class="panel">
@@ -495,6 +529,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.da
   document.body.className='tab-'+t; setPage(); document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   if(t==='c'){drawPick(); drawCompare();}
   if(t==='a'){agreeAuto();}
+  if(t==='f'){rfList();rfDraw();}
   if(t==='r'){refundAuto();}});
 // Tab 키 → ① 견적서 작성 → ② 비교표 → ③ 동의서 → ④ 수강계획 (Shift+Tab 거꾸로) · 입력칸에 있을 때는 원래대로 다음 칸
 window.estTabStep=d=>{const B=[...document.querySelectorAll('.tabs button[data-tab]')],i=Math.max(0,B.findIndex(b=>b.classList.contains('on')));const n=B[(i+d+B.length)%B.length];if(n)n.click()};
@@ -548,7 +583,53 @@ function drawAgree(){
     <tr><td class="k">대 표 자</td><td class="v">강 경 훈<span class="in">(인)</span></td><td class="k">담당 멘토</td><td class="v">${v('a_mentor')}<span class="in">(인)</span></td></tr>
   </table>`;
 }
-/* ================= ⑤ 환불신청서 (수강포기 증명서) — 원본 서식 문구 그대로, 디자인은 동의서와 같게 ================= */
+/* ================= ⑤ 환불금 계산 =================
+ 학원 안내 기준: 견적서 '환불 규정' 문구 그대로 — 들은 과목은 원수강료, 듣던 과목은 회차표(1/3·1/2·전액) 공제
+ 법 기준: 학원법 시행령 별표 4 — 낸 돈 기준. 듣던 달은 1/3 지나기 전 2/3, 1/2 지나기 전 1/2, 그 뒤 0 반환 + 시작 안 한 달은 전액. 한 과목을 한 달로 봄 */
+const RF_T={18:[7,10],10:[3,5],8:[2,4],4:[1,2]};
+let FR=[];
+const rfAca=(tot,p)=>{if(!p)return 0;const T=RF_T[tot];if(T)return p<=T[0]?1/3:p<=T[1]?1/2:1;return rfLaw(tot,p)},
+  rfLaw=(tot,p)=>!p?0:p*3<tot?1/3:p*2<tot?1/2:1, rfTx=k=>k===0?'':k===1?'전액':k===1/2?'1/2':'1/3';
+const fN=id=>Math.max(0,Math.round(num($(id).value)));
+function refundCompute(I){ // {fin,paid,book,bookU,etc,rows:[{fee,st,tot,p}]}
+  const W=I.rows.reduce((a,r)=>a+r.fee,0),net=Math.max(0,I.fin-I.book),bk=I.bookU?I.book:0;
+  const R=I.rows.map(r=>{const p=r.st==='d'?1:r.st==='i'?Math.min(r.tot,r.p):0,ka=r.st==='d'?1:r.st==='i'?rfAca(r.tot,p):0,kl=r.st==='d'?1:r.st==='i'?rfLaw(r.tot,p):0;return {...r,ka,kl,a:Math.round(r.fee*ka),l:W?net*r.fee/W*kl:0}});
+  const dedA=R.reduce((a,r)=>a+r.a,0)+bk+I.etc,dedL=Math.floor(R.reduce((a,r)=>a+r.l,0)+1e-6)+bk;
+  return {R,bk,dedA,dedL,refA:I.paid-dedA,refL:I.paid-dedL,started:R.some(r=>r.ka>0)}}
+function rfRows(){$('f_rows').innerHTML=FR.map((r,i)=>`<div class="fr"><div class="a"><input data-fi="${i}" data-k="name" value="${esc(r.name)}" aria-label="과목 이름"><input data-fi="${i}" data-k="fee" inputmode="numeric" value="${r.fee?won(r.fee):''}" aria-label="원수강료"><button type="button" class="x" data-fx="${i}">삭제</button></div>
+  <div class="fsg">${[['n','안 들음'],['i','듣는 중'],['d','다 들음']].map(([k,t])=>`<button type="button" class="${r.st===k?'on':''}" data-fs="${i}" data-v="${k}">${t}</button>`).join('')}</div>
+  ${r.st==='i'?`<div class="fss">총 <input data-fi="${i}" data-k="tot" inputmode="numeric" value="${r.tot}" aria-label="총 횟수">회 중 <input data-fi="${i}" data-k="p" inputmode="numeric" value="${r.p||''}" placeholder="0" aria-label="지난 횟수">회 지남 <span style="color:var(--sub);font-size:12px">결석한 날도 포함</span></div>`:''}</div>`).join('')+(FR.length?'<button type="button" class="addb" id="f_add">+ 과목 하나 더</button>':'')}
+function rfIn(){const fin=fN('f_fin');return {fin,paid:$('f_paid').value.trim()===''?fin:fN('f_paid'),book:Math.min(fin,fN('f_book')),bookU:$('f_bookU').checked,etc:fN('f_etc'),rows:FR.filter(r=>r.fee>0)}}
+function rfWhat(C){const d=C.R.filter(r=>r.st==='d').length,c=C.R.filter(r=>r.st==='i'&&r.ka>0);return [d?`${d}과목 수강 완료`:'',...c.map(r=>`${r.name||'듣던 과목'} ${r.tot}회 중 ${Math.min(r.tot,r.p)}회`),C.bk?'교재비':''].filter(Boolean).join(', ')}
+let FC=null;
+function rfDraw(){const I=rfIn(),O=$('f_out'),notes=`<div class="fcd"><h3>계산 기준</h3><ul class="fnt">
+  <li><b>학원 안내 기준</b>: 견적서에 적힌 환불 규정 그대로입니다. 들은 과목은 할인 전 <b>원수강료</b>로 빼고, 듣던 과목은 아래 회차표로 뺍니다. 무료 과목도 들었으면 원수강료로 뺍니다.<br>18회: 1~7회 1/3, 8~10회 1/2, 11회부터 전액 · 10회: 1~3회 1/3, 4~5회 1/2, 6회부터 전액 · 8회: 1~2회 1/3, 3~4회 1/2, 5회부터 전액 · 4회: 1회 1/3, 2회 1/2, 3회부터 전액</li>
+  <li><b>법 기준</b>: 학원법 시행령 별표 4. <b>실제 등록한 금액</b> 기준으로, 듣던 달은 1/3 지나기 전이면 2/3, 1/2 지나기 전이면 1/2을 돌려주고 시작 안 한 달은 전액 돌려줍니다. 한 과목을 한 달로 보고, 등록금을 과목 원수강료 비율로 나눠 계산합니다. 기타 공제(상품권 등)는 넣지 않습니다.</li>
+  <li>표에 없는 횟수는 두 기준 모두 1/3·1/2 비율로 계산합니다.</li><li>참고용 계산입니다. 최종 환불금은 행정 확인 뒤 정합니다.</li></ul></div>`;
+  if(!I.fin||!I.rows.length){FC=null;O.innerHTML='<div class="fcd"><h3>환불금</h3><p style="margin:0;color:var(--sub)">총 등록금과 과목을 넣으면 여기에 환불금이 나옵니다.</p></div>'+notes;return}
+  const C=refundCompute(I);FC={I,C};const df=C.refA-C.refL,box=(k,t,ref,ded,low)=>`<div class="fcd${low?' low':''}"><h3>${t}</h3><div class="big">${won(Math.max(0,ref))}원</div><small>낸 금액 ${won(I.paid)} − 공제 ${won(ded)}${ref<0?`<br><b style="color:#c0392b">돌려줄 금액이 없고 ${won(-ref)}원이 모자랍니다</b>`:''}</small><div class="bt"><button type="button" class="p" data-ff="${k}">환불신청서에 넣기</button><button type="button" data-fc="${k}">안내 문구 복사</button></div></div>`;
+  const over=I.paid>I.fin?`<div class="fwn">실제 낸 금액이 총 등록금보다 큽니다. 금액을 확인해 주세요.</div>`:'';
+  O.innerHTML=over+`<div class="f2">${box('a','학원 안내 기준',C.refA,C.dedA,df<0)}${box('l','법 기준',C.refL,C.dedL,false)}</div>
+  ${df<0&&C.refL>0?`<div class="fwn"><b>학원 안내 기준이 법 기준보다 ${won(C.refL-Math.max(0,C.refA))}원 적습니다.</b><br>법은 할인 전 가격이 아니라 실제 낸 돈을 기준으로 돌려주게 되어 있어, 학생이나 학부모가 교육청에 문의하면 문제가 될 수 있습니다. 이 금액으로 안내하기 전에 원장님이나 행정에 확인하세요.</div>`:`<div class="fwn ok">학원 안내 기준이 법 기준${df>0?`보다 ${won(df)}원 많습니다`:'과 같습니다'}.</div>`}
+  <div class="fcd"><h3>과목별 공제</h3><table class="ftb"><tr><th>과목</th><th>원수강료</th><th>학원 안내</th><th>법 기준</th></tr>
+  ${C.R.map(r=>`<tr><td>${esc(r.name)}<small>${r.st==='d'?'다 들음':r.st==='i'?`${r.tot}회 중 ${Math.min(r.tot,r.p)}회`:'안 들음'}</small></td><td>${won(r.fee)}</td><td>${r.a?won(r.a):'—'}<small>${rfTx(r.ka)}</small></td><td>${r.l?won(r.l):'—'}<small>${rfTx(r.kl)}</small></td></tr>`).join('')}
+  ${C.bk?`<tr><td>교재비</td><td></td><td>${won(C.bk)}</td><td>${won(C.bk)}</td></tr>`:''}${I.etc?`<tr><td>${esc($('f_etcN').value||'기타 공제')}</td><td></td><td>${won(I.etc)}</td><td>—</td></tr>`:''}
+  <tr class="s"><td>공제 합계</td><td></td><td>${won(C.dedA)}</td><td>${won(C.dedL)}</td></tr></table></div>`+notes}
+function rfList(){const s=$('f_q'),v=s.value;s.innerHTML='<option value="">직접 넣기</option>'+loadAll().map(q=>`<option value="${esc(q.id)}">${esc((q.info&&q.info.name?q.info.name+' · ':'')+(q.title||''))} (${won(calc(q).fin)}원)</option>`).join('');s.value=v}
+function rfMoney(e){const n=num(e.value);e.value=e.value.trim()===''?'':won(n)}
+$('f_q').onchange=()=>{const q=loadAll().find(x=>x.id===$('f_q').value);if(!q)return;const c=calc(q);$('f_name').value=(q.info||{}).name||'';$('f_course').value=(q.info||{}).course||'';$('f_fin').value=won(c.fin);$('f_paid').value='';$('f_book').value=c.bookTot?won(c.bookTot):'';
+  FR=q.subs.filter(s=>s.name||num(s.fee)).flatMap(expand).map(r=>({name:r.name+(r.free?' (무료)':''),fee:Math.round(r.fee),st:'n',tot:18,p:0}));rfRows();rfDraw()};
+$('f_mk').onclick=()=>{const n=Math.min(24,fN('f_n')),fee=fN('f_fee');if(!n||!fee){$(n?'f_fee':'f_n').focus();return}FR=Array.from({length:n},(_,i)=>({name:`${$('f_course').value.trim()||'과목'} ${i+1}`,fee,st:'n',tot:18,p:0}));rfRows();rfDraw()};
+$('f_clr').onclick=()=>{document.querySelectorAll('#vF input').forEach(i=>{if(i.type==='checkbox')i.checked=false;else i.value=''});$('f_q').value='';FR=[];rfRows();rfDraw()};
+['f_fin','f_paid','f_book','f_etc','f_fee'].forEach(id=>$(id).addEventListener('input',()=>{rfMoney($(id));rfDraw()}));['f_etcN','f_name','f_course'].forEach(id=>$(id).addEventListener('input',rfDraw));$('f_bookU').addEventListener('change',rfDraw);
+$('f_rows').addEventListener('input',e=>{const i=e.target.dataset.fi,k=e.target.dataset.k;if(i==null)return;if(k==='name')FR[i].name=e.target.value;else{const n=Math.max(0,Math.round(num(e.target.value)));FR[i][k]=n;if(k==='fee')rfMoney(e.target)}rfDraw()});
+$('f_rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f_add'){const l=FR[FR.length-1];FR.push({name:'과목 '+(FR.length+1),fee:l.fee,st:'n',tot:l.tot,p:0})}else if(b.dataset.fx!=null)FR.splice(+b.dataset.fx,1);else if(b.dataset.fs!=null){const i=+b.dataset.fs,v=b.dataset.v;FR[i].st=v;if(v!=='n')for(let j=0;j<i;j++)if(FR[j].st==='n')FR[j].st='d'}else return;rfRows();rfDraw()});   // 뒤 과목을 고르면 앞 과목은 다 들은 것으로
+$('f_out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!FC)return;const k=b.dataset.ff||b.dataset.fc,{I,C}=FC,ded=k==='l'?C.dedL:C.dedA,ref=Math.max(0,k==='l'?C.refL:C.refA),w=rfWhat(C),et=k==='a'&&I.etc?($('f_etcN').value.trim()||'기타 공제'):'',what=[w,et].filter(Boolean).join(', ');
+  if(b.dataset.ff){const nm=$('f_name').value;$('r_name').value=nm;$('r_sname').value=nm;$('r_course').value=$('f_course').value;$('r_fee').value=won(I.paid);$('r_ded').value=won(ded);$('r_dnote').value=what;R_TOUCH=true;document.querySelector('.tabs [data-tab="r"]').click();window.scrollTo(0,0);return}
+  const t=`${$('f_name').value.trim()?$('f_name').value.trim()+'님, ':''}환불 예상 금액 안내드립니다.\n\n납부하신 금액: ${won(I.paid)}원\n공제 금액: ${won(ded)}원${what?` (${what})`:''}\n환불 예상 금액: ${won(ref)}원\n\n최종 금액은 환불신청서 접수 후 확정되며, 확정되면 다시 안내드리겠습니다.`,o=b.textContent,ok=()=>{b.textContent='복사했습니다';setTimeout(()=>b.textContent=o,1600)};
+  const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;top:0;opacity:0';document.body.append(x);x.select();let r=false;try{r=document.execCommand('copy')}catch(_){}x.remove();if(r)ok();else navigator.clipboard.writeText(t).then(ok,()=>{b.textContent='복사 안 됨'})});
+rfDraw();
+/* ================= ⑥ 환불신청서 (수강포기 증명서) — 원본 서식 문구 그대로, 디자인은 동의서와 같게 ================= */
 let R_TOUCH=false;
 const rNum=id=>Number(String($(id).value).replace(/[^\d]/g,''))||0, rFmt=id=>{const e=$(id),n=rNum(id);e.value=e.value.trim()===''?'':n.toLocaleString('ko-KR')};
 function refundCalc(){ const has=$('r_fee').value.trim()!==''; $('r_ref').value=has?Math.max(0,rNum('r_fee')-rNum('r_ded')).toLocaleString('ko-KR'):''; }
