@@ -1467,13 +1467,13 @@ async function intraLive(){
 window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(intraLive,4000)});
 // ── 홈·대시보드 최신화: 화면을 보고 있으면 3분마다, 다른 창에서 돌아오면 바로 다시 읽음. 12분 넘게 못 읽으면 빨갛게 표시 (2026-12-30) ──
 let LV_AT=0,LV_ING=false;
-const lvOn=()=>curPage==='home'||(curPage==='dashboard'&&dashTab!=='br');
+const lvOn=()=>curPage==='home'||curPage==='dashboard';
 function liveTag(pid){const p=S.periods[pid],t=todayStr(),X=pid&&intraOf(pid);if(!p||p.start<INTRA_FROM||t<p.start||t>p.end||!X||!X.at)return '';const d=new Date(X.at),hm=(ymd0(d)===t?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),bad=Date.now()-X.at>12*60000;
   return `<button type="button" class="lvt${bad?' bad':''}" data-lvr="${pid}"${LV_ING?' disabled':''}>${LV_ING?'불러오는 중…':bad?`${hm}에 멈춤 · 다시 연결`:`${hm} 기준 ↻`}</button>`}
 function lvPaint(){document.querySelectorAll('.lvt').forEach(b=>{const h=liveTag(b.dataset.lvr);if(h&&b.outerHTML!==h)b.outerHTML=h})}
 async function liveRef(force){const K=window.KGW;if(LV_ING||!me||!db||!K||!lvOn())return;if(!K.ready){lvPaint();return}if(!force&&(document.hidden||Date.now()-LV_AT<170000))return;
   const t=todayStr(),pid=periodOf(t);if(!pid)return;LV_AT=Date.now();LV_ING=true;if(force)lvPaint();
-  try{for(let i=0;INTRA_ING[pid]&&i<40;i++)await new Promise(r=>setTimeout(r,250));await intraLoad(pid,true);if(curPage==='home'){if(HM.nct)HM.nct.at=0;if(HM.pdb&&force)HM.pdb.at=0;await hmNct(t)}}catch(e){}finally{LV_ING=false;lvPaint()}
+  try{for(let i=0;INTRA_ING[pid]&&i<40;i++)await new Promise(r=>setTimeout(r,250));await intraLoad(pid,true);if(curPage==='dashboard'&&dashTab==='br')await brmLoad(ymOf(t),true);if(curPage==='home'){if(HM.nct)HM.nct.at=0;if(HM.pdb&&force)HM.pdb.at=0;await hmNct(t)}}catch(e){}finally{LV_ING=false;lvPaint()}
   if(force)toast(INTRA_FAIL[pid]&&INTRA_FAIL[pid]>=LV_AT?'인트라넷에서 읽지 못했습니다. 인트라넷 로그인을 확인해 주세요.':'최신 숫자로 바꿨습니다.')}
 setInterval(()=>liveRef(),30000);
 {const back=()=>{if(!document.hidden&&Date.now()-LV_AT>45000){LV_AT=0;liveRef()}};document.addEventListener('visibilitychange',back);addEventListener('focus',back);addEventListener('pageshow',back)}
@@ -1761,7 +1761,7 @@ async function brTeamsLoad(){if(BRT_ING||(BRT&&Date.now()-BRT_TRY<600000))return
       const d=await intraPost('cm05/employee:search',{siteCode:'02',placeNo:'6',partNo:'',deptNo:'',grade:'',employeeYn:'N',bizPartOnlyYn:'Y',searchString:'',page:1,length:300,searchType:'mentor'});
       const map={};((d&&d.list)||[]).forEach(x=>{const n=decH(x.employee_name||'').replace(/\d+$/,'').trim(),t=decH(x.dept_name||'').trim();if(n&&/^(\d+팀|원장팀)$/.test(t))map[n]=t});
       if(Object.keys(map).length){BRT={at:Date.now(),map};R('brTeams').set(BRT).catch(()=>{})}}}
-  catch(e){console.warn('brTeams',e)}finally{BRT_ING=false}if(curPage==='dashboard'&&dashTab==='br')rerender()}
+  catch(e){console.warn('brTeams',e)}finally{BRT_ING=false}if(curPage==='dashboard')rerender()}
 // by: {이름:{g:총매출, rf:환불}} → 팀별 합계 순위 카드
 // 10/19까지(6~9월 영업월·결산)는 그때 팀으로: 팀장이 이어지는 지금 팀(cur)으로 6개월 평균을 냄
 const TEAM_OLD_TO='2026-10-19',TEAM_OLD={'1-1팀':{cur:'1팀',M:['정승운','조영승','황유진','박연우']},'1-2팀':{cur:'2팀',M:['제갈배준','이종혁','김진희']},'1-3팀':{cur:'4팀',M:['최인규','윤초롱','김나영','박지용']},
