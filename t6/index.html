@@ -290,6 +290,7 @@ header h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .nw-more{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7f9fc;color:#3182f6;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 #instBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;background:#191f28;color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#instBar img{width:40px;height:40px;border-radius:10px}#instBar div{flex:1;min-width:0}#instBar b{display:block;font-size:14px}#instBar small{font-size:12px;color:#c9d6ee}#instBar button{border:0;border-radius:10px;font-weight:800;font-family:inherit;cursor:pointer}#instGo{background:#ffd84d;color:#191f28;padding:8px 14px}#instX{background:none;color:#8b95a1;font-size:16px;padding:6px}
 .hm-q{font-size:14px;font-weight:600;color:#dbe6fb;line-height:1.45;word-break:keep-all}.hm-q span{font-size:12px;opacity:.7}
+.lvt{border:0;border-radius:999px;padding:4px 10px;margin-left:6px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:rgba(127,150,190,.18);color:inherit;white-space:nowrap}.lvt:hover{background:rgba(127,150,190,.32)}.lvt.bad{background:#e5484d;color:#fff}.lvt:disabled{opacity:.6;cursor:default}
 .hm-hs{font-size:13px;color:#c9d6ee}.hm-hs b{color:#fff}.hm-hr{min-width:300px;text-align:right}.hm-hr>b{display:block;font-size:25px;font-weight:900;letter-spacing:-.6px;margin:1px 0 6px;font-variant-numeric:tabular-nums}.hm-hr>b em{font-style:normal;font-size:16px;opacity:.8;margin-left:3px}
 .hm-bar{height:7px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-bottom:5px}.hm-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84d,#ffb020);border-radius:8px}
 .hm-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -1464,6 +1465,20 @@ async function intraLive(){
   }catch(e){console.warn('intraLive',e)}
   finally{liveBusy=false}}
 window.addEventListener('kgw',()=>{if(window.KGW.ready)setTimeout(intraLive,4000)});
+// ── 홈·대시보드 최신화: 화면을 보고 있으면 3분마다, 다른 창에서 돌아오면 바로 다시 읽음. 12분 넘게 못 읽으면 빨갛게 표시 (2026-12-30) ──
+let LV_AT=0,LV_ING=false;
+const lvOn=()=>curPage==='home'||(curPage==='dashboard'&&dashTab!=='br');
+function liveTag(pid){const p=S.periods[pid],t=todayStr(),X=pid&&intraOf(pid);if(!p||p.start<INTRA_FROM||t<p.start||t>p.end||!X||!X.at)return '';const d=new Date(X.at),hm=(ymd0(d)===t?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),bad=Date.now()-X.at>12*60000;
+  return `<button type="button" class="lvt${bad?' bad':''}" data-lvr="${pid}"${LV_ING?' disabled':''}>${LV_ING?'불러오는 중…':bad?`${hm}에 멈춤 · 다시 연결`:`${hm} 기준 ↻`}</button>`}
+function lvPaint(){document.querySelectorAll('.lvt').forEach(b=>{const h=liveTag(b.dataset.lvr);if(h&&b.outerHTML!==h)b.outerHTML=h})}
+async function liveRef(force){const K=window.KGW;if(LV_ING||!me||!db||!K||!lvOn())return;if(!K.ready){lvPaint();return}if(!force&&(document.hidden||Date.now()-LV_AT<170000))return;
+  const t=todayStr(),pid=periodOf(t);if(!pid)return;LV_AT=Date.now();LV_ING=true;if(force)lvPaint();
+  try{for(let i=0;INTRA_ING[pid]&&i<40;i++)await new Promise(r=>setTimeout(r,250));await intraLoad(pid,true);if(curPage==='home'){if(HM.nct)HM.nct.at=0;if(HM.pdb&&force)HM.pdb.at=0;await hmNct(t)}}catch(e){}finally{LV_ING=false;lvPaint()}
+  if(force)toast(INTRA_FAIL[pid]&&INTRA_FAIL[pid]>=LV_AT?'인트라넷에서 읽지 못했습니다. 인트라넷 로그인을 확인해 주세요.':'최신 숫자로 바꿨습니다.')}
+setInterval(()=>liveRef(),30000);
+{const back=()=>{if(!document.hidden&&Date.now()-LV_AT>45000){LV_AT=0;liveRef()}};document.addEventListener('visibilitychange',back);addEventListener('focus',back);addEventListener('pageshow',back)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.lvt');if(!b)return;e.preventDefault();e.stopPropagation();const K=window.KGW;if(K&&K.ready)return liveRef(true);
+  if(KG_MOB()&&!(K&&K.ext()))return toast('회사 PC 연결이 끊겼습니다. 회사 PC에서 인트라넷에 로그인하고 이 사이트를 열어 두면 다시 갱신됩니다.');K&&K.open()},true);
 setInterval(()=>{if(window.KGW&&window.KGW.ready){intraLive();if(!KGR())brmLoad(ymOf(todayStr()),true)}},5*60000);
 setInterval(intraImpOnce,60000);
 const ymd0=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -2594,7 +2609,7 @@ RENDER.home=function(v){try{mvpPush(todayStr())}catch(_){}
     <div class="hm-hero">
       <div class="hm-hl"><small>${+t.slice(5,7)}월 ${+t.slice(8)}일 (${DOWK[dowOf(t)]})${dleft!=null?` · 마감까지 <b>${dleft}일</b>`:''}</small>
         <h2>${esc(m.name||'')} ${esc(m.role||'')}님</h2><div class="hm-q">${esc(heroQuote()[0])}${heroQuote()[1]?` <span>— ${esc(heroQuote()[1])}</span>`:''}</div></div>
-      <div class="hm-hr"><small>${p?esc(p.name)+' ':''}내 순매출</small><b>${won(net)}<em>원</em></b>
+      <div class="hm-hr"><small>${p?esc(p.name)+' ':''}내 순매출 ${liveTag(pid)}</small><b>${won(net)}<em>원</em></b>
         <div class="hm-bar"><i style="width:${Math.min(100,rate)}%"></i></div>
         <div class="hm-hs">${tg?`목표 ${won(tg)}원 · 달성 <b>${rate.toFixed(1)}%</b>`:'목표 미설정'}</div></div>
     </div>
@@ -3124,7 +3139,7 @@ RENDER.dashboard=function(v){
     <div class="left">
       <div class="pnav brnav"><button id="dpPrev">‹</button><div class="ptitle">${esc(p.name||'')}<small>${fmtDate(p.start)}~${fmtDate(p.end)}</small></div><button id="dpNext">›</button></div>
       <select class="period-sel" id="pSel">${ps.slice().reverse().filter(([id,x])=>x.start<=todayStr()||id===pid).map(([id,x])=>`<option value="${id}"${id===pid?' selected':''}>${esc(x.name)} (${fmtDate(x.start)}~${fmtDate(x.end)})</option>`).join('')}</select>
-      ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}
+      ${left!==null?`<span class="pill">마감까지 ${left}일</span>`:''}${liveTag(pid)}
     </div>
   </div>
   <div class="seg dsub" style="margin:0 0 14px">${[['now','이번 달'],['rank','순위 · 비교'],['avg','3개월']].map(([k,n])=>`<button class="${dashSub===k?'on':''}" data-dsub="${k}">${n}</button>`).join('')}</div>
