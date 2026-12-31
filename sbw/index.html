@@ -5957,7 +5957,8 @@ RENDER.mentor=function(v){
       if(e.key==='Enter'){e.preventDefault();const n=document.createElement('input');n.className='inp';t.after(n);n.focus()}
       else if(e.key==='Backspace'&&!t.value&&box.children.length>1){e.preventDefault();const pr=t.previousElementSibling||t.nextElementSibling;t.remove();pr.focus();pr.setSelectionRange(pr.value.length,pr.value.length)}}));
     $('miSave').onclick=async()=>{const o={};$('modalBox').querySelectorAll('[data-mf]').forEach(i=>o[i.dataset.mf]=i.classList.contains('mimul')?[...i.querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean).join('\n'):i.value.trim());
-      o.photo=photo||null;try{await R('members/'+id+'/info').set(o);closeModal();toast('저장했습니다.')}catch(er){$('miErr').textContent='저장하지 못했습니다: '+er.message}}});
+      o.photo=photo||null;const u={},n1=v=>String(v||'').split(/[\s,]+/).filter(Boolean).join('\n');Object.keys(o).forEach(k=>{if(MI_LINK.includes(k)?n1(o[k])!==n1(x[k]):(o[k]||'')!==(x[k]||''))u[k]=o[k]});   /* 바꾼 칸만 저장 — 그 사이 다른 사람이 넣은 칸을 지우지 않음 */
+      try{if(Object.keys(u).length)await R('members/'+id+'/info').update(u);closeModal();toast('저장했습니다.')}catch(er){$('miErr').textContent='저장하지 못했습니다: '+er.message}}});
 };
 let adminTab='member',dutyPid=null;
 RENDER.admin=function(v){
