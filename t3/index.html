@@ -2088,9 +2088,9 @@ const REC_USER={'안소현': '7875', '이연재': '7869'};   // 녹취 사이트
 const REC_DEF={...REC_USER};let PH_DEF=null,FWD_DEF=null;
 function miSync(){try{if(!PH_DEF){PH_DEF={...PHONES};FWD_DEF=[...FWD_PH]}const one=v=>String(v||'').split(/\s+/)[0];
   Object.keys(REC_USER).forEach(k=>delete REC_USER[k]);Object.assign(REC_USER,REC_DEF);Object.keys(PHONES).forEach(k=>delete PHONES[k]);Object.assign(PHONES,PH_DEF);FWD_PH.clear();FWD_DEF.forEach(x=>FWD_PH.add(x));
-  Object.values(S.members||{}).forEach(m=>{const f=(m&&m.info)||{},r=String(f.rec||'').replace(/\D/g,''),w=String(f.fwd||'').replace(/\D/g,'');if(r)REC_USER[m.name]=r;if(one(f.ext))PHONES[m.name]=one(f.ext);if(w.length>=10)FWD_PH.add(w)})}catch(e){console.warn('miSync',e)}}
+  Object.values(S.members||{}).forEach(m=>{const f=(m&&m.info)||{},r=String(f.rec||'').replace(/\D/g,''),w=String(f.fwd||'').replace(/\D/g,'');if(r)REC_USER[m.name]=r;if(one(f.ext))PHONES[m.name]=one(f.ext);if(w.length>=10)FWD_PH.add(w);if(rkM(m))delete REC_USER[m.name]})}catch(e){console.warn('miSync',e)}}
 window.memPhone=n=>PHONES[n]||'';
-const rkM=m=>(m||{}).role==='신인멘토';   // 신인멘토: 통화량은 보여 주되 업무량 기준·전화 순서·코칭 카드에는 안 넣음 (경력 전환하면 자동으로 들어감)
+const rkM=m=>(m||{}).role==='신인멘토';   // 신인멘토: 경력 전환 전까지 통화량에 안 들어감 — 내선은 저장해 두고 직책이 바뀌면 자동으로 들어감 (2026-12-31 팀장 요청)
 let RECP={},RECSEQ=0,REC_LAST=0,REC_ERR='',REC_ING=false;
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data||{};if(d.t!=='kgwx-rec-res')return;const p=RECP[d.id];if(p){delete RECP[d.id];p(d)}});
 const recExtOk=()=>{const ds=document.documentElement.dataset;return !!ds.kgwExt&&!verLow(ds.kgwExtVer||'0','2.5')};
@@ -4102,7 +4102,7 @@ function repDraft(kind){const d=repDate,who=repWho,w=DOWK[dowOf(d)],team=who==='
       L.push(`${team?(S.members[m]||{}).name+' ':''}컨택 ${c} · 생성 ${x.gen||0} → 상담확보 ${x.made||0}${g.made?` (목표 ${g.made})`:''}`)});
       if(team&&mids.length>1)L.push(`팀 합계 컨택 ${ct} · 생성 ${gt} → 상담확보 ${mt}`);L.push('')}
     // 발신·연결·생성 건수 한 줄 (발신·연결 = 내선 + 개인폰 — 위 '컨택' 숫자와 같은 기준, 생성 = 오늘 만든 생성DB)
-    {const ids=(team?membersOn(d).map(x=>x[0]):[who]).filter(id=>!rkPre(id)&&(REC_USER[(S.members[id]||{}).name]||mids.includes(id))&&(!recNoWork(d,id)||(recSoft(d,id)&&(dy[id]||{}).rec)));let to=0,tk=0,tg=0,any=0;const rows=ids.map(id=>{const X=dy[id]||{},r=X.rec||null,pp=X.recP||null,g=autoDone(X).gen||0,hasR=!!(r||pp),o=(r?(+r.out||0):0)+(pp?(+pp.n||0):0),k=(r?(+r.ok||0):0)+(pp?(+pp.n||0):0);if(hasR){to+=o;tk+=k;any=1}tg+=g;
+    {const ids=(team?membersOn(d).map(x=>x[0]):[who]).filter(id=>!rkM(S.members[id])&&(REC_USER[(S.members[id]||{}).name]||mids.includes(id))&&(!recNoWork(d,id)||(recSoft(d,id)&&(dy[id]||{}).rec)));let to=0,tk=0,tg=0,any=0;const rows=ids.map(id=>{const X=dy[id]||{},r=X.rec||null,pp=X.recP||null,g=autoDone(X).gen||0,hasR=!!(r||pp),o=(r?(+r.out||0):0)+(pp?(+pp.n||0):0),k=(r?(+r.ok||0):0)+(pp?(+pp.n||0):0);if(hasR){to+=o;tk+=k;any=1}tg+=g;
         return `${team?(S.members[id]||{}).name+' ':''}발신 ${hasR?o+'건':'기록 없음'} · 연결 ${hasR?k+'건':'기록 없음'} · 생성 ${g}건`});
       if(rows.length){L.push('■ 발신·연결·생성');rows.forEach(x=>L.push(x));if(team&&rows.length>1)L.push(`팀 합계 발신 ${any?to+'건':'기록 없음'} · 연결 ${any?tk+'건':'기록 없음'} · 생성 ${tg}건`);L.push('')}}
     {const rl=(team?membersOn(d).map(x=>x[0]):[who]).filter(id=>!rkPre(id)).map(id=>[id,recRepLine(id,d)]).filter(x=>x[1]);if(rl.length){L.push('■ 통화량 (내선 + 개인폰)');rl.forEach(([id,x])=>L.push(`${team?(S.members[id]||{}).name+' ':''}${x}`));L.push('')}}
